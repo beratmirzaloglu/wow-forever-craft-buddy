@@ -990,3 +990,46 @@ function Logic.SkinVerdict(corpse, skill)
   if need then return skill >= need and "ready" or "low" end
   return corpse.cursor == "unable" and "low" or "ready"
 end
+
+---------------------------------------------------------------------------
+-- What disenchanting gives (docs/26 §10.5, the classic rules): by item level and quality, the dust, essence and shard
+-- with their odds; armor leans to dust, weapons to essence. Used for "disenchant or sell?".
+---------------------------------------------------------------------------
+
+-- { max item level, dust, essence, shard (green's rare one and blue's) }
+Logic.DE_TIERS = {
+  { 15, 10940, 10938, 10978 }, { 20, 10940, 10939, 10978 }, { 25, 10940, 10998, 10978 }, { 30, 11083, 11082, 11084 },
+  { 35, 11083, 11134, 11138 }, { 40, 11137, 11135, 11139 }, { 45, 11137, 11174, 11177 }, { 50, 11176, 11175, 11178 },
+  { 55, 11176, 16202, 14343 }, { 999, 16204, 16203, 14344 },
+}
+Logic.NEXUS_CRYSTAL = 20725
+
+-- { { itemID, chance, count } } a disenchant gives on average, or {} for what cannot be disenchanted.
+function Logic.DisenchantYield(itemLevel, quality, isWeapon)
+  itemLevel = tonumber(itemLevel) or 0
+  if itemLevel <= 0 or not quality or quality < 2 or quality > 4 then return {} end
+  local tier
+  for _, t in ipairs(Logic.DE_TIERS) do
+    if itemLevel <= t[1] then tier = t; break end
+  end
+  if quality == 2 then
+    local dust, essence = isWeapon and 0.2 or 0.75, isWeapon and 0.75 or 0.2
+    return { { itemID = tier[2], chance = dust, count = 1.5 }, { itemID = tier[3], chance = essence, count = 1.5 },
+      { itemID = tier[4], chance = 0.05, count = 1 } }
+  elseif quality == 3 then
+    return { { itemID = tier[4], chance = 1, count = 1 } }
+  end
+  if itemLevel >= 56 then return { { itemID = Logic.NEXUS_CRYSTAL, chance = 1, count = 1 } } end
+  return { { itemID = tier[4], chance = 1, count = 3 } }
+end
+
+-- The average worth of a disenchant (copper), or nil when a part has no price.
+function Logic.DisenchantValue(yield, priceOf)
+  local total = 0
+  for _, y in ipairs(yield) do
+    local p = priceOf(y.itemID)
+    if not p then return nil end
+    total = total + p * y.chance * y.count
+  end
+  return math_floor(total + 0.5)
+end

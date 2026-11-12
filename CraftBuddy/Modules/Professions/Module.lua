@@ -42,6 +42,7 @@ local M = ns.ModuleManager:Register("Professions", {
     hud = { enabled = true, scale = 1.0 },
     tooltips = { enabled = false },
     nodes = { enabled = false },
+    altDisenchant = { enabled = false }, -- Alt + click in the bags disenchants (AltDisenchant.lua)
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     cooldowns = { enabled = false }, -- a toast when a recipe cooldown is ready (Reminders.lua, C5-1)
     rankCap = { enabled = false, told = {} }, -- a toast at a rank's cap, once per rank (Reminders.lua, C5-2)
@@ -132,6 +133,7 @@ local function refreshAll()
   Professions.FishAlerts:Refresh()
   Professions.Reminders:Refresh()
   Professions.Outfit:Refresh()
+  Professions.AltDisenchant:Refresh()
 end
 
 function M:OnEnable()
@@ -158,6 +160,8 @@ function M:OnEnable()
     descKey = "COOLDOWNS_DESC", icon = "clock", page = "Characters" }, M.PATH .. "cooldowns.enabled")
   Features:RegisterPath({ id = "professions.rankCap", owner = self.name, order = 10, section = "crafting", labelKey = "RANKCAP_CARD",
     descKey = "RANKCAP_DESC", icon = "star", page = "Settings" }, M.PATH .. "rankCap.enabled")
+  Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
+    descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING" }, M.PATH .. "altDisenchant.enabled")
   -- the lure reminder is on the Reminders page (P23-9)
   ns.Services.Reminders:Register({ id = "professions.lure", owner = self.name, section = "professions", order = 10,
     labelKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", channel = "toast", page = self.name,
@@ -183,6 +187,7 @@ function M:OnDisable()
   Professions.FishAlerts:Refresh()
   Professions.Reminders:Refresh()
   Professions.Outfit:Refresh()
+  Professions.AltDisenchant:Refresh()
 end
 
 ---------------------------------------------------------------------------

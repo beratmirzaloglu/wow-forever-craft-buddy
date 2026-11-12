@@ -1597,3 +1597,17 @@ function Compat.EquipItem(itemID)
   if type(fn) ~= "function" then return false end
   return (pcall(fn, itemID))
 end
+
+-- Whether Alt is held now.
+function Compat.IsAltKeyDown()
+  return try(IsAltKeyDown) == true
+end
+
+-- The bag and slot a bag item button shows (ContainerFrameItemButton: GetBagID and GetID), or nil.
+function Compat.BagSlotOf(frame)
+  if type(frame) ~= "table" or type(frame.GetBagID) ~= "function" or type(frame.GetID) ~= "function" then return nil end
+  local okBag, bag = pcall(frame.GetBagID, frame)
+  local okSlot, slot = pcall(frame.GetID, frame)
+  if okBag and okSlot and number(bag) and number(slot) and number(slot) > 0 then return number(bag), number(slot) end
+  return nil
+end

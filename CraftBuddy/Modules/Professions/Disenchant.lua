@@ -40,6 +40,15 @@ function Disenchant.List(items, classOf, skip)
   return out
 end
 
+-- What disenchanting an item is worth on average (Logic.DisenchantYield at the cheapest prices), or nil.
+function Disenchant.Value(itemID, quality)
+  local ilvl = Compat.GetItemLevels(itemID)
+  local classID = Compat.GetItemClass(itemID)
+  local yield = Professions.Logic.DisenchantYield(ilvl, quality, classID == 2)
+  if #yield == 0 then return nil end
+  return Professions.Logic.DisenchantValue(yield, function(id) return (ns.Services.Prices:Cost(id, "cheapest")) end)
+end
+
 function Disenchant.Macro(item, spellName)
   if not item then return "" end
   return "/cast " .. spellName .. "\n/use " .. item.bag .. " " .. item.slot
@@ -115,7 +124,16 @@ local function relayout(view)
     row.name:SetText(n or ("#" .. item.itemID))
     Widgets.TextColor(row.name, quality and ("quality." .. quality) or "text.primary")
     local sell = Compat.GetItemSellPrice(item.itemID)
-    row.value:SetText(sell and sell > 0 and L:F("DE_SELLS", { value = Compat.CoinText(sell) or tostring(sell) }) or "")
+    local de = Disenchant.Value(item.itemID, quality)
+    local text
+    if de and (not sell or de > sell) then
+      text = L:F("DE_WORTH_DE", { value = Compat.CoinText(de) or tostring(de) })
+      Widgets.TextColor(row.value, "success")
+    elseif sell and sell > 0 then
+      text = L:F("DE_WORTH_SELL", { value = Compat.CoinText(sell) or tostring(sell) })
+      Widgets.TextColor(row.value, "text.secondary")
+    end
+    row.value:SetText(text or "")
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
     row:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
