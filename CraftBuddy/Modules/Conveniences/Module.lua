@@ -360,6 +360,8 @@ function M:OnEnable()
       get = function() return self:Settings()[key].enabled == true end,
       set = function(on) self:Write(key .. ".enabled", on) end })
   end
+  ns.Services.Features:RegisterPath({ id = "conveniences.buttonBin", owner = self.name, order = 50, labelKey = "SETTING_BUTTON_BIN",
+    descKey = "SETTING_BUTTON_BIN_DESC", icon = "layout", page = "Settings" }, "settings.buttonBin.enabled")
   -- the best food at a vendor is a reminder (P23-9): its switch is on the Reminders page
   ns.Services.Reminders:Register({ id = "conveniences.food", owner = self.name, section = "items", order = 30,
     labelKey = "CONV_FOOD_TITLE", descKey = "CONV_FOOD_DESC", icon = "food", channel = "toast", page = self.name,

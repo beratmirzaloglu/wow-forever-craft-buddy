@@ -99,6 +99,7 @@ DB.defaults = {
     showSupport = true, -- the Support page in the sidebar (ADR-035); /craftbuddy support opens it either way
     debug = false,
     integrations = { tomtom = true, libdbicon = true, databroker = true, compartment = true },
+    buttonBin = { enabled = false, pos = 250 }, -- UI/Integrations/ButtonBin.lua (ADR-076)
   },
   window = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, w = 720, h = 520 },
   -- Nav Pill: top centre, under the zone widgets and above the error messages; locked: no dragging

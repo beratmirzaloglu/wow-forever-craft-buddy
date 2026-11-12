@@ -106,6 +106,7 @@ UI\Integrations\QuickMenu.lua
 UI\Integrations\Launcher.lua
 UI\Integrations\DataBroker.lua
 UI\Integrations\MinimapButton.lua
+UI\Integrations\ButtonBin.lua
 UI\Integrations\Compartment.lua
 UI\Integrations\GameOptions.lua
 

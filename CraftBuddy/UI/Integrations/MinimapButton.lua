@@ -156,7 +156,8 @@ function MinimapButton:Refresh()
       if hidden then lib:Hide(Launcher.BRAND) else lib:Show(Launcher.BRAND) end
     end
   end
-  local own = not hidden and not viaLibrary and not ns.Integrations:IsSafeMode() and type(Minimap) == "table"
+  local inBin = ns.UI.ButtonBin and ns.UI.ButtonBin:IsOn() -- the bin holds CraftBuddy's own button too
+  local own = not hidden and not viaLibrary and not inBin and not ns.Integrations:IsSafeMode() and type(Minimap) == "table"
   if own then
     if not button then create() end
     place()

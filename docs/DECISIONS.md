@@ -986,3 +986,10 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   3. Kilit açma (Lockpicking, skill line 633) meslek listesine girdi; sayfası sınırı (5 × seviye) ve açılabilecek kutuları gösterir. Kamp, Aşçılık sayfasında bir sekme.
   4. Minimap rotası sadece oyuncunun hatırlanan noktalarından kurulur (statik nokta verisi yok); açılınca nokta hafızası da çalışır.
   5. Ctrl ile hızlı yeniden atış kullanıcı kararıyla yapılmadı.
+
+## ADR-076 · Minimap addon butonlarını toplama (kuralın bilinçli istisnası)
+
+- **Durum:** Kabul (2026-11-12, kullanıcı kararı: "2")
+- **Bağlam:** Kullanıcı minimapteki addon butonlarının tek, sürüklenebilir bir butonda toplanmasını istedi. Bu, altın kural 10b ile ("başkalarının frame'ine dokunulmaz") ve ADR-060 ile (MinimapButtonButton, MBB bunu yapıyor) çakışıyor; kullanıcıya iki yol sunuldu, CraftBuddy'de olmasını seçti.
+- **Karar:** `UI/Integrations/ButtonBin.lua`, varsayılan kapalı (Ayarlar → Harita ve yol, Özellikler → Araçlar). Sadece **LibDBIcon** butonları toplanır. Başka addonların butonları **taşınmaz, yeniden ebeveynlenmez, değiştirilmez**: sadece kutu açıkken gizlenir (kütüphane yeniden gösterirse `OnShow` kancasıyla yine gizlenir), kutu kapanınca kendi ayarları gizlemiyorsa geri gösterilir; kaydedilmiş ayarlarına yazılmaz. Kutunun ızgarasındaki her hücre o addonun LibDataBroker nesnesini çağırır (OnClick, OnTooltipShow / OnEnter). CraftBuddy'nin kendi butonu da kutuya girer.
+- **Sonuç:** Kural 10b'nin tek istisnası budur ve kapalıyken hiçbir şeye dokunulmaz. LibDBIcon kullanmayan butonlar yerinde kalır.

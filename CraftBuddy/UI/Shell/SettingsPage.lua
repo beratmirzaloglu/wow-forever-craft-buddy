@@ -134,6 +134,8 @@ local function map()
     { type = "toggle", labelKey = "SETTING_MINIMAP_BUTTON",
       get = function() return ns.DB:Get("settings.minimapButton.hide") ~= true end,
       set = function(shown) ns.DB:Set("settings.minimapButton.hide", not shown) end },
+    { type = "toggle", labelKey = "SETTING_BUTTON_BIN", descKey = "SETTING_BUTTON_BIN_DESC",
+      get = is("settings.buttonBin.enabled"), set = write("settings.buttonBin.enabled") },
   } }
 end
 
