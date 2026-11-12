@@ -185,6 +185,22 @@ local function newFrameFactory(ctl, env)
     else
       rel, x, y = a, b, c
     end
+    -- The client refuses an anchor to a region that is itself anchored (directly or through others) to this one.
+    if type(rel) == "table" then
+      local seen = {}
+      local function dependsOnSelf(region)
+        if region == self then return true end
+        if type(region) ~= "table" or seen[region] then return false end
+        seen[region] = true
+        for _, p in ipairs(region.__points or {}) do
+          if dependsOnSelf(p[2]) then return true end
+        end
+        return false
+      end
+      if dependsOnSelf(rel) then
+        error("Action[SetPoint] failed because[Cannot anchor to a region dependent on it]", 2)
+      end
+    end
     self.__points = self.__points or {}
     local entry = { point, rel, relPoint or point, x or 0, y or 0 }
     for i, p in ipairs(self.__points) do

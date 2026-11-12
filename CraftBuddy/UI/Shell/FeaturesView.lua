@@ -171,12 +171,12 @@ function Methods:Relayout()
       for _, f in ipairs(features) do if F:IsOn(f.id) then count = count + 1 end end
       s.header:SetCount(L:F("FEATURES_COUNT", { on = count, total = #features }))
       s.button:SetTextKey(count == #features and "FEATURES_ALL_OFF_SECTION" or "FEATURES_ALL_ON")
-      s.header:ClearAllPoints()
-      s.header:SetPoint("TOPLEFT", self.child, "TOPLEFT", 0, -y)
-      s.header:SetPoint("RIGHT", s.button, "LEFT", -Theme.space[2], 0)
+      -- the button to the child, the header to the child and the button: never back (no anchor loop)
       s.button:ClearAllPoints()
-      s.button:SetPoint("RIGHT", self.child, "RIGHT", 0, 0)
-      s.button:SetPoint("TOP", s.header, "TOP", 0, (Theme.size.control - s.header:GetHeight()) / 2)
+      s.button:SetPoint("TOPRIGHT", self.child, "TOPRIGHT", 0, -y)
+      s.header:ClearAllPoints()
+      s.header:SetPoint("TOPLEFT", self.child, "TOPLEFT", 0, -(y + (Theme.size.control - s.header:GetHeight()) / 2))
+      s.header:SetPoint("RIGHT", s.button, "LEFT", -Theme.space[2], 0)
       y = y + Theme.size.control + Theme.space[2]
       local rowHeight = 0
       for i, f in ipairs(features) do
