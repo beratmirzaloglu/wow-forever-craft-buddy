@@ -140,8 +140,11 @@ end
 -- Rows
 ---------------------------------------------------------------------------
 
+local onRowSize -- below: a row that got a new width lays its page out again
+
 function SettingRows:CreateRow(parent, def)
   local row = CreateFrame(def.type == "link" and "Button" or "Frame", nil, parent)
+  row:SetScript("OnSizeChanged", onRowSize)
   row.def = def
   row.line = Widgets.Line(row, "ARTWORK", "border.subtle")
   row.line:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
@@ -207,19 +210,41 @@ end
 
 -- The text is placed at an explicit width (one anchor and SetWidth): a wrapped string measured with two anchors
 -- before the client resolved them reads as one line, and the row came out too short (0.2.0-test.4).
+-- While the row's width is not known yet (the page is still being laid out: 0.2.0-test.8 cut the labels to "Sho…"),
+-- the text hangs on two anchors as before, and the page lays out again once the row has its width (the row's
+-- OnSizeChanged below).
+SettingRows.MIN_TEXT = 80
 local function placeText(row, top, left, inset)
-  local width = math_max(40, rowWidth(row) - left - inset)
+  local known = rowWidth(row) - left - inset
+  local width = known >= SettingRows.MIN_TEXT and known or nil
+  row.measuredFor = width and row:GetWidth() or nil
   row.label:ClearAllPoints()
   row.label:SetPoint("TOPLEFT", row, "TOPLEFT", left, -top)
-  row.label:SetWidth(width)
+  if width then row.label:SetWidth(width) else
+    row.label:SetWidth(0)
+    row.label:SetPoint("TOPRIGHT", row, "TOPRIGHT", -inset, -top)
+  end
   local height = Widgets.TextHeight(row.label)
   if row.desc then
     row.desc:ClearAllPoints()
     row.desc:SetPoint("TOPLEFT", row.label, "BOTTOMLEFT", 0, -2)
-    row.desc:SetWidth(width)
+    if width then row.desc:SetWidth(width) else
+      row.desc:SetWidth(0)
+      row.desc:SetPoint("TOPRIGHT", row.label, "BOTTOMRIGHT", 0, -2)
+    end
     if (row.desc:GetText() or "") ~= "" then height = height + 2 + Widgets.TextHeight(row.desc) end
   end
   return height
+end
+
+-- A row that got a width it was not measured for asks the page around it to lay out again.
+onRowSize = function(row, w)
+  if not w or w <= 0 or (row.measuredFor and math.abs(w - row.measuredFor) < 2) then return end
+  local p = row:GetParent()
+  while p do
+    if type(p.Schedule) == "function" then p:Schedule(); return end
+    p = p:GetParent()
+  end
 end
 
 -- Lays out a row's text block centred in a row at least `minHeight` tall; returns the height.
