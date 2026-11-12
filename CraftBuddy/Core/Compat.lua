@@ -383,24 +383,27 @@ local function number(value)
   return value
 end
 
--- The open merchant's items (V92): { { index, itemID, name, price (copper), stack } }, in window order. Items
--- sold for something other than gold alone, and unknown ones, are left out.
+-- The open merchant's items (V92): { { index, itemID, name, price (copper), stack, available } }, in window order.
+-- available: how many the merchant has, -1 for no limit (V139), nil when unknown. Items sold for something other
+-- than gold alone, and unknown ones, are left out.
 function Compat.GetMerchantItems()
   local items = {}
   local count = number(try(GetMerchantNumItems))
   if not count then return items end
   for i = 1, count do
     local id = number(try(GetMerchantItemID, i))
-    local name, price, stack, extended
+    local name, price, stack, available, extended
     local info = C_MerchantFrame and C_MerchantFrame.GetItemInfo and try(C_MerchantFrame.GetItemInfo, i)
     if type(info) == "table" then
-      name, price, stack, extended = info.name, info.price, info.stackCount, info.hasExtendedCost
+      name, price, stack, available, extended = info.name, info.price, info.stackCount, info.numAvailable,
+        info.hasExtendedCost
     elseif type(GetMerchantItemInfo) == "function" then
-      local ok, n, _, p, q, _, _, _, ext = pcall(GetMerchantItemInfo, i)
-      if ok then name, price, stack, extended = n, p, q, ext end
+      local ok, n, _, p, q, a, _, _, ext = pcall(GetMerchantItemInfo, i)
+      if ok then name, price, stack, available, extended = n, p, q, a, ext end
     end
     if id and type(name) == "string" and not Compat.IsSecret(name) and number(price) and not extended then
-      items[#items + 1] = { index = i, itemID = id, name = name, price = price, stack = number(stack) or 1 }
+      items[#items + 1] = { index = i, itemID = id, name = name, price = price, stack = number(stack) or 1,
+        available = number(available) }
     end
   end
   return items
@@ -1269,6 +1272,24 @@ function Compat.CreateItemButton(name, targetSlot)
   return button
 end
 
+-- A secure button that runs a macro text (the experimental tests, docs/26 §11.4): the client's own action
+-- button with type = macro. No snippet; the text is set out of combat only. nil in combat or when the client
+-- cannot make it.
+function Compat.CreateMacroButton(name, parent)
+  if Compat.InCombat() then return nil end
+  local ok, button = pcall(CreateFrame, "Button", name, parent or UIParent, "SecureActionButtonTemplate")
+  if not ok or type(button) ~= "table" then return nil end
+  pcall(button.RegisterForClicks, button, "AnyUp", "AnyDown")
+  if not pcall(button.SetAttribute, button, "type", "macro") then return nil end
+  return button
+end
+
+-- Sets a macro button's text; false in combat (attributes of a secure button are locked then).
+function Compat.SetMacroText(button, text)
+  if Compat.InCombat() or not button then return false end
+  return (pcall(button.SetAttribute, button, "macrotext", text))
+end
+
 -- Whether the client acts on a key's press (true) or its release (false); nil when unknown.
 function Compat.UsesKeyDown()
   local value = Compat.GetCVar("ActionButtonUseKeyDown")
@@ -1483,4 +1504,28 @@ function Compat.GetTradeSkillRecipes()
   local okLine, lineName, rank, max = pcall(GetTradeSkillLine)
   return recipes, okLine and number(rank) or nil, okLine and number(max) or nil,
     okLine and type(lineName) == "string" and TRADE_SKILL_LINES[lineName] or nil
+end
+
+---------------------------------------------------------------------------
+-- The profession window's selected recipe and crafting (the experimental tests, docs/26 §11.4, V140).
+---------------------------------------------------------------------------
+
+-- recipeID, name of the recipe selected in the profession window (Forever's ProfessionsFrame), or nil.
+function Compat.GetSelectedRecipe()
+  local form = resolve("ProfessionsFrame.CraftingPage.SchematicForm")
+  if type(form) ~= "table" or type(form.GetRecipeInfo) ~= "function" then return nil end
+  local ok, info = pcall(form.GetRecipeInfo, form)
+  if not ok or type(info) ~= "table" then return nil end
+  local id = number(info.recipeID)
+  if not id then return nil end
+  return id, type(info.name) == "string" and info.name or nil
+end
+
+-- Asks the client to craft a recipe count times (C_TradeSkillUI.CraftRecipe). Must run from a click.
+-- true, or false and why: "missing" (no such call), or the client's error text.
+function Compat.CraftRecipe(recipeID, count)
+  if not (C_TradeSkillUI and type(C_TradeSkillUI.CraftRecipe) == "function") then return false, "missing" end
+  local ok, err = pcall(C_TradeSkillUI.CraftRecipe, recipeID, count)
+  if ok then return true end
+  return false, tostring(err)
 end
