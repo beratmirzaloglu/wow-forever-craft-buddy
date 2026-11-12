@@ -20,6 +20,8 @@ local Professions = {
   { key = "COOKING", group = G.SECONDARY, spell = 2550, skillLine = 185, iconFallback = ICONS .. "INV_Misc_Food_15" },
   { key = "FIRST_AID", group = G.SECONDARY, spell = 3273, skillLine = 129, iconFallback = ICONS .. "Spell_Holy_SealOfSacrifice" },
   { key = "FISHING", group = G.SECONDARY, spell = 7620, skillLine = 356, iconFallback = ICONS .. "Trade_Fishing" },
+  -- rogues only; its cap is five times the level (docs/26 §12.1)
+  { key = "LOCKPICKING", group = G.SECONDARY, spell = 1804, skillLine = 633, iconFallback = ICONS .. "Spell_Nature_MoonKey" },
 }
 
 local byKey, bySkillLine = {}, {}

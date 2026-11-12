@@ -115,3 +115,27 @@ describe("Disenchant yield", function()
     expect(ns.Compat.BagSlotOf({})).toBeNil()
   end)
 end)
+
+describe("Guides without recipes", function()
+  local G = P.GatherGuide
+  it("finds the gathering step a skill is on", function()
+    local steps = ns.Data.Guides.Gathering.MINING
+    expect({ G.StepAt(steps, 1), G.StepAt(steps, 64), G.StepAt(steps, 65), G.StepAt(steps, 300) }).toEqual({ 1, 1, 2, #steps })
+    for _, key in ipairs({ "MINING", "HERBALISM", "SKINNING" }) do
+      local list = ns.Data.Guides.Gathering[key]
+      expect({ list[1].from, list[#list].to }).toEqual({ 1, 300 })
+      for i = 2, #list do expect(list[i].from).toBe(list[i - 1].to) end
+    end
+  end)
+
+  it("says which lockboxes a rogue can open and the cap at a level", function()
+    local boxes, cap = G.Lockboxes(ns.Data.Guides.Lockboxes, 80, 20)
+    expect({ cap, boxes[1].open, boxes[3].open, boxes[4].open }).toEqual({ 100, true, true, false })
+  end)
+
+  it("puts Guide first on gathering pages, Camping on Cooking and a guide on Lockpicking", function()
+    local PP = P.ProfPage
+    expect({ PP.TabsFor("MINING")[1].id, PP.TabsFor("LOCKPICKING")[1].id, PP.TabsFor("COOKING")[#PP.TabsFor("COOKING")].id })
+      .toEqual({ "gather", "lockpicking", "camping" })
+  end)
+end)

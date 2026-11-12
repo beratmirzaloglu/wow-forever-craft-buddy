@@ -122,6 +122,7 @@ Irk bazlı kural yoktur (Classic'te silah öğrenimi class'a bağlıdır). Irk s
 | COOKING | secondary | 2550 | 185 | `INV_Misc_Food_15` |
 | FIRST_AID | secondary | 3273 | 129 | `Spell_Holy_SealOfSacrifice` |
 | FISHING | secondary | 7620 | 356 | `Trade_Fishing` |
+| LOCKPICKING | secondary | 1804 | 633 | `Spell_Nature_MoonKey` |
 
 **Skill line:** `GetProfessionInfo` yedinci dönüşü (V15). Oyuncunun mesleklerini CraftBuddy anahtarına çevirmek için kullanılır ("Senin mesleklerin"). Forever'da 171 (Alchemy) ve 182 (Herbalism) doğrulandı; diğerleri Classic SkillLine değerleridir.
 

@@ -30,6 +30,7 @@ Data\Enums.lua
 Data\Professions.lua
 Data\Support.lua
 Data\Presets.lua
+Data\Guides\Gathering.lua
 Data\Travel\Generated.lua
 Data\Fishing\Generated.lua
 Data\Recipes\Generated.lua
@@ -133,6 +134,7 @@ Modules\Professions\FishAlerts.lua
 Modules\Professions\Outfit.lua
 Modules\Professions\Reminders.lua
 Modules\Professions\Analysis.lua
+Modules\Professions\GatherGuide.lua
 Modules\Characters\Module.lua
 Modules\InfoBar\Logic.lua
 Modules\InfoBar\Module.lua

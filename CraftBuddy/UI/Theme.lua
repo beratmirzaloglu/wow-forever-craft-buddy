@@ -61,6 +61,7 @@ Theme.colors = {
   ["prof.COOKING"] = { 0.941, 0.498, 0.369, 1 },
   ["prof.FIRST_AID"] = { 0.910, 0.420, 0.478, 1 },
   ["prof.FISHING"] = { 0.322, 0.737, 0.824, 1 },
+  ["prof.LOCKPICKING"] = { 0.659, 0.682, 0.722, 1 },
   ["state.hover"] = { 1, 1, 1, 0.08 }, -- overlay on filled controls
   ["state.pressed"] = { 0, 0, 0, 0.16 },
   ["icon.rim"] = { 0, 0, 0, 0.6 }, -- 1 px frame around game icons

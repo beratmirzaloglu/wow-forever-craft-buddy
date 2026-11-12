@@ -119,7 +119,7 @@ describe("Data matches docs/03-DATA.md", function()
     for i, p in ipairs(D.Professions) do
       fromData[i] = { key = p.key, group = p.group, spell = p.spell, skillLine = p.skillLine, iconFallback = p.iconFallback }
     end
-    expect(#fromDoc).toBe(12)
+    expect(#fromDoc).toBe(13)
     expect(fromData).toEqual(fromDoc)
   end)
 end)
