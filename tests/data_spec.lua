@@ -4,7 +4,7 @@
 local FILES = {
   "Core/Init.lua", "Core/Util.lua", "Core/Events.lua", "Core/Bus.lua",
   "Core/Locale.lua", "Locales/enUS.lua", "Locales/trTR.lua", "Core/DB.lua",
-  "Data/Enums.lua", "Data/WeaponSkills.lua", "Data/WeaponRules.lua", "Data/Professions.lua",
+  "Data/Enums.lua", "Data/Professions.lua",
 }
 
 local function load()
@@ -61,18 +61,6 @@ local function rows(lines, from, upto)
   return out
 end
 
-local function splitList(text)
-  local list = {}
-  for item in text:gmatch("[%u%d_]+") do list[#list + 1] = item end
-  return list
-end
-
-local function copper(text) -- "10s" / "1g" / "50c"
-  local amount, unit = text:match("^(%d+)([gsc])$")
-  assert(amount, "bad cost in 03: " .. text)
-  return tonumber(amount) * ({ g = 10000, s = 100, c = 1 })[unit]
-end
-
 ---------------------------------------------------------------------------
 
 describe("Data integrity", function()
@@ -84,60 +72,15 @@ describe("Data integrity", function()
 
   local function hasKey(key) return en[key] ~= nil and tr[key] ~= nil end
 
-  it("lists every weapon skill exactly once", function()
-    expect(sorted(E.WEAPONS)).toEqual(keys(D.WeaponSkills))
-    local spells = {}
-    for key, skill in pairs(D.WeaponSkills) do
-      expect(spells[skill.spell]).toBeNil()
-      spells[skill.spell] = key
-      expect(type(skill.skillLine)).toBe("number")
-      expect(type(skill.cost)).toBe("number")
-      expect(skill.minLevel >= 1).toBe(true)
-      expect(skill.iconFallback).toMatch("^Interface\\Icons\\")
-    end
-  end)
-
-  it("names weapons, professions, classes and lock reasons in both languages", function()
+  it("names professions and classes in both languages", function()
     local missing = {}
-    for _, skill in pairs(D.WeaponSkills) do
-      if not hasKey(skill.nameKey) then missing[#missing + 1] = skill.nameKey end
-    end
     for _, prof in ipairs(D.Professions) do
       if not hasKey(prof.nameKey) then missing[#missing + 1] = prof.nameKey end
     end
     for _, token in ipairs(E.CLASSES) do
       if not hasKey("CLASS_" .. token) then missing[#missing + 1] = "CLASS_" .. token end
     end
-    for _, reason in pairs(E.LOCK_REASON) do
-      if not hasKey("LOCK_" .. reason) then missing[#missing + 1] = "LOCK_" .. reason end
-    end
     expect(missing).toEqual({})
-  end)
-
-  it("has rules for every class and only known weapons in them", function()
-    expect(keys(D.WeaponRules)).toEqual(sorted(E.CLASSES))
-    local bad = {}
-    for class, rules in pairs(D.WeaponRules) do
-      for weapon, rule in pairs(rules) do
-        if not D.WeaponSkills[weapon] then bad[#bad + 1] = class .. "." .. weapon end
-        if type(rule) == "table" then
-          if type(rule.requiresSpell) ~= "number" or not E.LOCK_REASON[rule.reason] then
-            bad[#bad + 1] = class .. "." .. weapon .. " (condition)"
-          end
-        elseif rule ~= true then
-          bad[#bad + 1] = class .. "." .. weapon .. " (value)"
-        end
-      end
-    end
-    expect(bad).toEqual({})
-  end)
-
-  it("lets some class learn every weapon", function()
-    local learnable = {}
-    for _, rules in pairs(D.WeaponRules) do
-      for weapon in pairs(rules) do learnable[weapon] = true end
-    end
-    expect(keys(learnable)).toEqual(sorted(E.WEAPONS))
   end)
 
   it("indexes professions by key and skill line", function()
@@ -161,47 +104,7 @@ end)
 describe("Data matches docs/03-DATA.md", function()
   local ns = load()
   local D = ns.Data
-  local en = ns.Locale:GetDictionary("enUS")
   local doc = readDoc()
-
-  it("§3.1 weapon skills", function()
-    local docRows = rows(doc, "### 3.1", "### 3.2")
-    local order = {}
-    for _, c in ipairs(docRows) do
-      local key = c[1]
-      if key:match("^[%u%d_]+$") then
-        order[#order + 1] = key
-        local skill = D.WeaponSkills[key]
-        expect({ key, skill and skill.spell, skill and skill.skillLine, skill and skill.cost, skill and skill.minLevel })
-          .toEqual({ key, tonumber(c[2]), tonumber(c[3]), copper(c[5]), tonumber(c[6]) })
-        expect(en[skill.nameKey]).toBe(c[4])
-      end
-    end
-    expect(order).toEqual(D.Enums.WEAPONS)
-  end)
-
-  it("§3.2 class rules", function()
-    local docRows = rows(doc, "### 3.2", "## 4.")
-    local classes = {}
-    for _, c in ipairs(docRows) do
-      local class = c[1]
-      if class:match("^%u+$") then
-        classes[#classes + 1] = class
-        local plain, conditional = c[2]:match("^(.-)·(.*)$")
-        plain = plain or c[2]
-        local expected = {}
-        for _, weapon in ipairs(splitList(plain)) do expected[weapon] = true end
-        if conditional then
-          local spell = tonumber(conditional:match("spell (%d+)"))
-          for _, weapon in ipairs(splitList(conditional:match("^(.-):"))) do
-            expected[weapon] = { requiresSpell = spell, reason = "TALENT" }
-          end
-        end
-        expect(D.WeaponRules[class]).toEqual(expected)
-      end
-    end
-    expect(classes).toEqual(D.Enums.CLASSES)
-  end)
 
   it("§4 professions", function()
     local docRows = rows(doc, "## 4.", "## 5.")

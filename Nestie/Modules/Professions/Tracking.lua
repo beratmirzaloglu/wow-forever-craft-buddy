@@ -1,0 +1,163 @@
+-- Gathering tracking reminder (docs/24-FEATURE-PROFESSIONS.md §Takip hatırlatıcısı): an icon a little above the
+-- middle of the screen while Find Herbs or Find Minerals is known and off in the minimap's tracking menu. Out of
+-- combat, alive and off a flight path only. The icons take no mouse (clicks go through to the world); "Set position" on the page
+-- drags them (UI.Movable, modules.Professions.trackingPlace).
+--
+-- Listens only while the reminder is on, the module is enabled and safe mode is off.
+local ADDON_NAME, ns = ...
+
+local Theme, Widgets, Compat, Util = ns.UI.Theme, ns.UI.Widgets, ns.Compat, ns.Util
+local UI = ns.UI
+local ipairs = ipairs
+
+local Professions = ns.Modules.Professions
+local Tracking = {}
+Professions.Tracking = Tracking
+
+-- The gathering tracking abilities (spell IDs; the tracking menu lists Find Herbs as 2383, V11).
+Tracking.SPELLS = { 2383, 2580 } -- Find Herbs (Herbalism), Find Minerals (Mining)
+Tracking.SIZE = 36
+Tracking.DELAY = 0.3 -- tracking and spell events come in bursts
+Tracking.DEFAULT_PLACE = { point = "CENTER", relPoint = "CENTER", x = 0, y = 120 }
+Tracking.OWNER = "Professions.Tracking"
+Tracking.EVENTS = { "MINIMAP_UPDATE_TRACKING", "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "PLAYER_REGEN_DISABLED",
+  "PLAYER_REGEN_ENABLED", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_CONTROL_LOST",
+  "PLAYER_CONTROL_GAINED" }
+
+UI.Movable:Declare("modules.Professions.trackingPlace", { labelKey = "TRACKING_CARD", icon = "spark",
+  default = Tracking.DEFAULT_PLACE, size = { 80, 40 } })
+
+local frame -- built the first time it shows
+local tiles = {}
+local listening, pending = false, false
+local current = {}
+
+local function M() return Professions.Module end
+
+-- The entries of the tracking list (Compat.GetTrackingSpells) that are a gathering ability and off (pure;
+-- tests/professions_tracking_spec.lua). list = { { spellID, name, active } } or nil when it cannot be read.
+function Tracking.Missing(list, spells)
+  local want = {}
+  for _, id in ipairs(spells or Tracking.SPELLS) do want[id] = true end
+  local out = {}
+  for _, entry in ipairs(list or {}) do
+    if entry.spellID and want[entry.spellID] and not entry.active then out[#out + 1] = entry end
+  end
+  return out
+end
+
+local function wanted()
+  local m = M()
+  return m and m:IsEnabled() and m.db.tracking.enabled == true and not ns.Integrations:IsSafeMode()
+end
+
+local function build()
+  frame = CreateFrame("Frame", nil, UIParent)
+  frame:SetFrameStrata("MEDIUM")
+  frame:SetSize(1, 1)
+  UI.Movable:Attach(frame, {
+    key = M().PATH .. "trackingPlace", default = Tracking.DEFAULT_PLACE, mouse = "editing",
+    onEditing = function() Tracking:Render() end,
+  })
+end
+
+function Tracking:Render()
+  if not frame then return end
+  local editing = frame:IsEditing()
+  local list = current
+  if editing and #list == 0 then list = { { spellID = Tracking.SPELLS[1] } } end
+  if #list == 0 then
+    for _, tile in ipairs(tiles) do tile:Hide() end
+    frame:Hide()
+    return
+  end
+  local size = Tracking.SIZE
+  local gap = Theme.space[1]
+  for i, entry in ipairs(list) do
+    local tile = tiles[i]
+    if not tile then
+      tile = Widgets.IconTile(frame, size)
+      tiles[i] = tile
+    end
+    tile:SetTileSize(size)
+    tile:SetIcon(Compat.GetSpellIcon(entry.spellID))
+    tile:ClearAllPoints()
+    tile:SetPoint("TOPLEFT", frame, "TOPLEFT", (i - 1) * (size + gap), 0)
+    tile:Show()
+  end
+  for i = #list + 1, #tiles do tiles[i]:Hide() end
+  frame:SetSize(#list * size + (#list - 1) * gap, size)
+  frame:ApplyPlace()
+  frame:Show()
+end
+
+-- Reads the tracking menu and shows what is missing.
+function Tracking:Scan()
+  pending = false
+  local state = Compat.GetPlayerState()
+  if not wanted() or state.combat or state.dead or state.taxi then
+    current = {}
+  else
+    current = Tracking.Missing(Compat.GetTrackingSpells())
+  end
+  if #current > 0 and not frame then build() end
+  self:Render()
+end
+
+local function schedule()
+  if pending then return end
+  pending = true
+  C_Timer.After(Tracking.DELAY, function() Util.SafeCallAs("tracking:scan", Tracking.Scan, Tracking) end)
+end
+
+-- Starts or stops listening to match the settings.
+function Tracking:Refresh()
+  local on = wanted()
+  if on and not listening then
+    for _, event in ipairs(Tracking.EVENTS) do ns.Events:On(event, schedule, Tracking.OWNER) end
+    listening = true
+  elseif not on and listening then
+    ns.Events:OffAll(Tracking.OWNER)
+    listening = false
+  end
+  self:Scan()
+end
+
+function Tracking:Stop()
+  if listening then ns.Events:OffAll(Tracking.OWNER) end
+  listening = false
+  current = {}
+  self:Render()
+end
+
+-- "Set position" on the page.
+function Tracking:SetEditing(editing)
+  if not frame then build() end
+  frame:SetEditing(editing)
+end
+
+function Tracking:IsEditing()
+  return frame ~= nil and frame:IsEditing()
+end
+
+---------------------------------------------------------------------------
+-- Test access
+---------------------------------------------------------------------------
+
+function Tracking:IsListening() return listening end
+function Tracking:GetFrame() return frame end
+
+function Tracking:GetShown()
+  local out = {}
+  for _, tile in ipairs(tiles) do
+    if tile:IsShown() then out[#out + 1] = tile end
+  end
+  return out
+end
+
+-- Forget everything (tests).
+function Tracking:Reset()
+  self:Stop()
+  frame, tiles, pending = nil, {}, false
+end
+

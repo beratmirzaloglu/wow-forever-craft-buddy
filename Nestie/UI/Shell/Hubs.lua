@@ -1,20 +1,20 @@
--- Hub pages (25 §2, §6.3, ADR-046): one sidebar item for several pages, shown as tabs. Screen (Info
--- Bar, Threat, Damage numbers, Game bars) and Reminders (its own Notifications tab, then Buffs).
+-- Hub pages (25 §2, §6.3, ADR-046): one sidebar item for several pages, shown as tabs. Reminders has its own
+-- Notifications tab; modules join with hub = "<id>".
 --
---   ┌ Screen                                     [⤧ Layout mode] ┐
---   │ Everything Nestie puts on your screen                       │
---   │ Info Bar   Threat   Damage numbers   Game bars              │  UI.Tabs, 2 px accent line
+--   ┌ Reminders                                  [optional action] ┐
+--   │ subtitle                                                     │
+--   │ Tab one   Tab two                                            │  UI.Tabs, 2 px accent line
 --   │ ─────────────────────────────────────────────────────────── │
 --   │ (the tab's own page; a card page leaves its title out)      │
 --
---   ns.UI.Hubs:Register("Screen", { navKey, navIcon, group, order, titleKey, subtitleKey,
+--   ns.UI.Hubs:Register("Reminders", { navKey, navIcon, group, order, titleKey, subtitleKey,
 --     action = { textKey, icon, onClick } })                -- a button at the header's right (optional)
 --   ns.UI.Hubs:AddTab("Reminders", { id = "Notifications", labelKey, order, create = fn(parent), onShow, onHide })
 --
 -- A module joins a hub with hub = "<id>" in its ModuleManager definition: its page (CreatePage,
 -- OnPageShow, OnPageHide) becomes a tab labelled with its navKey (titleKey otherwise), in module
 -- order. Core tabs come before modules of the same order. A hub is a page (MainFrame) while it has a
--- tab; MainFrame:Open("InfoBar") opens the Screen hub on that tab. The chosen tab is remembered per hub
+-- tab; MainFrame:Open("<module>") opens its hub on that tab. The chosen tab is remembered per hub
 -- (NestieDB.window.tabs).
 local ADDON_NAME, ns = ...
 
@@ -273,9 +273,3 @@ function Hubs:CreatePage(hubId, parent)
   end, page)
   return page
 end
-
--- Screen: everything Nestie puts on the screen; its modules join with hub = "Screen" (P23-8).
--- Its header's button starts the layout mode (UI/Shell/LayoutMode.lua loads later).
-Hubs:Register("Screen", { navKey = "NAV_SCREEN", navIcon = "monitor", group = "utility", order = 42,
-  titleKey = "HUB_SCREEN_TITLE", subtitleKey = "HUB_SCREEN_SUBTITLE",
-  action = { textKey = "LAYOUT_MODE", icon = "move", onClick = function() UI.LayoutMode:Toggle() end } })

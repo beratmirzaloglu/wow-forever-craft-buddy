@@ -461,6 +461,14 @@ function Page.Groups()
           visible = function() return Skinning:PlatesOff() end },
         { type = "info", labelKey = "CONV_SAFE_MODE", descKey = "PROFESSIONS_SAFE_MODE_DESC", visible = safe },
       } },
+    { id = "tracking", titleKey = "TRACKING_CARD", descKey = "TRACKING_DESC", icon = "spark", section = SESSIONS,
+      switch = { get = function() return M.db.tracking.enabled == true end, set = write("tracking.enabled") },
+      rows = {
+        { type = "button", labelKey = "TRACKING_POSITION", buttonKey = "TRACKING_MOVE",
+          desc = function() return Professions.Tracking:IsEditing() and L.TRACKING_POSITION_EDITING or L.TRACKING_POSITION_DESC end,
+          onClick = function() Professions.Tracking:SetEditing(not Professions.Tracking:IsEditing()) end },
+        { type = "info", labelKey = "CONV_SAFE_MODE", descKey = "PROFESSIONS_SAFE_MODE_DESC", visible = safe },
+      } },
     { id = "session", titleKey = "SESSION_CARD", section = SESSIONS,
       rows = {
         { type = "select", labelKey = "SESSION_KIND", descKey = "SESSION_KIND_DESC", options = kindOptions(),
@@ -549,6 +557,8 @@ function M:OnPageShow()
   ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, function() frame:Schedule() end, LISTEN_OWNER) -- a source came or went
 end
 
+-- Leaving the page ends moving the tracking reminder.
 function M:OnPageHide()
   if frame then frame:Unlisten(LISTEN_OWNER) end
+  Professions.Tracking:SetEditing(false)
 end

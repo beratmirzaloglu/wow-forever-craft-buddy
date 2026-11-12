@@ -44,7 +44,7 @@ describe("Info Bar page", function()
     expect({ barCard.switch:GetChecked(), Bar:IsShown(), list(page):IsEnabled(), InfoBar.Page:GetPreview().locked })
       .toEqual({ false, false, false, true })
     expect(row(options, "INFOBAR_GOLD_ONLY").label.nestieToken).toBe("text.muted")
-    expect(ns.UI.Sidebar:GetSelected()).toBe("Screen") -- a tab of the Screen hub
+    expect(ns.UI.Sidebar:GetSelected()).toBe("InfoBar")
   end)
 
   it("shows the bar with its switch and unlocks the other cards", function()

@@ -12,7 +12,7 @@
 --
 -- Over the list (P35, ADR-068), tabs: All · ● orange · ● yellow · ● green (each with how many recipes of that colour
 -- give points; one keeps the cheapest of that colour) · ↑ Upgrades: what the profession makes (known recipes, and
--- the ones a trainer teaches now) that the chosen upgrade source (Services/Upgrades: Nestie's Gear, Pawn,
+-- the ones a trainer teaches now) that the chosen upgrade source (Services/Upgrades: Pawn or
 -- ForeverGear) calls better than the character's gear. Any row whose item is such an upgrade has a green arrow on
 -- its icon. The tab is kept (modules.Professions.guide.filter); answers are asked once per item and open window,
 -- again when the gear, the level or the source changes, and a source that cannot tell yet is asked again

@@ -60,11 +60,11 @@ describe("WelcomeDialog", function()
     fire(d.start, "OnClick", "LeftButton")
     expect({ W:IsShown(), ns.DB:Get("hints.welcome"), ns.DB:Get("hints.preset") }).toEqual({ false, true, "recommended" })
     expect(chatSince(ctl, before)).toContain(HINT_TR)
-    -- Recommended (S4): six features on
+    -- Recommended: five features on, nothing else
     expect({ ns.DB:Get("modules.Conveniences.repair.enabled"), ns.DB:Get("modules.Conveniences.junk.enabled"),
-      ns.DB:Get("modules.Quests.nameplates.enabled"), ns.DB:Get("modules.InfoBar.bar.enabled"),
-      ns.DB:Get("modules.Skills.buffs.enabled"), ns.DB:Get("modules.CombatText.styled"), ns.DB:Get("modules.Quests.accept.enabled") })
-      .toEqual({ true, true, true, true, true, true, false })
+      ns.DB:Get("modules.Professions.guide.enabled"), ns.DB:Get("modules.Professions.skinning.enabled"),
+      ns.DB:Get("modules.Professions.tracking.enabled"), ns.DB:Get("modules.InfoBar.bar.enabled") })
+      .toEqual({ true, true, true, true, true, false })
   end)
 
   it("changes nothing with Simple, and opens Overview with I'll choose", function()
@@ -74,15 +74,14 @@ describe("WelcomeDialog", function()
     fire(d.options[1], "OnClick", "LeftButton")
     expect({ d.preset, d.note:IsShown(), d.options[1].dot:IsShown(), d.options[2].dot:IsShown() }).toEqual({ "simple", false, true, false })
     fire(d.start, "OnClick", "LeftButton")
-    -- the gear tooltip only
-    expect({ (ns.Services.Features:Count()), ns.UI.MainFrame:IsShown() }).toEqual({ 1, false })
+    expect({ (ns.Services.Features:Count()), ns.UI.MainFrame:IsShown() }).toEqual({ 0, false })
 
     local _, _, ns2 = login(nil)
     local d2 = ns2.UI.WelcomeDialog:GetFrame()
     fire(d2.buttons[2], "OnClick", "LeftButton")
     fire(d2.options[3], "OnClick", "LeftButton")
     fire(d2.start, "OnClick", "LeftButton")
-    expect({ ns2.UI.MainFrame:IsShown(), ns2.UI.MainFrame:GetPage(), (ns2.Services.Features:Count()) }).toEqual({ true, "Home", 1 })
+    expect({ ns2.UI.MainFrame:IsShown(), ns2.UI.MainFrame:GetPage(), (ns2.Services.Features:Count()) }).toEqual({ true, "Home", 0 })
   end)
 
   it("goes back to the language, and ✕ on the second step keeps the language without a preset", function()
@@ -95,7 +94,7 @@ describe("WelcomeDialog", function()
     fire(d.buttons[2], "OnClick", "LeftButton")
     fire(d.close, "OnClick", "LeftButton")
     expect({ W:IsShown(), ns.DB:Get("settings.language"), (ns.Services.Features:Count()), ns.DB:Get("hints.welcome") })
-      .toEqual({ false, "enUS", 1, true })
+      .toEqual({ false, "enUS", 0, true })
     expect(#ctl.errors).toBe(0)
   end)
 

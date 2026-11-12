@@ -1,7 +1,7 @@
 -- UI/Shell/LayoutMode (P23-15, 25 §8): every declared place at once. A frame that is up is edited where
 -- it is, one that is not shows as a named placeholder; a drop snaps to the grid when it is on; right-click
 -- and Reset all put places back; Done, ESC and combat end it and it does not start in combat. Opened from
--- /nestie move, the Screen hub's button and the minimap button's menu.
+-- /nestie move and the minimap button's menu.
 
 local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
 local LayoutMode, Movable, MF = ns.UI.LayoutMode, ns.UI.Movable, ns.UI.MainFrame
@@ -32,7 +32,7 @@ end)
 describe("LayoutMode", function()
   it("knows every place Nestie puts something on the screen", function()
     local list = keys()
-    for _, key in ipairs({ "settings.toastPlace", "modules.Skills.place", "modules.Threat.place", "modules.InfoBar.place",
+    for _, key in ipairs({ "settings.toastPlace", "modules.Professions.trackingPlace", "modules.InfoBar.place",
       "modules.Professions.hudPlace", "navPill" }) do
       expect(list).toContain(key)
     end
@@ -46,12 +46,12 @@ describe("LayoutMode", function()
     expect(LayoutMode:Start()).toBe(true)
     expect({ LayoutMode:IsActive(), bar:IsEditing(), LayoutMode:GetPlaceholder("modules.InfoBar.place") })
       .toEqual({ true, true, nil })
-    local ph = LayoutMode:GetPlaceholder("modules.Threat.place")
-    expect({ ph:IsShown(), ph.label:GetText(), ph.glyph.nestieToken }).toEqual({ true, "Threat meter", "accent" })
-    expect({ ph:GetPoint(1) }).toEqual({ "CENTER", env.UIParent, "CENTER", 320, -120 })
+    local ph = LayoutMode:GetPlaceholder("modules.Professions.trackingPlace")
+    expect({ ph:IsShown(), ph.label:GetText(), ph.glyph.nestieToken }).toEqual({ true, "Tracking reminder", "accent" })
+    expect({ ph:GetPoint(1) }).toEqual({ "CENTER", env.UIParent, "CENTER", 0, 120 })
     expect(LayoutMode:GetPlaceholder("settings.toastPlace").label:GetText()).toBe("Reminder notes")
     local tip = ph.nestieTooltip(ph)
-    expect({ tip[1][1], tip[2][1] }).toEqual({ "Threat meter", ns.L.LAYOUT_PLACEHOLDER_TIP })
+    expect({ tip[1][1], tip[2][1] }).toEqual({ "Tracking reminder", ns.L.LAYOUT_PLACEHOLDER_TIP })
     local strip = LayoutMode:GetBar()
     expect({ strip:IsShown(), strip.title:GetText(), strip.hint:GetText(), strip.done.label:GetText() })
       .toEqual({ true, "Layout mode", "Drag: move · Right-click: reset", "Done" })
@@ -59,12 +59,12 @@ describe("LayoutMode", function()
   end)
 
   it("keeps where a placeholder is dropped and moves the frame there too", function()
-    local ph = LayoutMode:GetPlaceholder("modules.Threat.place")
+    local ph = LayoutMode:GetPlaceholder("modules.Professions.trackingPlace")
     ph:ClearAllPoints()
     ph:SetPoint("TOPLEFT", env.UIParent, "BOTTOMLEFT", 100.4, 300.6)
     fire(ph, "OnDragStart")
     fire(ph, "OnDragStop")
-    local db = env.NestieDB.modules.Threat.place
+    local db = env.NestieDB.modules.Professions.trackingPlace
     expect({ db.point, db.relPoint, db.x, db.y }).toEqual({ "TOPLEFT", "BOTTOMLEFT", 100, 301 })
   end)
 
@@ -72,12 +72,12 @@ describe("LayoutMode", function()
     local strip = LayoutMode:GetBar()
     fire(strip.grid, "OnClick", "LeftButton")
     expect(ns.DB:Get("settings.layoutGrid")).toBe(true)
-    local ph = LayoutMode:GetPlaceholder("modules.Threat.place")
+    local ph = LayoutMode:GetPlaceholder("modules.Professions.trackingPlace")
     env.UIParent.GetCenter = function() return 500, 400 end
     ph.GetCenter = function() return 517, 380 end
     fire(ph, "OnDragStop")
     expect({ ph:GetPoint(1) }).toEqual({ "CENTER", env.UIParent, "CENTER", 32, -32 })
-    local db = env.NestieDB.modules.Threat.place
+    local db = env.NestieDB.modules.Professions.trackingPlace
     expect({ db.point, db.relPoint, db.x, db.y }).toEqual({ "CENTER", "CENTER", 32, -32 })
     -- a frame that is up snaps too
     local bar = Movable:Frame("modules.InfoBar.place")
@@ -91,11 +91,11 @@ describe("LayoutMode", function()
   end)
 
   it("puts a place back on right-click, and all of them with Reset all", function()
-    local ph = LayoutMode:GetPlaceholder("modules.Threat.place")
+    local ph = LayoutMode:GetPlaceholder("modules.Professions.trackingPlace")
     fire(ph, "OnClick", "RightButton")
-    local db = env.NestieDB.modules.Threat.place
-    expect({ db.point, db.x, db.y }).toEqual({ "CENTER", 320, -120 })
-    expect({ ph:GetPoint(1) }).toEqual({ "CENTER", env.UIParent, "CENTER", 320, -120 })
+    local db = env.NestieDB.modules.Professions.trackingPlace
+    expect({ db.point, db.x, db.y }).toEqual({ "CENTER", 0, 120 })
+    expect({ ph:GetPoint(1) }).toEqual({ "CENTER", env.UIParent, "CENTER", 0, 120 })
     ns.DB:Set("navPill", { point = "TOP", relPoint = "TOP", x = 5, y = -5, locked = true })
     fire(LayoutMode:GetBar().reset, "OnClick", "LeftButton")
     local pill = env.NestieDB.navPill
@@ -108,7 +108,7 @@ describe("LayoutMode", function()
   it("ends with Done: editing off, placeholders and the bar gone", function()
     fire(LayoutMode:GetBar().done, "OnClick", "LeftButton")
     expect({ LayoutMode:IsActive(), Movable:Frame("modules.InfoBar.place"):IsEditing(),
-      LayoutMode:GetPlaceholder("modules.Threat.place"):IsShown(), LayoutMode:GetBar():IsShown() })
+      LayoutMode:GetPlaceholder("modules.Professions.trackingPlace"):IsShown(), LayoutMode:GetBar():IsShown() })
       .toEqual({ false, false, false, false })
   end)
 
@@ -126,18 +126,12 @@ describe("LayoutMode", function()
     ctl.inCombat = false
   end)
 
-  it("opens from /nestie move and the Screen hub's button", function()
+  it("opens from /nestie move", function()
     expect(run("help")).toContain("Layout mode: move everything Nestie puts on the screen")
     run("move")
     expect(LayoutMode:IsActive()).toBe(true)
     run("move")
     expect(LayoutMode:IsActive()).toBe(false)
-    MF:Open("Screen")
-    local hub = ns.UI.Hubs:GetPage("Screen")
-    expect(hub.action.label:GetText()).toBe("Layout mode")
-    fire(hub.action, "OnClick", "LeftButton")
-    expect(LayoutMode:IsActive()).toBe(true)
-    LayoutMode:Stop()
   end)
 
   it("writes the bar and the placeholders in the new language", function()
@@ -145,8 +139,8 @@ describe("LayoutMode", function()
     ns.Locale:Set("trTR")
     local strip = LayoutMode:GetBar()
     expect({ strip.title:GetText(), strip.hint:GetText(), strip.reset.label:GetText(), strip.grid.label:GetText(),
-      LayoutMode:GetPlaceholder("modules.Threat.place").label:GetText() })
-      .toEqual({ "Yerleşim modu", "Sürükle: taşı · Sağ tık: sıfırla", "Hepsini sıfırla", "Izgara", "Tehdit sayacı" })
+      LayoutMode:GetPlaceholder("modules.Professions.trackingPlace").label:GetText() })
+      .toEqual({ "Yerleşim modu", "Sürükle: taşı · Sağ tık: sıfırla", "Hepsini sıfırla", "Izgara", "Takip hatırlatıcısı" })
     ns.Locale:Set("enUS")
     LayoutMode:Stop()
     expect(#ctl.errors).toBe(0)

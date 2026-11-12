@@ -8,8 +8,9 @@ local ADDON_NAME, ns = ...
 
 ns.Data.Presets = {
   { id = "simple", titleKey = "PRESET_SIMPLE", descKey = "PRESET_SIMPLE_DESC", features = {} },
-  -- S4 (2026-10-29): what the user picked for "Recommended"
+  -- Recommended: the conveniences and the profession helpers that show something only when it matters
   { id = "recommended", titleKey = "PRESET_RECOMMENDED", descKey = "PRESET_RECOMMENDED_DESC", recommended = true,
-    features = { "conveniences.repair", "conveniences.junk", "quests.nameplates", "infobar.bar", "skills.buffs", "combattext.styled" } },
+    features = { "conveniences.repair", "conveniences.junk", "professions.guide", "professions.skinning",
+      "professions.tracking" } },
   { id = "custom", titleKey = "PRESET_CUSTOM", descKey = "PRESET_CUSTOM_DESC", features = {}, page = "Home" },
 }

@@ -31,7 +31,7 @@ local function start(opts)
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   if opts.pawn then ctl.loadedAddons.Pawn = true end
   if opts.forevergear then ctl.loadedAddons.ForeverGear = true end
-  env.NestieDB = { modules = { Gear = { enabled = opts.gear == true } } }
+  env.NestieDB = {}
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   ctl.Fire("ADDON_LOADED", "Nestie")
   ctl.Fire("PLAYER_LOGIN")
@@ -43,12 +43,12 @@ end
 describe("Upgrades.Pick", function()
   it("takes the chosen source when it is there, else the first one there", function()
     local Pick = start().U.Pick
-    local order = { "forevergear", "pawn", "nestie" }
-    local there = { pawn = true, nestie = true }
+    local order = { "forevergear", "pawn" }
+    local there = { pawn = true }
     local function isThere(id) return there[id] == true end
-    expect({ Pick("nestie", order, isThere), Pick("auto", order, isThere), Pick("forevergear", order, isThere),
+    expect({ Pick("pawn", order, isThere), Pick("auto", order, isThere), Pick("forevergear", order, isThere),
       Pick(nil, order, isThere), Pick("auto", order, function() return false end) })
-      .toEqual({ "nestie", "pawn", "pawn", "pawn", nil })
+      .toEqual({ "pawn", "pawn", "pawn", "pawn", nil })
   end)
 end)
 
@@ -97,6 +97,6 @@ describe("Upgrades from ForeverGear", function()
     expect({ t.U:Resolve("auto"), t.U:Check(link(10), "forevergear") }).toEqual({ nil, nil })
     local none = start()
     expect({ none.U:Resolve("auto"), #none.U:List(), none.ns.Integrations:GetState("pawn") })
-      .toEqual({ nil, 3, "not_detected" })
+      .toEqual({ nil, 2, "not_detected" })
   end)
 end)

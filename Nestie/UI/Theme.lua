@@ -47,10 +47,6 @@ Theme.colors = {
   ["shadow"] = { 0, 0, 0, 0.4 }, -- under flyouts
   ["faction.alliance"] = { 0.290, 0.498, 0.839, 1 },
   ["faction.horde"] = { 0.784, 0.263, 0.227, 1 },
-  -- Nameplate quest marks (docs/15-FEATURE-QUESTS.md): kill gold, loot green, the bar tint orange
-  ["quest.kill"] = { 0.910, 0.761, 0.353, 1 },
-  ["quest.loot"] = { 0.482, 0.769, 0.498, 1 },
-  ["quest.tint"] = { 1, 0.651, 0.302, 1 }, -- light orange health bar of a quest target (opt-in)
   -- Skinnable corpse mark (docs/24 §Deri yüzülebilir ceset, P31): a warm glow with a pale gold hide when the
   -- player can skin it, a grey one when the skill is too low; a shadow under the hide keeps it legible
   ["skin.ready"] = { 1, 0.808, 0.471, 1 },
@@ -62,23 +58,8 @@ Theme.colors = {
   ["skill.medium"] = { 1, 1, 0, 1 },
   ["skill.easy"] = { 0.251, 0.753, 0.251, 1 },
   ["skill.trivial"] = { 0.502, 0.502, 0.502, 1 },
-  -- Threat meter (docs/19-FEATURE-THREAT.md): the game damage meter's look where its atlases are missing
-  ["meter.body"] = { 0, 0, 0, 0.7 }, -- the window; its alpha is the player's background setting
-  ["meter.header"] = { 0.149, 0.133, 0.110, 1 },
-  ["meter.track"] = { 0, 0, 0, 0.45 },
-  ["meter.shade"] = { 0, 0, 0, 0.3 }, -- the bevel over the top half of a bar
-  ["meter.pet"] = { 0.639, 0.663, 0.710, 1 },
-  ["meter.mob"] = { 0.420, 0.447, 0.502, 1 }, -- another mob a tank holds (other mobs, 19)
-  -- Gear advisor (docs/20-FEATURE-GEAR.md): an upgrade and a downgrade on tooltips, the bag arrow
+  -- An upgrade (the skill-up guide's arrow, docs/24 §Sekmeler ve yükseltmeler)
   ["gear.up"] = { 0.373, 0.851, 0.373, 1 },
-  ["gear.down"] = { 0.886, 0.427, 0.361, 1 },
-  -- Combat Text preview (docs/23-FEATURE-COMBATTEXT.md): the game's own colors for a hit, a spell,
-  -- a heal and damage taken, on a dark stage like the world behind them
-  ["sct.hit"] = { 1, 1, 1, 1 },
-  ["sct.spell"] = { 1, 0.890, 0.200, 1 },
-  ["sct.heal"] = { 0.302, 0.949, 0.302, 1 },
-  ["sct.hurt"] = { 1, 0.302, 0.251, 1 },
-  ["sct.stage"] = { 0.039, 0.043, 0.055, 0.9 },
 }
 
 local MISSING = { 1, 0, 1, 1 } -- loud magenta: a token that does not exist
@@ -144,8 +125,6 @@ Theme.size = {
   arrowHud = 24, navPillWidth = 260, navPillHeight = 36, -- Nav Pill (04 §4.6b, 14)
   routeGlyph = 18, routeCard = 300, routeStep = 30, routeMark = 17, -- route steps (22 §Nav Pill, mockup 3k)
   infoBarHeight = 24, infoBarIcon = 14, -- Info Bar (16)
-  meterHeader = 22, -- threat meter header (19)
-  meterSection = 16, -- the threat meter's "Other mobs" title (19)
   toastWidth = 300, -- Toast (P14-2)
   gearArrow = 14, -- the upgrade arrow on an item button (P15)
   sessionWidth = 248, sessionHeader = 24, sessionItem = 22, -- the gathering session window (24)

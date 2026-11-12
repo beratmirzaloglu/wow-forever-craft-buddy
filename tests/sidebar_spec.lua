@@ -34,7 +34,7 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Home", "Quests", "Professions", "Gear", "Conveniences", "Reminders", "Screen", "Settings" }
+local ALL = { "Home", "Professions", "InfoBar", "Conveniences", "Reminders", "Settings" }
 
 describe("Sidebar.Pure", function()
   it("puts the modules and the hubs in their groups by order, leaving hub tabs and empty groups out", function()
@@ -58,11 +58,11 @@ describe("Sidebar", function()
   it("lists Overview, the enabled modules and the hubs under their groups, then Settings", function()
     MF:Open() -- the first open of a session: Overview (S3-C)
     expect({ MF:GetPage(), Sidebar:GetSelected(), item("Home").label:GetText() }).toEqual({ "Home", "Home", "Overview" })
-    MF:Open("Quests")
+    MF:Open("Professions")
     expect(ids()).toEqual(ALL)
-    expect({ item("Quests").label:GetText(), item("Conveniences").label:GetText(), item("Reminders").label:GetText(),
-      item("Screen").label:GetText(), item("Settings").label:GetText() })
-      .toEqual({ "Quests", "Conveniences", "Reminders", "Screen", "Settings" })
+    expect({ item("Professions").label:GetText(), item("Conveniences").label:GetText(), item("Reminders").label:GetText(),
+      item("InfoBar").label:GetText(), item("Settings").label:GetText() })
+      .toEqual({ "Professions", "Conveniences", "Reminders", "Info Bar", "Settings" })
     local texts = sidebarTexts()
     expect(texts).never.toContain("EXPLORE") -- no module in it
     expect(texts).toContain("CHARACTER")
@@ -72,10 +72,10 @@ describe("Sidebar", function()
   end)
 
   it("marks the page the window shows: fill, text, accent icon and bar", function()
-    local weapons, services = item("Quests"), item("Professions")
+    local weapons, services = item("Professions"), item("InfoBar")
     expect({ Sidebar:GetSelected(), weapons.bg.nestieToken, weapons.label.nestieToken, weapons.bar:IsShown() })
-      .toEqual({ "Quests", "bg.selected", "text.primary", true })
-    expect({ weapons.themed, weapons.icon.nestieToken }).toEqual({ true, "accent" }) -- the quest glyph
+      .toEqual({ "Professions", "bg.selected", "text.primary", true })
+    expect({ weapons.themed, weapons.icon.nestieToken }).toEqual({ true, "accent" }) -- the fish glyph
     expect({ services.bg:IsShown(), services.label.nestieToken, services.bar:IsShown(), services.icon.nestieToken })
       .toEqual({ false, "text.secondary", false, "text.secondary" })
     fire(services, "OnEnter")
@@ -85,60 +85,52 @@ describe("Sidebar", function()
   end)
 
   it("opens a page on click and follows pages opened elsewhere, a hub's tab selecting the hub", function()
-    fire(item("Professions"), "OnClick", "LeftButton")
-    expect({ MF:GetPage(), Sidebar:GetSelected(), item("Professions").bar:IsShown(), item("Quests").bar:IsShown() })
-      .toEqual({ "Professions", "Professions", true, false })
+    fire(item("InfoBar"), "OnClick", "LeftButton")
+    expect({ MF:GetPage(), Sidebar:GetSelected(), item("InfoBar").bar:IsShown(), item("Professions").bar:IsShown() })
+      .toEqual({ "InfoBar", "InfoBar", true, false })
     fire(item("Settings"), "OnClick", "LeftButton")
     expect({ MF:GetPage(), item("Settings").bar:IsShown(), ns.UI.SettingsPage:GetPage():IsShown() }).toEqual({ "Settings", true, true })
-    env.Nestie:Open("Threat")
-    expect({ MF:GetPage(), Sidebar:GetSelected(), ns.UI.Hubs:GetPage("Screen"):GetTab() }).toEqual({ "Screen", "Screen", "Threat" })
-    env.Nestie:Open("Quests")
-    expect(Sidebar:GetSelected()).toBe("Quests")
+    env.Nestie:Open("Notifications")
+    expect({ MF:GetPage(), Sidebar:GetSelected(), ns.UI.Hubs:GetPage("Reminders"):GetTab() })
+      .toEqual({ "Reminders", "Reminders", "Notifications" })
+    env.Nestie:Open("Professions")
+    expect(Sidebar:GetSelected()).toBe("Professions")
     MF:Open("Nope")
-    expect({ Sidebar:GetSelected(), item("Quests").bar:IsShown() }).toEqual({ nil, false })
+    expect({ Sidebar:GetSelected(), item("Professions").bar:IsShown() }).toEqual({ nil, false })
   end)
 
   it("drops a module that is switched off, moving off its page, and brings it back", function()
     MF:Open("Professions")
     ns.ModuleManager:SetEnabled("Professions", false)
     expect({ ids(), MF:GetPage(), Sidebar:GetSelected() })
-      .toEqual({ { "Home", "Quests", "Gear", "Conveniences", "Reminders", "Screen", "Settings" }, "Home", "Home" })
-    MF:Open("Quests")
-    ns.ModuleManager:SetEnabled("Quests", false)
-    expect({ ids()[2], MF:GetPage() }).toEqual({ "Gear", "Home" })
-    ns.ModuleManager:SetEnabled("Quests", true)
+      .toEqual({ { "Home", "InfoBar", "Conveniences", "Reminders", "Settings" }, "Home", "Home" })
+    MF:Open("InfoBar")
+    ns.ModuleManager:SetEnabled("InfoBar", false)
+    expect({ ids()[2], MF:GetPage() }).toEqual({ "Conveniences", "Home" })
+    ns.ModuleManager:SetEnabled("InfoBar", true)
     ns.ModuleManager:SetEnabled("Professions", true)
     expect({ ids(), MF:GetPage() }).toEqual({ ALL, "Home" })
   end)
 
-  it("keeps a hub while one of its modules is on, and drops it with the last one", function()
-    MF:Open("InfoBar")
-    for _, name in ipairs({ "InfoBar", "Threat", "CombatText" }) do ns.ModuleManager:SetEnabled(name, false) end
-    expect({ item("Screen") ~= nil, MF:GetPage(), ns.UI.Hubs:GetPage("Screen"):GetTab() }).toEqual({ true, "Screen", "Interface" })
-    ns.ModuleManager:SetEnabled("Interface", false)
-    expect({ item("Screen"), MF:GetPage() }).toEqual({ nil, "Home" })
-    for _, name in ipairs({ "InfoBar", "Threat", "CombatText", "Interface" }) do ns.ModuleManager:SetEnabled(name, true) end
-    expect(ids()).toEqual(ALL)
-    ns.ModuleManager:SetEnabled("Skills", false) -- Reminders keeps its own tab
+  it("keeps Reminders, a hub with only its own tab", function()
     expect(item("Reminders") ~= nil).toBe(true)
-    ns.ModuleManager:SetEnabled("Skills", true)
   end)
 
   it("never makes the window taller for its list: the list scrolls", function()
     local window = MF:GetWindow()
     expect(MF:GetMinHeight()).toBe(ns.UI.Theme.size.windowMinHeight)
     window:SetHeight(380)
-    ns.ModuleManager:SetEnabled("Skills", false)
-    ns.ModuleManager:SetEnabled("Skills", true)
+    ns.ModuleManager:SetEnabled("InfoBar", false)
+    ns.ModuleManager:SetEnabled("InfoBar", true)
     expect(window:GetHeight()).toBe(380)
   end)
 
   it("counts what a module asks for at its item's right", function()
-    local m = ns.ModuleManager:Get("Quests")
+    local m = ns.ModuleManager:Get("Professions")
     local badge = m.navBadge
     m.navBadge = function() return "9" end
     Sidebar:RefreshBadges()
-    local weapons = item("Quests")
+    local weapons = item("Professions")
     expect({ weapons.badge:IsShown(), weapons.badge.text:GetText(), select(2, weapons.label:GetPoint(2)) == weapons.badge })
       .toEqual({ true, "9", true })
     m.navBadge = function() return nil end
@@ -160,9 +152,9 @@ describe("Sidebar", function()
 
   it("writes every label in the new language at once", function()
     ns.Locale:Set("trTR")
-    expect({ item("Quests").label:GetText(), item("Professions").label:GetText(), item("Conveniences").label:GetText(),
-      item("Reminders").label:GetText(), item("Screen").label:GetText(), item("Settings").label:GetText() })
-      .toEqual({ "Görevler", "Meslekler", "Kolaylıklar", "Hatırlatıcılar", "Ekran", "Ayarlar" })
+    expect({ item("Professions").label:GetText(), item("InfoBar").label:GetText(), item("Conveniences").label:GetText(),
+      item("Reminders").label:GetText(), item("Settings").label:GetText() })
+      .toEqual({ "Meslekler", "Bilgi çubuğu", "Kolaylıklar", "Hatırlatıcılar", "Ayarlar" })
     local texts = sidebarTexts()
     expect(texts).toContain("KARAKTER")
     expect(texts).toContain("ARAÇLAR")

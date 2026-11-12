@@ -110,7 +110,7 @@ describe("MainFrame", function()
     expect(footer.support:IsShown()).toBe(false)
     ns.DB:Set("settings.showSupport", true)
     expect(footer.support:IsShown()).toBe(true)
-    MF:Open("Quests")
+    MF:Open("Professions")
   end)
 
   it("remembers where it was dragged and how big it was made", function()
@@ -135,9 +135,9 @@ describe("MainFrame", function()
 
   it("hosts pages, made once, with a placeholder for pages that do not exist yet", function()
     local window = MF:GetWindow()
-    -- The remembered Quests page is the module's own page.
-    expect({ MF:GetPage(), window.placeholder:IsShown(), ns.Modules.Quests.Page:GetFrame():IsShown() })
-      .toEqual({ "Quests", false, true })
+    -- The remembered Professions page is the module's own page.
+    expect({ MF:GetPage(), window.placeholder:IsShown(), ns.Modules.Professions.Page:GetFrame():IsShown() })
+      .toEqual({ "Professions", false, true })
     local made, shown, hidden, changes = 0, 0, 0, {}
     ns.Bus:Listen("NESTIE_PAGE_CHANGED", function(id) changes[#changes + 1] = tostring(id) end, "test")
     MF:RegisterPage("Test", {
@@ -158,15 +158,15 @@ describe("MainFrame", function()
   end)
 
   it("shows an enabled module's page and hides a disabled one's", function()
-    local m = ns.ModuleManager:Get("Professions")
+    local m = ns.ModuleManager:Get("Conveniences")
     local calls = {}
     m.CreatePage = function(self, parent) calls[#calls + 1] = self == m; return env.CreateFrame("Frame", nil, parent) end
     m.OnPageShow = function(self) calls[#calls + 1] = "show" end
-    MF:Open("Professions")
-    expect({ MF:GetPage(), calls }).toEqual({ "Professions", { true, "show" } })
+    MF:Open("Conveniences")
+    expect({ MF:GetPage(), calls }).toEqual({ "Conveniences", { true, "show" } })
     m.enabled = false
     MF:Open("Test")
-    MF:Open("Professions")
+    MF:Open("Conveniences")
     expect({ MF:GetPage(), MF:GetWindow().placeholder:IsShown() }).toEqual({ nil, true })
     m.enabled, m.CreatePage, m.OnPageShow = true, nil, nil
   end)

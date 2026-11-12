@@ -9,36 +9,33 @@ local function fire(frame, script, ...)
   return frame:GetScript(script)(frame, ...)
 end
 
-local ALL = { "quests.accept", "quests.turnin", "quests.nameplates", "professions.sound", "professions.lure", "professions.guide",
-  "professions.skinning", "gear.tooltip", "conveniences.repair", "conveniences.junk", "conveniences.food", "conveniences.loot", "conveniences.bop",
-  "conveniences.duel", "conveniences.invite", "conveniences.resurrect", "skills.buffs", "infobar.bar", "threat.meter",
-  "combattext.styled" }
+local ALL = { "professions.sound", "professions.lure", "professions.guide", "professions.skinning", "professions.tracking",
+  "infobar.bar", "conveniences.repair", "conveniences.junk", "conveniences.food", "conveniences.loot", "conveniences.bop",
+  "conveniences.duel", "conveniences.invite", "conveniences.resurrect" }
 
 describe("Features registry", function()
-  -- off but the information-only gear tooltip
-  it("lists every module's switches in sidebar order, all off but the gear tooltip", function()
+  it("lists every module's switches in sidebar order, all off", function()
     local ids = {}
     for i, f in ipairs(Features:List()) do ids[i] = f.id end
     expect(ids).toEqual(ALL)
-    expect({ Features:Count() }).toEqual({ 1, 20 })
-    expect({ Features:IsOn("gear.tooltip"), Features:Get("infobar.bar").page, Features:Get("quests.turnin").icon })
-      .toEqual({ true, "InfoBar", "check" })
+    expect({ Features:Count() }).toEqual({ 0, 14 })
+    expect({ Features:Get("infobar.bar").page, Features:Get("professions.tracking").icon }).toEqual({ "InfoBar", "spark" })
   end)
 
   it("switches a feature through its module's own setting, and applies a preset by id", function()
     Features:Set("conveniences.repair", true)
     expect(ns.DB:Get("modules.Conveniences.repair.enabled")).toBe(true)
-    expect(Features:Apply({ "quests.nameplates", "nope", "skills.buffs" })).toBe(2)
-    expect({ ns.DB:Get("modules.Quests.nameplates.enabled"), ns.DB:Get("modules.Skills.buffs.enabled"), (Features:Count()) })
-      .toEqual({ true, true, 4 })
-    for _, id in ipairs({ "conveniences.repair", "quests.nameplates", "skills.buffs" }) do Features:Set(id, false) end
+    expect(Features:Apply({ "professions.skinning", "nope", "professions.tracking" })).toBe(2)
+    expect({ ns.DB:Get("modules.Professions.skinning.enabled"), ns.DB:Get("modules.Professions.tracking.enabled"), (Features:Count()) })
+      .toEqual({ true, true, 3 })
+    for _, id in ipairs({ "conveniences.repair", "professions.skinning", "professions.tracking" }) do Features:Set(id, false) end
   end)
 
   it("drops a module's features while it is off", function()
-    ns.ModuleManager:SetEnabled("Quests", false)
-    expect({ Features:Get("quests.accept"), select(2, Features:Count()) }).toEqual({ nil, 17 })
-    ns.ModuleManager:SetEnabled("Quests", true)
-    expect(select(2, Features:Count())).toBe(20)
+    ns.ModuleManager:SetEnabled("Professions", false)
+    expect({ Features:Get("professions.sound"), select(2, Features:Count()) }).toEqual({ nil, 9 })
+    ns.ModuleManager:SetEnabled("Professions", true)
+    expect(select(2, Features:Count())).toBe(14)
   end)
 end)
 
@@ -58,25 +55,25 @@ describe("Overview", function()
 
   it("lists every feature with its switch and its page, counted in the heading", function()
     local tiles = page:Tiles("feature")
-    expect({ #tiles, tiles[9].name:GetText(), tiles[9].where:GetText(), tiles[9].switch:GetChecked(), tiles[1].name:GetText() })
-      .toEqual({ 20, "Auto-repair", "Conveniences", false, "Auto-accept" })
-    expect(page.headers.OVERVIEW_FEATURES.label:GetText()).toBe("FEATURES · 1/20 ON")
-    fire(tiles[9].switch, "OnClick")
+    expect({ #tiles, tiles[7].name:GetText(), tiles[7].where:GetText(), tiles[7].switch:GetChecked(), tiles[1].name:GetText() })
+      .toEqual({ 14, "Auto-repair", "Conveniences", false, "Sound enhancer" })
+    expect(page.headers.OVERVIEW_FEATURES.label:GetText()).toBe("FEATURES · 0/14 ON")
+    fire(tiles[7].switch, "OnClick")
     ctl.Advance(0)
     expect({ ns.DB:Get("modules.Conveniences.repair.enabled"), page.headers.OVERVIEW_FEATURES.label:GetText() })
-      .toEqual({ true, "FEATURES · 2/20 ON" })
+      .toEqual({ true, "FEATURES · 1/14 ON" })
     local bar
     for _, t in ipairs(tiles) do if t.feature.id == "infobar.bar" then bar = t end end
     fire(bar, "OnClick", "LeftButton")
-    expect({ MF:GetPage(), ns.UI.Hubs:GetPage("Screen"):GetTab() }).toEqual({ "Screen", "InfoBar" })
+    expect(MF:GetPage()).toBe("InfoBar")
     MF:Open("Home")
   end)
 
   it("writes everything in Turkish at once", function()
     ns.Locale:Set("trTR")
     ctl.Advance(0)
-    expect({ page.title:GetText(), page.headers.OVERVIEW_FEATURES.label:GetText(), page:Tiles("feature")[9].name:GetText() })
-      .toEqual({ "Genel bakış", "ÖZELLİKLER · 2/20 AÇIK", "Otomatik tamir" })
+    expect({ page.title:GetText(), page.headers.OVERVIEW_FEATURES.label:GetText(), page:Tiles("feature")[7].name:GetText() })
+      .toEqual({ "Genel bakış", "ÖZELLİKLER · 1/14 AÇIK", "Otomatik tamir" })
     ns.Locale:Set("enUS")
     expect(ctl.errors).toEqual({})
   end)

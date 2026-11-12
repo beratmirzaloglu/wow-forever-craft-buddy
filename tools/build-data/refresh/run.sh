@@ -70,7 +70,6 @@ else
 fi
 
 # 3. Everything the addon loads.
-step quests "$LUA" tools/build-data/build-quests.lua --questiedb "$QUESTIEDB"
 step fishing "$LUA" tools/build-data/build-fishing.lua --questiedb "$QUESTIEDB"
 step travel "$LUA" tools/build-data/build-travel.lua
 step recipes "$LUA" tools/build-data/build-recipes.lua

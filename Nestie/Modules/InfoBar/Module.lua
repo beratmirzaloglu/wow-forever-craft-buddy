@@ -20,7 +20,6 @@ local M = ns.ModuleManager:Register("InfoBar", {
   icon = "Interface\\Icons\\INV_Misc_Note_01",
   navIcon = "bars",
   group = "utility",
-  hub = "Screen", -- a tab of the Screen hub (P23-8)
   defaults = {
     -- the bar itself; the module's own `enabled` keeps the page in the sidebar
     bar = { enabled = false, scale = 1.0, background = 85, hideInCombat = false },

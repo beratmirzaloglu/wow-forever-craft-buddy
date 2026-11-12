@@ -1,5 +1,5 @@
--- Reminders (25 §6.2, A3, S1-B, S2-B): a hub with its own Notifications tab and the Buffs tab (the Skills
--- module). Notifications gathers every reminder the modules registered (Services/Reminders.lua):
+-- Reminders (25 §6.2, A3, S1-B): a hub with its own Notifications tab. Notifications gathers every reminder
+-- the modules registered (Services/Reminders.lua):
 --
 --   ┌ NOTES ────────────────────────────────────────────────┐   every toast: how long, a sample, its place
 --   │ Shown for                               ──●──── 12 s  │

@@ -1,7 +1,7 @@
 -- Professions module (docs/24-FEATURE-PROFESSIONS.md, ADR-041): one-key fishing with the lure on
 -- the key (ADR-067), the sound enhancer and the lure reminder (Fishing.lua), gathering sessions with their history and skill
--- (Sessions.lua), the session window (Hud.lua), where to fish (Where.lua), the skill-up guide (Guide.lua) and the
--- skinnable corpse mark (Skinning.lua). The page (Page.lua) is where the player sets all of it. Each feature listens only
+-- (Sessions.lua), the session window (Hud.lua), where to fish (Where.lua), the skill-up guide (Guide.lua), the
+-- skinnable corpse mark (Skinning.lua) and the gathering tracking reminder (Tracking.lua). The page (Page.lua) is where the player sets all of it. Each feature listens only
 -- while it is switched on; none works in safe mode.
 -- Also here: the public API behind the key bindings, /nestie session and /nestie debug fishing
 -- (V82–V86).
@@ -34,6 +34,8 @@ local M = ns.ModuleManager:Register("Professions", {
       -- P35); upgrades: whose word the Upgrades tab takes ("auto" | an upgrade source's id, Services/Upgrades)
     guidePlace = { locked = false }, -- UI.Movable; no x and y: beside the profession window
     skinning = { enabled = false, low = true }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low
+    tracking = { enabled = false }, -- an icon while Find Herbs or Find Minerals is off (Tracking.lua)
+    trackingPlace = { point = "CENTER", relPoint = "CENTER", x = 0, y = 120, locked = false }, -- UI.Movable
     sessions = { kind = "fishing", autoStart = false, autoStop = true, price = "auction" }, -- price: "auction" |
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
     hud = { enabled = true, scale = 1.0 },
@@ -113,6 +115,7 @@ local function refreshAll()
   Professions.Hud:Refresh()
   Professions.Guide:Refresh()
   Professions.Skinning:Refresh()
+  Professions.Tracking:Refresh()
 end
 
 function M:OnEnable()
@@ -125,6 +128,8 @@ function M:OnEnable()
     descKey = "GUIDE_DESC", icon = "flask", page = self.name }, M.PATH .. "guide.enabled")
   Features:RegisterPath({ id = "professions.skinning", owner = self.name, order = 4, labelKey = "SKINNING_CARD",
     descKey = "SKINNING_DESC", icon = "pelt", page = self.name }, M.PATH .. "skinning.enabled")
+  Features:RegisterPath({ id = "professions.tracking", owner = self.name, order = 5, labelKey = "TRACKING_CARD",
+    descKey = "TRACKING_DESC", icon = "spark", page = self.name }, M.PATH .. "tracking.enabled")
   -- the lure reminder is on the Reminders page (P23-9)
   ns.Services.Reminders:Register({ id = "professions.lure", owner = self.name, section = "professions", order = 10,
     labelKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", channel = "toast", page = self.name,
@@ -143,6 +148,7 @@ function M:OnDisable()
   Professions.Hud:Refresh()
   Professions.Guide:Refresh()
   Professions.Skinning:Stop()
+  Professions.Tracking:Stop()
 end
 
 ---------------------------------------------------------------------------

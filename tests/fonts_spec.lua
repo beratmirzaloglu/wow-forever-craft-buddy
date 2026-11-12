@@ -1,18 +1,12 @@
 -- Media/Fonts: the packaged fonts are real TrueType fonts with a glyph for every Turkish letter
--- (ADR-007, ADR-014): Inter for Nestie's own text, and the Combat Text module's damage number fonts
--- (P19, ADR-039). Each family's OFL license ships next to it. Reads the font's cmap table.
+-- (ADR-007, ADR-014): Inter for the addon's own text. Its OFL license ships next to it. Reads the font's cmap table.
 
 local FONTS = {
   "Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf",
-  "Anton-Regular.ttf", "RussoOne-Regular.ttf", "Bangers-Regular.ttf", "ArchivoBlack-Regular.ttf",
 }
 -- { license file, the authors it names }
 local LICENSES = {
   { "Inter-OFL.txt", "The Inter Project Authors" },
-  { "Anton-OFL.txt", "The Anton Project Authors" },
-  { "RussoOne-OFL.txt", "Jovanny Lemonad" },
-  { "Bangers-OFL.txt", "The Bangers Project Authors" },
-  { "ArchivoBlack-OFL.txt", "The Archivo Black Project Authors" },
 }
 local DIR = T.root .. "Nestie/Media/Fonts/"
 
@@ -94,12 +88,4 @@ describe("Packaged fonts", function()
       expect(license).toContain(authors)
     end)
   end
-
-  it("ships every font the Combat Text module offers", function()
-    local env = T.WoW.NewEnv()
-    local Logic = T.WoW.Load(env, T.WoW.ReadToc()).Modules.CombatText.Logic
-    for _, font in ipairs(Logic.FONTS) do
-      expect(readFile(DIR .. font.file) ~= nil and font.file or nil).toBe(font.file)
-    end
-  end)
 end)

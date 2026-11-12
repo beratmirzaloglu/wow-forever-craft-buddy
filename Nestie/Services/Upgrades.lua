@@ -1,6 +1,5 @@
 -- Upgrade sources (docs/24-FEATURE-PROFESSIONS.md §Yükseltmeler, docs/12-COMPATIBILITY.md §3, ADR-068): who says
--- an item is better than what the character wears. Nestie's own gear advisor (the Gear module registers it), Pawn
--- and ForeverGear (soft integrations: only their public API, after checking it is there; each can be switched off in
+-- an item is better than what the character wears: Pawn and ForeverGear (soft integrations: only their public API, after checking it is there; each can be switched off in
 -- Settings → Compatibility). The player picks one, or "auto" takes the first one there in AUTO_ORDER.
 --
 --   Upgrades:Register({ id, labelKey | label, available() -> bool, check(link) -> true | false | nil })
@@ -25,7 +24,7 @@ local Upgrades = {}
 ns.Services.Upgrades = Upgrades
 
 Upgrades.MESSAGE = "NESTIE_UPGRADES_CHANGED"
-Upgrades.AUTO_ORDER = { "forevergear", "pawn", "nestie" } -- the player's own upgrade addon first
+Upgrades.AUTO_ORDER = { "forevergear", "pawn" } -- the player's own upgrade addon first
 
 local sources = {} -- id -> def
 
@@ -187,7 +186,4 @@ ns.Integrations:Register({
   end,
 })
 
--- Nestie's own advisor changed its view (gear, level, talents, scales): every answer from it may differ.
-ns.Bus:Listen("NESTIE_GEAR_CHANGED", function() Upgrades:Changed() end, "Services.Upgrades")
 ns.Bus:Listen("NESTIE_SAFE_MODE_CHANGED", function() Upgrades:Changed() end, "Services.Upgrades")
-ns.Bus:Listen("NESTIE_MODULE_CHANGED", function(name) if name == "Gear" then Upgrades:Changed() end end, "Services.Upgrades")
