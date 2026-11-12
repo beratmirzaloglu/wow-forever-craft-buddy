@@ -177,8 +177,7 @@ local function newNote(view)
   local note = CreateFrame("Frame", nil, view.area.child)
   Widgets.Surface(note, "control")
   note.text = fontString(note, "caption", "text.secondary", true)
-  note.text:SetPoint("TOPLEFT", note, "TOPLEFT", Theme.space[3], -Theme.space[2])
-  note.text:SetPoint("RIGHT", note, "RIGHT", -Theme.space[3], 0)
+  note.text:SetPoint("TOPLEFT", note, "TOPLEFT", Theme.space[3], -Theme.space[3])
   return note
 end
 
@@ -189,10 +188,11 @@ local function showNote(view, note, y, key, args, warn)
   end
   Widgets.SetSurface(note, warn and "warning.soft" or "bg.raised", warn and "warning.rim" or "border.subtle")
   UI.Text.Set(note.text, key, args)
+  note.text:SetWidth(math_max(60, view.area.child:GetWidth() - 2 * Theme.space[3]))
   note:ClearAllPoints()
   note:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   note:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
-  note:SetHeight(Widgets.TextHeight(note.text) + 2 * Theme.space[2])
+  note:SetHeight(Widgets.TextHeight(note.text) + 2 * Theme.space[3])
   note:Show()
   return y + note:GetHeight() + Theme.space[3]
 end
@@ -220,7 +220,7 @@ local function schedule(view)
   view.pending = true
   C_Timer.After(0.1, function()
     view.pending = false
-    if view.key then Util.SafeCallAs("profpage:craft", view.Relayout, view) end
+    if view.key then Util.SafeCall(view.Relayout, view) end
   end)
 end
 
@@ -259,9 +259,9 @@ local function buildHero(view)
   hero.costLabel:SetJustifyH("RIGHT")
   hero.costLabel:SetPoint("TOPRIGHT", hero.cost, "BOTTOMRIGHT", 0, -2)
   hero.title:SetPoint("RIGHT", hero.cost, "LEFT", -Theme.space[3], 0)
+  hero.caption:SetPoint("RIGHT", hero.costLabel, "LEFT", -Theme.space[3], 0)
   hero.reagents = fontString(hero, "caption", "text.secondary", true)
-  hero.reagents:SetPoint("TOPLEFT", hero.icon, "BOTTOMLEFT", 0, -Theme.space[3])
-  hero.reagents:SetPoint("RIGHT", hero, "RIGHT", -Theme.space[4], 0)
+  hero.reagents:SetPoint("TOPLEFT", hero.icon, "BOTTOMLEFT", 0, -Theme.space[3]) -- its width: layoutHero
   hero.queue = UI.Button:Create(hero, { variant = "primary", textKey = "GUIDE_QUEUE", onClick = function()
     local s = hero.step
     if s and s.kind == "make" then
@@ -310,6 +310,7 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.caption:SetText(caption)
     hero.cost:SetText(coin(step.net))
     hero.costLabel:SetText(step.sell > 0 and L:F("GUIDE_NET", { sell = coin(step.sell) }) or L.GUIDE_REAGENTS_COST)
+    hero.costLabel:SetWidth(math_min(Widgets.TextWidth(hero.costLabel) + 2, width * 0.35))
     local reagents = reagentLine(step.recipe, step.crafts)
     if step.cheaper then
       reagents = Theme.wrap("warning", L:F("GUIDE_CHEAPER", { name = (recipeTitle(step.cheaper)) })) .. "\n" .. reagents
@@ -319,6 +320,7 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.queue:Show()
     hero.open:SetShown(Compat.CanOpenRecipe() and step.known == true)
   end
+  hero.reagents:SetWidth(math_max(60, width - 2 * Theme.space[4]))
   local h = Theme.space[4] + Widgets.TextHeight(hero.overline) + Theme.space[2] + Theme.icon.card + Theme.space[3]
     + Widgets.TextHeight(hero.reagents)
   if hero.queue:IsShown() then
@@ -569,27 +571,37 @@ local function profitRelayout(view)
       known[#known + 1] = r
     end
   end
-  local estimates = {}
-  local priceOf = costFn("cheapest", estimates)
   local Prices = ns.Services.Prices
+  -- only prices that are known: an estimate here would show a profit or a loss that is not there
+  local priceOf = function(id) return (Prices:Cost(id, "cheapest")) end
   local auctionSale = db().auctionSale == true
   local rows = Logic.ProfitList(known, priceOf, function(id) return (Prices:Sale(id, auctionSale)) end)
   rowPool(view)
   local y = 0
-  view.summary:SetText(L:F(learnable and "PROFIT_SUMMARY_LEARNABLE" or "PROFIT_SUMMARY", { n = #rows }))
+  local inner = view.area.child:GetWidth()
+  -- row 1: which recipes (left), how sales are priced (right)
   view.scope:ClearAllPoints()
   view.scope:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   view.scope:Refresh()
-  y = y + Theme.size.control + Theme.space[2]
-  view.summary:ClearAllPoints()
-  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 2))
   view.auction:ClearAllPoints()
-  view.auction:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y - 4)
+  view.auction:SetPoint("RIGHT", view.area.child, "TOPRIGHT", -(view.auction:GetWidth() - view.auction.track:GetWidth()) - 2,
+    -(y + Theme.size.control / 2))
+  view.auction:SetPoint("TOP", view.area.child, "TOP", 0, -(y + (Theme.size.control - view.auction:GetHeight()) / 2))
   view.auction:Refresh()
   y = y + Theme.size.control + Theme.space[3]
-  local noteKey
-  if not set and not learnable then noteKey = "PROFIT_OPEN_WINDOW" elseif not Prices:HasAuction() then noteKey = "PROFIT_NO_AUCTIONATOR" end
-  y = showNote(view, view.note, y, noteKey, { profession = L:Term("PROF_" .. view.key) })
+  -- row 2: what the list is and how sales are priced, in words
+  view.summary:SetWidth(inner)
+  view.summary:SetText(L:F(learnable and "PROFIT_SUMMARY_LEARNABLE" or "PROFIT_SUMMARY", { n = #rows }) .. "\n"
+    .. Theme.wrap("text.muted", auctionSale and L.PROFIT_SALES_AUCTION or L.PROFIT_SALES_VENDOR))
+  view.summary:ClearAllPoints()
+  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  y = y + Widgets.TextHeight(view.summary) + Theme.space[3]
+  local best = rows[1]
+  local noteKey, warn
+  if not set and not learnable then noteKey = "PROFIT_OPEN_WINDOW"
+  elseif not Prices:HasAuction() then noteKey = "PROFIT_NO_AUCTIONATOR"
+  elseif best and not best.unknown and best.profit <= 0 then noteKey, warn = "PROFIT_NONE", true end
+  y = showNote(view, view.note, y, noteKey, { profession = L:Term("PROF_" .. view.key) }, warn)
   for _, e in ipairs(rows) do
     local row = nextRow(view)
     local name, quality, icon = recipeTitle(e.recipe)
@@ -618,7 +630,7 @@ end
 local function createProfit(parent, key)
   local view = newView(parent)
   view.key = key
-  view.summary = fontString(view.area.child, "body", "text.secondary")
+  view.summary = fontString(view.area.child, "body", "text.secondary", true)
   view.auction = UI.Toggle:Create(view.area.child, { labelKey = "PROFIT_AUCTION_SALE",
     get = function() return db().auctionSale == true end,
     set = function(on) ns.DB:Set(M().PATH .. "craft.auctionSale", on) end })
@@ -726,10 +738,10 @@ local function register(id, create, events)
   })
 end
 
-register("guide", createGuide, { "BAG_UPDATE_DELAYED" })
-register("shopping", createShopping, { "BAG_UPDATE_DELAYED" })
-register("profit", createProfit, {})
-register("queue", createQueue, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED" })
+register("guide", createGuide, { "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
+register("shopping", createShopping, { "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
+register("profit", createProfit, { "ITEM_DATA_LOAD_RESULT" })
+register("queue", createQueue, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
 
 ProfPage.CRAFT_TABS[1] = { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", view = "guide" }
 ProfPage:AddTab("craft", { id = "shopping", labelKey = "PROFPAGE_TAB_SHOPPING", view = "shopping" }, "guide")

@@ -27,7 +27,7 @@ local function changed(box)
   if box.timer then box.timer:Cancel() end
   box.timer = C_Timer.NewTimer(SearchBox.DELAY, function()
     box.timer = nil
-    if box.onChange then Util.SafeCallAs("widgets:searchbox", box.onChange, box:GetText()) end
+    if box.onChange then Util.SafeCallKeep("widgets:searchbox", box.onChange, box:GetText()) end
   end)
 end
 
@@ -48,7 +48,7 @@ function Methods:SetText(text)
   self.edit:SetText(text or "")
   paint(self)
   if self.timer then self.timer:Cancel(); self.timer = nil end
-  if self.onChange then Util.SafeCallAs("widgets:searchbox", self.onChange, self:GetText()) end
+  if self.onChange then Util.SafeCallKeep("widgets:searchbox", self.onChange, self:GetText()) end
 end
 
 function Methods:Clear()
@@ -93,22 +93,22 @@ function SearchBox:Create(parent, opts)
   edit:SetScript("OnEditFocusGained", function()
     box.focused = true
     paint(box)
-    if box.onFocus then Util.SafeCallAs("widgets:searchbox", box.onFocus) end
+    if box.onFocus then Util.SafeCallKeep("widgets:searchbox", box.onFocus) end
   end)
   edit:SetScript("OnEditFocusLost", function() box.focused = false; paint(box) end)
   edit:SetScript("OnArrowPressed", function(_, key)
-    if box.onArrow then Util.SafeCallAs("widgets:searchbox", box.onArrow, key) end
+    if box.onArrow then Util.SafeCallKeep("widgets:searchbox", box.onArrow, key) end
   end)
   edit:SetScript("OnEnterPressed", function(self)
     if box.onEnter then
-      local ok, handled = Util.SafeCallAs("widgets:searchbox", box.onEnter)
+      local ok, handled = Util.SafeCallKeep("widgets:searchbox", box.onEnter)
       if ok and handled then return end
     end
     self:ClearFocus()
   end)
   edit:SetScript("OnEscapePressed", function(self)
     if box.onEscape then
-      local ok, handled = Util.SafeCallAs("widgets:searchbox", box.onEscape)
+      local ok, handled = Util.SafeCallKeep("widgets:searchbox", box.onEscape)
       if ok and handled then return end
     end
     if box:GetText() ~= "" then box:Clear() else self:ClearFocus() end

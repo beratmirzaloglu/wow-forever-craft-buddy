@@ -296,7 +296,7 @@ end
 
 function Widgets.RelayoutAll()
   for widget in pairs(following) do
-    if widget.Relayout then Util.SafeCallAs("widgets:relayout", widget.Relayout, widget) end
+    if widget.Relayout then Util.SafeCallKeep("widgets:relayout", widget.Relayout, widget) end
   end
 end
 

@@ -113,7 +113,7 @@ describe("Settings page", function()
     expect(ns.ModuleManager:Get("InfoBar").enabled).toBe(false)
     fire(infoBar.control, "OnClick")
     settle()
-    expect({ ns.ModuleManager:Get("InfoBar").enabled, page:GetRow("INFOBAR_GOLD_ONLY") }).toEqual({ true, nil })
+    expect({ ns.ModuleManager:Get("InfoBar").enabled, page:GetRow("INFOBAR_CLOCK_SHOW") }).toEqual({ true, nil })
   end)
 
   it("shows each integration's state, and safe mode turns them all off", function()

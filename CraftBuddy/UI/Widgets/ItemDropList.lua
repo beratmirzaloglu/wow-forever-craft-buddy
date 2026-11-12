@@ -89,7 +89,7 @@ local function drop(box)
   local id, link, kind = held(list)
   if not id then return end
   Compat.ClearCursor()
-  if list.onDrop then Util.SafeCallAs("widgets:itemdroplist", list.onDrop, id, link, kind) end
+  if list.onDrop then Util.SafeCallKeep("widgets:itemdroplist", list.onDrop, id, link, kind) end
   paintBox(box)
 end
 
@@ -125,7 +125,7 @@ local function createRow(list)
   row.remove = ns.UI.IconButton:Create(row, {
     icon = "close", tooltipKey = "ITEMLIST_REMOVE",
     onClick = function()
-      if list.onRemove and row.itemID then Util.SafeCallAs("widgets:itemdroplist", list.onRemove, row.itemID, row.kind) end
+      if list.onRemove and row.itemID then Util.SafeCallKeep("widgets:itemdroplist", list.onRemove, row.itemID, row.kind) end
     end,
   })
   row.remove:SetPoint("RIGHT", row, "RIGHT", 0, 0)

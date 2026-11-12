@@ -88,7 +88,7 @@ local function onMouseUp(self)
   self:SetState(self:IsMouseOver() and "hover" or "normal")
 end
 local function onClick(self, mouseButton)
-  if self.enabled and self.onClick then Util.SafeCallAs("widgets:button", self.onClick, self, mouseButton) end
+  if self.enabled and self.onClick then Util.SafeCallKeep("widgets:button", self.onClick, self, mouseButton) end
 end
 
 -- opts: variant, textKey + textArgs | text, onClick(self, mouseButton), width (minimum),

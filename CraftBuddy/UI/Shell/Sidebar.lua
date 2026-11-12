@@ -217,6 +217,7 @@ local function newProfItem(parent)
   item.fill:SetHeight(Theme.size.profBar)
   item.fill:SetPoint("LEFT", item.track, "LEFT", 0, 0)
   item.isProfession = true
+  item:SetScript("OnSizeChanged", paintFill) -- once the client has laid the item out
   return item
 end
 
@@ -240,10 +241,16 @@ local function bind(item, id, labelKey, icon)
 end
 
 -- The width the line under a profession spans at full skill.
+-- From the item's own width: the line's own width is not settled when the item is bound and read as almost
+-- nothing (0.2.0-test.4: every line looked empty).
 local function trackWidth(item)
-  local width = item.track:GetWidth() or 0
-  if width > 0 then return width end
+  local width = (item:GetWidth() or 0) - 2 * Theme.space[2] - Theme.size.profIcon - ICON_GAP
+  if width > 20 then return width end
   return Theme.size.sidebar - 4 * Theme.space[2] - Theme.size.profIcon - ICON_GAP
+end
+
+local function paintFill(item)
+  item.fill:SetWidth(math_max(1, trackWidth(item) * (item.share or 0)))
 end
 
 local function bindProfession(item, p)
@@ -256,7 +263,8 @@ local function bindProfession(item, p)
   item.skill:SetText(p.rank and tostring(p.rank) or "")
   Widgets.TextColor(item.skill, atCap and "warning" or "text.muted")
   Widgets.Paint(item.fill, "prof." .. p.key)
-  item.fill:SetWidth(math_max(1, trackWidth(item) * Pure.SkillShare(p.rank)))
+  item.share = Pure.SkillShare(p.rank)
+  paintFill(item)
   item.atCap = atCap
   item.hovered = false
   paint(item)
@@ -268,7 +276,7 @@ local function bindBadge(item)
   local text
   local m = item.module
   if m and type(m.navBadge) == "function" then
-    local ok, value = Util.SafeCallAs("sidebar:badge", m.navBadge, m)
+    local ok, value = Util.SafeCallKeep("sidebar:badge", m.navBadge, m)
     if ok and value ~= nil and value ~= "" then text = tostring(value) end
   end
   item.badge:SetShown(text ~= nil)
@@ -521,7 +529,7 @@ function Sidebar:Build(area)
   divider:SetPoint("RIGHT", frame, "RIGHT", -pad, 0)
 
   scroll = CreateFrame("ScrollFrame", nil, frame)
-  scroll:SetPoint("TOPLEFT", top, "BOTTOMLEFT", -pad, -Theme.space[1])
+  scroll:SetPoint("TOPLEFT", top, "BOTTOMLEFT", -pad, -Theme.space[3])
   scroll:SetPoint("BOTTOMRIGHT", divider, "TOPRIGHT", pad, Theme.space[1])
   child = CreateFrame("Frame", nil, scroll)
   child:SetWidth(Theme.size.sidebar)

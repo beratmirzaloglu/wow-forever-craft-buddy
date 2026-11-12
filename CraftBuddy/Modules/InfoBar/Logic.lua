@@ -210,3 +210,20 @@ function Logic.SupplyLevel(supply, count)
   if count < supply.warning then return "warning" end
   return "normal"
 end
+
+
+-- Money as gold with two decimals (user request, 0.2.0-test.4): 3 g 2 s → "3,02", 87 s → "0,87"; copper is dropped.
+-- sep: the language's decimal separator.
+function Logic.GoldText(copper, sep)
+  copper = math.max(0, math.floor(tonumber(copper) or 0))
+  local gold = math.floor(copper / 10000)
+  local silver = math.floor((copper % 10000) / 100)
+  return tostring(gold) .. (sep or ",") .. string.format("%02d", silver)
+end
+
+-- The clock's text: "local", "realm" or "both" (local · realm).
+function Logic.ClockPick(mode, localText, realmText, separator)
+  if mode == "realm" then return realmText or localText end
+  if mode == "both" and localText and realmText then return localText .. (separator or " · ") .. realmText end
+  return localText or realmText
+end

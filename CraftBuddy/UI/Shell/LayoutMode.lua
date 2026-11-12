@@ -126,7 +126,7 @@ local function placeholder(decl)
     ph.label:SetPoint("CENTER", ph, "CENTER", (Theme.icon.inline) / 2, 0)
     ph.glyph:SetPoint("RIGHT", ph.label, "LEFT", -Theme.space[1], 0)
     ph:SetScript("OnDragStart", function(self) self:StartMoving() end)
-    ph:SetScript("OnDragStop", function(self) Util.SafeCallAs("layout:drop", onPlaceholderDrop, self) end)
+    ph:SetScript("OnDragStop", function(self) Util.SafeCallKeep("layout:drop", onPlaceholderDrop, self) end)
     ph:SetScript("OnClick", function(self) reset(self.decl) end)
     UI.Tooltip:Attach(ph, function() return { { L[decl.labelKey], "text.primary" }, { L.LAYOUT_PLACEHOLDER_TIP, "text.muted" } } end)
     placeholders[decl.key] = ph

@@ -31,7 +31,7 @@ local INSET = 2 -- the well's padding and the gap between choices (mockup)
 local Methods = {}
 
 function Methods:GetValue()
-  local ok, value = Util.SafeCallAs("widgets:segmented", self.get)
+  local ok, value = Util.SafeCallKeep("widgets:segmented", self.get)
   if ok then return value end
 end
 
@@ -131,7 +131,7 @@ local function onLeave(seg) seg.hovered = false; paintSegment(seg, seg.active) e
 local function onClick(seg)
   local owner, option = seg.owner, seg.option
   if option.disabled or seg.active then return end
-  Util.SafeCallAs("widgets:segmented", owner.set, option.value)
+  Util.SafeCallKeep("widgets:segmented", owner.set, option.value)
   owner:Refresh()
 end
 

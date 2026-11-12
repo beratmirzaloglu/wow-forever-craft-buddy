@@ -26,7 +26,7 @@ local PILL_HEIGHT = 16
 local Methods = {}
 
 function Methods:GetValue()
-  local ok, value = Util.SafeCallAs("widgets:tabs", self.get)
+  local ok, value = Util.SafeCall(self.get)
   if ok then return value end
 end
 
@@ -86,7 +86,7 @@ local function onLeave(tab) tab.hovered = false; paint(tab) end
 
 local function onClick(tab)
   if tab.active then return end
-  Util.SafeCallAs("widgets:tabs", tab.owner.set, tab.def.value)
+  Util.SafeCall(tab.owner.set, tab.def.value) -- an error is reported; the tabs keep working
   tab.owner:Refresh()
 end
 

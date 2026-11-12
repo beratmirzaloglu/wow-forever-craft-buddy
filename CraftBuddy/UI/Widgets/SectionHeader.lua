@@ -90,7 +90,7 @@ end
 
 local function onClick(self)
   self:SetCollapsed(not self.collapsed)
-  if self.onToggle then Util.SafeCallAs("widgets:sectionheader", self.onToggle, self.collapsed) end
+  if self.onToggle then Util.SafeCallKeep("widgets:sectionheader", self.onToggle, self.collapsed) end
 end
 
 function SectionHeader:Create(parent, opts)

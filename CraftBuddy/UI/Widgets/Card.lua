@@ -210,7 +210,7 @@ local function createAction(card, action)
     variant = action.variant or "primary", textKey = action.textKey, icon = action.icon,
     onClick = function()
       local a = card.data and card.data.action
-      if a and a.onClick then Util.SafeCallAs("widgets:card", a.onClick, card.data) end
+      if a and a.onClick then Util.SafeCallKeep("widgets:card", a.onClick, card.data) end
     end,
   })
   card.action:SetPoint("BOTTOMRIGHT", card.body, "BOTTOMRIGHT", 0, 0)

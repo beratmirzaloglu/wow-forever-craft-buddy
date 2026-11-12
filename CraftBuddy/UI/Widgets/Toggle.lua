@@ -16,7 +16,7 @@ local THUMB_MARGIN = 2 -- 04: the thumb sits 2 px inside the track
 local Methods = {}
 
 function Methods:GetChecked()
-  local ok, on = Util.SafeCallAs("widgets:toggle:get", self.get)
+  local ok, on = Util.SafeCallKeep("widgets:toggle:get", self.get)
   return ok and on == true
 end
 
@@ -37,7 +37,7 @@ end
 
 function Methods:SetChecked(on)
   if not self.enabled then return end
-  Util.SafeCallAs("widgets:toggle:set", self.set, on and true or false)
+  Util.SafeCallKeep("widgets:toggle:set", self.set, on and true or false)
   self:Refresh()
 end
 

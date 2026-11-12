@@ -269,7 +269,7 @@ local function register(id, create, events)
   ProfPage:RegisterView(id, {
     create = create,
     onShow = function(view)
-      local again = function() Util.SafeCallAs("profpage:" .. id, view.Relayout, view) end
+      local again = function() Util.SafeCall(view.Relayout, view) end
       ns.Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", again, owner)
       for _, e in ipairs(events or {}) do ns.Events:On(e, again, owner) end
       view:Relayout()

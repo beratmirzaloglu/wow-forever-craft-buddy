@@ -66,10 +66,9 @@ ELEMENTS.coords = {
   end,
 }
 
--- Gold, silver and copper with coin icons; gold-only rounds down to whole gold from 1g up.
+-- Gold with two decimals and the gold coin: "3,02" for 3 g 2 s (user request).
 local function moneyText(copper)
-  if db().moneyGoldOnly and copper >= 10000 then copper = math_floor(copper / 10000) * 10000 end
-  return Compat.CoinText(copper)
+  return Logic.GoldText(copper, L.DECIMAL_SEPARATOR) .. Compat.COIN_ICONS.gold
 end
 
 ELEMENTS.money = {
@@ -170,7 +169,8 @@ end
 ELEMENTS.clock = {
   icon = "clock", ticks = true,
   read = function()
-    local text = clockText(Compat.GetLocalTime())
+    local text = Logic.ClockPick(db().clockShow, clockText(Compat.GetLocalTime()), clockText(Compat.GetRealmTime()),
+      L.LIST_SEPARATOR)
     if not text then return L.INFOBAR_NONE, "text.muted" end
     return text, "text.primary"
   end,

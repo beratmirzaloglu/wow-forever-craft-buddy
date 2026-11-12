@@ -66,19 +66,18 @@ local function build()
   frame.text:SetJustifyH("LEFT")
   frame.text:SetJustifyV("TOP")
   frame.text:SetWordWrap(true)
-  frame.text:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -Theme.space[1])
-  frame.text:SetPoint("RIGHT", frame, "RIGHT", -pad, 0)
+  frame.text:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -Theme.space[1]) -- its width: layout()
   Widgets.TextColor(frame.text, "text.secondary")
   frame.action = UI.Button:Create(frame, { variant = "secondary", textKey = "ACTION_DIRECTIONS",
     onClick = function()
       local spec = current
       Toast:Hide()
-      if spec and spec.action and spec.action.onClick then Util.SafeCallAs("toast:action", spec.action.onClick) end
+      if spec and spec.action and spec.action.onClick then Util.SafeCallKeep("toast:action", spec.action.onClick) end
     end })
   frame.action:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -pad, pad)
   UI.Movable:Attach(frame, { key = "settings.toastPlace", default = Toast.DEFAULT_PLACE })
   frame:SetScript("OnMouseUp", function(_, button)
-    if button == "RightButton" then Util.SafeCallAs("toast:menu", Toast.OpenMenu, Toast) end
+    if button == "RightButton" then Util.SafeCallKeep("toast:menu", Toast.OpenMenu, Toast) end
   end)
   frame:SetScript("OnEnter", stop)
   frame:SetScript("OnLeave", function() if frame:IsShown() then hideLater(Toast.AFTER_HOVER) end end)
@@ -86,9 +85,11 @@ end
 
 local function layout()
   local pad = Theme.space[3]
+  -- an explicit width: a wrapped text measured on two anchors before they resolve reads as one line
+  frame.text:SetWidth(math_max(40, (frame:GetWidth() or 0) - 2 * pad - Theme.icon.row - Theme.space[2]))
   local textHeight = frame.text:GetText() ~= "" and Widgets.TextHeight(frame.text) or 0
   local body = Widgets.TextHeight(frame.title) + Theme.space[1] + textHeight
-  local height = pad + math_max(Theme.icon.row, body) + pad
+  local height = pad + math_max(Theme.icon.row, body) + pad + Theme.space[1] -- a little more room under the words
   if frame.action:IsShown() then height = height + Theme.size.control + Theme.space[2] end
   frame:SetHeight(height)
 end

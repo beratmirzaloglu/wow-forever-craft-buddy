@@ -41,7 +41,7 @@ end
 local Methods = {}
 
 function Methods:Format(value)
-  local ok, text = Util.SafeCallAs("widgets:slider", self.format, value)
+  local ok, text = Util.SafeCallKeep("widgets:slider", self.format, value)
   return ok and text or ""
 end
 
@@ -52,13 +52,13 @@ function Methods:ShowValue(value)
 end
 
 local function commit(self, value)
-  local ok, current = Util.SafeCallAs("widgets:slider", self.get)
+  local ok, current = Util.SafeCallKeep("widgets:slider", self.get)
   if ok and current == value then return end
-  Util.SafeCallAs("widgets:slider", self.set, value)
+  Util.SafeCallKeep("widgets:slider", self.set, value)
 end
 
 function Methods:Refresh()
-  local ok, value = Util.SafeCallAs("widgets:slider", self.get)
+  local ok, value = Util.SafeCallKeep("widgets:slider", self.get)
   if not ok or type(value) ~= "number" then return end
   value = Pure.Snap(value, self.min, self.max, self.step)
   self.refreshing = true

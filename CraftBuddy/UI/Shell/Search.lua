@@ -101,7 +101,7 @@ end
 
 local function text(value)
   if type(value) == "function" then
-    local ok, v = Util.SafeCallAs("search:text", value)
+    local ok, v = Util.SafeCallKeep("search:text", value)
     value = ok and v or nil
   end
   if type(value) == "string" and value ~= "" then return value end
@@ -109,7 +109,7 @@ end
 
 local function shown(def)
   if def.visible == nil then return true end
-  local ok, v = Util.SafeCallAs("search:visible", def.visible)
+  local ok, v = Util.SafeCallKeep("search:visible", def.visible)
   return ok and v ~= false
 end
 
@@ -287,7 +287,7 @@ function Search:Go(entry)
     box:SetText("")
     box.edit:ClearFocus()
   end
-  if entry and entry.go then Util.SafeCallAs("search:go", entry.go) end
+  if entry and entry.go then Util.SafeCallKeep("search:go", entry.go) end
 end
 
 local function render()

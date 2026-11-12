@@ -77,7 +77,7 @@ function Methods:Set(opts)
       self.action = ns.UI.Button:Create(self, {
         variant = action.variant or "secondary", textKey = action.textKey,
         onClick = function()
-          if self.onAction then Util.SafeCallAs("widgets:emptystate", self.onAction) end
+          if self.onAction then Util.SafeCallKeep("widgets:emptystate", self.onAction) end
         end,
       })
     else

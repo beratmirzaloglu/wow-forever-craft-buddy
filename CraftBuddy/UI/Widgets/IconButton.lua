@@ -63,7 +63,7 @@ end
 local function onMouseDown(self) if self.enabled then self:SetState("pressed") end end
 local function onMouseUp(self) self:SetState(self:IsMouseOver() and "hover" or "normal") end
 local function onClick(self, mouseButton)
-  if self.enabled and self.onClick then Util.SafeCallAs("widgets:iconbutton", self.onClick, self, mouseButton) end
+  if self.enabled and self.onClick then Util.SafeCallKeep("widgets:iconbutton", self.onClick, self, mouseButton) end
 end
 
 function IconButton:Create(parent, opts)

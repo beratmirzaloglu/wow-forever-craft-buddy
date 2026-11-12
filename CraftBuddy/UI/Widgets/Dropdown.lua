@@ -34,7 +34,7 @@ local function optionText(option)
 end
 
 function Methods:GetValue()
-  local ok, value = Util.SafeCallAs("widgets:dropdown", self.get)
+  local ok, value = Util.SafeCallKeep("widgets:dropdown", self.get)
   if ok then return value end
 end
 
@@ -175,7 +175,7 @@ function Dropdown:Create(parent, opts)
   dd.measure:Hide()
 
   dd.choose = function(item)
-    if item.value ~= dd:GetValue() then Util.SafeCallAs("widgets:dropdown", dd.set, item.value) end
+    if item.value ~= dd:GetValue() then Util.SafeCallKeep("widgets:dropdown", dd.set, item.value) end
     dd:Refresh()
   end
 

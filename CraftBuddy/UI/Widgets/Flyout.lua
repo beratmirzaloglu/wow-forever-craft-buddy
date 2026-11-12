@@ -80,7 +80,7 @@ end
 ---------------------------------------------------------------------------
 
 local function call(fn, ...)
-  if fn then Util.SafeCallAs("widgets:flyout", fn, ...) end
+  if fn then Util.SafeCallKeep("widgets:flyout", fn, ...) end
 end
 
 local function paintItem(row)
@@ -346,7 +346,7 @@ function Methods:Open(anchor, opts)
   if type(scale) == "number" and type(base) == "number" and base > 0 then self:SetScale(scale / base) end
 
   if self.build then
-    local ok, height = Util.SafeCallAs("widgets:flyout", self.build, self.content, self)
+    local ok, height = Util.SafeCallKeep("widgets:flyout", self.build, self.content, self)
     if ok and type(height) == "number" then
       self.contentHeight = height
       self:SetHeight(height)

@@ -26,8 +26,8 @@ local M = ns.ModuleManager:Register("InfoBar", {
     place = { point = "TOP", relPoint = "TOP", x = 0, y = -4, locked = false }, -- UI.Movable
     elements = { shown = { coords = true, money = true, durability = true, latency = true, fps = true, xp = true } },
     durabilityMode = "overall", -- "overall" | "lowest"
-    moneyGoldOnly = false,
     clock24 = true,
+    clockShow = "local", -- "local" | "realm" | "both"
     xpMode = "percent", -- "percent" | "level" (time to the next level at this session's pace)
   },
 })

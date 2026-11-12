@@ -221,12 +221,12 @@ function GamepadNav:Move(dir)
 end
 
 local function nudge(widget, dir)
-  local ok, value = Util.SafeCallAs("gamepad:slider", widget.get)
+  local ok, value = Util.SafeCallKeep("gamepad:slider", widget.get)
   if not ok or type(value) ~= "number" or widget.enabled == false then return end
   local new = UI.Slider.Pure.Snap(value + dir * widget.step, widget.min, widget.max, widget.step)
   if new == value then return end
   widget.slider:SetValue(new)
-  local after = select(2, Util.SafeCallAs("gamepad:slider", widget.get))
+  local after = select(2, Util.SafeCallKeep("gamepad:slider", widget.get))
   local changed = widget.slider:GetScript("OnValueChanged")
   if after ~= new and changed then changed(widget.slider, new) end -- a client that did not fire it
 end
@@ -234,7 +234,7 @@ end
 function GamepadNav:Press()
   if not focused then return end
   local click = focused:GetScript("OnClick")
-  if click then Util.SafeCallAs("gamepad:press", click, focused, "LeftButton", false) end
+  if click then Util.SafeCallKeep("gamepad:press", click, focused, "LeftButton", false) end
   place()
 end
 
@@ -284,7 +284,7 @@ function GamepadNav:Refresh()
   ns.Compat.EnableGamePadButtons(window, want)
   if want then
     window:SetScript("OnGamePadButtonDown", function(_, button)
-      Util.SafeCallAs("gamepad:button", GamepadNav.Handle, GamepadNav, button)
+      Util.SafeCallKeep("gamepad:button", GamepadNav.Handle, GamepadNav, button)
     end)
   else
     window:SetScript("OnGamePadButtonDown", nil)

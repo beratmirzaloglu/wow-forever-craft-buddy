@@ -151,7 +151,7 @@ local function setPageShown(id, shown)
   if not page or page.visible == shown then return end
   page.visible = shown
   local fn = shown and page.def.onShow or page.def.onHide
-  if fn then Util.SafeCallAs("page:" .. id, fn) end
+  if fn then Util.SafeCallKeep("page:" .. id, fn) end
 end
 
 local function hideCurrent()
@@ -193,7 +193,7 @@ function MainFrame:ShowPage(id)
   local page = built[id]
   if page and page.def.module ~= def.module then page = nil end
   if not page and def.create then
-    local ok, frame = Util.SafeCallAs("page:" .. id, def.create, window.content)
+    local ok, frame = Util.SafeCallKeep("page:" .. id, def.create, window.content)
     if ok and type(frame) == "table" then
       frame:SetParent(window.content)
       frame:ClearAllPoints()

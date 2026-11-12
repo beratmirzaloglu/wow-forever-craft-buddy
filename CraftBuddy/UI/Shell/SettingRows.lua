@@ -67,7 +67,7 @@ end
 -- Calls a row's callback; a failing one is reported once and then left out (Util.SafeCallAs).
 local function call(fn, ...)
   if fn then
-    local ok, a, b = Util.SafeCallAs("settings:row", fn, ...)
+    local ok, a, b = Util.SafeCallKeep("settings:row", fn, ...)
     if ok then return a, b end
   end
 end
@@ -110,7 +110,7 @@ end
 local function onLinkEnter(row) Widgets.PaintOrHide(row.hover, "bg.hover") end
 local function onLinkLeave(row) Widgets.PaintOrHide(row.hover, nil) end
 local function onLinkClick(row)
-  if row.def.onClick then Util.SafeCallAs("settings:link", row.def.onClick, row.def) end
+  if row.def.onClick then Util.SafeCallKeep("settings:link", row.def.onClick, row.def) end
 end
 
 local function createLink(row, def)
@@ -196,15 +196,27 @@ end
 
 -- Height of a row's label and description, laid out from `top`; the label and description are
 -- anchored there, `left` and `inset` from the sides.
+-- The row's width before the client has laid it out: its own, else its card's (less the card's padding).
+local function rowWidth(row)
+  local w = row:GetWidth() or 0
+  if w > 0 then return w end
+  local parent = row:GetParent()
+  w = parent and parent:GetWidth() or 0
+  return w > 0 and (w - 2 * Theme.space[4]) or 0
+end
+
+-- The text is placed at an explicit width (one anchor and SetWidth): a wrapped string measured with two anchors
+-- before the client resolved them reads as one line, and the row came out too short (0.2.0-test.4).
 local function placeText(row, top, left, inset)
+  local width = math_max(40, rowWidth(row) - left - inset)
   row.label:ClearAllPoints()
   row.label:SetPoint("TOPLEFT", row, "TOPLEFT", left, -top)
-  row.label:SetPoint("TOPRIGHT", row, "TOPRIGHT", -inset, -top)
+  row.label:SetWidth(width)
   local height = Widgets.TextHeight(row.label)
   if row.desc then
     row.desc:ClearAllPoints()
     row.desc:SetPoint("TOPLEFT", row.label, "BOTTOMLEFT", 0, -2)
-    row.desc:SetPoint("TOPRIGHT", row.label, "BOTTOMRIGHT", 0, -2)
+    row.desc:SetWidth(width)
     if (row.desc:GetText() or "") ~= "" then height = height + 2 + Widgets.TextHeight(row.desc) end
   end
   return height

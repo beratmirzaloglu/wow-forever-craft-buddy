@@ -122,7 +122,7 @@ local function setTabShown(self, shown)
   if not built or built.visible == shown then return end
   built.visible = shown
   local fn = tabCallback(built.tab, shown and "onShow" or "onHide")
-  if fn then Util.SafeCallAs("hub:" .. self.hubId .. ":" .. id, fn) end
+  if fn then Util.SafeCallKeep("hub:" .. self.hubId .. ":" .. id, fn) end
 end
 
 -- The hub page shows or hides with the window (MainFrame's onShow / onHide); so does its tab.
@@ -137,7 +137,7 @@ local function build(self, tab)
     create = function(parent) return tab.module:CreatePage(parent) end
   end
   if not create then return nil end
-  local ok, frame = Util.SafeCallAs("hub:" .. self.hubId .. ":" .. tab.id, create, self.content)
+  local ok, frame = Util.SafeCallKeep("hub:" .. self.hubId .. ":" .. tab.id, create, self.content)
   if not (ok and type(frame) == "table") then return nil end
   frame:SetParent(self.content)
   frame:ClearAllPoints()
@@ -251,7 +251,7 @@ function Hubs:CreatePage(hubId, parent)
   UI.Text.Set(page.subtitle, def.subtitleKey)
   if def.action then
     page.action = UI.Button:Create(page, { variant = "secondary", textKey = def.action.textKey, icon = def.action.icon,
-      onClick = function() if def.action.onClick then Util.SafeCallAs("hub:" .. hubId .. ":action", def.action.onClick) end end })
+      onClick = function() if def.action.onClick then Util.SafeCallKeep("hub:" .. hubId .. ":action", def.action.onClick) end end })
     page.action:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, 0)
     for _, fs in ipairs({ page.title, page.subtitle }) do
       fs:SetJustifyH("LEFT")

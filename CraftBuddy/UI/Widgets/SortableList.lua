@@ -25,7 +25,7 @@ local Methods = {}
 
 local function call(list, name, ...)
   local fn = list.opts[name]
-  if fn and list.enabled then Util.SafeCallAs("widgets:sortable:" .. name, fn, ...) end
+  if fn and list.enabled then Util.SafeCallKeep("widgets:sortable:" .. name, fn, ...) end
 end
 
 local function newRow(list)

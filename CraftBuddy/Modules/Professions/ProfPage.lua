@@ -131,7 +131,7 @@ local function buildTab(page, tab)
   local holder = page.content
   local frame
   if tab.view and views[tab.view] then
-    local ok, made = Util.SafeCallAs("profpage:" .. tab.view, views[tab.view].create, holder, page.key)
+    local ok, made = Util.SafeCall(views[tab.view].create, holder, page.key)
     frame = ok and made or nil
   else
     frame = UI.CardPage:Create(holder, { groups = groupsFor(tab.cards or {}) })
@@ -149,7 +149,7 @@ local function tabShown(page, tab, shown)
   if not frame then return end
   if tab.view and views[tab.view] then
     local fn = shown and views[tab.view].onShow or views[tab.view].onHide
-    if fn then Util.SafeCallAs("profpage:" .. tab.view, fn, frame, page.key) end
+    if fn then Util.SafeCall(fn, frame, page.key) end
   elseif frame.Listen then
     if shown then
       frame:Listen(OWNER .. page.key, { "UPDATE_BINDINGS", "SPELLS_CHANGED", "ADDON_LOADED", "SKILL_LINES_CHANGED" })

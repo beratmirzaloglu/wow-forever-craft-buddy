@@ -296,6 +296,8 @@ end
 function Methods:SelectTab(id)
   if not tabDef(id) then id = savedTab().Settings end
   if not tabDef(id) then id = SettingsPage.TABS[1].id end
+  local ok, made = Util.SafeCall(self.TabPage, self, id)
+  if not (ok and made) then return self.current end -- the tab could not be built: stay where we are
   for tabId, built in pairs(self.built) do
     if tabId ~= id then built:Hide() end
   end

@@ -99,6 +99,13 @@ local function measure(source, disable, fn, ...)
   return measured(source, t0, finish(source, disable, pcall(fn, ...)))
 end
 
+-- Like SafeCallAs, but a failure is only reported, never switches the source off. For the widgets' callbacks:
+-- one failing button must not leave every button of the addon dead for the session (0.2.0-test.4).
+function Util.SafeCallKeep(source, fn, ...)
+  if profileRecord then return measure(source, false, fn, ...) end
+  return finish(source, false, pcall(fn, ...))
+end
+
 function Util.SafeCall(fn, ...)
   if profileRecord then return measure(nil, false, fn, ...) end
   return finish(nil, false, pcall(fn, ...))

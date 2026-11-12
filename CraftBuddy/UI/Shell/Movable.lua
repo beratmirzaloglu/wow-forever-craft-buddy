@@ -125,7 +125,7 @@ function Methods:SetEditing(editing)
   end
   outline(self):SetShown(editing)
   updateMouse(self)
-  if m.onEditing then Util.SafeCallAs("movable:editing", m.onEditing, self, editing) end
+  if m.onEditing then Util.SafeCallKeep("movable:editing", m.onEditing, self, editing) end
 end
 
 local function onDragStart(self)
@@ -143,14 +143,14 @@ local function onDragStop(self)
   if not point or not db then return end
   db.point, db.relPoint = point, relPoint
   db.x, db.y = math_floor(x + 0.5), math_floor(y + 0.5)
-  if Movable.onDropped then Util.SafeCallAs("movable:dropped", Movable.onDropped, self) end
+  if Movable.onDropped then Util.SafeCallKeep("movable:dropped", Movable.onDropped, self) end
 end
 
 -- A child that takes the mouse (a button on the frame) also starts a drag of the whole frame.
 function Methods:AddDragHandle(child)
   child:RegisterForDrag("LeftButton")
-  child:SetScript("OnDragStart", function() Util.SafeCallAs("movable:drag", onDragStart, self) end)
-  child:SetScript("OnDragStop", function() Util.SafeCallAs("movable:drag", onDragStop, self) end)
+  child:SetScript("OnDragStart", function() Util.SafeCallKeep("movable:drag", onDragStart, self) end)
+  child:SetScript("OnDragStop", function() Util.SafeCallKeep("movable:drag", onDragStop, self) end)
 end
 
 function Movable:Attach(frame, opts)
@@ -161,8 +161,8 @@ function Movable:Attach(frame, opts)
   frame:RegisterForDrag("LeftButton")
   if frame.SetDontSavePosition then frame:SetDontSavePosition(true) end -- CraftBuddyDB keeps it
   frame:EnableMouse(frame.movable.mouse == "always")
-  frame:SetScript("OnDragStart", function(self) Util.SafeCallAs("movable:drag", onDragStart, self) end)
-  frame:SetScript("OnDragStop", function(self) Util.SafeCallAs("movable:drag", onDragStop, self) end)
+  frame:SetScript("OnDragStart", function(self) Util.SafeCallKeep("movable:drag", onDragStart, self) end)
+  frame:SetScript("OnDragStop", function(self) Util.SafeCallKeep("movable:drag", onDragStop, self) end)
   frame:ApplyPlace()
   if opts.key then attached[opts.key] = frame end
   return frame

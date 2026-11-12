@@ -120,10 +120,14 @@ function Page.Groups()
             { value = "lowest", textKey = "INFOBAR_DURABILITY_LOWEST" },
           },
           get = function() return M.db.durabilityMode end, set = write("durabilityMode") },
-        { type = "toggle", labelKey = "INFOBAR_GOLD_ONLY", descKey = "INFOBAR_GOLD_ONLY_DESC",
-          get = function() return M.db.moneyGoldOnly == true end, set = write("moneyGoldOnly") },
         { type = "toggle", labelKey = "INFOBAR_CLOCK_24",
           get = function() return M.db.clock24 ~= false end, set = write("clock24") },
+        { type = "select", labelKey = "INFOBAR_CLOCK_SHOW", descKey = "INFOBAR_CLOCK_SHOW_DESC",
+          options = {
+            { value = "local", textKey = "INFOBAR_CLOCK_LOCAL" }, { value = "realm", textKey = "INFOBAR_CLOCK_REALM" },
+            { value = "both", textKey = "INFOBAR_CLOCK_BOTH" },
+          },
+          get = function() return M.db.clockShow or "local" end, set = write("clockShow") },
         { type = "segmented", labelKey = "INFOBAR_XP_MODE", descKey = "INFOBAR_XP_MODE_DESC",
           options = {
             { value = "percent", textKey = "INFOBAR_XP_PERCENT" },
