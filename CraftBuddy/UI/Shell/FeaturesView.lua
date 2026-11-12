@@ -73,10 +73,14 @@ local function newCell(view)
   cell.toggle:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, -2)
   cell.label = fontString(cell, "body", "text.primary")
   cell.label:SetPoint("TOPLEFT", cell, "TOPLEFT", Theme.size.toggleWidth + Theme.space[3], 0)
-  cell.label:SetPoint("RIGHT", cell, "RIGHT", 0, 0)
+  -- the feature's own settings (its page), when it has more than the switch
+  cell.more = UI.IconButton:Create(cell, { icon = "gear", tooltipKey = "FEATURES_OPEN_SETTINGS",
+    onClick = function() if cell.page then UI.MainFrame:Open(cell.page) end end })
+  cell.more:SetPoint("TOPRIGHT", cell, "TOPRIGHT", 0, 2)
+  cell.label:SetPoint("RIGHT", cell.more, "LEFT", -Theme.space[1], 0)
   cell.desc = fontString(cell, "caption", "text.muted")
   cell.desc:SetPoint("TOPLEFT", cell.label, "BOTTOMLEFT", 0, -2)
-  cell.desc:SetPoint("RIGHT", cell, "RIGHT", 0, 0)
+  cell.desc:SetPoint("RIGHT", cell.more, "LEFT", -Theme.space[1], 0)
   -- the words switch too
   cell:SetScript("OnClick", function() if cell.toggle:IsEnabled() then cell.toggle:GetScript("OnClick")(cell.toggle, "LeftButton") end end)
   cell:SetScript("OnEnter", function() Widgets.TextColor(cell.label, "accent") end)
@@ -179,6 +183,8 @@ function Methods:Relayout()
         local cell = s.cells[i] or newCell(self)
         s.cells[i] = cell
         cell.id = f.id
+        cell.page = f.page ~= "Settings" and f.page or nil
+        cell.more:SetShown(cell.page ~= nil)
         UI.Text.Set(cell.label, f.labelKey)
         if f.descKey then UI.Text.Set(cell.desc, f.descKey) else cell.desc:SetText("") end
         cell.toggle:Refresh()

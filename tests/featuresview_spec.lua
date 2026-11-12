@@ -48,6 +48,16 @@ describe("Settings → Features", function()
     expect(view:GetCell("conveniences.repair").label:GetText()).toBe("Auto-repair")
   end)
 
+  it("opens a feature's own settings from its gear: the trade window panel's, with Pawn or ForeverGear", function()
+    local cell = view:GetCell("professions.guide")
+    expect({ cell.more:IsShown(), cell.page }).toEqual({ true, "Professions" })
+    cell.more:GetScript("OnClick")(cell.more, "LeftButton")
+    expect(MF:GetPage()).toBe("Professions")
+    expect(ns.Modules.Professions.Page:GetFrame():GetCard("guide") ~= nil).toBe(true)
+    expect(view:GetCell("professions.tooltips").more:IsShown()).toBe(false) -- nothing more than the switch
+    MF:Open("Settings")
+  end)
+
   it("switches one from its switch or its words", function()
     local cell = view:GetCell("conveniences.repair")
     fire(cell, "OnClick", "LeftButton")

@@ -378,6 +378,7 @@ ns.Locale:Register("enUS", {
   INFOBAR_HINT_PROFESSION = "Click: the profession page",
   INFOBAR_HINT_CHARACTERS = "Click: Characters",
   LDB_PROFESSIONS = "Professions",
+  FEATURES_OPEN_SETTINGS = "Its settings",
   GROUP_PROFESSIONS = "My professions",
   SIDEBAR_NO_PROFESSIONS = "No profession yet. A trainer in any city teaches one.",
   GROUP_CHARACTER = "Character",

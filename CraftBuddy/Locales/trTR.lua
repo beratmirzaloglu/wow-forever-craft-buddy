@@ -379,6 +379,7 @@ ns.Locale:Register("trTR", {
   INFOBAR_HINT_PROFESSION = "Tıkla: meslek sayfası",
   INFOBAR_HINT_CHARACTERS = "Tıkla: Karakterler",
   LDB_PROFESSIONS = "Meslekler",
+  FEATURES_OPEN_SETTINGS = "Ayarları",
   GROUP_PROFESSIONS = "Mesleklerim",
   SIDEBAR_NO_PROFESSIONS = "Henüz mesleğin yok. Her şehirde bir eğitmen öğretir.",
   GROUP_CHARACTER = "Karakter",
