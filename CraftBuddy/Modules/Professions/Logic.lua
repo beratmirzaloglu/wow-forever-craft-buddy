@@ -709,6 +709,7 @@ end
 ---------------------------------------------------------------------------
 
 Logic.SOURCE = { [0] = "unknown", "trainer", "item", "profession" }
+Logic.CHEAPER = 0.6 -- a recipe this share of the recommended one's cost per point (or less) is pointed out
 Logic.ROUTE_ROWS = 8
 
 -- A Data/Recipes row as a table.
@@ -773,8 +774,11 @@ function Logic.RoutePlan(opts)
   end
   local plan = { steps = {}, cost = 0, crafts = 0, learnCost = 0, reagents = {}, unpriced = unpriced }
   local paid, step = {}, nil
+  local prefer = opts.prefer or function() return nil end
   for skill = opts.from, (opts.to or opts.from) - 1 do
     local best, bestPer, bestChance
+    local pick, pickPer, pickChance -- the guide's recommended recipe at this skill, when usable
+    local wanted = prefer(skill)
     for _, u in ipairs(usable) do
       if u.learn <= skill then
         local chance = Logic.SkillChance(skill, u.recipe.yellow, u.recipe.gray) * (u.recipe.ups or 1)
@@ -784,8 +788,16 @@ function Logic.RoutePlan(opts)
             or (per == bestPer and chance == bestChance and u.recipe.spell < best.recipe.spell) then
             best, bestPer, bestChance = u, per, chance
           end
+          if wanted and (wanted[u.recipe.item or 0] or wanted[u.recipe.spell]) and (not pick or per < pickPer) then
+            pick, pickPer, pickChance = u, per, chance
+          end
         end
       end
+    end
+    local cheaper -- a recipe much cheaper than the recommended one now (docs/26 §11.1: "X is 40 % cheaper now")
+    if pick then
+      if best ~= pick and bestPer < pickPer * Logic.CHEAPER then cheaper = best.recipe end
+      best, bestPer, bestChance = pick, pickPer, pickChance
     end
     if not best then
       plan.gap = skill
@@ -794,7 +806,7 @@ function Logic.RoutePlan(opts)
     local crafts = 1 / bestChance
     if not step or step.recipe ~= best.recipe then
       step = { from = skill, to = skill + 1, recipe = best.recipe, crafts = 0, cost = 0, learnCost = 0,
-        known = best.known, unitCost = best.cost }
+        known = best.known, unitCost = best.cost, recommended = pick ~= nil, cheaper = cheaper }
       if not best.known and not paid[best.recipe] then
         paid[best.recipe] = true
         step.learnCost = best.recipe.price or 0
@@ -837,7 +849,8 @@ end
 
 -- The whole way from the skill now to `to` (300): make steps from Logic.RoutePlan, rank by rank, and a "learn" step
 -- wherever the skill meets a rank's cap the character has not trained past.
---   opts = { recipes, from, max (the cap now), to, priceOf, known, sellOf(itemID) -> copper | nil }
+--   opts = { recipes, from, max (the cap now), to, priceOf, known, sellOf(itemID) -> copper | nil,
+--            prefer(skill) -> { [itemID or spell] = true } | nil (Data/Guides/Crafting: the recommended recipes) }
 --   -> { steps = { { kind = "make", from, to, recipe, crafts, cost, learnCost, known, sell, net }
 --                | { kind = "learn", at, rankKey } }, cost, sell, net, crafts, reagents, gap }
 -- sell: what the products bring back for sure (sellOf × made × crafts); net = cost − sell.
@@ -854,7 +867,8 @@ function Logic.FullPath(opts)
       max = math_min(Logic.SKILL_TOP, max + 75)
     end
     local segTo = math_min(max, to)
-    local plan = Logic.RoutePlan({ recipes = opts.recipes, from = skill, to = segTo, priceOf = opts.priceOf, known = opts.known })
+    local plan = Logic.RoutePlan({ recipes = opts.recipes, from = skill, to = segTo, priceOf = opts.priceOf, known = opts.known,
+      prefer = opts.prefer })
     for _, s in ipairs(plan.steps) do
       s.kind = "make"
       local each = s.recipe.item and sellOf(s.recipe.item) or nil
@@ -1032,4 +1046,13 @@ function Logic.DisenchantValue(yield, priceOf)
     total = total + p * y.chance * y.count
   end
   return math_floor(total + 0.5)
+end
+
+
+-- The recommended recipes (Data/Guides/Crafting: a list of made item IDs or spells) as RoutePlan's prefer(skill).
+function Logic.GuidePrefer(list)
+  if not list or #list == 0 then return nil end
+  local set = {}
+  for _, id in ipairs(list) do set[id] = true end
+  return function() return set end
 end

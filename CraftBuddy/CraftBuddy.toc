@@ -31,6 +31,7 @@ Data\Professions.lua
 Data\Support.lua
 Data\Presets.lua
 Data\Guides\Gathering.lua
+Data\Guides\Crafting.lua
 Data\Travel\Generated.lua
 Data\Fishing\Generated.lua
 Data\Recipes\Generated.lua

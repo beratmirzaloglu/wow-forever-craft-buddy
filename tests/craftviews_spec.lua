@@ -109,3 +109,33 @@ describe("Tailoring page tabs", function()
     expect(ctl.errors).toEqual({})
   end)
 end)
+
+describe("Recommended recipes", function()
+  it("prefers the guide's pick in its range and points out a much cheaper one", function()
+    local cheap = { spell = 10, learn = 1, yellow = 50, gray = 80, source = "trainer", ups = 1, item = 900, made = 1,
+      reagents = { { itemID = 1, count = 1 } } }
+    local pick = { spell = 11, learn = 1, yellow = 50, gray = 80, source = "trainer", ups = 1, item = 901, made = 1,
+      reagents = { { itemID = 2, count = 1 } } }
+    local priceOf = function(id) return id == 1 and 10 or 100 end
+    pick.gray = 60 -- the pick gives no point from 60 on: the way goes on with the cheapest
+    local prefer = Logic.GuidePrefer({ 901 })
+    local plan = Logic.RoutePlan({ recipes = { cheap, pick }, from = 1, to = 70, priceOf = priceOf, prefer = prefer })
+    expect({ plan.steps[1].recipe.spell, plan.steps[1].recommended, plan.steps[1].cheaper.spell, plan.steps[1].to })
+      .toEqual({ 11, true, 10, 60 })
+    expect({ plan.steps[2].recipe.spell, plan.steps[2].recommended }).toEqual({ 10, false })
+    expect(Logic.GuidePrefer({})).toBeNil()
+  end)
+
+  it("has backbones that only name items or spells the recipe data knows", function()
+    for key, ranges in pairs(ns.Data.Guides.Crafting) do
+      local made = {}
+      for _, r in ipairs(P.Module:RecipesFor(ns.Data.ProfessionByKey[key].skillLine)) do
+        if r.item then made[r.item] = true end
+        made[r.spell] = true
+      end
+      for _, id in ipairs(ranges) do
+        if not made[id] then error(key .. ": " .. id .. " is not in Data/Recipes") end
+      end
+    end
+  end)
+end)

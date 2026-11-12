@@ -69,7 +69,8 @@ function CraftViews.Compute(key)
   local auctionSale = db().auctionSale == true
   local path = Logic.FullPath({ recipes = recipes, from = rank, max = max, to = Logic.SKILL_TOP, priceOf = priceOf,
     known = function(r) return set ~= nil and set[r.spell] == true end,
-    sellOf = function(id) return (ns.Services.Prices:Sale(id, auctionSale)) end })
+    sellOf = function(id) return (ns.Services.Prices:Sale(id, auctionSale)) end,
+    prefer = Logic.GuidePrefer(ns.Data.Guides.Crafting[key]) })
   local estimated = 0
   for _ in pairs(estimates) do estimated = estimated + 1 end
   return { key = key, line = line, rank = rank, max = max, learned = entry ~= nil, path = path, noData = #recipes == 0,
@@ -305,10 +306,15 @@ local function layoutHero(view, hero, step, index, total, y)
       caption = caption .. L.LIST_SEPARATOR .. (step.recipe.source == "trainer"
         and L:F("GUIDE_FROM_TRAINER", { price = coin(step.learnCost or step.recipe.price or 0) }) or L.GUIDE_NOT_KNOWN)
     end
+    if step.recommended then caption = caption .. L.LIST_SEPARATOR .. L.GUIDE_RECOMMENDED end
     hero.caption:SetText(caption)
     hero.cost:SetText(coin(step.net))
     hero.costLabel:SetText(step.sell > 0 and L:F("GUIDE_NET", { sell = coin(step.sell) }) or L.GUIDE_REAGENTS_COST)
-    hero.reagents:SetText(reagentLine(step.recipe, step.crafts))
+    local reagents = reagentLine(step.recipe, step.crafts)
+    if step.cheaper then
+      reagents = Theme.wrap("warning", L:F("GUIDE_CHEAPER", { name = (recipeTitle(step.cheaper)) })) .. "\n" .. reagents
+    end
+    hero.reagents:SetText(reagents)
     hero.queue:SetTextKey("GUIDE_QUEUE", { n = step.crafts })
     hero.queue:Show()
     hero.open:SetShown(Compat.CanOpenRecipe() and step.known == true)

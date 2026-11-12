@@ -413,6 +413,8 @@ ns.Locale:Register("enUS", {
   CAMP_FIRE = "The kit has a one hour cooldown. A fire holds 3, 5 or 10 people by its size; the bigger kits come from blueprints.",
   CAMP_STATIONS = "Some professions have camp stations too, like the Tanning Rack and the Loom.",
   CAMP_WOOD = "Simple Wood in your bags: {n}",
+  GUIDE_RECOMMENDED = "recommended",
+  GUIDE_CHEAPER = "Cheaper right now: {name}",
   GROUP_PROFESSIONS = "My professions",
   SIDEBAR_NO_PROFESSIONS = "No profession yet. A trainer in any city teaches one.",
   GROUP_CHARACTER = "Character",

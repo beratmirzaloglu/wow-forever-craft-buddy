@@ -414,6 +414,8 @@ ns.Locale:Register("trTR", {
   CAMP_FIRE = "Kitin bir saat bekleme süresi var. Ateş boyuna göre 3, 5 ya da 10 kişi alır; büyük kitler planlardan (Blueprint) gelir.",
   CAMP_STATIONS = "Bazı mesleklerin kamp tezgâhları da var: Tanning Rack ve Loom gibi.",
   CAMP_WOOD = "Çantandaki Simple Wood: {n}",
+  GUIDE_RECOMMENDED = "önerilen",
+  GUIDE_CHEAPER = "Şu an daha ucuz: {name}",
   GROUP_PROFESSIONS = "Mesleklerim",
   SIDEBAR_NO_PROFESSIONS = "Henüz mesleğin yok. Her şehirde bir eğitmen öğretir.",
   GROUP_CHARACTER = "Karakter",
