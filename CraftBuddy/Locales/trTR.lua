@@ -627,9 +627,6 @@ ns.Locale:Register("trTR", {
   WINDOW_LOCATION_UNKNOWN = "Konum bilinmiyor",
   NAV_SETTINGS = "Ayarlar",
   NAV_SUPPORT = "Destek",
-  NAV_HOME = "Genel bakış",
-  OVERVIEW_FEATURES = "Özellikler",
-  OVERVIEW_FEATURES_ON = "{on}/{total} açık",
   NAV_REMINDERS = "Hatırlatıcılar",
   -- Yerleşim modu (P23-15)
   LAYOUT_MODE = "Yerleşim modu",
@@ -1118,8 +1115,8 @@ ns.Locale:Register("trTR", {
   WHERE_SOURCE = "Kaynak",
   WHERE_SOURCE_DESC = "CMaNGOS classic-db (yama 1.12). Forever'ın değiştirdikleri oyunda görülür.",
   -- Skill-up guide (P21-4)
-  GUIDE_CARD = "Beceri rehberi",
-  GUIDE_DESC = "Meslek penceresinin yanında: bildiğin tariflerden şu an en ucuza beceri puanı verenler, oturumun Değer ayarıyla fiyatlanır. Sekmeleri tek bir rengi ya da meslekle yapılan, senin için yükseltme olan eşyaları gösterir. Sürükleyip istediğin yere taşıyabilirsin.",
+  GUIDE_CARD = "Meslek penceresi paneli",
+  GUIDE_DESC = "Meslek penceresinin yanında: şu an en ucuz puanlar, sınıra kadar yol, kuyruktaki sıradaki yapım ve Enchanting’de onayı da geçen enchant düğmesi. Rehber için tariflerini de hatırlar.",
   GUIDE_RESET_PLACE_DESC = "Meslek penceresinin yanına geri döner.",
   GUIDE_TITLE = "CraftBuddy · En ucuz beceri",
   GUIDE_SKILL = "{rank}/{max}",

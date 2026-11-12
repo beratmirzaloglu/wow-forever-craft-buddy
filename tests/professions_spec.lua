@@ -1339,7 +1339,7 @@ describe("Professions page", function()
     expect({ page.title:GetText(), page:GetCard("oneKey").headTitle:GetText(), page:GetCard("sound").headTitle:GetText(),
       page:GetCard("lure").headTitle:GetText(), page:GetCard("session").overline:GetText(), page:GetCard("history").overline:GetText(),
       page:GetCard("where").overline:GetText(), page:GetCard("guide").headTitle:GetText() })
-      .toEqual({ "Professions", "One-key fishing", "Sound enhancer", "Lure reminder", "GATHERING SESSION", "HISTORY", "WHERE TO FISH", "Skill-up guide" })
+      .toEqual({ "Professions", "One-key fishing", "Sound enhancer", "Lure reminder", "GATHERING SESSION", "HISTORY", "WHERE TO FISH", "Trade window panel" })
     expect(t.ns.UI.Sidebar:GetSelected()).toBe("Professions")
     local oneKey = page:GetCard("oneKey")
     expect(row(oneKey, "FISHING_KEY").control:GetText()).toBe("F")

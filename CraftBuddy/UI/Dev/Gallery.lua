@@ -286,7 +286,7 @@ function builders.controls(page)
 
   s:Header("GALLERY_HEADERS")
   page.headers = {
-    UI.SectionHeader:Create(child, { textKey = "OVERVIEW_FEATURES", count = 5 }),
+    UI.SectionHeader:Create(child, { textKey = "FEATURES_SECTION_CRAFTING", count = 5 }),
     UI.SectionHeader:Create(child, { textKey = "SECTION_YOUR_PROFESSIONS", count = 1234, collapsible = true, collapsed = true }),
   }
   for _, header in ipairs(page.headers) do s:Block(header) end

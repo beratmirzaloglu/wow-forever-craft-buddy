@@ -626,9 +626,6 @@ ns.Locale:Register("enUS", {
   WINDOW_LOCATION_UNKNOWN = "Location unknown",
   NAV_SETTINGS = "Settings",
   NAV_SUPPORT = "Support",
-  NAV_HOME = "Overview",
-  OVERVIEW_FEATURES = "Features",
-  OVERVIEW_FEATURES_ON = "{on}/{total} on",
   NAV_REMINDERS = "Reminders",
   -- Layout mode (P23-15)
   LAYOUT_MODE = "Layout mode",
@@ -1117,8 +1114,8 @@ ns.Locale:Register("enUS", {
   WHERE_SOURCE = "Source",
   WHERE_SOURCE_DESC = "CMaNGOS classic-db (patch 1.12). What Forever changed shows in game.",
   -- Skill-up guide (P21-4)
-  GUIDE_CARD = "Skill-up guide",
-  GUIDE_DESC = "Beside the profession window: your known recipes that give a skill point for the least gold now, priced with the session's Worth setting. Its tabs keep one colour, or show what the profession makes that is an upgrade for you. Drag it wherever you like.",
+  GUIDE_CARD = "Trade window panel",
+  GUIDE_DESC = "Beside the profession window: the cheapest skill-ups now, the way to the cap, the next queued craft and, on Enchanting, the enchant button that also confirms. It also remembers your recipes for the guide.",
   GUIDE_RESET_PLACE_DESC = "Back beside the profession window.",
   GUIDE_TITLE = "CraftBuddy · Cheapest skill-ups",
   GUIDE_SKILL = "{rank}/{max}",

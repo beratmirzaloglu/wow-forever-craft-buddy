@@ -964,3 +964,15 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 **Bağlam:** ADR-060 "başka bir addon iyi yapıyorsa yapma" der. Forever'da meslek alanı kalabalık (ForeverArtisan, TradeCraft, CraftProfit Forever, Forever Fishing, Lueur…, docs/26 §2, §10).
 
 **Karar:** Meslek alanında (rehber, maliyet ve kâr, kuyruk, disenchant, enchant, toplama, balık, ışıltılar) sade ve iyi bir deneyimle yarışılır; başka alanlarda ADR-060 geçerli. Aynı oyun ayarlarını kullanan bir addon yüklüyse (Lueur, Forever Fishing) CraftBuddy yarışmaz: kartta bant ve tek tıkla kendi özelliğini kapatma.
+
+## ADR-074 · Test paketi 2: rehber hesaplanır, güvenli düğmeler UIParent'te, sayfalar anahtarsız
+
+- **Durum:** Kabul (2026-11-12, test paketi 0.2.0-test.2)
+- **Bağlam:** Kullanıcı ilk oyun içi paketin bütün özellikleri yeni tasarımda içermesini istedi. Elle yazılmış rehber omurgaları (§11.1 C) 14 meslek için oyunda doğrulanmadan yazılamaz; Forever'ın kendine özgü tarifleri (yeni spell ID'leri) var.
+- **Karar:**
+  1. Rehber sekmesi şimdilik **tamamen hesaplanır** (`Logic.FullPath`: `Data/Recipes` üzerinde rütbe rütbe `RoutePlan`, her sınırda eğitmen adımı). Fiyatı olmayan malzeme satıcı fiyatının 4 katıyla tahmin edilir ve sayfada söylenir. Elle yazılmış omurgalar (C2-3) oyundaki geri bildirimden sonra hesaplanan yolun üstüne eklenir.
+  2. Güvenli makro düğmeleri (enchant, disenchant) **UIParent'e** bağlanır, sahibinin üstünde durur ve onunla görünür/gizlenir; savaşta gelen değişiklik savaş bitince yapılır. Güvenli çocuğu olan bir çerçeve korumalı olur ve savaşta gizlenemezdi.
+  3. CraftBuddy penceresinin içindeki sayfalar (rehber, alışveriş, kâr, kuyruk, analiz, karakterler) **anahtarsızdır**: sadece görünürken dinler. Arka planda çalışan her şey (panel, tooltip, hatırlatıcılar, ışıltılar, uyarılar, nokta hafızası) Ayarlar → Özellikler'de bir anahtardır, varsayılan kapalı.
+  4. Karakter verisi (`Services/Characters`) sadece onu kullanan bir özellik açıkken dinler (`Use`/`Release`).
+  5. Işıltılar nesnenin türünü oyunun imlecinden okur (maden, bitki, görev, yağma; "unable" = beceri yetmiyor); Lueur, Sparkles ya da Forever Loot Sparkles yüklüyse başlamaz.
+- **Sonuç:** Paket her şeyi içerir; oyunda doğrulanmamış çağrılar (V139–V142, ışıltılar, sesli uyarı) çalışmazsa sessizce bir şey yapmaz. Minimapte nokta ve rota çizgisi sonraki pakete kaldı.

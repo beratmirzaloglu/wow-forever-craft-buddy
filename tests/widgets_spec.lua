@@ -159,7 +159,7 @@ end)
 
 describe("SectionHeader", function()
   it("writes the label in upper case with its count, per language", function()
-    local h = UI.SectionHeader:Create(parent, { textKey = "OVERVIEW_FEATURES", count = 5 })
+    local h = UI.SectionHeader:Create(parent, { textKey = "SETTINGS_TAB_FEATURES", count = 5 })
     expect(h.label:GetText()).toBe("FEATURES · 5")
     tr()
     expect(h.label:GetText()).toBe("ÖZELLİKLER · 5")
@@ -173,7 +173,7 @@ describe("SectionHeader", function()
 
   it("collapses and opens on click when collapsible", function()
     local seen = {}
-    local h = UI.SectionHeader:Create(parent, { textKey = "OVERVIEW_FEATURES", count = 3, collapsible = true, collapsed = true,
+    local h = UI.SectionHeader:Create(parent, { textKey = "SETTINGS_TAB_FEATURES", count = 3, collapsible = true, collapsed = true,
       onToggle = function(collapsed) seen[#seen + 1] = collapsed end })
     expect(h.chevronRotation).toBe(UI.SectionHeader.ROTATION_COLLAPSED)
     h:GetScript("OnClick")(h)
