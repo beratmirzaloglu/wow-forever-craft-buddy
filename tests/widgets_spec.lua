@@ -183,3 +183,14 @@ describe("SectionHeader", function()
     expect(#ctl.errors).toBe(0)
   end)
 end)
+
+describe("Tabs.Fit", function()
+  local Fit = ns.UI.Tabs.Fit
+  it("keeps the wide gap when all fit, narrows it, then folds the last tabs into More", function()
+    local w = { 60, 60, 60, 60 }
+    expect({ Fit(w, 400, 24, 12, 40) }).toEqual({ 24, 4 })
+    expect({ Fit(w, 280, 24, 12, 40) }).toEqual({ 12, 4 }) -- 240 + 3 gaps of 12
+    expect({ Fit(w, 250, 24, 12, 40) }).toEqual({ 12, 2 }) -- 2 tabs + More = 120 + 40 + 2 gaps
+    expect({ Fit(w, 0, 24, 12, 40) }).toEqual({ 24, 4 }) -- not laid out yet
+  end)
+end)

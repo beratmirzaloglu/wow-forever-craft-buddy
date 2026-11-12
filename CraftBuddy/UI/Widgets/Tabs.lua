@@ -14,7 +14,7 @@ local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
 local L = ns.L
-local ipairs = ipairs
+local ipairs, math_max = ipairs, math.max
 
 local Tabs = {}
 ns.UI.Tabs = Tabs
@@ -38,15 +38,76 @@ end
 
 function Methods:Refresh()
   local value = self:GetValue()
-  for _, tab in ipairs(self.tabs) do
+  local folded = false -- the current tab is in "More"
+  for i, tab in ipairs(self.tabs) do
     tab.active = tab.def.value == value
     paint(tab)
+    if tab.active and self.shown and i > self.shown then folded = true end
+  end
+  if self.more then
+    self.more.active = folded
+    self.more.underline:SetShown(folded)
+    Widgets.TextColor(self.more.label, folded and "text.primary" or "text.secondary")
   end
 end
 
--- Measures every tab for the current language and lays the row out.
+-- The tabs that fit a width (pure): widths of the tabs, the width there is, the gap at its widest and narrowest, the
+-- "More" tab's width. -> gap, shown (how many fit; #widths when all do).
+function Tabs.Fit(widths, available, gapMax, gapMin, moreWidth)
+  local n = #widths
+  local function total(count, gap, more)
+    local x = 0
+    for i = 1, count do x = x + widths[i] end
+    local items = count + (more and 1 or 0)
+    x = x + math_max(0, items - 1) * gap + (more and moreWidth or 0)
+    return x
+  end
+  if not available or available <= 0 or total(n, gapMax) <= available then return gapMax, n end
+  -- narrower gaps first, as wide as still fits
+  for gap = gapMax, gapMin, -2 do
+    if total(n, gap) <= available then return gap, n end
+  end
+  -- then fold the last tabs into "More"
+  for count = n - 1, 1, -1 do
+    if total(count, gapMin, true) <= available then return gapMin, count end
+  end
+  return gapMin, 1
+end
+
+local function newMore(row)
+  local more = CreateFrame("Button", nil, row)
+  more.label = more:CreateFontString(nil, "OVERLAY")
+  more.label:SetFontObject(Theme.font("strong"))
+  more.label:SetPoint("LEFT", more, "LEFT", 0, 0)
+  more.underline = more:CreateTexture(nil, "OVERLAY")
+  more.underline:SetColorTexture(1, 1, 1, 1)
+  Widgets.Paint(more.underline, "accent")
+  more.underline:SetHeight(UNDERLINE)
+  more.underline:SetPoint("BOTTOMLEFT", more, "BOTTOMLEFT", 0, 0)
+  more.underline:SetPoint("BOTTOMRIGHT", more, "BOTTOMRIGHT", 0, 0)
+  more:RegisterForClicks("LeftButtonUp")
+  more:SetScript("OnEnter", function(self) Widgets.TextColor(self.label, "text.primary") end)
+  more:SetScript("OnLeave", function(self) Widgets.TextColor(self.label, self.active and "text.primary" or "text.secondary") end)
+  more:SetScript("OnClick", function(self)
+    if not row.flyout then row.flyout = ns.UI.Flyout:Create({ width = 200 }) end
+    local items, value = {}, row:GetValue()
+    for i = row.shown + 1, #row.tabs do
+      local tab = row.tabs[i]
+      items[#items + 1] = { textKey = tab.def.textKey, checked = tab.def.value == value, onClick = function()
+        Util.SafeCall(row.set, tab.def.value)
+        row:Refresh()
+      end }
+    end
+    row.flyout:SetItems(items)
+    row.flyout:Toggle(self, { side = "BOTTOM" })
+  end)
+  return more
+end
+
+-- Measures every tab for the current language and lays the row out. When the row is too narrow the gaps shrink, then
+-- the last tabs go into a "More ▾" menu (0.2.0-test.7: Settings' tabs ran past the window).
 function Methods:Relayout()
-  local x = 0
+  local widths = {}
   for i, tab in ipairs(self.tabs) do
     tab.label:SetText(L:F(tab.def.textKey))
     local w = Widgets.TextWidth(tab.label)
@@ -58,11 +119,31 @@ function Methods:Relayout()
       tab.pill:SetWidth(pw)
       w = w + Theme.space[2] - 2 + pw
     end
-    tab:SetWidth(w)
-    tab:ClearAllPoints()
-    tab:SetPoint("TOPLEFT", self, "TOPLEFT", x, 0)
-    tab:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", x, 0)
-    x = x + w + (i < #self.tabs and Theme.space[6] or 0)
+    widths[i] = w
+  end
+  self.more = self.more or newMore(self)
+  self.more.label:SetText(L.TABS_MORE)
+  local moreWidth = Widgets.TextWidth(self.more.label)
+  local gap, shown = Tabs.Fit(widths, self:GetWidth() or 0, Theme.space[6], Theme.space[3], moreWidth)
+  self.shown = shown
+  local x = 0
+  for i, tab in ipairs(self.tabs) do
+    tab:SetShown(i <= shown)
+    if i <= shown then
+      tab:SetWidth(widths[i])
+      tab:ClearAllPoints()
+      tab:SetPoint("TOPLEFT", self, "TOPLEFT", x, 0)
+      tab:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", x, 0)
+      x = x + widths[i] + (i < #self.tabs and gap or 0)
+    end
+  end
+  self.more:SetShown(shown < #self.tabs)
+  if shown < #self.tabs then
+    self.more:SetWidth(moreWidth)
+    self.more:ClearAllPoints()
+    self.more:SetPoint("TOPLEFT", self, "TOPLEFT", x, 0)
+    self.more:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", x, 0)
+    x = x + moreWidth
   end
   self.fitWidth = x
   self:Refresh()
@@ -149,6 +230,7 @@ function Tabs:Create(parent, opts)
   end
   row.tabs = {}
   row:SetTabs(opts.tabs)
+  row:SetScript("OnSizeChanged", function(self) self:Relayout() end) -- a narrower window folds tabs into "More"
   Widgets.FollowLanguage(row)
   return row
 end
