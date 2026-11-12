@@ -993,3 +993,9 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Bağlam:** Kullanıcı minimapteki addon butonlarının tek, sürüklenebilir bir butonda toplanmasını istedi. Bu, altın kural 10b ile ("başkalarının frame'ine dokunulmaz") ve ADR-060 ile (MinimapButtonButton, MBB bunu yapıyor) çakışıyor; kullanıcıya iki yol sunuldu, CraftBuddy'de olmasını seçti.
 - **Karar:** `UI/Integrations/ButtonBin.lua`, varsayılan kapalı (Ayarlar → Harita ve yol, Özellikler → Araçlar). Sadece **LibDBIcon** butonları toplanır. Başka addonların butonları **taşınmaz, yeniden ebeveynlenmez, değiştirilmez**: sadece kutu açıkken gizlenir (kütüphane yeniden gösterirse `OnShow` kancasıyla yine gizlenir), kutu kapanınca kendi ayarları gizlemiyorsa geri gösterilir; kaydedilmiş ayarlarına yazılmaz. Kutunun ızgarasındaki her hücre o addonun LibDataBroker nesnesini çağırır (OnClick, OnTooltipShow / OnEnter). CraftBuddy'nin kendi butonu da kutuya girer.
 - **Sonuç:** Kural 10b'nin tek istisnası budur ve kapalıyken hiçbir şeye dokunulmaz. LibDBIcon kullanmayan butonlar yerinde kalır.
+
+## ADR-077 · En iyi görev ödülü geri geldi (yükseltme kaynağıyla)
+
+- **Durum:** Kabul (2026-11-12, kullanıcı isteği, 0.2.0-alpha.2)
+- **Karar:** Nestie'nin ödül altını (ADR-027) Kolaylıklar'a döndü ve genişledi: görev ödülleri arasında **en büyük yükseltme parlar**, yükseltme yoksa **en pahalıya satılana altın simgesi** gelir. Varsayılan kapalı. Neyin yükseltme olduğunu oyuncunun seçtiği kaynak söyler (Otomatik, Pawn, ForeverGear; `Services/Upgrades`). Büyüklük: Pawn'ın `PawnGetItemData` + `PawnIsItemAnUpgrade` yüzdesi; ForeverGear'ın açık API'si (v2) sadece evet/hayır verir, birden çok yükseltme varsa hepsi parlar. Görevler modülü geri gelmez (ADR-060); sadece bu işaret.
+- **Kanca:** `hooksecurefunc("QuestInfo_Display")`, ilk açılışta bir kez; Blizzard düğmeleri sadece okunur ve üstlerine kendi çerçevemiz konur.

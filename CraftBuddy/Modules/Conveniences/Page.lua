@@ -111,6 +111,15 @@ local function listRow(list, titleKey, emptyKey)
     end }
 end
 
+-- The upgrade sources for the reward marks: Automatic, then every source CraftBuddy knows (Pawn, ForeverGear).
+function Page.UpgradeOptions()
+  local options = { { value = "auto", textKey = "CONV_REWARDS_AUTO" } }
+  for _, src in ipairs(ns.Services.Upgrades:List()) do
+    options[#options + 1] = { value = src.id, text = src.labelKey and L[src.labelKey] or src.label }
+  end
+  return options
+end
+
 -- Every card in page order.
 function Page.Groups()
   local VENDOR, LOOT, SOCIAL = "CONV_SECTION_VENDOR", "CONV_SECTION_LOOT", "CONV_SECTION_SOCIAL"
@@ -154,6 +163,21 @@ function Page.Groups()
         otherRow("loot", "CONV_OTHER_LOOT"),
         { type = "info", labelKey = "CONV_LOOT_GAME_OFF", descKey = "CONV_LOOT_GAME_OFF_DESC",
           visible = function() return not Compat.IsAutoLootDefault() end },
+      } },
+    { id = "rewards", titleKey = "CONV_REWARDS_TITLE", descKey = "CONV_REWARDS_DESC", icon = "quest", section = LOOT,
+      switch = { get = function() return M:Settings().rewards.enabled == true end, set = write("rewards.enabled") },
+      rows = {
+        { type = "select", labelKey = "CONV_REWARDS_SOURCE", descKey = "CONV_REWARDS_SOURCE_DESC",
+          options = Page.UpgradeOptions(),
+          get = function() return M:Settings().rewards.source or "auto" end, set = write("rewards.source"),
+          optionEnabled = function(value)
+            if value == "auto" then return true end
+            return ns.Services.Upgrades:IsAvailable(value), "CONV_REWARDS_SOURCE_MISSING"
+          end },
+        { type = "info", labelKey = "CONV_REWARDS_NOW", desc = function()
+          local id = ns.Services.Upgrades:Resolve(M:Settings().rewards.source)
+          return id and L:F("CONV_REWARDS_USING", { source = ns.Services.Upgrades:Name(id) }) or L.CONV_REWARDS_NONE
+        end },
       } },
     { id = "bop", titleKey = "CONV_BOP_TITLE", descKey = "CONV_BOP_DESC", icon = "lock", section = LOOT,
       switch = { get = function() return M:Settings().bop.enabled == true end, set = write("bop.enabled") },

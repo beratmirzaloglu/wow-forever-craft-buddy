@@ -39,6 +39,8 @@ local M = ns.ModuleManager:Register("Conveniences", {
     resurrect = { enabled = false }, -- accept a resurrection from someone out of combat
     bop = { enabled = false }, -- confirm bind-on-pickup loot while not in a group
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink at a vendor, in a toast
+    rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
+      -- upgrade source's id (Services/Upgrades)
     quickMenu = false, -- the switches in the minimap button's right-click menu (P22-4)
     summary = true,
   },
@@ -349,6 +351,7 @@ M.FEATURES = {
   { "repair", "CONV_REPAIR_TITLE", "CONV_REPAIR_DESC", "hammer" }, { "junk", "CONV_JUNK_TITLE", "CONV_JUNK_DESC", "bag" },
   { "food", "CONV_FOOD_TITLE", "CONV_FOOD_DESC", "food" }, { "loot", "CONV_LOOT_TITLE", "CONV_LOOT_DESC", "bolt" },
   { "bop", "CONV_BOP_TITLE", "CONV_BOP_DESC", "lock" }, { "duel", "CONV_DUEL_TITLE", "CONV_DUEL_DESC", "sword" },
+  { "rewards", "CONV_REWARDS_TITLE", "CONV_REWARDS_DESC", "quest" },
   { "invite", "CONV_INVITE_TITLE", "CONV_INVITE_DESC", "chat" }, { "resurrect", "CONV_RESURRECT_TITLE", "CONV_RESURRECT_DESC", "spark" },
 }
 
@@ -376,6 +379,7 @@ function M:OnEnable()
   -- switching to this character's own settings changes all of them.
   Conveniences.Social:Refresh()
   Conveniences.Food:Refresh()
+  Conveniences.Rewards:Refresh()
   self:AddSwitches()
   self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
     if type(path) ~= "string" or path:find(M.PATH, 1, true) ~= 1 then return end
@@ -385,10 +389,12 @@ function M:OnEnable()
       Conveniences.Social:Refresh()
     end
     if own or key:match("^food") then Conveniences.Food:Refresh() end
+    if own or key:match("^rewards") then Conveniences.Rewards:Refresh() end
   end)
   self:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function()
     Conveniences.Social:Refresh()
     Conveniences.Food:Refresh()
+    Conveniences.Rewards:Refresh()
   end)
 end
 
@@ -403,6 +409,7 @@ M.SWITCHES = {
   { key = "invite.enabled", labelKey = "CONV_INVITE_TITLE" },
   { key = "resurrect.enabled", labelKey = "CONV_RESURRECT_TITLE" },
   { key = "bop.enabled", labelKey = "CONV_BOP_TITLE" },
+  { key = "rewards.enabled", labelKey = "CONV_REWARDS_TITLE" },
 }
 
 function M:AddSwitches()

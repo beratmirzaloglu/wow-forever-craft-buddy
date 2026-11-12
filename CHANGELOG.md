@@ -1,5 +1,18 @@
 # CraftBuddy
 
+## 0.2.0-alpha.2
+
+- **Best quest reward** (Conveniences, off by default): the biggest upgrade among a quest's rewards glows; with no
+  upgrade, a gold coin marks the one that sells for most. Pick who decides what is an upgrade: Automatic, Pawn or
+  ForeverGear. Pawn tells how big an upgrade is; ForeverGear only yes or no, so several of its upgrades all glow.
+
+**Türkçe**
+
+- **En iyi görev ödülü** (Kolaylıklar, varsayılan kapalı): görev ödülleri arasında en büyük yükseltme parlar;
+  yükseltme yoksa en pahalıya satılanın üstüne altın simgesi gelir. Neyin yükseltme olduğuna kimin karar vereceğini
+  seç: Otomatik, Pawn ya da ForeverGear. Pawn ne kadar büyük olduğunu söyler; ForeverGear sadece evet ya da hayır,
+  bu yüzden onun birden çok yükseltmesi birlikte parlar.
+
 ## 0.2.0-alpha.1
 
 First public alpha of CraftBuddy, a profession addon for World of Warcraft: Forever (it grew out of Nestie). Every

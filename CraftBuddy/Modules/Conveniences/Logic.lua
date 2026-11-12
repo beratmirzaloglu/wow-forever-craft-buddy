@@ -269,3 +269,43 @@ function Logic.InviteAllowed(relation, from)
   if from == "guild" then return guild end
   return friend or guild
 end
+
+
+-- Which quest reward to mark (user request, 0.2.0-alpha.1): choices = { { upgrade = true | false | nil, amount =
+-- number | nil, price = copper | nil, count } }. -> kind ("upgrade" | "value" | nil), { indexes }, pending.
+-- Upgrades win: the biggest when every upgrade has a size, else all of them. Without an upgrade (and none still
+-- unknown), the one that sells for most, when there are two or more and one is ahead. pending: an answer or a price
+-- is not known yet (ask again later).
+function Logic.BestReward(choices)
+  local ups, pending, allSized = {}, false, true
+  for i, c in ipairs(choices or {}) do
+    if c.upgrade == nil then pending = true end
+    if c.upgrade == true then
+      ups[#ups + 1] = i
+      if type(c.amount) ~= "number" then allSized = false end
+    end
+  end
+  if #ups > 0 then
+    if allSized and #ups > 1 then
+      local best, bestAmount = {}, -1
+      for _, i in ipairs(ups) do
+        local a = choices[i].amount
+        if a > bestAmount then best, bestAmount = { i }, a elseif a == bestAmount then best[#best + 1] = i end
+      end
+      return "upgrade", best, pending
+    end
+    return "upgrade", ups, pending
+  end
+  if pending then return nil, {}, true end
+  if #choices < 2 then return nil, {}, false end
+  local best, bestValue, tie, waiting = nil, 0, false, false
+  for i, c in ipairs(choices) do
+    if c.price == nil then waiting = true else
+      local value = c.price * (tonumber(c.count) or 1)
+      if value > bestValue then best, bestValue, tie = i, value, false
+      elseif value == bestValue and value > 0 then tie = true end
+    end
+  end
+  if tie or not best then return nil, {}, waiting end
+  return "value", { best }, waiting
+end

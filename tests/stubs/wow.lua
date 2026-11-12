@@ -217,6 +217,8 @@ local function newFrameFactory(ctl, env)
     local p = self.__points and self.__points[i or 1]
     if p then return p[1], p[2], p[3], p[4], p[5] end
   end
+  function frameMethods:SetID(id) self.__id = id end
+  function frameMethods:GetID() return self.__id or 0 end
   function frameMethods:SetScale(scale) self.__scale = scale end
   function frameMethods:GetScale() return self.__scale or 1 end
   -- GameTooltip: owner and lines are recorded (double lines as "left | right").

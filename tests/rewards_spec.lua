@@ -1,0 +1,66 @@
+-- Modules/Conveniences/Rewards (user request): the biggest upgrade among a quest's rewards glows, by the upgrade source
+-- the player picks; with no upgrade the one that sells for most gets a gold coin; off by default.
+
+local prices = { [101] = 50, [102] = 400, [103] = 120 }
+local env, ctl, ns = T.WoW.Boot({ globals = {
+  UISpecialFrames = {},
+  QuestInfo_Display = function() end,
+  GetQuestItemInfo = function(_, i) return "Reward" .. i, nil, 1, 2, true, 100 + i end,
+  GetQuestItemLink = function(_, i) return "|Hitem:" .. (100 + i) .. "|h[Reward]|h" end,
+  GetItemInfo = function(id)
+    id = tonumber(tostring(id):match("item:(%d+)") or id)
+    return "Reward", "|Hitem:" .. id .. "|h[Reward]|h", 2, 10, 1, nil, nil, 1, nil, 134400, prices[id]
+  end,
+} })
+local Logic = ns.Modules.Conveniences.Logic
+
+describe("Conveniences.Logic.BestReward", function()
+  it("lets the biggest sized upgrade win, all upgrades when sizes are unknown", function()
+    local kind, which = Logic.BestReward({ { upgrade = true, amount = 3 }, { upgrade = true, amount = 8 }, { upgrade = false, price = 99 } })
+    expect({ kind, which }).toEqual({ "upgrade", { 2 } })
+    kind, which = Logic.BestReward({ { upgrade = true }, { upgrade = false }, { upgrade = true } })
+    expect({ kind, which }).toEqual({ "upgrade", { 1, 3 } })
+  end)
+
+  it("puts the coin on the most valuable when nothing is an upgrade, and waits for unknown answers", function()
+    local kind, which = Logic.BestReward({ { upgrade = false, price = 10, count = 1 }, { upgrade = false, price = 4, count = 5 } })
+    expect({ kind, which }).toEqual({ "value", { 2 } })
+    local k2, w2, pending = Logic.BestReward({ { upgrade = nil, price = 10 }, { upgrade = false, price = 20 } })
+    expect({ k2, w2, pending }).toEqual({ nil, {}, true })
+    expect((Logic.BestReward({ { upgrade = false, price = 10 } }))).toBeNil() -- one choice: nothing to compare
+    expect((Logic.BestReward({ { upgrade = false, price = 5 }, { upgrade = false, price = 5 } }))).toBeNil() -- a tie
+  end)
+end)
+
+describe("Best quest reward", function()
+  it("is off by default, a feature switch, and offers Automatic, Pawn and ForeverGear", function()
+    expect(ns.Modules.Conveniences.Module:Settings().rewards.enabled).toBe(false)
+    expect(ns.Services.Features:Get("conveniences.rewards") ~= nil).toBe(true)
+    local values = {}
+    for i, o in ipairs(ns.Modules.Conveniences.Page.UpgradeOptions()) do values[i] = o.value end
+    expect(values).toEqual({ "auto", "forevergear", "pawn" })
+    expect(ctl.errors).toEqual({})
+  end)
+end)
+
+describe("Best quest reward on the quest window", function()
+  it("puts the coin on the reward that sells for most when there is no upgrade addon", function()
+    local buttons = {}
+    for i = 1, 3 do
+      local b = ctl.CreateFrame("Button", nil, env.UIParent)
+      b:SetID(i)
+      b.type, b.objectType = "choice", "item"
+      b:Show()
+      buttons[i] = b
+    end
+    env.QuestInfoFrame = { rewardsFrame = { RewardButtons = buttons } }
+    ns.DB:Set("modules.Conveniences.rewards.enabled", true)
+    local R = ns.Modules.Conveniences.Rewards
+    R:Update()
+    expect({ R:MarkOf(buttons[1]) == nil, R:MarkOf(buttons[2]):IsShown(), R:MarkOf(buttons[2]).coin:IsShown(),
+      R:MarkOf(buttons[2]).glow:IsShown() }).toEqual({ true, true, true, false })
+    ns.DB:Set("modules.Conveniences.rewards.enabled", false)
+    expect(R:MarkOf(buttons[2]):IsShown()).toBe(false)
+    expect(ctl.errors).toEqual({})
+  end)
+end)

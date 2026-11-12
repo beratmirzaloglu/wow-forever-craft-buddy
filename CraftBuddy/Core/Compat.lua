@@ -1611,3 +1611,30 @@ function Compat.BagSlotOf(frame)
   if okBag and okSlot and number(bag) and number(slot) and number(slot) > 0 then return number(bag), number(slot) end
   return nil
 end
+
+
+-- A quest reward choice (the quest window, or the quest log): the item's link (its ID when the client gives no link)
+-- and how many. nil without one.
+function Compat.GetQuestChoice(index, fromLog)
+  local info = fromLog and GetQuestLogChoiceInfo or GetQuestItemInfo
+  local linkOf = fromLog and GetQuestLogItemLink or GetQuestItemLink
+  if type(info) ~= "function" then return nil end
+  local r
+  if fromLog then r = { pcall(info, index) } else r = { pcall(info, "choice", index) } end
+  if not r[1] then return nil end
+  local count, itemID = r[4], r[7]
+  local link = try(linkOf, "choice", index)
+  if type(link) ~= "string" or Compat.IsSecret(link) then link = number(itemID) end
+  if not link then return nil end
+  return link, number(count) or 1
+end
+
+-- The reward buttons the quest window laid out last (QuestInfoFrame.rewardsFrame.RewardButtons), and whether they
+-- are the quest log's. Read only.
+function Compat.GetQuestRewardButtons()
+  local info = _G.QuestInfoFrame
+  local rewards = type(info) == "table" and info.rewardsFrame
+  local buttons = type(rewards) == "table" and rewards.RewardButtons
+  if type(buttons) ~= "table" then return {}, false end
+  return buttons, info.questLog == true
+end

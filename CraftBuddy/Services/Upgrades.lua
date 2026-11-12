@@ -18,7 +18,7 @@ local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
 local L = ns.L
-local ipairs, type, pcall = ipairs, type, pcall
+local ipairs, type, pcall, tonumber = ipairs, type, pcall, tonumber
 
 local Upgrades = {}
 ns.Services.Upgrades = Upgrades
@@ -83,6 +83,16 @@ function Upgrades:Ask(id, link)
   return answer == true
 end
 
+-- How big an upgrade an item is by a source (a percentage), or nil when the source cannot tell sizes (ForeverGear's
+-- public API answers yes or no only) or does not know yet.
+function Upgrades:Amount(id, link)
+  local def = id and sources[id]
+  if not (def and def.amount) or type(link) ~= "string" or Compat.IsSecret(link) then return nil end
+  local ok, value = Util.SafeCallKeep("upgrades:" .. id .. ":amount", def.amount, link)
+  if ok and type(value) == "number" and not Compat.IsSecret(value) then return value end
+  return nil
+end
+
 -- The same by the source the choice uses now, and that source's id.
 function Upgrades:Check(link, choice)
   local id = self:Resolve(choice)
@@ -116,6 +126,21 @@ Upgrades:Register({
     if not ok then return false end
     if answer == nil or Compat.IsSecret(answer) then return nil end
     return answer == true
+  end,
+  -- Pawn's own item data: the largest percent an item is better by, over the player's scales (0: no upgrade).
+  amount = function(link)
+    local getData, isUpgrade = _G.PawnGetItemData, _G.PawnIsItemAnUpgrade
+    if _G.PawnIsInitialized ~= true or type(getData) ~= "function" or type(isUpgrade) ~= "function" then return nil end
+    local item = getData(link)
+    if type(item) ~= "table" then return nil end
+    local info = isUpgrade(item)
+    if type(info) ~= "table" then return 0 end
+    local best = 0
+    for _, u in ipairs(info) do
+      local pct = type(u) == "table" and tonumber(u.PercentUpgrade)
+      if pct and pct > best then best = pct end
+    end
+    return best
   end,
 })
 
