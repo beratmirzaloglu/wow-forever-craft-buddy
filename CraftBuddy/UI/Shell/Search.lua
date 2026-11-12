@@ -162,7 +162,7 @@ local function settingEntries()
   -- Settings, tab by tab
   local settingsName = L.NAV_SETTINGS
   for _, tab in ipairs(UI.SettingsPage.TABS) do
-    addGroups(out, tab.cards(), settingsName .. L.LIST_SEPARATOR .. L[tab.labelKey], "gear", function(cardId, labelKey)
+    addGroups(out, tab.cards and tab.cards() or {}, settingsName .. L.LIST_SEPARATOR .. L[tab.labelKey], "gear", function(cardId, labelKey)
       UI.MainFrame:Open(UI.SettingsPage.ID)
       local page = UI.SettingsPage:GetPage()
       if page then page:Reveal(cardId, labelKey) end
@@ -186,18 +186,20 @@ local function settingEntries()
       end
     end
   end
-  -- Features no page above lists by that name
-  local seen = {}
-  for _, e in ipairs(out) do seen[e.where .. "\0" .. e.text] = true end
+  -- Every feature's switch: Settings → Features
+  local featuresWhere = settingsName .. L.LIST_SEPARATOR .. L.SETTINGS_TAB_FEATURES
   for _, f in ipairs(ns.Services.Features:List()) do
-    local m = ns.ModuleManager:Get(f.page) or ns.ModuleManager:Get(f.owner)
-    local where = m and moduleName(m) or L[f.labelKey]
-    local label = L[f.labelKey]
-    if not seen[where .. "\0" .. label] then
-      seen[where .. "\0" .. label] = true
-      out[#out + 1] = { kind = "setting", text = label, desc = f.descKey and L[f.descKey], where = where,
-        icon = f.icon, go = function() UI.MainFrame:Open(f.page) end }
-    end
+    local id = f.id
+    out[#out + 1] = { kind = "setting", text = L[f.labelKey], desc = f.descKey and L[f.descKey], where = featuresWhere,
+      icon = f.icon, feature = id, go = function()
+        UI.MainFrame:Open(UI.SettingsPage.ID)
+        local page = UI.SettingsPage:GetPage()
+        if page then
+          page:SelectTab("features")
+          local view = page:TabPage("features")
+          if view and view.RevealFeature then view:RevealFeature(id) end
+        end
+      end }
   end
   return out
 end

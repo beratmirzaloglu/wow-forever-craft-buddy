@@ -121,16 +121,16 @@ end
 
 function M:OnEnable()
   local Features = ns.Services.Features -- Overview and the presets (P23-13)
-  Features:RegisterPath({ id = "professions.sound", owner = self.name, order = 1, labelKey = "FISHING_SOUND_CARD",
-    descKey = "FISHING_SOUND_DESC", icon = "sound", page = self.name }, M.PATH .. "sound.enabled")
-  Features:RegisterPath({ id = "professions.lure", owner = self.name, order = 2, labelKey = "LURE_CARD",
-    descKey = "LURE_DESC", icon = "fish", page = self.name }, M.PATH .. "lure.enabled")
-  Features:RegisterPath({ id = "professions.guide", owner = self.name, order = 3, labelKey = "GUIDE_CARD",
+  Features:RegisterPath({ id = "professions.sound", owner = self.name, order = 1, section = "gathering", labelKey = "FISHING_SOUND_CARD",
+    descKey = "FISHING_SOUND_DESC", icon = "sound", page = "Prof:FISHING" }, M.PATH .. "sound.enabled")
+  Features:RegisterPath({ id = "professions.lure", owner = self.name, order = 2, section = "gathering", labelKey = "LURE_CARD",
+    descKey = "LURE_DESC", icon = "fish", page = "Prof:FISHING" }, M.PATH .. "lure.enabled")
+  Features:RegisterPath({ id = "professions.guide", owner = self.name, order = 3, section = "crafting", labelKey = "GUIDE_CARD",
     descKey = "GUIDE_DESC", icon = "flask", page = self.name }, M.PATH .. "guide.enabled")
-  Features:RegisterPath({ id = "professions.skinning", owner = self.name, order = 4, labelKey = "SKINNING_CARD",
-    descKey = "SKINNING_DESC", icon = "pelt", page = self.name }, M.PATH .. "skinning.enabled")
-  Features:RegisterPath({ id = "professions.tracking", owner = self.name, order = 5, labelKey = "TRACKING_CARD",
-    descKey = "TRACKING_DESC", icon = "spark", page = self.name }, M.PATH .. "tracking.enabled")
+  Features:RegisterPath({ id = "professions.skinning", owner = self.name, order = 4, section = "gathering", labelKey = "SKINNING_CARD",
+    descKey = "SKINNING_DESC", icon = "pelt", page = "Prof:SKINNING" }, M.PATH .. "skinning.enabled")
+  Features:RegisterPath({ id = "professions.tracking", owner = self.name, order = 5, section = "gathering", labelKey = "TRACKING_CARD",
+    descKey = "TRACKING_DESC", icon = "spark", page = "Prof:MINING" }, M.PATH .. "tracking.enabled")
   -- the lure reminder is on the Reminders page (P23-9)
   ns.Services.Reminders:Register({ id = "professions.lure", owner = self.name, section = "professions", order = 10,
     labelKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", channel = "toast", page = self.name,

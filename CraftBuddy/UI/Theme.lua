@@ -38,6 +38,7 @@ Theme.colors = {
   ["warning"] = { 0.949, 0.765, 0.361, 1 }, -- #F2C35C
   ["danger"] = { 0.933, 0.478, 0.408, 1 }, -- #EE7A68
   ["success.soft"] = { 0.435, 0.827, 0.604, 0.12 }, -- badge fills
+  ["success.rim"] = { 0.435, 0.827, 0.604, 0.28 }, -- the "nothing is on" band (Settings → Features)
   ["warning.soft"] = { 0.949, 0.765, 0.361, 0.12 },
   ["warning.rim"] = { 0.949, 0.765, 0.361, 0.3 }, -- the notice band's border (P23-5)
   ["danger.soft"] = { 0.933, 0.478, 0.408, 0.12 },

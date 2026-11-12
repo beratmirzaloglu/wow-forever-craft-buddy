@@ -24,7 +24,7 @@ end)
 describe("Settings page", function()
   local page
 
-  it("is the window's Settings page, built when first shown, in five tabs without module cards", function()
+  it("is the window's Settings page, built when first shown, in six tabs without module cards", function()
     expect(SettingsPage:GetPage()).toBeNil()
     MF:Open("Settings")
     page = SettingsPage:GetPage()
@@ -32,13 +32,13 @@ describe("Settings page", function()
     for _, card in ipairs(SettingsPage.Groups()) do ids[#ids + 1] = card.tab .. ":" .. card.id end
     expect(ids).toEqual({ "general:general", "general:experimental", "map:map", "map:waypoint", "modules:modules", "compat:compat", "about:data", "about:about" })
     for i, tab in ipairs(page.tabs.tabs) do tabs[i] = tab.label:GetText() end
-    expect(tabs).toEqual({ "General", "Map and route", "Modules", "Compatibility", "Data and about" })
+    expect(tabs).toEqual({ "General", "Features", "Map and route", "Modules", "Compatibility", "Data and about" })
     expect({ page.title:GetText(), page:GetTab(), page.built.general:IsShown(), page.built.map }).toEqual({ "Settings", "general", true, nil })
     expect({ page:GetCard("general").overline:GetText(), page:GetCard("module.Services") }).toEqual({ "GENERAL", nil })
   end)
 
   it("shows a tab's cards from the tab row and remembers the tab", function()
-    fire(page.tabs.tabs[2], "OnClick", "LeftButton")
+    fire(page.tabs.tabs[3], "OnClick", "LeftButton")
     expect({ page:GetTab(), page.built.map:IsShown(), page.built.general:IsShown(), ns.DB:Get("window").tabs.Settings })
       .toEqual({ "map", true, false, "map" })
     expect(page:Reveal("compat", "SETTING_SAFE_MODE")).toBe(true)

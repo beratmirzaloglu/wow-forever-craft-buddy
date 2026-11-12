@@ -1,5 +1,6 @@
--- Settings page (docs/04-UI-UX.md §4.7, 25 §3.5): cards of setting rows in five tabs: General; Map and
--- route (Minimap, Waypoint); Modules; Compatibility; Data and about (Data, About). Module settings are on the
+-- Settings page (docs/04-UI-UX.md §4.7, 25 §3.5, docs/26 §4.3 #8): Features (every switch, UI/Shell/FeaturesView.lua)
+-- and cards of setting rows in five more tabs: General; Map and route (Minimap, Waypoint); Modules; Compatibility;
+-- Data and about (Data, About). Module settings are on the
 -- modules' own card pages. Every change is written at once and applies
 -- without a reload. It is the main window's "Settings" page, built the first time it is shown; while
 -- shown it follows settings, modules, integrations and the language. The tab is remembered.
@@ -235,6 +236,7 @@ Pure.LICENSE = "GPL-3.0" -- the TOC's X-License
 -- pages (UI/Shell/CardPage.lua, A4).
 SettingsPage.TABS = {
   { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general(), experimental() } end },
+  { id = "features", labelKey = "SETTINGS_TAB_FEATURES", view = function(parent) return UI.FeaturesView:Create(parent) end },
   { id = "map", labelKey = "SETTINGS_TAB_MAP", cards = function() return { map(), waypoint() } end },
   { id = "modules", labelKey = "SETTINGS_MODULES", cards = function() return { modules() } end },
   { id = "compat", labelKey = "SETTINGS_COMPAT", cards = function() return { compat() } end },
@@ -245,7 +247,7 @@ SettingsPage.TABS = {
 function SettingsPage.Groups()
   local groups = {}
   for _, tab in ipairs(SettingsPage.TABS) do
-    for _, card in ipairs(tab.cards()) do
+    for _, card in ipairs(tab.cards and tab.cards() or {}) do
       card.tab = tab.id
       groups[#groups + 1] = card
     end
@@ -277,9 +279,13 @@ function Methods:TabPage(id)
   if built then return built end
   local tab = tabDef(id)
   if not tab then return nil end
-  local cards = tab.cards()
-  for _, card in ipairs(cards) do card.tab = id end
-  built = UI.CardPage:Create(self.content, { groups = cards })
+  if tab.view then
+    built = tab.view(self.content)
+  else
+    local cards = tab.cards()
+    for _, card in ipairs(cards) do card.tab = id end
+    built = UI.CardPage:Create(self.content, { groups = cards })
+  end
   built:ClearAllPoints()
   built:SetAllPoints(self.content)
   built:Hide()

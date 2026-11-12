@@ -81,6 +81,7 @@ UI\Shell\CardPage.lua
 UI\Shell\RemindersPage.lua
 UI\Shell\LayoutMode.lua
 UI\Shell\Search.lua
+UI\Shell\FeaturesView.lua
 UI\Shell\SettingsPage.lua
 UI\Shell\SupportPage.lua
 UI\Shell\WelcomeDialog.lua
