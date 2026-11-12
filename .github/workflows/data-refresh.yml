@@ -86,7 +86,11 @@ jobs:
           echo "QUESTIEDB=$RUNNER_TEMP/QuestieDB" >> "$GITHUB_ENV"
           echo "CMANGOS=$RUNNER_TEMP/classic-db" >> "$GITHUB_ENV"
           sudo apt-get update
-          sudo apt-get install -y lua5.1 mysql-client
+          # Only Lua: installing mysql-client on the runner also upgrades its preinstalled mysql-server, whose
+          # postinst fails there. The image already has the mysql command; MariaDB's client is the fallback.
+          sudo apt-get install -y --no-upgrade lua5.1
+          command -v mysql >/dev/null || sudo apt-get install -y --no-install-recommends mariadb-client
+          mysql --version
           printf '[client]\nhost=127.0.0.1\nport=3306\nuser=root\npassword=root\n' > ~/.my.cnf
           chmod 600 ~/.my.cnf
 
