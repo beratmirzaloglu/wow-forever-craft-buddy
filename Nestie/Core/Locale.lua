@@ -5,9 +5,9 @@
 --   L.KEY                                text in the active language (enUS fallback, else the key)
 --   L:F("LOCK_LEVEL", { level = 20 })    named placeholders
 --   L:P("WEAPONS_LEARNABLE", 9)          plural form; {count} is filled in, formatted per language
---   L:Term("WEAPON_SWORD_2H")            game term: English when gameTerms == "original" in trTR
+--   L:Term("PROF_TAILORING")            game term: English when gameTerms == "original" in trTR
 --   L:Term("SUB_CLASS_TRAINER", { class = L:Term("CLASS_MAGE") })   a term with placeholders
---   L:Original("WEAPON_SWORD_2H")        always the enUS text (placeholders as with Term)
+--   L:Original("PROF_TAILORING")        always the enUS text (placeholders as with Term)
 --   ns.Locale:Set("trTR")                applies instantly, persists, sends NESTIE_LANGUAGE_CHANGED
 --   ns.Locale:SetPseudo(true)            pseudo-localization (/nestie debug locale long), session only
 local ADDON_NAME, ns = ...

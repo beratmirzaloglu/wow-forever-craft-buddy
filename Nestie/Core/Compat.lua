@@ -38,7 +38,7 @@ end
 Compat.PROBES = {
   ContextMenu = "MenuUtil.CreateContextMenu", -- V16
   MinimapViewRadius = "C_Minimap.GetViewRadius", -- V07
-  MinimapTracking = "C_Minimap.GetNumTrackingTypes", -- V11 (Skills: tracking abilities)
+  MinimapTracking = "C_Minimap.GetNumTrackingTypes", -- V11 (Professions: the tracking reminder)
   BestMapForUnit = "C_Map.GetBestMapForUnit", -- V02
   PlayerMapPosition = "C_Map.GetPlayerMapPosition", -- V03
   WorldPosition = "C_Map.GetWorldPosFromMapPos", -- V04
@@ -63,22 +63,16 @@ Compat.PROBES = {
   MerchantInteraction = "C_PlayerInteractionManager.IsInteractingWithNpcOfType", -- V43
   CursorInfo = "GetCursorInfo", -- V45
   Loot = "LootSlot", -- V46 (Conveniences fast loot)
-  GossipQuests = "C_GossipInfo.GetAvailableQuests", -- V47 (Quests)
-  QuestWindow = "AcceptQuest", -- V48
-  QuestObjectives = "C_QuestLog.GetQuestObjectives", -- V49
   NamePlates = "C_NamePlate.GetNamePlateForUnit", -- V50
-  NamePlateHealthColor = "CompactUnitFrame_UpdateHealthColor", -- V55 (quest tint on Blizzard's nameplates)
   Durability = "GetInventoryItemDurability", -- V51 (Info Bar)
   NetStats = "GetNetStats", -- V51
-  UnitAuras = "C_UnitAuras.GetAuraDataByIndex", -- V52 (Skills)
   WeaponEnchants = "GetWeaponEnchantInfo", -- V52
   TaxiMap = "C_TaxiMap.GetAllTaxiNodes", -- V74 (routes: known flight points)
   OnTaxi = "UnitOnTaxi", -- V75
-  CombatTextFont = "CombatTextFont", -- V81 (Combat Text: the scrolling text about you)
   OverrideSpell = "SetOverrideBindingSpell", -- V82 (Professions: one-key fishing)
   OverrideBinding = "SetOverrideBinding", -- V82
   OverrideClick = "SetOverrideBindingClick", -- V134 (Professions: the fishing key puts a lure on, ADR-067)
-  CVarWrite = "C_CVar.SetCVar", -- V80, V84 (Services/CVarGuard: Combat Text, Professions; ADR-041)
+  CVarWrite = "C_CVar.SetCVar", -- V84 (Services/CVarGuard: Professions; ADR-041)
   FishingLoot = "IsFishingLoot", -- V85 (gathering sessions)
   LootSlotLink = "GetLootSlotLink", -- V85
 }
@@ -346,7 +340,7 @@ function Compat.NpcIdFromGUID(guid)
 end
 
 ---------------------------------------------------------------------------
--- Units and the open merchant (Quests, Conveniences). Read only: nothing here buys, sells, repairs
+-- Units and the open merchant (Conveniences). Read only: nothing here buys, sells, repairs
 -- or changes a merchant window (docs/12-COMPATIBILITY.md §1).
 ---------------------------------------------------------------------------
 
@@ -361,19 +355,6 @@ end
 -- npcID of a unit ("npc", "target"), or nil (players, pets, no unit, secret GUID).
 function Compat.UnitNpcID(unit)
   return Compat.NpcIdFromGUID(try(UnitGUID, unit))
-end
-
--- A unit's name, or nil (no unit, secret value).
-function Compat.UnitName(unit)
-  local name = try(UnitName, unit)
-  if type(name) ~= "string" or Compat.IsSecret(name) then return nil end
-  return name
-end
-
--- Whether another player tagged a unit, so it gives the player no credit (false when unknown).
-function Compat.UnitIsTapDenied(unit)
-  local denied = try(UnitIsTapDenied, unit)
-  return not Compat.IsSecret(denied) and denied == true
 end
 
 function Compat.CanMerchantRepair()
@@ -646,193 +627,12 @@ function Compat.IsAutoLooting()
   return Compat.IsAutoLootDefault() ~= (flipped == true or flipped == 1)
 end
 
----------------------------------------------------------------------------
--- Quest givers and the quest log (Quests module, docs/15-FEATURE-QUESTS.md, V47–V49). Only the
--- public quest calls; the quest and gossip frames are never read or changed.
----------------------------------------------------------------------------
-
 local function flag(value)
   return value == true or value == 1
 end
 
--- A gossip window's quests (V47): available, active as lists of
--- { key, questID, title, isComplete, isTrivial, isIgnored }, in the order the window lists them.
-function Compat.GetGossipQuests()
-  local function list(fn)
-    local out = {}
-    local quests = C_GossipInfo and try(C_GossipInfo[fn])
-    if type(quests) ~= "table" then return out end
-    for _, q in ipairs(quests) do
-      local id = number(q.questID)
-      if id then
-        out[#out + 1] = { key = id, questID = id, title = q.title, isComplete = flag(q.isComplete),
-          isTrivial = flag(q.isTrivial), isIgnored = flag(q.isIgnored) }
-      end
-    end
-    return out
-  end
-  return list("GetAvailableQuests"), list("GetActiveQuests")
-end
-
--- kind: "available" | "active"
-function Compat.SelectGossipQuest(kind, questID)
-  local fn = C_GossipInfo and C_GossipInfo[kind == "active" and "SelectActiveQuest" or "SelectAvailableQuest"]
-  if type(fn) ~= "function" then return false end
-  return (pcall(fn, questID))
-end
-
--- An old-style greeting window's quests (QUEST_GREETING, V47): available, active as lists of
--- { key, index, questID, title, isComplete, isTrivial }. key is the quest ID, or the title when the
--- client gives no ID.
-function Compat.GetGreetingQuests()
-  local available, active = {}, {}
-  for i = 1, number(try(GetNumAvailableQuests)) or 0 do
-    local title = try(GetAvailableTitle, i)
-    local ok, isTrivial, _, _, _, questID = pcall(GetAvailableQuestInfo, i)
-    questID = ok and number(questID) or nil
-    available[#available + 1] = { key = questID or title or i, index = i, questID = questID, title = title,
-      isTrivial = ok and flag(isTrivial) }
-  end
-  for i = 1, number(try(GetNumActiveQuests)) or 0 do
-    local ok, title, isComplete = pcall(GetActiveTitle, i)
-    local questID = number(try(GetActiveQuestID, i))
-    active[#active + 1] = { key = questID or (ok and title) or i, index = i, questID = questID,
-      title = ok and title or nil, isComplete = ok and flag(isComplete) }
-  end
-  return available, active
-end
-
-function Compat.SelectGreetingQuest(kind, index)
-  local fn = kind == "active" and SelectActiveQuest or SelectAvailableQuest
-  if type(fn) ~= "function" then return false end
-  return (pcall(fn, index))
-end
-
--- What the open quest window offers (QUEST_DETAIL, V48): { questID, fromPlayer, autoAccepted,
--- trivial }. fromPlayer: a group member shared it; trivial: grey for the player's level (nil when
--- the client cannot tell).
-function Compat.GetQuestOffer()
-  local questID = number(try(GetQuestID))
-  local fromPlayer = false
-  for _, unit in ipairs({ "questnpc", "npc" }) do
-    local isPlayer = try(UnitIsPlayer, unit)
-    if isPlayer ~= nil and not Compat.IsSecret(isPlayer) and flag(isPlayer) then fromPlayer = true end
-  end
-  local trivial
-  if questID and C_QuestLog and C_QuestLog.IsQuestTrivial then trivial = flag(try(C_QuestLog.IsQuestTrivial, questID)) end
-  return { questID = questID, fromPlayer = fromPlayer, autoAccepted = flag(try(QuestGetAutoAccept)), trivial = trivial }
-end
-
--- "accept" | "acknowledge" (the client accepted it already) | "confirm" (an escort started by a
--- group member, QUEST_ACCEPT_CONFIRM) | "complete" (QUEST_PROGRESS) | "reward" (QUEST_COMPLETE, with
--- the choice). true when the call went through.
-function Compat.QuestAction(action, choice)
-  if action == "accept" then
-    return type(AcceptQuest) == "function" and (pcall(AcceptQuest))
-  elseif action == "acknowledge" then
-    return type(AcknowledgeAutoAcceptQuest) == "function" and (pcall(AcknowledgeAutoAcceptQuest))
-  elseif action == "confirm" then
-    if type(ConfirmAcceptQuest) ~= "function" then return false end
-    local ok = pcall(ConfirmAcceptQuest)
-    if ok and type(StaticPopup_Hide) == "function" then pcall(StaticPopup_Hide, "QUEST_ACCEPT") end
-    return ok
-  elseif action == "complete" then
-    return type(CompleteQuest) == "function" and (pcall(CompleteQuest))
-  elseif action == "reward" then
-    return type(GetQuestReward) == "function" and (pcall(GetQuestReward, choice or 0))
-  end
-  return false
-end
-
--- The quest window at QUEST_PROGRESS (V48): { completable, money } (copper the turn-in costs).
-function Compat.GetQuestProgress()
-  return { completable = flag(try(IsQuestCompletable)), money = number(try(GetQuestMoneyToGet)) or 0 }
-end
-
--- Reward choices at QUEST_COMPLETE (V48), 0 when there are none.
--- One reward choice of the quest window, or of the quest log's details (fromLog), by its index:
--- link (the item ID while the client has no link yet), count. nil without one (V61).
-function Compat.GetQuestChoice(index, fromLog)
-  local info = fromLog and GetQuestLogChoiceInfo or GetQuestItemInfo
-  local linkOf = fromLog and GetQuestLogItemLink or GetQuestItemLink
-  if type(info) ~= "function" then return nil end
-  -- name, texture, count, quality, usable, itemID; the log's call takes no "choice"
-  local r
-  if fromLog then r = { pcall(info, index) } else r = { pcall(info, "choice", index) } end
-  if not r[1] then return nil end
-  local count, itemID = r[4], r[7]
-  local link = try(linkOf, "choice", index)
-  if type(link) ~= "string" or Compat.IsSecret(link) then link = number(itemID) end
-  if not link then return nil end
-  return link, number(count) or 1
-end
-
-function Compat.GetQuestChoiceCount()
-  return number(try(GetNumQuestChoices)) or 0
-end
-
-Compat.QUEST_LOG_MAX = 20 -- Classic's quest log; used when the client cannot tell
-
--- quests in the log, how many it holds (V48). count is nil when the client cannot tell.
-function Compat.GetQuestLogCount()
-  local count
-  if C_QuestLog and C_QuestLog.GetNumQuestLogEntries then
-    local ok, _, quests = pcall(C_QuestLog.GetNumQuestLogEntries)
-    count = ok and number(quests) or nil
-  end
-  if not count and type(GetNumQuestLogEntries) == "function" then
-    local ok, _, quests = pcall(GetNumQuestLogEntries)
-    count = ok and number(quests) or nil
-  end
-  local max = C_QuestLog and number(try(C_QuestLog.GetMaxNumQuestsCanAccept))
-    or number(MAX_QUESTS) or Compat.QUEST_LOG_MAX
-  return count, max
-end
-
--- The quests in the log (V49): { { questID, complete } }, headers left out.
-function Compat.GetQuestLogQuests()
-  local out = {}
-  if C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo then
-    local ok, entries = pcall(C_QuestLog.GetNumQuestLogEntries)
-    for i = 1, ok and number(entries) or 0 do
-      local info = try(C_QuestLog.GetInfo, i)
-      local questID = type(info) == "table" and number(info.questID)
-      if questID and questID > 0 and not flag(info.isHeader) then
-        local complete = flag(info.isComplete) or (C_QuestLog.IsComplete and flag(try(C_QuestLog.IsComplete, questID)))
-        out[#out + 1] = { questID = questID, complete = complete and true or false }
-      end
-    end
-    return out
-  end
-  if type(GetQuestLogTitle) ~= "function" then return out end
-  local ok, entries = pcall(GetNumQuestLogEntries)
-  for i = 1, ok and number(entries) or 0 do
-    -- title, level, suggestedGroup, isHeader, isCollapsed, isComplete, frequency, questID
-    local okTitle, _, _, _, isHeader, _, isComplete, _, questID = pcall(GetQuestLogTitle, i)
-    questID = okTitle and number(questID)
-    if questID and not flag(isHeader) then
-      out[#out + 1] = { questID = questID, complete = isComplete == 1 or isComplete == true }
-    end
-  end
-  return out
-end
-
--- A quest's objectives in the client's order (V49): { { type, finished, have, need } } where type
--- is "monster", "item", "object", "event", …; {} when the client cannot tell.
-function Compat.GetQuestObjectives(questID)
-  local out = {}
-  if not (C_QuestLog and C_QuestLog.GetQuestObjectives) then return out end
-  local list = try(C_QuestLog.GetQuestObjectives, questID)
-  for _, o in ipairs(type(list) == "table" and list or {}) do
-    if type(o) == "table" then
-      out[#out + 1] = { type = o.type, finished = flag(o.finished), have = number(o.numFulfilled), need = number(o.numRequired) }
-    end
-  end
-  return out
-end
-
 ---------------------------------------------------------------------------
--- Nameplates (Quests module, nameplate quest marks, V50). Only Nestie's own frames are put on a
+-- Nameplates (the skinnable corpse mark, V50). Only Nestie's own frames are put on a
 -- nameplate; Blizzard's and other addons' nameplate frames are only read (an anchor).
 ---------------------------------------------------------------------------
 
@@ -856,100 +656,8 @@ function Compat.GetNamePlateUnits()
 end
 
 ---------------------------------------------------------------------------
--- Auras, weapon enchants and the group (Skills module, docs/17-FEATURE-SKILLS.md, V52). Read only.
+-- The tracking menu, weapon enchants (the lure on the pole) and the player's state. Read only.
 ---------------------------------------------------------------------------
-
-Compat.MAX_BUFFS = 40
-
-local function readAura(aura) return aura.spellId, aura.name, aura.expirationTime end
-
--- A unit's buffs as far as the client shows them: { { spellId, name, expires } } where expires is the GetTime() it
--- ends at, 0 for none, then complete. complete is false when the client hid part of an aura (secret values in
--- combat, ADR-023): an aura whose spell ID and name are both hidden is left out, a hidden end time reads as none.
-function Compat.ReadBuffs(unit)
-  local out, complete = {}, true
-  local function add(id, name, expires)
-    local idOk, nameOk, timeOk = not Compat.IsSecret(id), not Compat.IsSecret(name), not Compat.IsSecret(expires)
-    if not (idOk and nameOk and timeOk) then complete = false end
-    if idOk or nameOk then
-      out[#out + 1] = { spellId = idOk and number(id) or nil, name = nameOk and type(name) == "string" and name or nil,
-        expires = timeOk and number(expires) or 0 }
-    end
-  end
-  if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
-    for i = 1, Compat.MAX_BUFFS do
-      local aura = try(C_UnitAuras.GetAuraDataByIndex, unit, i, "HELPFUL")
-      if aura == nil then break end
-      -- a hidden aura may be a secret table, or one whose fields cannot be read: it counts as hidden
-      local ok, id, name, expires = false, nil, nil, nil
-      if type(aura) == "table" and not Compat.IsSecret(aura) then
-        ok, id, name, expires = pcall(readAura, aura)
-      end
-      if ok then add(id, name, expires) else complete = false end
-    end
-    return out, complete
-  end
-  if type(UnitBuff) ~= "function" then return out, complete end
-  for i = 1, Compat.MAX_BUFFS do
-    -- name, icon, count, dispelType, duration, expirationTime, source, stealable, personal, spellId
-    local ok, name, _, _, _, _, expires, _, _, _, spellId = pcall(UnitBuff, unit, i)
-    if not ok or type(name) == "nil" then break end
-    add(spellId, name, expires)
-  end
-  return out, complete
-end
-
--- A unit's buffs (as ReadBuffs); nil when the client hides any of them.
-function Compat.GetBuffs(unit)
-  local out, complete = Compat.ReadBuffs(unit)
-  if not complete then return nil end
-  return out
-end
-
--- The spell an action button casts: a spell's ID, or a macro's spell now; nil for anything else or a hidden value.
-function Compat.GetActionSpell(slot)
-  if type(GetActionInfo) ~= "function" then return nil end
-  local ok, kind, id = pcall(GetActionInfo, slot)
-  if not ok or Compat.IsSecret(kind) or Compat.IsSecret(id) then return nil end
-  if kind == "spell" then return number(id) end
-  if kind == "macro" and type(GetMacroSpell) == "function" then
-    local found, spell = pcall(GetMacroSpell, id)
-    if found then return number(spell) end
-  end
-  return nil
-end
-
--- The spells the player presses (P30-7): in combat the cast event may hide its spell ID, so the Skills module
--- matches the cast to the spell pressed just before it. Followed: action buttons (UseAction), /cast
--- (CastSpellByName) and CastSpellByID. Post-hooks only (hooksecurefunc): the client's call runs as it always
--- does, and only Nestie's own handler runs after it. Installed once, the first time; fn replaces the handler.
---   Compat.HookSpellPresses(function(spellID | nil, name | nil) end) -> true when a hook is in
-local pressHooked, onPress = false, nil
-
-local function castName(name)
-  if type(name) ~= "string" or Compat.IsSecret(name) then return nil end
-  name = name:gsub("%(.-%)", ""):match("^%s*(.-)%s*$") -- "Lightning Shield(Rank 3)" -> "Lightning Shield"
-  return name ~= "" and name or nil
-end
-
-local function followPress(global, read)
-  if type(_G[global]) ~= "function" then return false end
-  return (pcall(hooksecurefunc, global, function(...)
-    if not onPress then return end
-    local ok, spellID, name = pcall(read, ...)
-    if ok and (spellID or name) then pcall(onPress, spellID, name) end
-  end))
-end
-
-function Compat.HookSpellPresses(fn)
-  onPress = fn
-  if pressHooked then return true end
-  local action = followPress("UseAction", function(slot) return Compat.GetActionSpell(slot), nil end)
-  local byName = followPress("CastSpellByName", function(name) return nil, castName(name) end)
-  local byID = followPress("CastSpellByID", function(id) return number(id), nil end)
-  pressHooked = action or byName or byID
-  return pressHooked
-end
 
 -- The minimap tracking types that are spells (Find Herbs, Find Minerals, a hunter's tracks; V11):
 -- { { spellID, name, active } }, nil without the API. Forever returns a table per type (name, active,
@@ -1002,115 +710,12 @@ end
 
 Compat.MAIN_HAND, Compat.OFF_HAND = 16, 17
 
--- Whether an equipment slot holds a weapon: a shield or a held item in the off hand takes no enchant.
-function Compat.IsWeaponInSlot(slot)
-  local itemID = number(try(GetInventoryItemID, "player", slot))
-  return itemID ~= nil and Compat.GetItemClass(itemID) == 2 -- Enum.ItemClass.Weapon
-end
-
--- Unit tokens of the other group members: raid1… in a raid (the player left out), party1… in a
--- party, none alone.
-function Compat.GetGroupUnits()
-  local units = {}
-  if flag(try(IsInRaid)) then
-    for i = 1, number(try(GetNumGroupMembers)) or 0 do
-      local unit = "raid" .. i
-      if not flag(try(UnitIsUnit, unit, "player")) then units[#units + 1] = unit end
-    end
-  elseif flag(try(IsInGroup)) then
-    for i = 1, 4 do
-      if flag(try(UnitExists, "party" .. i)) then units[#units + 1] = "party" .. i end
-    end
-  end
-  return units
-end
-
----------------------------------------------------------------------------
--- Threat (Threat module, docs/19-FEATURE-THREAT.md, V57). Read only. Forever hands the threat
--- values over readable; a value that does come back secret leaves that unit out.
----------------------------------------------------------------------------
-
--- tanking, scaled (percent of what pulls aggro), raw (percent of the one tanking), value (the
--- client's threat points, hundredths) of a unit on a mob's threat table; nil when it is not on it.
-function Compat.GetThreat(unit, mob)
-  if type(UnitDetailedThreatSituation) ~= "function" then return nil end
-  local ok, tanking, _, scaled, raw, value = pcall(UnitDetailedThreatSituation, unit, mob)
-  if not ok or Compat.IsSecret(tanking) or Compat.IsSecret(scaled) or Compat.IsSecret(raw) or Compat.IsSecret(value) then
-    return nil
-  end
-  scaled = number(scaled)
-  if not scaled then return nil end
-  return tanking == true, scaled, number(raw), number(value)
-end
-
--- Whether two unit tokens are the same unit; false when either is missing or the answer is secret.
-function Compat.UnitIsUnit(a, b)
-  local same = try(UnitIsUnit, a, b)
-  return not Compat.IsSecret(same) and flag(same)
-end
-
--- "TANK" | "HEALER" | "DAMAGER" | "NONE" for the player or a group member, nil when the client
--- has no roles or hides it.
-function Compat.UnitGroupRole(unit)
-  local role = try(UnitGroupRolesAssigned, unit)
-  if type(role) ~= "string" or Compat.IsSecret(role) then return nil end
-  return role
-end
-
--- Whether a unit is the player, a group member or one of their pets.
-function Compat.UnitInGroup(unit)
-  if Compat.UnitIsUnit(unit, "player") or Compat.UnitIsUnit(unit, "pet") then return true end
-  local function yes(fn)
-    local value = try(fn, unit)
-    return not Compat.IsSecret(value) and flag(value)
-  end
-  return yes(UnitPlayerOrPetInParty) or yes(UnitPlayerOrPetInRaid)
-end
-
--- Whether a unit exists and the player can attack it.
-function Compat.UnitIsAttackable(unit)
-  return flag(try(UnitExists, unit)) and flag(try(UnitCanAttack, "player", unit))
-end
-
--- "WARRIOR" for a unit, nil for a pet, an NPC without a class, or a secret value.
-function Compat.UnitClassFile(unit)
-  if type(UnitClass) ~= "function" or not flag(try(UnitIsPlayer, unit)) then return nil end
-  local ok, _, file = pcall(UnitClass, unit)
-  if not ok or type(file) ~= "string" or Compat.IsSecret(file) then return nil end
-  return file
-end
-
--- The units whose threat a meter lists: the player (and pet), then the group members and theirs.
-function Compat.GetThreatUnits(withPets)
-  local units = { "player" }
-  local function add(unit)
-    if flag(try(UnitExists, unit)) then units[#units + 1] = unit end
-  end
-  if withPets then add("pet") end
-  local raid = flag(try(IsInRaid))
-  for _, unit in ipairs(Compat.GetGroupUnits()) do
-    units[#units + 1] = unit
-    if withPets then add(raid and unit:gsub("^raid", "raidpet") or unit:gsub("^party", "partypet")) end
-  end
-  return units
-end
-
--- Whether the client has an atlas of this name (the game's own art for a Nestie frame).
-function Compat.HasAtlas(name)
-  if not (C_Texture and C_Texture.GetAtlasInfo) then return false end
-  return type(try(C_Texture.GetAtlasInfo, name)) == "table"
-end
-
--- A group member that can be buffed now: connected, alive and in sight.
-function Compat.UnitIsReachable(unit)
-  return flag(try(UnitIsConnected, unit)) and not flag(try(UnitIsDeadOrGhost, unit)) and flag(try(UnitIsVisible, unit))
-end
-
+-- Whether a unit's power is mana (the best food at vendors: drinks only for those who use mana).
 function Compat.UnitUsesMana(unit)
   return number(try(UnitPowerType, unit)) == 0 -- Enum.PowerType.Mana
 end
 
--- What hides the reminder: { dead, taxi, vehicle, mounted, resting, combat }.
+-- The player's state for what shows on the screen: { dead, taxi, vehicle, mounted, resting, combat }.
 function Compat.GetPlayerState()
   return {
     dead = flag(try(UnitIsDeadOrGhost, "player")), taxi = flag(try(UnitOnTaxi, "player")),
@@ -1141,11 +746,6 @@ function Compat.GetXP()
   local cur, max = number(try(UnitXP, "player")), number(try(UnitXPMax, "player"))
   if not cur or not max or max <= 0 then return nil end
   return cur, max, number(try(GetXPExhaustion))
-end
-
--- The level cap of this client (60 on Forever).
-function Compat.GetMaxLevel()
-  return number(try(GetMaxPlayerLevel)) or 60
 end
 
 -- Whether the character can use an item now (level, skill: the client's red item), or nil when the
@@ -1279,21 +879,8 @@ function Compat.ToggleBags()
 end
 
 ---------------------------------------------------------------------------
--- Items for the gear advisor (Gear module, docs/20-FEATURE-GEAR.md, V63). Read only.
+-- Items (the skill-up guide's Upgrades tab: which made items are worn gear). Read only.
 ---------------------------------------------------------------------------
-
--- An item's stats as the client names them ({ ITEM_MOD_STRENGTH_SHORT = 7, … }), or nil.
-function Compat.GetItemStats(link)
-  if C_Item and C_Item.GetItemStats then
-    local stats = try(C_Item.GetItemStats, link)
-    if type(stats) == "table" then return stats end
-  end
-  if type(GetItemStats) == "function" then
-    local stats = {}
-    if pcall(GetItemStats, link, stats) and next(stats) then return stats end
-  end
-  return nil
-end
 
 -- What an item is: { equipLoc, classID, subclassID, minLevel } (minLevel 0 while not cached), or nil.
 function Compat.GetItemEquipInfo(link)
@@ -1310,128 +897,8 @@ function Compat.GetItemEquipInfo(link)
   return { equipLoc = equipLoc, classID = number(classID), subclassID = number(subclassID), minLevel = minLevel }
 end
 
--- A client format string ("%s Armor", "(%s damage per second)", "Classes: %s") as a whole-line
--- Lua pattern capturing what stood for %s or %d: a number, or with text = true anything.
-function Compat.TemplatePattern(template, text)
-  local capture = text and "(.+)" or "([%d%.,]+)"
-  local escaped = template:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
-  return "^" .. escaped:gsub("%%[sd]", function() return capture end) .. "$"
-end
-
--- "1,234" or "12.5" as a number: a comma before exactly three digits groups thousands, any other is
--- a decimal comma.
-local function looseNumber(s)
-  if s:match(",%d%d%d$") or s:match(",%d%d%d[,%.]") then s = s:gsub(",", "") end
-  return tonumber((s:gsub(",", ".")))
-end
-
--- Localized class name -> class token ("Priest" -> "PRIEST"), built once from the client's tables.
-local classTokens
-local function classToken(name)
-  if not classTokens then
-    classTokens = {}
-    for _, list in ipairs({ LOCALIZED_CLASS_NAMES_MALE, LOCALIZED_CLASS_NAMES_FEMALE }) do
-      if type(list) == "table" then
-        for token, localized in pairs(list) do classTokens[localized] = token end
-      end
-    end
-    if type(GetClassInfo) == "function" then
-      for id = 1, 15 do
-        local ok, localized, token = pcall(GetClassInfo, id)
-        if ok and type(localized) == "string" and type(token) == "string" then classTokens[localized] = token end
-      end
-    end
-  end
-  return classTokens[name]
-end
-
--- What an item's tooltip says that its stats do not, read with the client's own format strings so
--- any client language works: { dps, armor, classes = { PRIEST = true } } (each nil when the
--- tooltip has no such line), or nil without a tooltip. dps: a weapon's damage per second
--- (DPS_TEMPLATE); armor: the armor line (ARMOR_TEMPLATE), for clients whose GetItemStats leaves it
--- out; classes: the "Classes: Priest" line (ITEM_CLASSES_ALLOWED), names the client cannot map
--- to a class left out.
-function Compat.ReadItemTooltip(link)
-  if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return nil end
-  local data = try(C_TooltipInfo.GetHyperlink, link)
-  if type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
-  local dps = Compat.TemplatePattern(type(DPS_TEMPLATE) == "string" and DPS_TEMPLATE or "(%s damage per second)")
-  local armor = Compat.TemplatePattern(type(ARMOR_TEMPLATE) == "string" and ARMOR_TEMPLATE or "%s Armor")
-  local classes = Compat.TemplatePattern(type(ITEM_CLASSES_ALLOWED) == "string" and ITEM_CLASSES_ALLOWED or "Classes: %s", true)
-  local out = {}
-  for _, line in ipairs(data.lines) do
-    local text = line.leftText
-    if type(text) == "string" and not Compat.IsSecret(text) then
-      local value = text:match(dps)
-      if value then out.dps = out.dps or looseNumber(value) end
-      value = text:match(armor)
-      if value then out.armor = out.armor or looseNumber(value) end
-      value = text:match(classes)
-      if value and not out.classes then
-        for name in value:gmatch("[^,]+") do
-          local token = classToken((name:gsub("^%s+", ""):gsub("%s+$", "")))
-          if token then
-            out.classes = out.classes or {}
-            out.classes[token] = true
-          end
-        end
-      end
-    end
-  end
-  return out
-end
-
--- The link of the item the player wears in an inventory slot, or nil.
-function Compat.GetEquippedLink(slot)
-  local link = try(GetInventoryItemLink, "player", slot)
-  if type(link) ~= "string" or Compat.IsSecret(link) then return nil end
-  return link
-end
-
--- Points spent in each of the three talent trees: { a, b, c }. The client may answer in Classic's
--- layout (name, icon, points, …) or the later one (id, name, description, icon, points, …) (V63).
-function Compat.GetTalentTreePoints()
-  local points = { 0, 0, 0 }
-  if type(GetTalentTabInfo) ~= "function" then return points end
-  for tab = 1, 3 do
-    local r = { pcall(GetTalentTabInfo, tab) }
-    if r[1] then
-      points[tab] = number(type(r[2]) == "string" and r[4] or r[6]) or 0
-    end
-  end
-  return points
-end
-
-Compat.DUAL_WIELD = 674
-
--- The link of an item in a bag slot, at the open merchant, or among a quest's rewards.
-function Compat.GetContainerItemLink(bag, slot)
-  local link = C_Container and try(C_Container.GetContainerItemLink, bag, slot)
-  return type(link) == "string" and link or nil
-end
-
-function Compat.GetMerchantItemLink(index)
-  local link = try(GetMerchantItemLink, index)
-  return type(link) == "string" and link or nil
-end
-
-function Compat.GetQuestRewardLink(kind, index, fromLog)
-  local link = try(fromLog and GetQuestLogItemLink or GetQuestItemLink, kind, index)
-  return type(link) == "string" and link or nil
-end
-
--- Calls fn(tooltip, data) after the client fills any item tooltip (TooltipDataProcessor). true
--- when it is in; it cannot be taken out again, so fn checks its own settings.
-function Compat.AddItemTooltipCall(fn)
-  local processor = TooltipDataProcessor
-  local kind = Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item
-  if type(processor) ~= "table" or type(processor.AddTooltipPostCall) ~= "function" or not kind then return false end
-  return (pcall(processor.AddTooltipPostCall, kind, fn))
-end
-
 ---------------------------------------------------------------------------
--- The client's own interface frames (Interface module, docs/18-FEATURE-INTERFACE.md, V56). Only
--- found and read here; Modules/Interface/Bars.lua changes nothing but their alpha and mouse.
+-- The client's own interface frames (the profession window, the flight map). Only found and read here.
 ---------------------------------------------------------------------------
 
 -- The first of these global names that is a frame ("MicroMenu", "MicroMenuContainer"), or nil.
@@ -1441,14 +908,6 @@ function Compat.GetUIFrame(names)
     if type(frame) == "table" and type(frame.SetAlpha) == "function" then return frame, name end
   end
   return nil
-end
-
--- Whether Edit Mode is open (every frame it places shows then).
-function Compat.IsEditModeOpen()
-  local manager = resolve("EditModeManagerFrame")
-  if type(manager) ~= "table" then return false end
-  local ok, shown = pcall(manager.IsShown, manager)
-  return ok and shown == true
 end
 
 -- Blizzard's character panel, out of combat only (opening a panel in combat is blocked).
@@ -1506,38 +965,8 @@ function Compat.GetCVar(name)
 end
 
 ---------------------------------------------------------------------------
--- Combat Text (P19, docs/23-FEATURE-COMBATTEXT.md, ADR-039, V79–V81): the game's damage numbers.
--- Their size and motion CVars are written by Services/CVarGuard (ADR-041); their fonts here.
+-- Combat and the controller.
 ---------------------------------------------------------------------------
-
--- The first CVar of a list the client knows (names gained a _v2 in a 12.0 hotfix), or nil (V80).
-function Compat.FindCVar(names)
-  for _, name in ipairs(names) do
-    if Compat.GetCVar(name) ~= nil then return name end
-  end
-  return nil
-end
-
--- The font file the client draws the numbers over its targets with (DAMAGE_TEXT_FONT). The client
--- reads it as the world loads, so a new file shows at the next login, not after /reload (V79).
-function Compat.GetDamageTextFont()
-  local file = _G.DAMAGE_TEXT_FONT
-  if type(file) == "string" and file ~= "" then return file end
-  return nil
-end
-
-function Compat.SetDamageTextFont(file)
-  if type(file) ~= "string" or file == "" then return false end
-  _G.DAMAGE_TEXT_FONT = file
-  return true
-end
-
--- The font object of the scrolling text about the player (Blizzard_CombatText), or nil (V81).
-function Compat.GetCombatTextFont()
-  local font = _G.CombatTextFont
-  if font and type(font.SetFont) == "function" and type(font.GetFont) == "function" then return font end
-  return nil
-end
 
 function Compat.InCombat()
   return try(InCombatLockdown) == true

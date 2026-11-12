@@ -5,7 +5,7 @@
 --   ns.UI.Text.Set(fs, "MODULE_WEAPONS_TITLE")
 --   ns.UI.Text.Set(fs, "LOCK_LEVEL", { level = 20 })
 --   ns.UI.Text.SetUpper(fs, "SECTION_LOCKED")        -- overline headings, Util.Upper per language
---   ns.UI.Text.SetTerm(fs, "WEAPON_SWORD_2H")        -- game term (L:Term)
+--   ns.UI.Text.SetTerm(fs, "PROF_TAILORING")        -- game term (L:Term)
 --   ns.UI.Text.Clear(fs)                             -- the font string shows dynamic text now
 --
 -- The registry holds font strings weakly, so pooled or discarded frames are not kept alive. A font
