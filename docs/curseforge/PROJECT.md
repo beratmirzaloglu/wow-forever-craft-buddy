@@ -6,7 +6,7 @@
 
 | Alan | Değer |
 |---|---|
-| Proje ID | Henüz yok: CraftBuddy için yeni proje açılınca buraya ve TOC'a (`X-Curse-Project-ID`) yazılır. `1762075` **Nestie'nin** projesidir; CraftBuddy oraya yüklenmez |
+| Proje ID | `1801338` (TOC'ta `X-Curse-Project-ID`). Yönetim: `https://authors.curseforge.com/#/projects/1801338`. (`1762075` **Nestie'nin** projesidir; CraftBuddy oraya yüklenmez) |
 | Oyun | World of Warcraft |
 | Proje adı | `CraftBuddy` |
 | Özet (summary) | `Your profession companion for WoW Forever: a guide to 300 for every profession, shopping list, profit, craft queue, gathering and fishing helpers, step-by-step directions, in one clean window.` |
@@ -168,7 +168,7 @@ Linkler ve adresler üç yerde aynıdır: `CraftBuddy/Data/Support.lua` (oyundak
 2. `lua tests/run.lua` geçer.
 3. Etiket: `git tag -a 1.0.0 -m "CraftBuddy 1.0.0"` ve `git push origin 1.0.0`. Etiket `v` ile başlamaz: oyun sürümü `v{version}` olarak kendisi yazar.
    - Etikette `beta` geçerse CurseForge'da Beta, `alpha` geçerse Alpha, ikisi de yoksa Release dosyası olur.
-   - Git'siz yol: GitHub → Actions → **Release** → **Run workflow**, dal `master`, sürüm `1.1.0` gibi. İş etiketi kendisi atar (`CHANGELOG.md` o sürümle başlamalı, etiket daha önce olmamalı), sonra 4. adım aynen. Bulut oturumları etiket push edemediği için onlar da bu yolu kullanır.
+   - Git'siz yol: GitHub → Actions → **Release** → **Run workflow**, dal `main`, sürüm `1.1.0` gibi. İş etiketi kendisi atar (`CHANGELOG.md` o sürümle başlamalı, etiket daha önce olmamalı), sonra 4. adım aynen. Bulut oturumları etiket push edemediği için onlar da bu yolu kullanır.
 4. `.github/workflows/release.yml` testleri çalıştırır, BigWigs packager `CraftBuddy-<etiket>.zip`'i kurar, GitHub release'e ekler ve `CF_API_TOKEN` secret'ı ile TOC'taki `X-Curse-Project-ID` varsa CurseForge'a yükler (oyun sürümü Interface `16xxx` → Forever).
 
 Yerelde paket denemesi (Git Bash; zip'i PowerShell kurar):
