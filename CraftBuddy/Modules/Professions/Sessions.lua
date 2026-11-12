@@ -236,6 +236,7 @@ function Sessions:Start(kind)
   finished = nil
   local session = Logic.NewSession(kind, Compat.Epoch())
   session.skillStart = M():KindSkill(kind) -- the skill gained shows against this
+  session.zone = (Compat.GetZoneNames()) -- the Analysis tab's places (C4-1)
   M().charDb.session = session
   if db().sessions.kind ~= kind then ns.DB:Set(M().PATH .. "sessions.kind", kind) end
   Util.Print(L:F("SESSION_STARTED", { kind = M():KindName(kind) }))

@@ -357,8 +357,73 @@ function Logic.Record(session, now, value, skill)
   return {
     kind = session.kind, started = session.started, duration = Logic.Elapsed(session, now), items = items,
     catches = session.catches or 0, casts = session.casts or 0, money = session.money or 0, value = tonumber(value) or 0,
-    skillFrom = session.skillStart, skillTo = skill,
+    skillFrom = session.skillStart, skillTo = skill, zone = session.zone,
   }
+end
+
+-- Gold per hour by place (C4-1): the history's records of a kind (or of every kind with "all"), summed per zone; a
+-- place shows once its sessions add up to Logic.RATE_SECONDS. -> { { zone, perHour, value, seconds, sessions } },
+-- the best first.
+function Logic.ZoneRates(history, kind)
+  local by, order = {}, {}
+  for _, r in ipairs(history or {}) do
+    if r.zone and (kind == "all" or r.kind == kind) then
+      local z = by[r.zone]
+      if not z then
+        z = { zone = r.zone, value = 0, seconds = 0, sessions = 0 }
+        by[r.zone] = z
+        order[#order + 1] = z
+      end
+      z.value = z.value + (tonumber(r.value) or 0) + (tonumber(r.money) or 0)
+      z.seconds = z.seconds + (tonumber(r.duration) or 0)
+      z.sessions = z.sessions + 1
+    end
+  end
+  local out = {}
+  for _, z in ipairs(order) do
+    if z.seconds >= Logic.RATE_SECONDS then
+      z.perHour = Logic.PerHour(z.value, z.seconds) or 0
+      out[#out + 1] = z
+    end
+  end
+  table_sort(out, function(a, b)
+    if a.perHour ~= b.perHour then return a.perHour > b.perHour end
+    return a.zone < b.zone
+  end)
+  return out
+end
+
+-- Node memory (C4-2): a gathered node joins the list of its map, or counts again when one is already this close
+-- (map units, 0–1). nodes = { { x, y, kind, seen } }; returns the node.
+Logic.NODE_NEAR = 0.006
+Logic.NODES_PER_MAP = 400
+function Logic.RememberNode(nodes, x, y, kind, now)
+  for _, n in ipairs(nodes) do
+    if n.kind == kind then
+      local dx, dy = n.x - x, n.y - y
+      if dx * dx + dy * dy <= Logic.NODE_NEAR * Logic.NODE_NEAR then
+        n.seen, n.last = (n.seen or 1) + 1, now
+        return n
+      end
+    end
+  end
+  local n = { x = x, y = y, kind = kind, seen = 1, last = now }
+  nodes[#nodes + 1] = n
+  if #nodes > Logic.NODES_PER_MAP then table.remove(nodes, 1) end
+  return n
+end
+
+-- The node of a kind nearest to a point, and its distance in map units; nil when none.
+function Logic.NearestNode(nodes, x, y, kind)
+  local best, bestD
+  for _, n in ipairs(nodes or {}) do
+    if kind == nil or n.kind == kind then
+      local dx, dy = n.x - x, n.y - y
+      local d = dx * dx + dy * dy
+      if not bestD or d < bestD then best, bestD = n, d end
+    end
+  end
+  return best, bestD and math.sqrt(bestD) or nil
 end
 
 -- Puts a record on top of the history and drops the oldest past max.

@@ -40,6 +40,10 @@ local M = ns.ModuleManager:Register("Professions", {
     sessions = { kind = "fishing", autoStart = false, autoStop = true, price = "auction" }, -- price: "auction" |
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
     hud = { enabled = true, scale = 1.0 },
+    tooltips = { enabled = false },
+    nodes = { enabled = false },
+    fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
+    glows = { enabled = false, ore = true, herb = true, quest = true, chest = false }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false }, -- the guide's costs (C3-1): "cheapest" | "gather";
       -- auctionSale: count auction sales of the products (docs/26 §12.3: off, only the vendor's price is sure)
     hudPlace = { point = "CENTER", relPoint = "CENTER", x = -320, y = 160, locked = false }, -- UI.Movable
@@ -119,6 +123,10 @@ local function refreshAll()
   Professions.Guide:Refresh()
   Professions.Skinning:Refresh()
   Professions.Tracking:Refresh()
+  Professions.Tooltips:Refresh()
+  Professions.Nodes:Refresh()
+  Professions.Glows:Refresh()
+  Professions.FishAlerts:Refresh()
 end
 
 function M:OnEnable()
@@ -133,6 +141,14 @@ function M:OnEnable()
     descKey = "SKINNING_DESC", icon = "pelt", page = "Prof:SKINNING" }, M.PATH .. "skinning.enabled")
   Features:RegisterPath({ id = "professions.tracking", owner = self.name, order = 5, section = "gathering", labelKey = "TRACKING_CARD",
     descKey = "TRACKING_DESC", icon = "spark", page = "Prof:MINING" }, M.PATH .. "tracking.enabled")
+  Features:RegisterPath({ id = "professions.tooltips", owner = self.name, order = 6, section = "crafting", labelKey = "TOOLTIPS_CARD",
+    descKey = "TOOLTIPS_DESC", icon = "bag", page = "Settings" }, M.PATH .. "tooltips.enabled")
+  Features:RegisterPath({ id = "professions.nodes", owner = self.name, order = 7, section = "gathering", labelKey = "NODES_CARD",
+    descKey = "NODES_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "nodes.enabled")
+  Features:RegisterPath({ id = "professions.glows", owner = self.name, order = 8, section = "gathering", labelKey = "GLOWS_CARD",
+    descKey = "GLOWS_DESC", icon = "glow", page = "Prof:HERBALISM" }, M.PATH .. "glows.enabled")
+  Features:RegisterPath({ id = "professions.fishAlerts", owner = self.name, order = 3, section = "gathering", labelKey = "FISH_ALERTS_CARD",
+    descKey = "FISH_ALERTS_DESC", icon = "bell", page = "Prof:FISHING" }, M.PATH .. "fishAlerts.enabled")
   -- the lure reminder is on the Reminders page (P23-9)
   ns.Services.Reminders:Register({ id = "professions.lure", owner = self.name, section = "professions", order = 10,
     labelKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", channel = "toast", page = self.name,
@@ -152,6 +168,10 @@ function M:OnDisable()
   Professions.Guide:Refresh()
   Professions.Skinning:Stop()
   Professions.Tracking:Stop()
+  Professions.Tooltips:Refresh()
+  Professions.Nodes:Refresh()
+  Professions.Glows:Refresh()
+  Professions.FishAlerts:Refresh()
 end
 
 ---------------------------------------------------------------------------

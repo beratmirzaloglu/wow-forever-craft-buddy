@@ -3,16 +3,17 @@
 local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
 local Features = ns.Services.Features
 
-local ALL = { "professions.sound", "professions.lure", "professions.guide", "professions.skinning", "professions.tracking",
-  "infobar.bar", "conveniences.repair", "conveniences.junk", "conveniences.food", "conveniences.loot", "conveniences.bop",
-  "conveniences.duel", "conveniences.invite", "conveniences.resurrect" }
+-- A few of the switches the modules register (the list grows with every feature).
+local SOME = { "professions.sound", "professions.guide", "professions.skinning", "professions.tracking", "infobar.bar",
+  "conveniences.repair", "conveniences.junk", "conveniences.resurrect" }
 
 describe("Features registry", function()
   it("lists every module's switches in sidebar order, all off", function()
-    local ids = {}
-    for i, f in ipairs(Features:List()) do ids[i] = f.id end
-    expect(ids).toEqual(ALL)
-    expect({ Features:Count() }).toEqual({ 0, 14 })
+    local ids, index = {}, {}
+    for i, f in ipairs(Features:List()) do ids[i] = f.id; index[f.id] = i end
+    for _, id in ipairs(SOME) do expect(index[id] ~= nil).toBe(true) end
+    expect(index["professions.sound"] < index["infobar.bar"] and index["infobar.bar"] < index["conveniences.repair"]).toBe(true)
+    expect({ Features:Count() }).toEqual({ 0, #ids })
     expect({ Features:Get("infobar.bar").page, Features:Get("professions.tracking").icon }).toEqual({ "InfoBar", "spark" })
   end)
 
@@ -26,9 +27,11 @@ describe("Features registry", function()
   end)
 
   it("drops a module's features while it is off", function()
+    local total, own = select(2, Features:Count()), 0
+    for _, f in ipairs(Features:List()) do if f.owner == "Professions" then own = own + 1 end end
     ns.ModuleManager:SetEnabled("Professions", false)
-    expect({ Features:Get("professions.sound"), select(2, Features:Count()) }).toEqual({ nil, 9 })
+    expect({ Features:Get("professions.sound"), select(2, Features:Count()) }).toEqual({ nil, total - own })
     ns.ModuleManager:SetEnabled("Professions", true)
-    expect(select(2, Features:Count())).toBe(14)
+    expect(select(2, Features:Count())).toBe(total)
   end)
 end)

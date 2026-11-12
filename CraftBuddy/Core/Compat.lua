@@ -1565,3 +1565,27 @@ end
 function Compat.GetItemVendorValue(itemID)
   return Compat.GetItemSellPrice(itemID)
 end
+
+-- Calls fn(tooltip, itemID) after the client fills any item tooltip (TooltipDataProcessor, the supported hook).
+-- Cannot be undone: the caller installs it once, the first time its feature turns on, and returns early while off.
+function Compat.AddItemTooltipCall(fn)
+  if not (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType) then
+    return false
+  end
+  return (pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tooltip, data)
+    local id = type(data) == "table" and number(data.id) or nil
+    if id and not Compat.IsSecret(id) then fn(tooltip, id) end
+  end))
+end
+
+-- Says a text aloud with the client's text to speech (C_VoiceChat.SpeakText, the first voice), on this computer
+-- only. true when the client took it; false when there is no such voice or call (then the caller plays a sound).
+function Compat.SpeakText(text)
+  local vc = C_VoiceChat
+  if not (vc and type(vc.SpeakText) == "function" and type(vc.GetTtsVoices) == "function") then return false end
+  local voices = try(vc.GetTtsVoices)
+  local voice = type(voices) == "table" and voices[1] and number(voices[1].voiceID)
+  if not voice then return false end
+  local destination = Enum and Enum.VoiceTtsDestination and Enum.VoiceTtsDestination.LocalPlayback or 1
+  return (pcall(vc.SpeakText, voice, text, destination, 0, 100))
+end

@@ -9,7 +9,7 @@
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
-local math_max = math.max
+local math_max, pairs = math.max, pairs
 
 local Button = {}
 ns.UI.Button = Button
@@ -139,9 +139,33 @@ end
 -- A secure macro button that looks like a Button (snippet-less SecureActionButtonTemplate, 01 "Secure snippet"):
 -- a click runs its macro text (Compat.SetMacroText). nil in combat, when such buttons cannot be made.
 --   ns.UI.Button:CreateMacro(parent, { name = "CraftBuddyEnchant", textKey = "…", variant = "primary" })
-function Button:CreateMacro(parent, opts)
-  local b = ns.Compat.CreateMacroButton(opts.name, parent)
+-- The button's parent is UIParent, never `owner` (a frame with a secure child turns protected and could no longer
+-- hide in combat): it sits over `owner`, on its strata, and shows and hides with it; a change that comes in combat
+-- waits for the combat's end.
+local pendingMacro = {}
+local function syncMacro(b)
+  if ns.Compat.InCombat() then
+    pendingMacro[b] = true
+    ns.Events:On("PLAYER_REGEN_ENABLED", function()
+      for button in pairs(pendingMacro) do button:SetShown(button.owner:IsVisible() and button.wanted ~= false) end
+      pendingMacro = {}
+      ns.Events:OffAll("UI.Button.macro")
+    end, "UI.Button.macro")
+    return
+  end
+  b:SetShown(b.owner:IsVisible() and b.wanted ~= false)
+end
+
+function Button:CreateMacro(owner, opts)
+  local b = ns.Compat.CreateMacroButton(opts.name, UIParent)
   if not b then return nil end
+  b.owner = owner
+  b:SetFrameStrata(owner:GetFrameStrata())
+  b:SetFrameLevel((owner:GetFrameLevel() or 1) + 10)
+  owner:HookScript("OnShow", function() syncMacro(b) end)
+  owner:HookScript("OnHide", function() syncMacro(b) end)
+  -- SetWanted(false) hides it while the owner shows (outside combat; in combat it waits)
+  b.SetWanted = function(self, wanted) self.wanted = wanted ~= false; syncMacro(self) end
   local v = Button.VARIANTS[opts.variant or "primary"] or Button.VARIANTS.primary
   b:SetHeight(Theme.size.control)
   Widgets.Surface(b, "control")

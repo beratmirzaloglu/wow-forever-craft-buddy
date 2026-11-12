@@ -33,12 +33,12 @@ ProfPage.MAX = 300
 local SESSION = { id = "session", labelKey = "PROFPAGE_TAB_SESSION", cards = { "session", "history" } }
 ProfPage.TABS = {
   FISHING = {
-    { id = "fishing", labelKey = "PROFPAGE_TAB_FISHING", cards = { "oneKey", "sound", "lure" } },
+    { id = "fishing", labelKey = "PROFPAGE_TAB_FISHING", cards = { "oneKey", "sound", "fishAlerts", "lure" } },
     { id = "where", labelKey = "PROFPAGE_TAB_WHERE", cards = { "where" } },
     SESSION,
   },
-  MINING = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking" } } },
-  HERBALISM = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking" } } },
+  MINING = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking", "glows" } } },
+  HERBALISM = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking", "glows" } } },
   SKINNING = { SESSION, { id = "corpses", labelKey = "PROFPAGE_TAB_CORPSES", cards = { "skinning" } } },
 }
 ProfPage.CRAFT_TABS = {

@@ -1,0 +1,112 @@
+-- Material and recipe tooltips (docs/26 §4.3 #3, C3-6), switch professions.tooltips (off by default). On an item's
+-- tooltip, after the game's lines:
+--   CraftBuddy · Tailoring guide: 34 more needed          a reagent the whole way to 300 needs (CraftViews.Compute)
+--   CraftBuddy · Known by Bren                            a recipe item: which of your characters know it
+--   CraftBuddy · Not known by your characters
+-- The hook is the client's TooltipDataProcessor (never GameTooltip's methods); it is installed the first time the
+-- switch turns on and returns at once while off. The guide's needs are worked out once per profession and kept until
+-- the skill, the known recipes or the bags change.
+local ADDON_NAME, ns = ...
+
+local Theme, Compat = ns.UI.Theme, ns.Compat
+local L = ns.L
+local ipairs, pairs, type = ipairs, pairs, type
+
+local Professions = ns.Modules.Professions
+local Tooltips = {}
+Professions.Tooltips = Tooltips
+
+local OWNER = "Professions.Tooltips"
+local hooked, listening = false, false
+local needs -- itemID -> { { key, n } }, nil until asked
+local recipeOf -- recipe itemID -> spell
+
+local function on()
+  local m = Professions.Module
+  return m.enabled and m.db.tooltips and m.db.tooltips.enabled == true and not ns.Integrations:IsSafeMode()
+end
+
+-- itemID -> spell of the recipe it teaches, from Data/Recipes (built once).
+local function recipeItems()
+  if recipeOf then return recipeOf end
+  recipeOf = {}
+  for _, prof in ipairs(ns.Data.Professions) do
+    for _, r in ipairs(Professions.Module:RecipesFor(prof.skillLine)) do
+      if r.recipeItem then recipeOf[r.recipeItem] = r.spell end
+    end
+  end
+  return recipeOf
+end
+
+-- What the guides of this character's crafting professions still need, by item.
+function Tooltips.Needs()
+  if needs then return needs end
+  needs = {}
+  for _, p in ipairs(ns.Services.Player:GetProfessions()) do
+    local prof = ns.Data.ProfessionByKey[p.key]
+    if prof and prof.group ~= "gathering" and p.key ~= "FISHING" and p.rank and p.rank < 300 then
+      local c = Professions.CraftViews.Compute(p.key)
+      for id, n in pairs(c.path.reagents) do
+        local missing = n - Compat.GetItemCountAll(id)
+        if missing > 0 then
+          needs[id] = needs[id] or {}
+          needs[id][#needs[id] + 1] = { key = p.key, n = missing }
+        end
+      end
+    end
+  end
+  return needs
+end
+
+-- The lines for an item (pure enough to test): { text, ... }.
+function Tooltips.Lines(itemID)
+  local lines = {}
+  for _, need in ipairs(Tooltips.Needs()[itemID] or {}) do
+    lines[#lines + 1] = L:F("TOOLTIP_GUIDE_NEEDS", { profession = L:Term("PROF_" .. need.key), n = need.n })
+  end
+  local spell = recipeItems()[itemID]
+  if spell then
+    local who = ns.Services.Characters:Knows(spell)
+    local me = false
+    for _, set in pairs((ns.Services.Characters:Me() or {}).recipes or {}) do
+      if set[spell] then me = true end
+    end
+    if me then table.insert(who, 1, L.TOOLTIP_YOU) end
+    lines[#lines + 1] = #who > 0 and L:F("TOOLTIP_KNOWN_BY", { names = table.concat(who, L.LIST_SEPARATOR) })
+      or L.TOOLTIP_KNOWN_BY_NONE
+  end
+  return lines
+end
+
+local function add(tooltip, itemID)
+  if not on() or type(tooltip) ~= "table" or not tooltip.AddLine then return end
+  for _, line in ipairs(Tooltips.Lines(itemID)) do
+    local r, g, b = Theme.color("accent")
+    tooltip:AddLine(L:F("TOOLTIP_PREFIX", { text = line }), r, g, b, true)
+  end
+end
+
+local function forget() needs = nil end
+
+function Tooltips:Refresh()
+  if on() then
+    if not hooked then hooked = Compat.AddItemTooltipCall(function(tooltip, id) ns.Util.SafeCallAs("professions:tooltips", add, tooltip, id) end) end
+    ns.Services.Characters:Use(OWNER)
+    if not listening then
+      listening = true
+      ns.Events:On("BAG_UPDATE_DELAYED", forget, OWNER)
+      ns.Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", forget, OWNER)
+      ns.Bus:Listen(ns.Services.Characters.MESSAGE, forget, OWNER)
+    end
+  else
+    ns.Services.Characters:Release(OWNER)
+    if listening then
+      listening = false
+      ns.Events:OffAll(OWNER)
+      ns.Bus:UnlistenAll(OWNER)
+    end
+    needs = nil
+  end
+end
+
+function Tooltips:IsHooked() return hooked end

@@ -565,7 +565,7 @@ function Guide.PaintActions(y)
   frame.actionsTitle:SetShown(any)
   frame.craftNext:SetShown(e ~= nil)
   frame.queueNote:SetShown(e ~= nil)
-  if frame.enchant then frame.enchant:SetShown(enchanting) end
+  if frame.enchant then frame.enchant:SetWanted(enchanting) end
   if not any then return y end
   y = y + space[2]
   UI.Text.SetUpper(frame.actionsTitle, "GUIDE_ACTIONS")
@@ -582,9 +582,12 @@ function Guide.PaintActions(y)
     y = y + Widgets.TextHeight(frame.queueNote) + space[2]
   end
   if enchanting and frame.enchant then
-    frame.enchant:SetTextKey(enchanted > 0 and "ENCHANT_BUTTON_COUNT" or "ENCHANT_BUTTON", { n = enchanted })
-    frame.enchant:ClearAllPoints()
-    frame.enchant:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+    frame.enchant.label:SetText(enchanted > 0 and L:F("ENCHANT_BUTTON_COUNT", { n = enchanted }) or L.ENCHANT_BUTTON)
+    if not Compat.InCombat() then -- a secure button does not move in combat
+      frame.enchant:SetTextKey(enchanted > 0 and "ENCHANT_BUTTON_COUNT" or "ENCHANT_BUTTON", { n = enchanted })
+      frame.enchant:ClearAllPoints()
+      frame.enchant:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+    end
     y = y + Theme.size.control + space[1]
   end
   return y

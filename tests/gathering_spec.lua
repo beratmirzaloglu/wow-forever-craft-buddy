@@ -1,0 +1,99 @@
+-- C3-6, C3-8, C4-1 … C4-4: gold per hour by place, node memory, the glows' reading of the game's cursor, catch
+-- alerts, disenchant's list and macro, and the tooltips' lines. Each listens only while its switch is on.
+
+local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {}, IsFishingLoot = function() return true end } })
+local P = ns.Modules.Professions
+local Logic = P.Logic
+
+describe("Analysis and node memory", function()
+  it("sums gold per hour by place, the best first, from a minute on", function()
+    local history = {
+      { kind = "mining", zone = "Redridge", duration = 1800, value = 3000, money = 0 },
+      { kind = "mining", zone = "Redridge", duration = 1800, value = 1000, money = 0 },
+      { kind = "mining", zone = "Wetlands", duration = 3600, value = 9000, money = 0 },
+      { kind = "herbalism", zone = "Wetlands", duration = 3600, value = 1, money = 0 },
+      { kind = "mining", zone = "Duskwood", duration = 30, value = 99999, money = 0 },
+    }
+    local rates = Logic.ZoneRates(history, "mining")
+    expect({ #rates, rates[1].zone, rates[1].perHour, rates[2].zone, rates[2].perHour, rates[2].sessions })
+      .toEqual({ 2, "Wetlands", 9000, "Redridge", 4000, 2 })
+  end)
+
+  it("remembers a node once, counting it again when close, and finds the nearest", function()
+    local nodes = {}
+    Logic.RememberNode(nodes, 0.5, 0.5, "mining", 1)
+    Logic.RememberNode(nodes, 0.502, 0.501, "mining", 2)
+    Logic.RememberNode(nodes, 0.7, 0.7, "mining", 3)
+    Logic.RememberNode(nodes, 0.5, 0.5, "herbalism", 4)
+    expect({ #nodes, nodes[1].seen }).toEqual({ 3, 2 })
+    expect(Logic.NearestNode(nodes, 0.68, 0.69, "mining").x).toBe(0.7)
+    expect(P.Nodes:IsListening()).toBe(false)
+    ns.DB:Set("modules.Professions.nodes.enabled", true)
+    expect(P.Nodes:IsListening()).toBe(true)
+    ns.DB:Set("modules.Professions.nodes.enabled", false)
+    expect(P.Nodes:IsListening()).toBe(false)
+  end)
+end)
+
+describe("Glows", function()
+  it("reads what an object is from the game's cursor over it", function()
+    local K = P.Glows.KindOf
+    expect({ K("Interface\\Cursor\\Mine") }).toEqual({ "ore", false })
+    expect({ K("Interface\\Cursor\\UnableGatherHerbs") }).toEqual({ "herb", true })
+    expect({ K("questinteract") }).toEqual({ "quest", false })
+    expect({ K("Interface\\Cursor\\Pickup") }).toEqual({ "chest", false })
+    expect(K("Interface\\Cursor\\Point")).toBeNil()
+  end)
+
+  it("runs only while switched on", function()
+    expect(P.Glows:IsRunning()).toBe(false)
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    expect(P.Glows:IsRunning()).toBe(true)
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    expect(P.Glows:IsRunning()).toBe(false)
+  end)
+end)
+
+describe("Catch alerts", function()
+  it("plays the catch alert on fishing loot, once", function()
+    local played = {}
+    ns.Compat.PlaySound = function(kit) played[#played + 1] = kit end
+    ns.DB:Set("modules.Professions.fishAlerts.enabled", true)
+    expect(P.FishAlerts:IsRunning()).toBe(true)
+    ctl.Advance(5)
+    ctl.Fire("LOOT_READY")
+    ctl.Fire("LOOT_OPENED")
+    expect(played).toEqual({ "IG_QUEST_LIST_COMPLETE" })
+    ns.DB:Set("modules.Professions.fishAlerts.catch", false)
+    P.FishAlerts:Alert("catch")
+    expect(#played).toBe(1)
+    ns.DB:Set("modules.Professions.fishAlerts.enabled", false)
+    expect(P.FishAlerts:IsRunning()).toBe(false)
+  end)
+end)
+
+describe("Disenchant", function()
+  it("lists green to purple weapons and armor that are not locked or ignored, and makes the macro", function()
+    local class = { [1] = 2, [2] = 4, [3] = 15, [4] = 4, [5] = 2 }
+    local items = { { itemID = 1, quality = 2, bag = 0, slot = 1 }, { itemID = 2, quality = 1 }, { itemID = 3, quality = 3 },
+      { itemID = 4, quality = 4, locked = true }, { itemID = 5, quality = 3, bag = 1, slot = 4 } }
+    local list = P.Disenchant.List(items, function(id) return class[id] end, { [1] = true })
+    expect({ #list, list[1].itemID }).toEqual({ 1, 5 })
+    expect(P.Disenchant.Macro(list[1], "Disenchant")).toBe("/cast Disenchant\n/use 1 4")
+    expect(P.Disenchant.Macro(nil, "Disenchant")).toBe("")
+  end)
+end)
+
+describe("Tooltips", function()
+  it("hooks once when switched on and says who knows a recipe item", function()
+    expect(P.Tooltips:IsHooked()).toBe(false)
+    ns.DB:Set("modules.Professions.tooltips.enabled", true)
+    -- a recipe item from the data
+    local itemID, spell
+    for _, r in ipairs(P.Module:RecipesFor(197)) do if r.recipeItem then itemID, spell = r.recipeItem, r.spell; break end end
+    local lines = P.Tooltips.Lines(itemID)
+    expect(lines[#lines]).toBe("Not known by your characters")
+    ns.DB:Set("modules.Professions.tooltips.enabled", false)
+    expect(ctl.errors).toEqual({})
+  end)
+end)

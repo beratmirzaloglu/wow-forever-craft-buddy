@@ -70,6 +70,8 @@ Theme.colors = {
   ["faction.horde"] = { 0.784, 0.263, 0.227, 1 },
   -- Skinnable corpse mark (docs/24 §Deri yüzülebilir ceset, P31): a warm glow with a pale gold hide when the
   -- player can skin it, a grey one when the skill is too low; a shadow under the hide keeps it legible
+  ["glow.ore"] = { 0.878, 0.584, 0.369, 1 }, ["glow.herb"] = { 0.455, 0.812, 0.529, 1 }, -- Glows (C4-3): the hues
+  ["glow.quest"] = { 0.949, 0.765, 0.361, 1 }, ["glow.chest"] = { 0.400, 0.639, 0.949, 1 }, -- of their professions
   ["skin.ready"] = { 1, 0.808, 0.471, 1 },
   ["skin.glow"] = { 1, 0.690, 0.302, 1 },
   ["skin.low"] = { 0.620, 0.639, 0.678, 1 },

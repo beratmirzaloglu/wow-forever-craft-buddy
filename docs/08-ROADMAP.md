@@ -45,18 +45,18 @@
 | [~] | C3-3 | Kâr sekmesi: bilinen tarifler kâra göre; maliyet dökümü tooltip'i | C2-2 |
 | [~] | C3-4 | Kuyruk: her yerden ekle; meslek penceresi panelinde tek düğme, bir tık bir satır | C2-1 |
 | [~] | C3-5 | Meslek penceresi paneli yeni tasarımda: Sıradaki · Alışveriş · Kuyruk · Yükseltme | C3-1, C3-4 |
-| [ ] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor) | C2-1, C3-2 |
+| [~] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor) | C2-1, C3-2 |
 | [~] | C3-7 | Toplu enchant paneli (güvenli makro düğmesi, sayaç) | — |
-| [ ] | C3-8 | Disenchant penceresi (sıradakini boz, boz/sat önerisi) | C2-2 |
+| [~] | C3-8 | Disenchant penceresi (sıradakini boz, boz/sat önerisi) | C2-2 |
 
 ## C4 · Toplama ve balık
 
 | Durum | ID | Görev | Bağımlı |
 |---|---|---|---|
-| [ ] | C4-1 | Oturumlar bölgeyi kaydeder; Analiz sekmesi (bölge başına saatlik) | — |
-| [ ] | C4-2 | Toplama noktası hafızası (varsayılan kapalı), minimap noktaları | — |
-| [ ] | C4-3 | Işıltılar: maden, bitki, görev nesnesi, ceset, sandık; Lueur/Sparkles yüklüyse yarışma yok | — |
-| [ ] | C4-4 | Balık: yakalandı / kaçtı / yeniden at sesli uyarıları, hızlı yeniden atış, Forever Fishing'e ses sahipliği | — |
+| [~] | C4-1 | Oturumlar bölgeyi kaydeder; Analiz sekmesi (bölge başına saatlik) | — |
+| [~] | C4-2 | Toplama noktası hafızası (varsayılan kapalı), minimap noktaları | — |
+| [~] | C4-3 | Işıltılar: maden, bitki, görev nesnesi, ceset, sandık; Lueur/Sparkles yüklüyse yarışma yok | — |
+| [~] | C4-4 | Balık: yakalandı / kaçtı / yeniden at sesli uyarıları, hızlı yeniden atış, Forever Fishing'e ses sahipliği | — |
 
 ## C5 · Karakterler, yol, bilgi çubuğu
 

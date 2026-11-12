@@ -124,6 +124,12 @@ Modules\Professions\Tracking.lua
 Modules\Professions\Page.lua
 Modules\Professions\ProfPage.lua
 Modules\Professions\CraftViews.lua
+Modules\Professions\Disenchant.lua
+Modules\Professions\Tooltips.lua
+Modules\Professions\Nodes.lua
+Modules\Professions\Glows.lua
+Modules\Professions\FishAlerts.lua
+Modules\Professions\Analysis.lua
 Modules\InfoBar\Logic.lua
 Modules\InfoBar\Module.lua
 Modules\InfoBar\Bar.lua
