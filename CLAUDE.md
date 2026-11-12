@@ -1,10 +1,10 @@
 # CraftBuddy — Claude Code Proje Rehberi
 
-CraftBuddy, **World of Warcraft: Forever** için yazılan, modüler ve **hafif** bir yardımcı araç addon'udur.
-Modülleri: **Kolaylıklar** (otomatik tamir, çöp satışı, hızlı yağma…), **Görevler**, **Meslekler**, **Ekipman**, **Bufflar** (eksik buff ve takip yeteneği hatırlatıcısı), **Ekran** hub'ı (Bilgi çubuğu, Tehdit, Savaş Yazısı, Arayüz), CraftBuddy'nin yön oku ve adım adım yol tarifi.
-Ana yüzey CraftBuddy'nin penceresidir: Genel bakış, modül sayfaları ve ayarlar. Minimap butonunun sağ tıkı hızlı menüyü açar.
-3.0'da (ADR-060) başka addonların daha iyi yaptığı özellikler çıkarıldı: NPC bulucu ve dürbün menüsü (Questie), silah eğitmenleri, Zindan Rehberi (oyunun Dungeon Journal'ı), dikişsiz harita (OpenMap), müzayede (Auctionator) ve eğitim listesi. Bunları geri ekleme; yeni bir özellik önce "başka bir addon bunu zaten iyi yapıyor mu?" sorusundan geçer.
-İleride yeni modüller eklenebilir; mimari buna göre kuruldu.
+CraftBuddy, **World of Warcraft: Forever** için yazılan, modüler ve **hafif** bir **meslek** addon'udur. Nestie 3.7.1'in kodundan doğdu (ADR-071); Nestie'nin geçmişi `beratmirzaloglu/nestie-wow-forever-addon` reposunda.
+Modülleri: **Meslekler** (tek tuşla balık, ses güçlendirici, yem, toplama oturumu, nerede tutulur, beceri rehberi, deri yüzülebilir ceset, takip hatırlatıcısı), **Kolaylıklar** (otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek), **Bilgi çubuğu**, yön oku (Nav Pill) ve adım adım yol tarifi.
+Ana yüzey CraftBuddy'nin penceresidir. Minimap butonunun sağ tıkı hızlı menüyü açar. Yeni arayüz ve meslek özellikleri planı: [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md), görsel hedef [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html).
+**Her özellik kapatılabilir; hepsi kapalıyken addon yüklü değilmiş gibi olmalı** (olay, kanca, frame yok; ADR-072).
+Meslek alanında başka addonlarla daha iyi deneyimle yarışırız (ADR-073); başka alanlarda ADR-060 geçerli: "başka bir addon bunu zaten iyi yapıyor mu?" Görevler, tehdit, savaş yazısı, arayüz çubukları, ekipman danışmanı ve buff hatırlatıcısı bilerek yok.
 
 > Bu dosya her oturumun giriş noktasıdır. Koda dokunmadan önce ilgili dokümanı oku.
 
@@ -25,20 +25,14 @@ Ana yüzey CraftBuddy'nin penceresidir: Genel bakış, modül sayfaları ve ayar
 | [docs/12-COMPATIBILITY.md](docs/12-COMPATIBILITY.md) | Diğer addonlarla uyumluluk kuralları, yumuşak entegrasyonlar, test matrisi |
 | [docs/13-FEATURE-CONVENIENCES.md](docs/13-FEATURE-CONVENIENCES.md) | Kolaylıklar modülü: otomatik tamir, çöp satışı (P11) |
 | [docs/14-FEATURE-NAVIGATION.md](docs/14-FEATURE-NAVIGATION.md) | CraftBuddy'nin kendi yön oku (Nav Pill), CraftBuddy waypoint sağlayıcısı (P11) |
-| [docs/15-FEATURE-QUESTS.md](docs/15-FEATURE-QUESTS.md) | Görevler modülü: otomatik kabul/teslim, nameplate görev işareti (P12) |
 | [docs/16-FEATURE-INFOBAR.md](docs/16-FEATURE-INFOBAR.md) | Bilgi çubuğu: koordinat, para, dayanıklılık, ping, FPS (P12) |
-| [docs/17-FEATURE-SKILLS.md](docs/17-FEATURE-SKILLS.md) | Yetenekler modülü: eksik buff ve takip yeteneği hatırlatıcısı, savaşta atılan buff (P12, P30) |
-| [docs/18-FEATURE-INTERFACE.md](docs/18-FEATURE-INTERFACE.md) | Arayüz modülü: çanta çubuğu ve mikro menü gizle / fare üstünde göster (P13) |
-| [docs/19-FEATURE-THREAT.md](docs/19-FEATURE-THREAT.md) | Tehdit modülü: oyundaki hasar sayacı görünümünde tehdit sayacı, aggro uyarısı (P14) |
-| [docs/20-FEATURE-GEAR.md](docs/20-FEATURE-GEAR.md) | Ekipman modülü (gear advisor): yetenek ağacı başına yükseltme yüzdesi, yeşil oklar, Pawn metni (P15) |
 | [docs/22-FEATURE-ROUTES.md](docs/22-FEATURE-ROUTES.md) | Adım adım yol tarifi: uçuş, gemi, zeplin, yürüme; en kısa süre; haritada Shift + sağ tık (P17) |
-| [docs/23-FEATURE-COMBATTEXT.md](docs/23-FEATURE-COMBATTEXT.md) | Savaş Yazısı: oyunun hasar sayılarının fontu, boyutu ve hareketi; önizleme; değerleri geri verme (P19) |
 | [docs/24-FEATURE-PROFESSIONS.md](docs/24-FEATURE-PROFESSIONS.md) | Meslekler: tek tuşla balık, ses güçlendirici, toplama oturumu ve geçmişi, deri yüzülebilir ceset işareti (P31), `Services/CVarGuard` (P20) |
 | [docs/25-UI-REDESIGN.md](docs/25-UI-REDESIGN.md) | 2.0 arayüz yenilemesi: gruplar, hub sayfaları (Ekran, Hatırlatıcılar), Genel bakış, arama, yerleşim modu, ilk kurulum hazır ayarı (P23) |
-| [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md) | Meslek odaklı yeniden yapılanma önerisi (4.0): kararlar, rakipler, "hepsi kapalı = yüklü değil", yeni arayüz, ad, aşamalar. Görsel: [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html) |
+| [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md) | **CraftBuddy planı**: kararlar, rakipler, "hepsi kapalı = yüklü değil", yeni arayüz, rehberler, kâr, kuyruk, disenchant, enchant, ışıltılar. Görsel: [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html) |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Mimari karar kayıtları (ADR) |
 | [docs/curseforge/PROJECT.md](docs/curseforge/PROJECT.md) | CurseForge proje alanları, iki dilli açıklama, logo, galeri (`tools/gallery/shoot.js`), yeni sürüm yayınlama adımları |
-| [docs/ui-mockup.html](docs/ui-mockup.html) | Görsel hedef: UI bu mockup'a benzemeli. Önizleme: `node tools/serve-docs.js` → http://localhost:8765 (veya `.claude/launch.json` içindeki `docs-mockup`) |
+| [docs/ui-mockup.html](docs/ui-mockup.html) | Bugünkü (Nestie 2.0) arayüzün mockup'ı; yeni arayüz `ui-mockup-v4.html`. Önizleme: `node tools/serve-docs.js` → http://localhost:8765 (veya `.claude/launch.json` içindeki `docs-mockup`) |
 | [tools/CraftBuddyProbe/README.md](tools/CraftBuddyProbe/README.md) | P0-2: Forever istemcisinde API doğrulama adımları |
 
 ## Skill'ler (`.claude/skills/`)

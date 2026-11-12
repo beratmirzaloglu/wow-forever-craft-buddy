@@ -940,3 +940,27 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - Bir tuş hem yetenek hem balık tuşu olabilir. Olta eldeyken o yetenek o tuştan kullanılamaz (savaşta override kalkar, yetenek çalışır).
 - Olta takmadan balık tutmaya çalışan oyuncu için tuş balık atmaz (zaten atamazdı); `NESTIE_FISHING`'e bağlı tuş basınca "Ana eline bir olta tak" der.
 - Doğrulanacak: V138.
+
+## ADR-071 · CraftBuddy: Nestie'den doğan yeni bir meslek addonu
+
+**Tarih:** 2026-11-12 · **Durum:** Kabul
+
+**Bağlam:** Kullanıcı addonu meslek odaklı bir addona dönüştürmek istedi; ad da değişiyor. Nestie 4.0 olarak çıkmak, Nestie'yi görevler veya tehdit sayacı için kuranların özelliklerini bir güncellemeyle siler, veriyi korumak için klasörün `Nestie` kalmasını gerektirirdi (docs/26 §7.1).
+
+**Karar:** Yeni addon: **CraftBuddy** (`beratmirzaloglu/wow-forever-craft-buddy`), Nestie 3.7.1'in kodundan tek bir içe aktarma commit'iyle başlar. Klasör, global, SavedVariables (`CraftBuddyDB`, `CraftBuddyCharDB`), komutlar (`/craftbuddy`, boşsa `/cbuddy`) yeni. Görevler, tehdit, savaş yazısı, arayüz çubukları, ekipman danışmanı ve buff hatırlatıcısı çıkarıldı; takip hatırlatıcısı Meslekler'e taşındı (`Tracking.lua`). Nestie kendi reposunda bakım modunda kalır. Bu dosyadaki ADR-001 … ADR-070 Nestie döneminin kararlarıdır; çıkarılan modüllerle ilgili olanlar artık geçerli değildir.
+
+**Sonuç:** Yeni CurseForge projesi (proje kimliği TOC'a sonra eklenir). İlk sürüm oyunda elle denenecek bir test paketi.
+
+## ADR-072 · Hepsi kapalıyken addon yüklü değilmiş gibi
+
+**Tarih:** 2026-11-12 · **Durum:** Kabul
+
+**Karar:** Her özelliğin bir anahtarı var. Kapalı özellik olay kaydetmez, ticker veya `OnUpdate` çalıştırmaz, frame oluşturmaz; geri alınamayan kancalar (`hooksecurefunc`, `TooltipDataProcessor`) sadece özellik ilk açıldığında kurulur ve kapalıyken ilk satırda döner; CVar'lar `CVarGuard` ile geri verilir; büyük veri ilk ihtiyaçta yüklenir; minimap butonu kapatılabilir. Ayrıntı: docs/26 §3.
+
+## ADR-073 · Meslek alanında başka addonlarla daha iyi deneyimle yarışılır
+
+**Tarih:** 2026-11-12 · **Durum:** Kabul
+
+**Bağlam:** ADR-060 "başka bir addon iyi yapıyorsa yapma" der. Forever'da meslek alanı kalabalık (ForeverArtisan, TradeCraft, CraftProfit Forever, Forever Fishing, Lueur…, docs/26 §2, §10).
+
+**Karar:** Meslek alanında (rehber, maliyet ve kâr, kuyruk, disenchant, enchant, toplama, balık, ışıltılar) sade ve iyi bir deneyimle yarışılır; başka alanlarda ADR-060 geçerli. Aynı oyun ayarlarını kullanan bir addon yüklüyse (Lueur, Forever Fishing) CraftBuddy yarışmaz: kartta bant ve tek tıkla kendi özelliğini kapatma.
