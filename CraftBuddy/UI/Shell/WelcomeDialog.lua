@@ -2,9 +2,9 @@
 -- a small window asks for one. It is written in both languages at once (the user's language is not
 -- known yet), each text from its own dictionary:
 --
---   [logo]  CraftBuddy'ye hoş geldin / Welcome to CraftBuddy
---   [ Türkçe ]  [ English ]           (40 px, an accent rim on hover)
---   Ayarlar'dan istediğin zaman … / You can change this anytime in Settings.
+--   [logo]  Welcome to CraftBuddy / CraftBuddy'ye hoş geldin
+--   [ English ]  [ Türkçe ]           (40 px; English is the default: the primary button)
+--   You can change this anytime in Settings. / Ayarlar'dan istediğin zaman …
 --
 -- A choice is saved and applied at once (Locale:Set) and the window turns to its second step (P23-14,
 -- 25 §7, ADR-048), now in the chosen language: how to use CraftBuddy.
@@ -36,8 +36,9 @@ UI.WelcomeDialog = WelcomeDialog
 
 WelcomeDialog.NAME = "CraftBuddyWelcomeDialog"
 WelcomeDialog.MAX_PROMPTS = 2
--- Turkish first, as the window's own title order (04 §4.8).
-WelcomeDialog.LANGUAGES = { "trTR", "enUS" }
+-- English first: it is the default (the primary button, and what ✕ keeps); Turkish is the option.
+WelcomeDialog.LANGUAGES = { "enUS", "trTR" }
+WelcomeDialog.DEFAULT = "enUS"
 local OWNER = "UI.WelcomeDialog"
 
 local dialog
@@ -317,13 +318,14 @@ local function build()
   local gap = Theme.space[3]
   local buttonWidth = (width - 2 * pad - gap) / 2
   for i, lang in ipairs(WelcomeDialog.LANGUAGES) do
-    local b = UI.Button:Create(dialog, { variant = "secondary", width = buttonWidth,
+    local default = lang == WelcomeDialog.DEFAULT
+    local b = UI.Button:Create(dialog, { variant = default and "primary" or "secondary", width = buttonWidth,
       onClick = function() choose(lang) end })
     b:SetHeight(Theme.size.buttonLarge)
     b.label:SetFontObject(Theme.font("heading"))
     b.lang = lang
     -- Hover draws an accent rim over the button's own state (mockup .btn.big:hover).
-    b:HookScript("OnEnter", function(self) if self.enabled then Widgets.Paint(self.border, "accent") end end)
+    if not default then b:HookScript("OnEnter", function(self) if self.enabled then Widgets.Paint(self.border, "accent") end end) end
     dialog.buttons[i] = b
   end
 
