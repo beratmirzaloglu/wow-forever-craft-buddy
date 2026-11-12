@@ -8,7 +8,7 @@
 ## SavedVariablesPerCharacter: CraftBuddyCharDB
 ## OptionalDeps: TomTom, LibStub, LibDataBroker-1.1, LibDBIcon-1.0
 ## X-License: GPL-3.0
-## IconTexture: Interface\AddOns\CraftBuddy\Media\Textures\logo-icon
+## IconTexture: Interface\AddOns\CraftBuddy\Media\Textures\app-icon
 ## AddonCompartmentFunc: CraftBuddy_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: CraftBuddy_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: CraftBuddy_OnAddonCompartmentLeave

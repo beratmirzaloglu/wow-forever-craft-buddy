@@ -306,10 +306,9 @@ local function build()
   dialog.close:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -Theme.space[2], -Theme.space[2])
 
   dialog.logo = dialog:CreateTexture(nil, "ARTWORK")
-  dialog.logo:SetTexture(Theme.texture("logo"))
-  dialog.logo:SetSize(Theme.icon.row, Theme.icon.row)
+  dialog.logo:SetTexture(Theme.texture("app-icon")) -- full colour, never tinted
+  dialog.logo:SetSize(Theme.icon.card, Theme.icon.card)
   dialog.logo:SetPoint("TOP", dialog, "TOP", 0, -pad)
-  Widgets.Paint(dialog.logo, "accent")
 
   dialog.title = fontString(dialog, "title", "text.primary")
   dialog.subtitle = fontString(dialog, "body", "text.secondary")

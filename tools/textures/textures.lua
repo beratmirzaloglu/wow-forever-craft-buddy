@@ -114,11 +114,10 @@ local function arc(points, cx, cy, rx, ry, a0, a1, steps)
   return points
 end
 
--- Logo: a nest (bowl + rim) with three eggs.
-local LOGO_BOWL = arc({}, 12, 13, 8, 7, 0, math_pi, 32)
+-- Logo: CraftBuddy's anvil (the app icon's shape, without its face): the face with its horn, the waist, the foot.
 Textures.shapes["logo"] = icon(function(x, y)
-  return stroke(x, y, LOGO_BOWL, 2) or stroke(x, y, { 3, 13, 21, 13 }, 2)
-    or disc(x, y, 9, 9.5, 2.2) or disc(x, y, 15, 9.5, 2.2) or disc(x, y, 12, 6, 2.2)
+  return roundedRect(x, y, 2.5, 7, 15.5, 3.6, 1.2) or stroke(x, y, { 17, 8.4, 21.4, 9.4 }, 2.4)
+    or roundedRect(x, y, 7.5, 10, 8, 5.5, 0.8) or roundedRect(x, y, 5, 15, 13, 3.6, 1.2)
 end)
 
 -- Settings: a hub and eight spokes.
@@ -546,8 +545,8 @@ Textures.list = {
   { name = "next", size = SIZE },
   { name = "pelt", size = SIZE },
   { name = "glow", size = SIZE },
-  -- The AddOns list shows IconTexture untinted, so this one is drawn in the accent (#E8A84A).
-  { name = "logo-icon", size = SIZE, shape = "logo", color = { 232, 168, 74 } },
+  -- The anvil drawn in the accent (#F2B45C), for places that show a texture untinted.
+  { name = "logo-icon", size = SIZE, shape = "logo", color = { 242, 180, 92 } },
 }
 
 ---------------------------------------------------------------------------

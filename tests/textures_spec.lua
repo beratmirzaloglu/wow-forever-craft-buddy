@@ -94,10 +94,12 @@ describe("Texture shapes", function()
     expect(alphaAt("gear", px(12), px(12))).toBe(0) -- hollow hub
     expect(alphaAt("gear", px(12), px(9))).toBe(255) -- hub rim
     expect(alphaAt("gear", px(12), px(4))).toBe(255) -- top spoke
-    expect(alphaAt("logo", px(12), px(6))).toBe(255) -- top egg
-    expect(alphaAt("logo", px(12), px(13))).toBe(255) -- rim
-    expect(alphaAt("logo", px(12), px(20))).toBe(255) -- bottom of the bowl
-    expect(alphaAt("logo", px(12), px(16.5))).toBe(0) -- inside the bowl
+    expect(alphaAt("logo", px(10), px(8.5))).toBe(255) -- the anvil's face
+    expect(alphaAt("logo", px(20), px(9.2))).toBe(255) -- the horn
+    expect(alphaAt("logo", px(11.5), px(13))).toBe(255) -- the waist
+    expect(alphaAt("logo", px(11.5), px(17))).toBe(255) -- the foot
+    expect(alphaAt("logo", px(5), px(13))).toBe(0) -- beside the waist
+    expect(alphaAt("logo", px(12), px(4))).toBe(0) -- above it
   end)
 
   it("draws the list icons: direction arrow, waypoint, compass and the icon mask (P6-4)", function()
@@ -117,10 +119,10 @@ describe("Texture shapes", function()
     expect(alphaAt("icon-mask", 32, 32)).toBe(255)
   end)
 
-  it("draws the AddOns list icon in the accent color", function()
+  it("draws the anvil in the accent color for untinted places", function()
     local tga = Textures.Build("logo-icon")
-    local first = 19 + ((63 - 16) * 64 + 32) * 4 -- pixel (32, 16), the top egg: rows are stored bottom-up
-    expect({ tga:byte(first, first + 3) }).toEqual({ 74, 168, 232, 255 })
+    local first = 19 + ((63 - 23) * 64 + 26) * 4 -- pixel (26, 23), the anvil's face: rows are stored bottom-up
+    expect({ tga:byte(first, first + 3) }).toEqual({ 92, 180, 242, 255 })
   end)
 
   it("uses power-of-two sizes", function()

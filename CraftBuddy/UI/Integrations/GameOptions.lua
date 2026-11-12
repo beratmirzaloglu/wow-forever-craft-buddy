@@ -60,8 +60,7 @@ local function build()
   local pad = Theme.space[6]
   panel.logo = panel:CreateTexture(nil, "ARTWORK")
   panel.logo:SetSize(Theme.icon.card, Theme.icon.card)
-  panel.logo:SetTexture(Theme.texture("logo"))
-  Widgets.Paint(panel.logo, "accent")
+  panel.logo:SetTexture(Theme.texture("app-icon")) -- full colour, never tinted
   panel.logo:SetPoint("TOPLEFT", panel, "TOPLEFT", pad, -pad)
   panel.title = panel:CreateFontString(nil, "OVERLAY")
   panel.title:SetFontObject(Theme.font("title"))

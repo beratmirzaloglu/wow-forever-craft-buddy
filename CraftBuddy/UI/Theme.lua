@@ -183,7 +183,7 @@ Theme.motion = setmetatable({
 ---------------------------------------------------------------------------
 
 Theme.TEXTURES = {
-  "pin", "pin-ring", "edge-arrow", "rounded-4", "rounded-6", "rounded-8", "rounded-10", "rounded-12", "rounded-14",
+  "app-icon", "pin", "pin-ring", "edge-arrow", "rounded-4", "rounded-6", "rounded-8", "rounded-10", "rounded-12", "rounded-14",
   "logo", "gear", "close", "check", "lock", "arrow", "waypoint", "compass", "icon-mask", "grip", "sword", "bolt",
   "quest", "coin", "armor", "bag", "signal", "gauge", "clock", "bars", "spark", "layout", "target", "star", "flask", "home", "upgrade",
   "search", "back", "map", "walk", "flight", "boat", "zeppelin",

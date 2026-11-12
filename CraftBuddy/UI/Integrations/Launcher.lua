@@ -10,7 +10,7 @@ local Launcher = {}
 ns.UI.Launcher = Launcher
 
 Launcher.BRAND = "CraftBuddy" -- the launcher's name everywhere; a proper noun
-Launcher.ICON = ns.UI.Theme.texture("logo-icon") -- drawn in the accent, so it needs no tint
+Launcher.ICON = ns.UI.Theme.texture("app-icon") -- the full-colour app icon (tools/icon), never tinted
 
 -- owner: the clicked frame (the quick menu opens there; nil opens it at the cursor).
 function Launcher.Click(owner, mouseButton)

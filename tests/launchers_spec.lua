@@ -176,7 +176,7 @@ describe("LibDBIcon and LibDataBroker", function()
 
   it("make the launcher and the minimap button through the libraries", function()
     expect({ ns.Integrations:GetState("libdbicon"), ns.Integrations:GetState("databroker") }).toEqual({ "active", "active" })
-    expect({ object.type, object.label, object.icon }).toEqual({ "launcher", "CraftBuddy", ns.UI.Theme.texture("logo-icon") })
+    expect({ object.type, object.label, object.icon }).toEqual({ "launcher", "CraftBuddy", ns.UI.Theme.texture("app-icon") })
     local reg = c.icon.registered.CraftBuddy
     expect({ reg.object == object, reg.db == ns.DB:Get("settings.minimapButton"), c.icon.hidden.CraftBuddy }).toEqual({ true, true, false })
     expect({ MB:GetKind(), env.CraftBuddyMinimapButton }).toEqual({ "library", nil })
