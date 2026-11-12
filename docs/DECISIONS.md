@@ -976,3 +976,13 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   4. Karakter verisi (`Services/Characters`) sadece onu kullanan bir özellik açıkken dinler (`Use`/`Release`).
   5. Işıltılar nesnenin türünü oyunun imlecinden okur (maden, bitki, görev, yağma; "unable" = beceri yetmiyor); Lueur, Sparkles ya da Forever Loot Sparkles yüklüyse başlamaz.
 - **Sonuç:** Paket her şeyi içerir; oyunda doğrulanmamış çağrılar (V139–V142, ışıltılar, sesli uyarı) çalışmazsa sessizce bir şey yapmaz. Minimapte nokta ve rota çizgisi sonraki pakete kaldı.
+
+## ADR-075 · Üçüncü tur: önerilen tarifler liste, toplama rehberi el ile, minimap rotası nokta hafızasından
+
+- **Durum:** Kabul (2026-11-12, 0.2.0-test.4)
+- **Karar:**
+  1. Zanaat rehberinin elle tutulan omurgası (`Data/Guides/Crafting`) **sabit aralık değil, önerilen tarif listesidir**: Forever birçok tarifin eşiklerini değiştirmiş (ör. Bolt of Silk Cloth 110–120); rota her puanda listedeki tariflerden puan verenleri tercih eder, yoksa hesaplanan en ucuzla devam eder. Önerilenden %40+ ucuz bir tarif varsa "Şu an daha ucuz" notu çıkar. Her ID `Data/Recipes`'e karşı testle denetlenir.
+  2. Toplama rehberi (Madencilik, Bitki, Deri) elle tutulur: beceri aralığı, toplanacaklar, tarafa göre bölgeler; bölge düğmesi bölgenin ortasına yol işareti koyar.
+  3. Kilit açma (Lockpicking, skill line 633) meslek listesine girdi; sayfası sınırı (5 × seviye) ve açılabilecek kutuları gösterir. Kamp, Aşçılık sayfasında bir sekme.
+  4. Minimap rotası sadece oyuncunun hatırlanan noktalarından kurulur (statik nokta verisi yok); açılınca nokta hafızası da çalışır.
+  5. Ctrl ile hızlı yeniden atış kullanıcı kararıyla yapılmadı.

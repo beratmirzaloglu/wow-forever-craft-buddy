@@ -416,6 +416,8 @@ ns.Locale:Register("trTR", {
   CAMP_WOOD = "Çantandaki Simple Wood: {n}",
   GUIDE_RECOMMENDED = "önerilen",
   GUIDE_CHEAPER = "Şu an daha ucuz: {name}",
+  TRAIL_CARD = "Minimapte toplama rotası",
+  TRAIL_DESC = "Hatırlanan noktalar küçük noktalar halinde, ince bir halkayla birleşir. Toplama noktası hafızası gerekir; topladıkça rota iyileşir",
   GROUP_PROFESSIONS = "Mesleklerim",
   SIDEBAR_NO_PROFESSIONS = "Henüz mesleğin yok. Her şehirde bir eğitmen öğretir.",
   GROUP_CHARACTER = "Karakter",

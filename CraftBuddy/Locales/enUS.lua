@@ -415,6 +415,8 @@ ns.Locale:Register("enUS", {
   CAMP_WOOD = "Simple Wood in your bags: {n}",
   GUIDE_RECOMMENDED = "recommended",
   GUIDE_CHEAPER = "Cheaper right now: {name}",
+  TRAIL_CARD = "Gathering route on the minimap",
+  TRAIL_DESC = "The nodes you remembered as dots, joined by a thin loop. Needs node memory; the more you gather, the better the loop",
   GROUP_PROFESSIONS = "My professions",
   SIDEBAR_NO_PROFESSIONS = "No profession yet. A trainer in any city teaches one.",
   GROUP_CHARACTER = "Character",

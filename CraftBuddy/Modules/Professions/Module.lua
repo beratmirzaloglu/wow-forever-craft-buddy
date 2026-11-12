@@ -42,6 +42,7 @@ local M = ns.ModuleManager:Register("Professions", {
     hud = { enabled = true, scale = 1.0 },
     tooltips = { enabled = false },
     nodes = { enabled = false },
+    minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
     altDisenchant = { enabled = false }, -- Alt + click in the bags disenchants (AltDisenchant.lua)
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     cooldowns = { enabled = false }, -- a toast when a recipe cooldown is ready (Reminders.lua, C5-1)
@@ -134,6 +135,7 @@ local function refreshAll()
   Professions.Reminders:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
+  if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
 end
 
 function M:OnEnable()
@@ -162,6 +164,8 @@ function M:OnEnable()
     descKey = "RANKCAP_DESC", icon = "star", page = "Settings" }, M.PATH .. "rankCap.enabled")
   Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
     descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING" }, M.PATH .. "altDisenchant.enabled")
+  Features:RegisterPath({ id = "professions.minimapRoute", owner = self.name, order = 7.5, section = "gathering", labelKey = "TRAIL_CARD",
+    descKey = "TRAIL_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "minimapRoute.enabled")
   -- the lure reminder is on the Reminders page (P23-9)
   ns.Services.Reminders:Register({ id = "professions.lure", owner = self.name, section = "professions", order = 10,
     labelKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", channel = "toast", page = self.name,
@@ -188,6 +192,7 @@ function M:OnDisable()
   Professions.Reminders:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
+  if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
 end
 
 ---------------------------------------------------------------------------

@@ -19,7 +19,8 @@ local names -- spell name -> kind
 
 local function on()
   local m = Professions.Module
-  return m.enabled and m.db.nodes and m.db.nodes.enabled == true and not ns.Integrations:IsSafeMode()
+  local wantsNodes = (m.db.nodes and m.db.nodes.enabled == true) or (m.db.minimapRoute and m.db.minimapRoute.enabled == true)
+  return m.enabled and wantsNodes and not ns.Integrations:IsSafeMode() -- the minimap route needs the nodes too
 end
 
 local function kindOf(spellID)

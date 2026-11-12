@@ -139,3 +139,22 @@ describe("Guides without recipes", function()
       .toEqual({ "gather", "lockpicking", "camping" })
   end)
 end)
+
+describe("Minimap gathering route", function()
+  it("makes a short loop through nodes", function()
+    local pts = { { x = 0, y = 0 }, { x = 10, y = 10 }, { x = 10, y = 0 }, { x = 0, y = 10 } }
+    local order = Logic.NodeRoute(pts)
+    expect(#order).toBe(4)
+    expect(Logic.RouteLength(pts, order)).toBe(40)
+    expect(Logic.NodeRoute({})).toEqual({})
+  end)
+
+  it("runs only while switched on, and turns node memory on with it", function()
+    local T2 = ns.UI.MinimapTrail
+    ns.DB:Set("modules.Professions.minimapRoute.enabled", true)
+    expect(P.Nodes:IsListening()).toBe(true)
+    ns.DB:Set("modules.Professions.minimapRoute.enabled", false)
+    expect(P.Nodes:IsListening()).toBe(false)
+    expect(ctl.errors).toEqual({})
+  end)
+end)

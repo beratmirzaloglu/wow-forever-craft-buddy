@@ -1056,3 +1056,52 @@ function Logic.GuidePrefer(list)
   for _, id in ipairs(list) do set[id] = true end
   return function() return set end
 end
+
+-- A loop through gathering nodes (docs/26 §12.2): nearest neighbour from the first, then 2-opt until no swap shortens
+-- it (at most `rounds` passes). points = { { x, y } } in one plane; returns the visiting order (indexes).
+function Logic.NodeRoute(points, rounds)
+  local n = #points
+  if n == 0 then return {} end
+  local function d(a, b)
+    local dx, dy = points[a].x - points[b].x, points[a].y - points[b].y
+    return math.sqrt(dx * dx + dy * dy)
+  end
+  local order, used = { 1 }, { [1] = true }
+  for _ = 2, n do
+    local last, best, bestD = order[#order], nil, nil
+    for j = 1, n do
+      if not used[j] then
+        local dj = d(last, j)
+        if not bestD or dj < bestD then best, bestD = j, dj end
+      end
+    end
+    order[#order + 1] = best
+    used[best] = true
+  end
+  for _ = 1, rounds or 8 do
+    local improved = false
+    for i = 1, n - 2 do
+      for k = i + 1, n - 1 do
+        local a, b, c, e = order[i], order[i + 1], order[k], order[k + 1]
+        if d(a, b) + d(c, e) > d(a, c) + d(b, e) + 1e-9 then
+          local lo, hi = i + 1, k
+          while lo < hi do order[lo], order[hi] = order[hi], order[lo]; lo, hi = lo + 1, hi - 1 end
+          improved = true
+        end
+      end
+    end
+    if not improved then break end
+  end
+  return order
+end
+
+-- The length of a loop through points in that order.
+function Logic.RouteLength(points, order)
+  local total = 0
+  for i = 1, #order do
+    local a, b = points[order[i]], points[order[i % #order + 1]]
+    local dx, dy = a.x - b.x, a.y - b.y
+    total = total + math.sqrt(dx * dx + dy * dy)
+  end
+  return total
+end
