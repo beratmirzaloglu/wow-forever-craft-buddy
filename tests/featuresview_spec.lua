@@ -73,9 +73,9 @@ describe("Settings → Features", function()
     expect({ (Features:Count()), band.title:GetText() }).toEqual({ 0, "No feature is on" })
     fire(band.button, "OnClick", "LeftButton")
     ctl.Advance(0)
-    local recommended
-    for _, p in ipairs(ns.Data.Presets) do if p.recommended then recommended = p end end
-    expect((Features:Count())).toBe(#recommended.features)
+    local known = 0
+    for _, id in ipairs(ns.Data.Recommended) do if Features:Get(id) then known = known + 1 end end
+    expect({ (Features:Count()), known > 0 }).toEqual({ known, true })
     for _, f in ipairs(Features:List()) do Features:Set(f.id, false) end
   end)
 

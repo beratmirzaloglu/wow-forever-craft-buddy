@@ -9,16 +9,18 @@
 -- A choice is saved and applied at once (Locale:Set) and the window turns to its second step (P23-14,
 -- 25 §7, ADR-048), now in the chosen language: how to use CraftBuddy.
 --
---   ▬ ▬                                                   ✕
---   How would you like to use CraftBuddy?
---   You can switch everything on Overview later.
---   ( ) Simple       Nothing automatic: switch features on when you want them.
---   (●) Recommended  RECOMMENDED · Auto-repair, junk selling, quest marks, … on.
---   ( ) I'll choose  Overview opens; switch each feature yourself.
---   Step 2 of 2                                   [Back] [Start]
+--   ▬ ▬ Step 2 of 2                                       ✕
+--   What do you do?
+--   I'll switch a few features on for what you pick. The rest stays off.
+--   [⛏] Gathering        session, skinnable corpses, tracking …   [✓]   cards you tick, in the
+--   [⚒] Crafting         guide, trade window panel, tooltips …    [ ]   interest's colour; the
+--   [🐟] Fishing          one-key fishing, sound, catch alerts      [✓]   character's kinds of
+--   [⚡] Everyday help    auto-repair, junk, the info bar           [ ]   profession start ticked
+--   Every switch is in Settings → Features.
+--   [Turn nothing on]                                [Back] [Start]
 --
--- Start applies the preset (Data/Presets.lua through Services/Features.lua; nothing changes for
--- Simple), the window fades out and the hint on how to open CraftBuddy follows in the chosen language.
+-- Start switches on the ticked interests' features (Data/Presets.lua through Services/Features.lua);
+-- "Turn nothing on" leaves everything off. The window fades out and the hint on how to open CraftBuddy follows in the chosen language.
 -- ESC and clicks outside do not close it; its ✕ does: on the first step English stays in use, nothing
 -- is saved, and the window comes back once more on the next login (hints.languagePrompt counts the
 -- showings, at most 2); on the second the language stays and no preset is applied. A language set
@@ -29,7 +31,7 @@ local ADDON_NAME, ns = ...
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
 local UI = ns.UI
 local L = ns.L
-local ipairs, tonumber, math_max = ipairs, tonumber, math.max
+local ipairs, pairs, tonumber, math_max = ipairs, pairs, tonumber, math.max
 
 local WelcomeDialog = {}
 UI.WelcomeDialog = WelcomeDialog
@@ -98,19 +100,46 @@ local function choose(lang)
   showStep(2) -- how to use CraftBuddy, in the chosen language
 end
 
--- Start on the second step: the chosen preset, then the window goes and the hint follows.
-local function start()
-  local preset
-  for _, p in ipairs(ns.Data.Presets) do
-    if p.id == dialog.preset then preset = p end
+-- The interests that start chosen: the kinds of profession the character has.
+function WelcomeDialog.Preselect(presets, professions)
+  local have = {}
+  for _, p in ipairs(professions or {}) do
+    local prof = ns.Data.ProfessionByKey[p.key]
+    have[p.key] = true
+    if prof then have[prof.group] = true end
   end
-  if preset then
-    ns.Services.Features:Apply(preset.features)
-    ns.DB:Set("hints.preset", preset.id)
+  local chosen = {}
+  for _, preset in ipairs(presets) do
+    for _, kind in ipairs(preset.kinds or {}) do
+      if have[kind] then chosen[preset.id] = true end
+    end
   end
+  return chosen
+end
+
+-- The features the chosen interests switch on, each once, in interest order.
+function WelcomeDialog.FeaturesFor(presets, chosen)
+  local out, seen = {}, {}
+  for _, preset in ipairs(presets) do
+    if chosen[preset.id] then
+      for _, id in ipairs(preset.features) do
+        if not seen[id] then seen[id] = true; out[#out + 1] = id end
+      end
+    end
+  end
+  return out
+end
+
+-- Start on the second step: the chosen interests' features, then the window goes and the hint follows.
+-- none: "Turn nothing on".
+local function start(none)
+  local chosen = none and {} or dialog.chosen
+  local ids = {}
+  for _, preset in ipairs(ns.Data.Presets) do if chosen[preset.id] then ids[#ids + 1] = preset.id end end
+  ns.Services.Features:Apply(WelcomeDialog.FeaturesFor(ns.Data.Presets, chosen))
+  ns.DB:Set("hints.preset", table.concat(ids, ","))
   if dialog:IsShown() then fadeOut() end
   finish() -- the hint comes in the chosen language
-  if preset and preset.page then UI.MainFrame:Open(preset.page) end
 end
 
 -- ✕: no choice (the first step: English stays in use, the window may come back next login; the
@@ -145,22 +174,25 @@ local function fontString(parent, token, colorToken)
   return fs
 end
 
--- The second step: the step bars, a title, the presets as radio cards, Back and Start.
+-- The second step: the step bars, a title, the interests as cards you tick, "Turn nothing on" and Start.
 local buildPresets
 local OPTION_PAD = Theme.space[3]
-local RADIO = 14
+local CHECK = 18
 
 local function paintOption(option)
-  local on = dialog.preset == option.preset.id
-  Widgets.SetSurface(option, on and "bg.raised" or "bg.raised", (on and "accent") or (option.hovered and "border.strong") or "border.strong")
-  Widgets.PaintOrHide(option.wash, on and "accent.soft" or nil)
-  Widgets.Paint(option.ring, on and "accent" or "text.muted")
-  option.dot:SetShown(on)
+  local on = dialog.chosen[option.preset.id] == true
+  local hue = option.preset.hue
+  Widgets.SetSurface(option, "bg.raised", (on and hue) or (option.hovered and "border.strong") or "border.subtle")
+  Widgets.PaintOrHide(option.wash, on and hue or nil, 0.1)
+  Widgets.SetSurface(option.check, on and hue or nil, on and nil or "border.strong")
+  option.tick:SetShown(on)
 end
 
 local function paintOptions()
   for _, option in ipairs(dialog.options) do paintOption(option) end
-  dialog.note:SetShown(dialog.preset == "recommended")
+  local any = false
+  for _ in pairs(dialog.chosen) do any = true end
+  dialog.start:SetEnabled(any)
 end
 
 local function newOption(preset)
@@ -168,37 +200,43 @@ local function newOption(preset)
   option.preset = preset
   Widgets.Surface(option, "card")
   option.wash = Widgets.RoundedTexture(option, "BACKGROUND", "card", 1, 2)
-  option.ring = option:CreateTexture(nil, "ARTWORK")
-  option.ring:SetTexture(Theme.texture("pin-ring"))
-  option.ring:SetSize(RADIO, RADIO)
-  option.ring:SetPoint("TOPLEFT", option, "TOPLEFT", OPTION_PAD, -(OPTION_PAD + 1))
-  option.dot = option:CreateTexture(nil, "ARTWORK", nil, 1)
-  option.dot:SetTexture(Theme.texture("pin"))
-  option.dot:SetSize(RADIO - 7, RADIO - 7)
-  option.dot:SetPoint("CENTER", option.ring, "CENTER", 0, 0)
-  Widgets.Paint(option.dot, "accent")
+  option.tile = CreateFrame("Frame", nil, option)
+  option.tile:SetSize(Theme.icon.card - 4, Theme.icon.card - 4)
+  option.tile:SetPoint("LEFT", option, "LEFT", OPTION_PAD, 0)
+  Widgets.Surface(option.tile, "control")
+  Widgets.SetSurface(option.tile, preset.hue, nil, 0.16)
+  option.icon = option.tile:CreateTexture(nil, "ARTWORK")
+  option.icon:SetTexture(Theme.texture(preset.icon))
+  option.icon:SetSize(Theme.icon.category, Theme.icon.category)
+  option.icon:SetPoint("CENTER", option.tile, "CENTER", 0, 0)
+  Widgets.Paint(option.icon, preset.hue)
+  option.check = CreateFrame("Frame", nil, option)
+  option.check:SetSize(CHECK, CHECK)
+  option.check:SetPoint("RIGHT", option, "RIGHT", -OPTION_PAD, 0)
+  Widgets.Surface(option.check, "badge")
+  option.tick = option.check:CreateTexture(nil, "ARTWORK")
+  option.tick:SetTexture(Theme.texture("check"))
+  option.tick:SetSize(CHECK - 6, CHECK - 6)
+  option.tick:SetPoint("CENTER", option.check, "CENTER", 0, 0)
+  Widgets.Paint(option.tick, "text.onAccent")
   option.title = option:CreateFontString(nil, "OVERLAY")
   option.title:SetFontObject(Theme.font("heading"))
   option.title:SetJustifyH("LEFT")
   Widgets.TextColor(option.title, "text.primary")
-  option.title:SetPoint("TOPLEFT", option.ring, "TOPRIGHT", Theme.space[3], 1)
-  if preset.recommended then
-    option.badge = UI.Badge:Create(option, { variant = "accent", textKey = "PRESET_BADGE" })
-    option.badge:SetPoint("LEFT", option.title, "RIGHT", Theme.space[2], 0)
-  end
+  option.title:SetPoint("TOPLEFT", option.tile, "TOPRIGHT", Theme.space[3], 0)
   option.desc = option:CreateFontString(nil, "OVERLAY")
-  option.desc:SetFontObject(Theme.font("body"))
+  option.desc:SetFontObject(Theme.font("caption"))
   option.desc:SetJustifyH("LEFT")
   option.desc:SetJustifyV("TOP")
   option.desc:SetWordWrap(true)
   Widgets.TextColor(option.desc, "text.secondary")
   option.desc:SetPoint("TOPLEFT", option.title, "BOTTOMLEFT", 0, -2)
-  option.desc:SetPoint("RIGHT", option, "RIGHT", -OPTION_PAD, 0)
+  option.desc:SetPoint("RIGHT", option.check, "LEFT", -Theme.space[3], 0)
   option:RegisterForClicks("LeftButtonUp")
   option:SetScript("OnEnter", function() option.hovered = true; paintOption(option) end)
   option:SetScript("OnLeave", function() option.hovered = false; paintOption(option) end)
   option:SetScript("OnClick", function()
-    dialog.preset = preset.id
+    dialog.chosen[preset.id] = not dialog.chosen[preset.id] or nil
     paintOptions()
   end)
   return option
@@ -220,12 +258,11 @@ buildPresets = function()
   dialog.presetSubtitle = dialog:CreateFontString(nil, "OVERLAY")
   dialog.presetSubtitle:SetFontObject(Theme.font("body"))
   dialog.presetSubtitle:SetJustifyH("LEFT")
+  dialog.presetSubtitle:SetWordWrap(true)
   Widgets.TextColor(dialog.presetSubtitle, "text.secondary")
+  dialog.chosen = WelcomeDialog.Preselect(ns.Data.Presets, ns.Services.Player:GetProfessions())
   dialog.options = {}
-  for i, preset in ipairs(ns.Data.Presets) do
-    dialog.options[i] = newOption(preset)
-    if preset.recommended then dialog.preset = preset.id end
-  end
+  for i, preset in ipairs(ns.Data.Presets) do dialog.options[i] = newOption(preset) end
   dialog.note = dialog:CreateFontString(nil, "OVERLAY")
   dialog.note:SetFontObject(Theme.font("caption"))
   dialog.note:SetJustifyH("LEFT")
@@ -234,10 +271,11 @@ buildPresets = function()
   dialog.stepText = dialog:CreateFontString(nil, "OVERLAY")
   dialog.stepText:SetFontObject(Theme.font("caption"))
   Widgets.TextColor(dialog.stepText, "text.muted")
-  dialog.start = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = start })
+  dialog.start = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = function() start(false) end })
+  dialog.none = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_NONE", onClick = function() start(true) end })
   dialog.back = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(1) end })
   dialog.step2 = { dialog.bars[1], dialog.bars[2], dialog.presetTitle, dialog.presetSubtitle, dialog.note, dialog.stepText,
-    dialog.start, dialog.back }
+    dialog.start, dialog.none, dialog.back }
   for _, option in ipairs(dialog.options) do dialog.step2[#dialog.step2 + 1] = option end
   for _, region in ipairs(dialog.step2) do region:Hide() end
 end
@@ -253,24 +291,27 @@ local function layoutPresets()
   dialog.bars[1]:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
   dialog.bars[2]:ClearAllPoints()
   dialog.bars[2]:SetPoint("LEFT", dialog.bars[1], "RIGHT", Theme.space[1], 0)
-  y = y + 3 + Theme.space[3]
+  ns.UI.Text.Set(dialog.stepText, "PRESET_STEP")
+  dialog.stepText:ClearAllPoints()
+  dialog.stepText:SetPoint("LEFT", dialog.bars[2], "RIGHT", Theme.space[2], 0)
+  y = y + 3 + Theme.space[4]
   ns.UI.Text.Set(dialog.presetTitle, "PRESET_TITLE")
   ns.UI.Text.Set(dialog.presetSubtitle, "PRESET_SUBTITLE")
   dialog.presetTitle:ClearAllPoints()
   dialog.presetTitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
   y = y + Widgets.TextHeight(dialog.presetTitle) + Theme.space[1]
+  dialog.presetSubtitle:SetWidth(inner)
   dialog.presetSubtitle:ClearAllPoints()
   dialog.presetSubtitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
   y = y + Widgets.TextHeight(dialog.presetSubtitle) + Theme.space[4]
   for _, option in ipairs(dialog.options) do
     ns.UI.Text.Set(option.title, option.preset.titleKey)
     ns.UI.Text.Set(option.desc, option.preset.descKey)
-    if option.badge then option.badge:SetTextKey("PRESET_BADGE") end
     option:SetWidth(inner)
     option:ClearAllPoints()
     option:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
     local h = OPTION_PAD + Widgets.TextHeight(option.title) + 2 + Widgets.TextHeight(option.desc) + OPTION_PAD
-    option:SetHeight(math_max(h, 2 * OPTION_PAD + RADIO))
+    option:SetHeight(math_max(h, 2 * OPTION_PAD + Theme.icon.card - 4))
     y = y + option:GetHeight() + Theme.space[2]
   end
   ns.UI.Text.Set(dialog.note, "PRESET_NOTE")
@@ -278,13 +319,12 @@ local function layoutPresets()
   dialog.note:ClearAllPoints()
   dialog.note:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
   y = y + Widgets.TextHeight(dialog.note) + Theme.space[4]
-  ns.UI.Text.Set(dialog.stepText, "PRESET_STEP")
   dialog.start:ClearAllPoints()
   dialog.start:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -pad, -y)
   dialog.back:ClearAllPoints()
   dialog.back:SetPoint("RIGHT", dialog.start, "LEFT", -Theme.space[2], 0)
-  dialog.stepText:ClearAllPoints()
-  dialog.stepText:SetPoint("LEFT", dialog, "TOPLEFT", pad, -(y + Theme.size.control / 2))
+  dialog.none:ClearAllPoints()
+  dialog.none:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad - Theme.space[3], -y)
   y = y + Theme.size.control
   dialog:SetHeight(y + pad)
   paintOptions()

@@ -1,5 +1,5 @@
 -- UI/Shell/WelcomeDialog (P7-5, P23-14, docs/04-UI-UX.md §4.8, 11 §2, 07 §6, 25 §7): the bilingual
--- first-login question, the choice applied at once, the second step (how to use CraftBuddy: the presets),
+-- first-login question, the choice applied at once, the second step ("What do you do?": the interests),
 -- closing without a choice (English, asked once more), the tracking menu hint once per account, and a
 -- language chosen elsewhere.
 
@@ -54,35 +54,38 @@ describe("WelcomeDialog", function()
     fire(d.buttons[2], "OnClick", "LeftButton")
     expect({ W:IsShown(), W:GetStep(), ns.Locale:Get(), ns.DB:Get("settings.language"), ns.DB:Get("hints.welcome") })
       .toEqual({ true, 2, "trTR", "trTR", false }) -- the hint waits for Start
-    expect({ d.presetTitle:GetText(), d.options[2].title:GetText(), d.options[2].badge.label:GetText(), d.preset, d:GetWidth() })
-      .toEqual({ "CraftBuddy'yi nasıl kullanmak istersin?", "Önerilen", "ÖNERİLEN", "recommended", 420 })
-    expect({ d.buttons[2]:IsShown(), d.title:IsShown(), d.start.label:GetText(), d.back.label:GetText(), d.note:IsShown() })
-      .toEqual({ false, false, "Başla", "Geri", true })
+    expect({ d.presetTitle:GetText(), d.options[1].title:GetText(), d.options[3].title:GetText(), d:GetWidth() })
+      .toEqual({ "Neyle uğraşıyorsun?", "Toplama", "Balıkçılık", 420 })
+    expect({ d.buttons[2]:IsShown(), d.title:IsShown(), d.start.label:GetText(), d.back.label:GetText(), d.none.label:GetText() })
+      .toEqual({ false, false, "Başla", "Geri", "Hiçbirini açma" })
+    expect(d.start:IsEnabled()).toBe(false) -- nothing ticked: no profession on this character
+    fire(d.options[2], "OnClick", "LeftButton") -- Crafting
+    fire(d.options[4], "OnClick", "LeftButton") -- Everyday help
+    expect({ d.chosen.crafting, d.chosen.everyday, d.options[2].tick:IsShown(), d.options[1].tick:IsShown(), d.start:IsEnabled() })
+      .toEqual({ true, true, true, false, true })
     fire(d.start, "OnClick", "LeftButton")
-    expect({ W:IsShown(), ns.DB:Get("hints.welcome"), ns.DB:Get("hints.preset") }).toEqual({ false, true, "recommended" })
+    expect({ W:IsShown(), ns.DB:Get("hints.welcome"), ns.DB:Get("hints.preset") }).toEqual({ false, true, "crafting,everyday" })
     expect(chatSince(ctl, before)).toContain(HINT_TR)
-    -- Recommended: five features on, nothing else
     expect({ ns.DB:Get("modules.Conveniences.repair.enabled"), ns.DB:Get("modules.Conveniences.junk.enabled"),
-      ns.DB:Get("modules.Professions.guide.enabled"), ns.DB:Get("modules.Professions.skinning.enabled"),
-      ns.DB:Get("modules.Professions.tracking.enabled"), ns.DB:Get("modules.InfoBar.bar.enabled") })
-      .toEqual({ true, true, true, true, true, false })
+      ns.DB:Get("modules.Professions.guide.enabled"), ns.DB:Get("modules.InfoBar.bar.enabled"),
+      ns.DB:Get("modules.Professions.skinning.enabled"), ns.DB:Get("modules.Professions.sound.enabled") })
+      .toEqual({ true, true, true, true, false, false })
   end)
 
-  it("changes nothing with Simple, and opens Settings with I'll choose", function()
+  it("ticks the character's kinds of profession, and turns nothing on when asked", function()
+    local W
+    local presets = { { id = "g", kinds = { "gathering" } }, { id = "c", kinds = { "primary", "COOKING" } }, { id = "f", kinds = { "FISHING" } } }
     local _, _, ns = login(nil)
-    local d = ns.UI.WelcomeDialog:GetFrame()
+    W = ns.UI.WelcomeDialog
+    expect(W.Preselect(presets, { { key = "MINING" }, { key = "FISHING" } })).toEqual({ g = true, f = true })
+    expect(W.Preselect(presets, { { key = "COOKING" } })).toEqual({ c = true })
+    expect(W.FeaturesFor({ { id = "a", features = { "x", "y" } }, { id = "b", features = { "y", "z" } } }, { a = true, b = true }))
+      .toEqual({ "x", "y", "z" })
+    local d = W:GetFrame()
     fire(d.buttons[1], "OnClick", "LeftButton")
     fire(d.options[1], "OnClick", "LeftButton")
-    expect({ d.preset, d.note:IsShown(), d.options[1].dot:IsShown(), d.options[2].dot:IsShown() }).toEqual({ "simple", false, true, false })
-    fire(d.start, "OnClick", "LeftButton")
-    expect({ (ns.Services.Features:Count()), ns.UI.MainFrame:IsShown() }).toEqual({ 0, false })
-
-    local _, _, ns2 = login(nil)
-    local d2 = ns2.UI.WelcomeDialog:GetFrame()
-    fire(d2.buttons[1], "OnClick", "LeftButton")
-    fire(d2.options[3], "OnClick", "LeftButton")
-    fire(d2.start, "OnClick", "LeftButton")
-    expect({ ns2.UI.MainFrame:IsShown(), ns2.UI.MainFrame:GetPage(), (ns2.Services.Features:Count()) }).toEqual({ true, "Settings", 0 })
+    fire(d.none, "OnClick", "LeftButton")
+    expect({ (ns.Services.Features:Count()), W:IsShown(), ns.DB:Get("hints.preset"), ns.UI.MainFrame:IsShown() }).toEqual({ 0, false, "", false })
   end)
 
   it("goes back to the language, and ✕ on the second step keeps the language without a preset", function()
@@ -131,7 +134,7 @@ describe("WelcomeDialog", function()
     local before = #ctl.chat
     env.SlashCmdList.CRAFTBUDDY("lang tr")
     expect({ ns.UI.WelcomeDialog:IsShown(), ns.UI.WelcomeDialog:GetStep(), ns.DB:Get("settings.language") }).toEqual({ true, 2, "trTR" })
-    fire(ns.UI.WelcomeDialog:GetFrame().start, "OnClick", "LeftButton")
+    fire(ns.UI.WelcomeDialog:GetFrame().none, "OnClick", "LeftButton")
     expect(chatSince(ctl, before)).toContain(HINT_TR)
   end)
 

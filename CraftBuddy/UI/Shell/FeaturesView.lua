@@ -255,9 +255,7 @@ function FeaturesView:Create(parent)
   band.desc:SetPoint("TOPLEFT", band.title, "BOTTOMLEFT", 0, -2)
   band.button = UI.Button:Create(band, { variant = "secondary", textKey = "FEATURES_RECOMMENDED", onClick = function()
     if band.none then
-      local preset
-      for _, p in ipairs(ns.Data.Presets) do if p.recommended then preset = p end end
-      Features():Apply(preset and preset.features or {})
+      Features():Apply(ns.Data.Recommended)
     else
       for _, f in ipairs(Features():List()) do Features():Set(f.id, false) end
     end
