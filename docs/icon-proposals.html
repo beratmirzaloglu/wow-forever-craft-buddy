@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CraftBuddy ikon önerileri</title>
+<style>
+  @font-face { font-family: InterL; src: url(../CraftBuddy/Media/Fonts/Inter-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: InterL; src: url(../CraftBuddy/Media/Fonts/Inter-SemiBold.ttf); font-weight: 600; }
+  body { margin: 0; background: #08090B; color: #F4F2EE; font: 400 13px/1.45 InterL, system-ui, sans-serif; padding: 28px; }
+  .sheet { width: 1180px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: #A9ABB2; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .card { background: #16181D; border-radius: 14px; padding: 18px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); display: flex; flex-direction: column; gap: 14px; }
+  .card.pick { box-shadow: inset 0 0 0 1.5px #F2B45C; background: linear-gradient(rgba(242,180,92,.08), rgba(242,180,92,.02)), #16181D; }
+  .big { display: grid; place-items: center; height: 150px; border-radius: 10px; background: radial-gradient(240px 160px at 50% 30%, rgba(90,110,80,.45), transparent 70%), #101115; }
+  .sizes { display: flex; align-items: flex-end; gap: 14px; justify-content: center; padding: 10px 0; border-radius: 10px;
+    background: linear-gradient(160deg, #3b4a2f, #24291f); }
+  .mini { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #6b5a3a, 0 0 0 3px #1b140a; }
+  .name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .tag { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: #1B1206; background: #F2B45C; border-radius: 4px; padding: 2px 6px; }
+  .why { color: #A9ABB2; font-size: 12px; }
+  .lbl { font-size: 10px; color: #6F727B; text-align: center; margin-top: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#F2B45C"/><stop offset="1" stop-color="#B9772D"/></linearGradient>
+  <linearGradient id="goldEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset="1" stop-color="#8A5320"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF1F5"/><stop offset=".5" stop-color="#AEB6C2"/><stop offset="1" stop-color="#5E6673"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5A34"/><stop offset=".5" stop-color="#B07A4A"/><stop offset="1" stop-color="#6B4325"/></linearGradient>
+  <radialGradient id="tileWarm" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#3A2A1B"/><stop offset="1" stop-color="#140E09"/></radialGradient>
+  <radialGradient id="tileTeal" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#1F4A4F"/><stop offset="1" stop-color="#0A1A1D"/></radialGradient>
+  <radialGradient id="tileNavy" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#26324F"/><stop offset="1" stop-color="#0C1120"/></radialGradient>
+  <radialGradient id="tilePlum" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#3D2747"/><stop offset="1" stop-color="#140C19"/></radialGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD98A" stop-opacity=".9"/><stop offset="1" stop-color="#FFB04D" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/></filter>
+
+  <!-- A · Anvil & Spark -->
+  <symbol id="A" viewBox="0 0 128 128">
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#tileWarm)"/>
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="url(#goldEdge)" stroke-opacity=".55" stroke-width="3"/>
+    <circle cx="88" cy="40" r="26" fill="url(#glow)"/>
+    <g filter="url(#shadow)">
+      <path d="M26 54h62c0 9 7 14 16 15l-2 8c-11 0-20-4-26-11v15h-6l8 16H38l8-16h-6V69c-6-2-12-7-14-15Z" fill="url(#gold)"/>
+      <path d="M26 54h62" stroke="#FFF3D6" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <path d="M88 22l3.5 10.5L102 36l-10.5 3.5L88 50l-3.5-10.5L74 36l10.5-3.5Z" fill="#FFF3D6"/>
+  </symbol>
+
+  <!-- B · Crossed tools -->
+  <symbol id="B" viewBox="0 0 128 128">
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#tileTeal)"/>
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#7FD3D9" stroke-opacity=".35" stroke-width="3"/>
+    <g filter="url(#shadow)">
+      <g transform="rotate(45 64 64)">
+        <rect x="59" y="30" width="10" height="72" rx="4" fill="url(#wood)"/>
+        <path d="M34 36c18-14 42-14 60 0l-4 6c-15-9-37-9-52 0Z" fill="url(#steel)"/>
+      </g>
+      <g transform="rotate(-45 64 64)">
+        <rect x="59" y="38" width="10" height="64" rx="4" fill="url(#wood)"/>
+        <rect x="44" y="24" width="40" height="20" rx="5" fill="url(#gold)"/>
+        <rect x="44" y="24" width="40" height="5" rx="2.5" fill="#FFF3D6" opacity=".7"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- C · Buddy (a little anvil with a face) -->
+  <symbol id="C" viewBox="0 0 128 128">
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#tileNavy)"/>
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#9FB3FF" stroke-opacity=".3" stroke-width="3"/>
+    <g filter="url(#shadow)">
+      <path d="M22 50h70c0 9 7 14 16 15l-2 9c-11 0-19-4-24-10v16c0 6-5 10-11 10H50c-6 0-11-4-11-10V66c-9-2-15-8-17-16Z" fill="url(#gold)"/>
+      <path d="M22 50h70" stroke="#FFF3D6" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="44" y="90" width="34" height="14" rx="4" fill="#B9772D"/>
+    </g>
+    <circle cx="54" cy="68" r="4.5" fill="#1B1206"/>
+    <circle cx="70" cy="68" r="4.5" fill="#1B1206"/>
+    <circle cx="55.5" cy="66.5" r="1.4" fill="#fff"/>
+    <circle cx="71.5" cy="66.5" r="1.4" fill="#fff"/>
+    <path d="M55 76c4 4 10 4 14 0" fill="none" stroke="#1B1206" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="47" cy="74" r="3.5" fill="#E8836B" opacity=".55"/>
+    <circle cx="77" cy="74" r="3.5" fill="#E8836B" opacity=".55"/>
+  </symbol>
+
+  <!-- D · Monogram: a gold ring with a spark, CB -->
+  <symbol id="D" viewBox="0 0 128 128">
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#tilePlum)"/>
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#D6A8F0" stroke-opacity=".3" stroke-width="3"/>
+    <g filter="url(#shadow)">
+      <path d="M92 40a36 36 0 1 0 0 48" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round"/>
+      <path d="M62 44h14a10 10 0 0 1 0 20H62Zm0 20h16a10 10 0 0 1 0 20H62Z" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linejoin="round"/>
+    </g>
+    <path d="M100 26l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#FFF3D6"/>
+  </symbol>
+
+  <!-- E · Medallion: hammer, pick and fishing hook in a ring -->
+  <symbol id="E" viewBox="0 0 128 128">
+    <circle cx="64" cy="64" r="60" fill="url(#tileWarm)"/>
+    <circle cx="64" cy="64" r="56" fill="none" stroke="url(#gold)" stroke-width="6"/>
+    <circle cx="64" cy="64" r="48" fill="none" stroke="#FFF3D6" stroke-opacity=".15" stroke-width="2"/>
+    <g filter="url(#shadow)">
+      <g transform="rotate(-35 64 64)">
+        <rect x="60" y="40" width="8" height="54" rx="3" fill="url(#wood)"/>
+        <rect x="47" y="30" width="34" height="16" rx="4" fill="url(#steel)"/>
+      </g>
+      <g transform="rotate(35 64 64)">
+        <rect x="60" y="40" width="8" height="54" rx="3" fill="url(#wood)"/>
+        <path d="M40 40c16-12 32-12 48 0l-3 5c-13-8-29-8-42 0Z" fill="url(#steel)"/>
+      </g>
+      <path d="M64 34v26c0 8 12 8 12 0" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </symbol>
+</defs></svg>
+
+<div class="sheet">
+<h1>CraftBuddy ikon önerileri</h1>
+<p class="lead">Her öneri üç boyutta: addon listesi ve CurseForge (büyük), minimap butonu (yuvarlak, 40 px) ve küçük ikon (20 px). Küçük boyutta okunmayan ikon elenir.</p>
+<div class="grid">
+  <div class="card pick">
+    <div class="name">A · Örs ve kıvılcım <span class="tag">ÖNERİM</span></div>
+    <div class="big"><svg width="128" height="128"><use href="#A"/></svg></div>
+    <div class="sizes"><div><div class="mini"><svg width="40" height="40" viewBox="14 14 100 100"><use href="#A"/></svg></div><div class="lbl">minimap</div></div><div><svg width="20" height="20"><use href="#A"/></svg><div class="lbl">20 px</div></div></div>
+    <div class="why">Zanaatın en tanınan simgesi; altın örs koyu sıcak zeminde. 20 px'te bile örs okunuyor. Kıvılcım "yeni bir şey yaptın" hissi.</div>
+  </div>
+  <div class="card">
+    <div class="name">B · Çapraz aletler</div>
+    <div class="big"><svg width="128" height="128"><use href="#B"/></svg></div>
+    <div class="sizes"><div><div class="mini"><svg width="40" height="40" viewBox="14 14 100 100"><use href="#B"/></svg></div><div class="lbl">minimap</div></div><div><svg width="20" height="20"><use href="#B"/></svg><div class="lbl">20 px</div></div></div>
+    <div class="why">Kazma ve çekiç: toplama ve zanaat birlikte. Klasik bir amblem; teal zemin minimapte ayrışır. Küçükte biraz kalabalık.</div>
+  </div>
+  <div class="card">
+    <div class="name">C · Buddy (gülen örs)</div>
+    <div class="big"><svg width="128" height="128"><use href="#C"/></svg></div>
+    <div class="sizes"><div><div class="mini"><svg width="40" height="40" viewBox="14 14 100 100"><use href="#C"/></svg></div><div class="lbl">minimap</div></div><div><svg width="20" height="20"><use href="#C"/></svg><div class="lbl">20 px</div></div></div>
+    <div class="why">"Buddy" adına bir maskot: sevimli, akılda kalır, CurseForge listesinde fark edilir. Yüz 20 px'te kaybolur ama örs kalır.</div>
+  </div>
+  <div class="card">
+    <div class="name">D · Monogram</div>
+    <div class="big"><svg width="128" height="128"><use href="#D"/></svg></div>
+    <div class="sizes"><div><div class="mini"><svg width="40" height="40" viewBox="14 14 100 100"><use href="#D"/></svg></div><div class="lbl">minimap</div></div><div><svg width="20" height="20"><use href="#D"/></svg><div class="lbl">20 px</div></div></div>
+    <div class="why">C ve B harfleri, altın halka. Modern ve markalı; ama meslek olduğunu kendi başına söylemiyor.</div>
+  </div>
+  <div class="card">
+    <div class="name">E · Madalyon</div>
+    <div class="big"><svg width="128" height="128"><use href="#E"/></svg></div>
+    <div class="sizes"><div><div class="mini"><svg width="40" height="40" viewBox="14 14 100 100"><use href="#E"/></svg></div><div class="lbl">minimap</div></div><div><svg width="20" height="20"><use href="#E"/></svg><div class="lbl">20 px</div></div></div>
+    <div class="why">Çekiç, kazma ve olta iğnesi bir madalyonda: bütün meslekler. WoW'un kendi ikonlarına en yakın; küçükte en kalabalık olanı.</div>
+  </div>
+</div>
+</div>
+</body>
+</html>
