@@ -76,8 +76,7 @@ local function block(view, i)
   b.range:SetPoint("TOPRIGHT", b, "TOPRIGHT", -Theme.space[4], -Theme.space[3])
   b.title:SetPoint("RIGHT", b.range, "LEFT", -Theme.space[3], 0)
   b.caption = fontString(b, "caption", "text.secondary", true)
-  b.caption:SetPoint("TOPLEFT", b.title, "BOTTOMLEFT", 0, -3)
-  b.caption:SetPoint("RIGHT", b, "RIGHT", -Theme.space[4], 0)
+  b.caption:SetPoint("TOPLEFT", b.title, "BOTTOMLEFT", 0, -3) -- its width: gatherRelayout
   b.buttons = {}
   view.area:Wheel(b)
   view.blocks[i] = b
@@ -123,6 +122,7 @@ local function gatherRelayout(view)
     Widgets.TextColor(b.title, done and "text.muted" or "text.primary")
     b.range:SetText(L:F("GUIDE_RANGE", { from = s.from, to = s.to }))
     b.caption:SetText(current and L.GATHER_NOW or (done and L.GATHER_DONE or ""))
+    b.caption:SetWidth(math_max(60, inner - 2 * Theme.space[4]))
     local h = Theme.space[3] + Widgets.TextHeight(b.title) + 3 + Widgets.TextHeight(b.caption) + Theme.space[2]
     local zones = (s.zones[side] or s.zones.A or {})
     local x = Theme.space[4] - Theme.space[2]

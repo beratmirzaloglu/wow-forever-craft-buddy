@@ -317,11 +317,15 @@ end
 -- Build
 ---------------------------------------------------------------------------
 
+-- While the window is open, the characters store hears the profession window (Services/Characters): opening a
+-- profession then teaches the guide your recipes even with every feature off; closing the window stops it.
 local function onShow()
+  if ns.Services.Characters then ns.Services.Characters:Use("UI.MainFrame") end
   if not skipPageShow then setPageShown(currentPage, true) end
 end
 
 local function onHide()
+  if ns.Services.Characters then ns.Services.Characters:Release("UI.MainFrame") end
   setPageShown(currentPage, false)
   if not hiddenForCombat then playSound("IG_MAINMENU_CLOSE") end
 end

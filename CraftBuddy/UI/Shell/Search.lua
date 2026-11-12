@@ -246,15 +246,17 @@ local function placeEntries()
     end
     table.sort(towns, function(a, b) return a.name < b.name end)
   end
+  -- every town, the player's side first (a tie in the ranking keeps this order)
   local code = ns.Services.Player:GetFactionCode()
-  local out = {}
+  local mine, others = {}, {}
   for _, t in ipairs(towns) do
-    if not code or not t.side or t.side:find(code, 1, true) then
-      out[#out + 1] = { kind = "place", text = t.name, where = L.SEARCH_GO, icon = "waypoint",
-        go = function() ns.Services.Waypoints:Set({ m = t.m, x = t.x, y = t.y }, t.name) end }
-    end
+    local entry = { kind = "place", text = t.name, where = L.SEARCH_GO, icon = "waypoint",
+      go = function() ns.Services.Waypoints:Set({ m = t.m, x = t.x, y = t.y }, t.name) end }
+    local list = (not code or not t.side or t.side:find(code, 1, true)) and mine or others
+    list[#list + 1] = entry
   end
-  return out
+  for _, e in ipairs(others) do mine[#mine + 1] = e end
+  return mine
 end
 
 -- Everything a query finds, ranked.
