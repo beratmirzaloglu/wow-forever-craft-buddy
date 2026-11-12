@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.0 Arayüz Önerisi</title>
+<style>
+  @font-face { font-family: InterL; src: url(../Nestie/Media/Fonts/Inter-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: InterL; src: url(../Nestie/Media/Fonts/Inter-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: InterL; src: url(../Nestie/Media/Fonts/Inter-SemiBold.ttf); font-weight: 600; }
+
+  /* ===== 4.0 tokens (proposal) ===== */
+  :root {
+    --page: #08090B;
+    --bg: rgba(16, 17, 21, 0.97);     /* window */
+    --side: #0C0D10;                  /* sidebar, one step darker than the window */
+    --s1: #16181D;                    /* surface: cards */
+    --s2: #1D2026;                    /* hover */
+    --s3: #262A32;                    /* selected */
+    --line: rgba(255,255,255,.07);
+    --line2: rgba(255,255,255,.12);
+    --t1: #F4F2EE; --t2: #A9ABB2; --t3: #6F727B;
+    --gold: #F2B45C; --gold-soft: rgba(242,180,92,.12); --gold-rim: rgba(242,180,92,.32); --on-gold: #1B1206;
+    --ok: #6FD39A; --ok-soft: rgba(111,211,154,.12);
+    --warn: #F2C35C; --warn-soft: rgba(242,195,92,.12);
+    --bad: #EE7A68;
+    /* one hue per profession: icon tint, skill bar, chart */
+    --tail: #A88BF5; --mine: #E0955E; --fish: #52BCD2; --cook: #F07F5E; --herb: #74CF87; --skin: #CFA77C;
+    /* the game's recipe colours, unchanged */
+    --or: #FF8040; --ye: #FFFF00; --gr: #40BF40; --gy: #808080;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--page); color: var(--t1); font: 400 12.5px/1.4 InterL, Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 32px 16px 64px; }
+  .page { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  .lead { color: var(--t2); margin: 0 0 36px; max-width: 760px; font-size: 13px; }
+  section { margin-bottom: 56px; }
+  section > h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  section > p { color: var(--t2); margin: 0 0 16px; max-width: 820px; }
+  .stage { width: fit-content; max-width: 100%; position: relative; border-radius: 16px; padding: 32px; overflow: hidden; border: 1px solid var(--line);
+    background: radial-gradient(1100px 520px at 15% 0%, rgba(92,120,78,.42), transparent 62%),
+                radial-gradient(900px 520px at 95% 100%, rgba(70,78,120,.42), transparent 62%),
+                linear-gradient(160deg, #1d2619, #13161a 55%, #171822); }
+  .flex { display: flex; gap: 28px; align-items: flex-start; }
+
+  /* type */
+  .h1 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .h2 { font-size: 14px; font-weight: 600; }
+  .h3 { font-size: 13px; font-weight: 500; }
+  .sub { color: var(--t2); }
+  .cap { font-size: 11.5px; color: var(--t3); }
+  .over { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; color: var(--t3); text-transform: uppercase; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .or { color: var(--or); } .ye { color: var(--ye); } .gr { color: var(--gr); } .gy { color: var(--gy); }
+  .g { color: #F2CB5A; } .s { color: #C9CED6; } .c { color: #D99057; }
+  .okc { color: var(--ok); } .warnc { color: var(--warn); } .goldc { color: var(--gold); }
+
+  /* window */
+  .win { width: 840px; height: 580px; flex: none; display: flex; background: var(--bg); border-radius: 14px; overflow: hidden;
+         box-shadow: 0 0 0 1px var(--line2), 0 24px 60px rgba(0,0,0,.55); position: relative; }
+  .side { width: 214px; flex: none; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 14px 10px 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 2px 8px 14px; font-weight: 600; font-size: 14px; }
+  .brand .mark { width: 22px; height: 22px; border-radius: 6px; background: var(--gold); color: var(--on-gold); display: grid; place-items: center; }
+  .find { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); color: var(--t3); margin-bottom: 14px; }
+  .key { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 10.5px; font-weight: 600; color: var(--t2); background: var(--s3); box-shadow: inset 0 -1px 0 rgba(0,0,0,.4); }
+  .nv { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--t2); font-weight: 500; position: relative; }
+  .nv svg { flex: none; }
+  .nv.on { background: var(--s3); color: var(--t1); }
+  .nv .r { margin-left: auto; font-size: 11.5px; color: var(--t3); font-variant-numeric: tabular-nums; }
+  .nv .badge { margin-left: auto; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold); color: var(--on-gold); font-size: 10.5px; font-weight: 600; display: grid; place-items: center; padding: 0 5px; }
+  .nv .pi { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; }
+  .nv .mbar { position: absolute; left: 42px; right: 10px; bottom: 4px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.06); }
+  .nv .mbar i { position: absolute; inset: 0 auto 0 0; border-radius: 1px; }
+  .grp { padding: 14px 10px 6px; }
+  .side .foot { margin-top: auto; display: flex; align-items: center; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .top { height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 24px; }
+  .body { flex: 1; min-height: 0; padding: 4px 24px 20px; overflow: hidden; }
+  .ib { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; color: var(--t2); flex: none; }
+  .ib.hov { background: var(--s2); color: var(--t1); }
+  .sp { flex: 1; }
+
+  /* parts */
+  .card { background: var(--s1); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; }
+  .card.hero { background: linear-gradient(180deg, rgba(242,180,92,.10), rgba(242,180,92,.03)), var(--s1); box-shadow: inset 0 0 0 1px var(--gold-rim); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .ico { width: 32px; height: 32px; border-radius: 8px; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14); color: rgba(255,255,255,.9); }
+  .ico.sm { width: 24px; height: 24px; border-radius: 6px; } .ico.lg { width: 44px; height: 44px; border-radius: 10px; } .ico.xl { width: 52px; height: 52px; border-radius: 12px; }
+  .tint { background: color-mix(in srgb, var(--h) 18%, transparent); color: var(--h); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 30%, transparent); }
+  /* game item icons (stand-ins) */
+  .it-wool { background: linear-gradient(145deg,#c4b394,#5b4f3b); } .it-dye { background: linear-gradient(145deg,#d65a4c,#6b1f1a); }
+  .it-thread { background: linear-gradient(145deg,#dccb8f,#7c6a35); } .it-bolt { background: linear-gradient(145deg,#cfc8b5,#6d6656); }
+  .it-glove { background: linear-gradient(145deg,#8f7a5c,#3e3225); } .it-shirt { background: linear-gradient(145deg,#9aa0a8,#454a52); }
+  .it-silk { background: linear-gradient(145deg,#ded7f2,#7b70a6); } .it-moon { background: linear-gradient(145deg,#e6eeff,#7d8db8); }
+  .it-fish { background: linear-gradient(145deg,#7fc6d8,#2a5866); } .it-ore { background: linear-gradient(145deg,#c78a52,#57331a); }
+  .it-iron { background: linear-gradient(145deg,#a7adb5,#4a4f57); } .it-stone { background: linear-gradient(145deg,#9b958a,#4c4840); }
+  .it-gem { background: linear-gradient(145deg,#7fe0a8,#1e6b45); } .it-bag { background: linear-gradient(145deg,#d65a4c,#5a2a1a); }
+  .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.07); position: relative; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--h, var(--gold)); }
+  .bar.thin { height: 4px; }
+  .bar.big { height: 8px; border-radius: 4px; } .bar.big > i { border-radius: 4px; }
+  .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--page); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); } .pill.mute { background: rgba(255,255,255,.06); color: var(--t2); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; font-weight: 600; white-space: nowrap; color: var(--t1); background: var(--s3); box-shadow: inset 0 0 0 1px var(--line2); }
+  .btn.pri { background: var(--gold); color: var(--on-gold); box-shadow: none; }
+  .btn.ghost { background: transparent; box-shadow: none; color: var(--t2); }
+  .btn.sm { height: 26px; padding: 0 10px; font-size: 12px; }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); }
+  .tabs > span { padding: 0 0 10px; color: var(--t2); font-weight: 500; position: relative; display: inline-flex; gap: 6px; align-items: center; }
+  .tabs > span.on { color: var(--t1); }
+  .tabs > span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 1px; background: var(--gold); }
+  .tabs .n { font-size: 10.5px; color: var(--t3); }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 1px var(--line); }
+  .seg span { height: 24px; padding: 0 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; color: var(--t2); font-weight: 500; white-space: nowrap; }
+  .seg span.on { background: var(--s3); color: var(--t1); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .sw { width: 30px; height: 18px; border-radius: 9px; background: rgba(255,255,255,.12); position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--t2); }
+  .sw.on { background: var(--gold); } .sw.on::after { left: 15px; background: var(--on-gold); }
+  .div { height: 1px; background: var(--line); }
+  .sh { display: flex; align-items: baseline; gap: 10px; margin: 20px 0 10px; }
+  .sh:first-child { margin-top: 6px; }
+  .sh .more { margin-left: auto; font-size: 11.5px; color: var(--t2); font-weight: 500; }
+  .todo { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+  .todo + .todo { border-top: 1px solid var(--line); }
+  .stat { padding: 14px 16px; }
+  .stat .v { font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  /* timeline */
+  .tl { position: relative; }
+  .tl .st { display: flex; gap: 14px; align-items: center; padding: 10px 0; position: relative; }
+  .tl .st::before { content: ""; position: absolute; left: 15px; top: -10px; height: 20px; width: 2px; background: var(--line2); }
+  .tl .st:first-child::before { display: none; }
+  /* game surfaces */
+  .gamewin { border-radius: 8px; background: linear-gradient(180deg,#2b2318,#1a150f); box-shadow: 0 0 0 2px #5b4a32, 0 18px 40px rgba(0,0,0,.6); }
+  .gamewin .gt { height: 28px; display: flex; align-items: center; justify-content: center; color: #f0d27a; font-weight: 600; background: linear-gradient(#3b2f20,#2a2218); border-bottom: 1px solid #5b4a32; border-radius: 8px 8px 0 0; }
+  .tip { background: rgba(8,9,12,.96); border-radius: 8px; padding: 10px 12px; width: 280px; line-height: 1.5; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 12px 30px rgba(0,0,0,.5); }
+  .tip .kv { display: flex; justify-content: space-between; gap: 12px; color: var(--t2); }
+  .tip .kv b { color: var(--t1); font-weight: 500; }
+  .tip .kv b.okc { color: var(--ok); } .tip .kv b.warnc { color: var(--warn); } .tip .kv b.goldc { color: var(--gold); }
+  .ticks { position: relative; height: 14px; }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks span:last-child { transform: translateX(-100%); }
+  .tip .hd { display: flex; align-items: center; gap: 6px; color: var(--gold); font-weight: 600; font-size: 10.5px; letter-spacing: .06em; margin: 8px 0 3px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+  .scene { position: relative; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line2);
+    background: radial-gradient(400px 260px at 30% 70%, rgba(60,90,60,.8), transparent 70%), radial-gradient(500px 300px at 80% 30%, rgba(120,140,170,.45), transparent 70%), linear-gradient(170deg,#3d4a5c,#2b3424 55%,#1f2618); }
+  .scene::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .scene > * { position: relative; z-index: 1; }
+  .ann { position: absolute; z-index: 5; display: flex; align-items: center; gap: 6px; background: #FFE08A; color: #2a1d00; font-weight: 600; font-size: 11px; padding: 4px 9px 4px 4px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.45); white-space: nowrap; }
+  .ann b { width: 16px; height: 16px; border-radius: 50%; background: #2a1d00; color: #FFE08A; display: grid; place-items: center; font-size: 10px; }
+  .map { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px #5b4a32, 0 18px 40px rgba(0,0,0,.5);
+    background: radial-gradient(170px 120px at 28% 38%, rgba(130,160,95,.6), transparent 70%), radial-gradient(210px 150px at 70% 66%, rgba(150,125,80,.55), transparent 70%), radial-gradient(130px 90px at 82% 18%, rgba(95,115,135,.6), transparent 70%), linear-gradient(160deg,#4d5c3d,#3b3b2d 60%,#4b4131); }
+  .map .p { position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 0 2px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.5); }
+  .map .p.o { background: var(--mine); } .map .p.h { background: var(--herb); } .map .p.old { opacity: .4; }
+  .map .lbl { position: absolute; color: #f3e7c4; font-weight: 600; letter-spacing: .08em; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+  .chart .r { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; height: 28px; }
+  .chart .b { height: 10px; border-radius: 5px; background: rgba(255,255,255,.05); position: relative; }
+  .chart .b i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--h); }
+  table.t { width: 100%; border-collapse: collapse; }
+  table.t th { text-align: left; padding: 0 10px 8px; }
+  table.t td { padding: 10px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .opt { border-radius: 12px; padding: 14px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line2); display: flex; gap: 12px; align-items: flex-start; }
+  .opt.on { box-shadow: inset 0 0 0 1.5px var(--gold); background: linear-gradient(var(--gold-soft), var(--gold-soft)), var(--s1); }
+  .check { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--line2); flex: none; display: grid; place-items: center; margin-left: auto; }
+  .opt.on .check { background: var(--gold); box-shadow: none; color: var(--on-gold); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 24 24"><path d="M4.5 12.5c0 4 3.4 7 7.5 7s7.5-3 7.5-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 12.5h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M9 9c0-2 1.5-2.5 1.5-4.5M13.5 9c0-2 1.5-2.5 1.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4.5l8 6.5v8.5h-5.2v-5.5H9.2v5.5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="needle" viewBox="0 0 24 24"><path d="M19 5 6.5 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 19l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><ellipse cx="17.6" cy="6.4" rx="2.4" ry="1.1" transform="rotate(-45 17.6 6.4)" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="pick" viewBox="0 0 24 24"><path d="M4 8.5c4.5-4.5 11.5-4.5 16 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 5.8 8 20.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="fish" viewBox="0 0 24 24"><path d="M16.8 14.4C15.5 16.2 13.2 17 10.6 17 6.6 17 3.5 14.8 3.5 12s3.1-5 7.1-5c2.6 0 4.9.8 6.2 2.6L20.5 7v10l-3.7-2.6Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="food" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 0 15 0Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8.5c0-2 1.6-2 1.6-4M13.4 8.5c0-2 1.6-2 1.6-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10 5.5 19.5 4.5c0 9.5-5 14.5-14.5 14.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 19 13 11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19.5c.6-3.5 3-5.2 6-5.2s5.4 1.7 6 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.5 5.5a3.1 3.1 0 0 1 0 6M18 14.3c1.7.6 2.8 2.1 3.1 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3 5.3-2.1Z" fill="currentColor"/></symbol>
+  <symbol id="tools" viewBox="0 0 24 24"><path d="M14.5 4.5a4 4 0 0 0-4.8 5.3L4 15.5 6.5 18l5.7-5.7a4 4 0 0 0 5.3-4.8l-2.3 2.3-2.2-.6-.6-2.2 2.1-2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M5.6 18.4l1.9-1.9M16.5 7.5l1.9-1.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.2 15.2 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.3-5.6-6.3-11.2a6.3 6.3 0 0 1 12.6 0C18.3 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9.8" r="2.3" fill="currentColor"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5Z" fill="currentColor"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.6" fill="currentColor"/><path d="M8.6 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2" fill="currentColor"/><path d="M10.5 21l2-6 2.5 2.5V21M12.5 15l-1-5.5 3.5 2.5 2.5.5M11.5 9.5 8 11.5 7 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="tram" viewBox="0 0 24 24"><rect x="5.5" y="4" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11h13M9 20.5l1.5-3.5M15 20.5l-1.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3.5 2.8 20h18.4Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.6l2.2 11h10.4L20.5 8H7.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="hour" viewBox="0 0 24 24"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.4" height="13" rx="1" fill="currentColor"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1" fill="currentColor"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="armor" viewBox="0 0 24 24"><path d="M12 3.2 5 6v6c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5C7 4 10 4 12 6c2-2 5-2 8-.5V19c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 3 20.5 12.2h-5.2V21H8.7v-8.8H3.5Z" fill="currentColor"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 3.5v8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M7 6.8a7 7 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2.5 14.6 9.4 21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6Z" fill="currentColor"/></symbol>
+  <symbol id="paw" viewBox="0 0 24 24"><ellipse cx="12" cy="15.6" rx="4.6" ry="3.9" fill="currentColor"/><circle cx="5.8" cy="10" r="2.1" fill="currentColor"/><circle cx="18.2" cy="10" r="2.1" fill="currentColor"/><circle cx="9.4" cy="5.8" r="2.1" fill="currentColor"/><circle cx="14.6" cy="5.8" r="2.1" fill="currentColor"/></symbol>
+  <symbol id="enter" viewBox="0 0 24 24"><path d="M19 5v6a3 3 0 0 1-3 3H6m0 0 4-4m-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18" cy="12" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="flight" viewBox="0 0 24 24"><path d="M2 13.5c3.5-.2 6.5-1.6 9-4.6l1.2 3.3L22 6.5c-2.2 5-6 8.6-11.2 10.2l-.6-3.2c-2.5.9-5.2 1-8.2 0Z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="page">
+<h1>4.0 arayüz önerisi</h1>
+<p class="lead">Yeni yön: daha az kutu, daha çok boşluk; her ekran tek bir soruya cevap verir. Mesleklerin kenar çubuğunun kendisidir; bir mesleğe tıklayınca o meslekle ilgili her şey tek sayfadadır. Kullanmak ve ayarlamak ayrıdır: sayfalarda bilgi ve eylem, anahtarlar Ayarlar'da. Arama ve yol bulma tek bir komut paletinde. Ad "CraftNest" bir öneridir.</p>
+
+<!-- ======================= 1 · Bugün ======================= -->
+<section id="s1">
+<h2>1 · Bugün: ne yapmalıyım?</h2>
+<p>Pencere bir yapılacaklar listesiyle açılır: Nestie'nin bildiği her şey bir cümle ve tek bir düğme olur. Kenar çubuğu aynı zamanda özet: her meslek becerisini ve rengini taşır.</p>
+<div class="stage"><div class="win">
+  <aside class="side">
+    <div class="brand"><span class="mark"><svg width="15" height="15"><use href="#logo"/></svg></span>CraftNest</div>
+    <div class="find"><svg width="14" height="14"><use href="#search"/></svg>Ara veya git<span class="key">N</span></div>
+    <div class="nv on"><svg width="17" height="17"><use href="#home"/></svg>Bugün<span class="badge">4</span></div>
+    <div class="grp over">Mesleklerim</div>
+    <div class="nv" style="--h:var(--tail)"><span class="pi tint"><svg width="13" height="13"><use href="#needle"/></svg></span>Terzilik<span class="r">142</span><span class="mbar"><i style="width:47%;background:var(--tail)"></i></span></div>
+    <div class="nv" style="--h:var(--mine)"><span class="pi tint"><svg width="13" height="13"><use href="#pick"/></svg></span>Madencilik<span class="r warnc">150</span><span class="mbar"><i style="width:50%;background:var(--mine)"></i></span></div>
+    <div class="nv" style="--h:var(--fish)"><span class="pi tint"><svg width="13" height="13"><use href="#fish"/></svg></span>Balıkçılık<span class="r">88</span><span class="mbar"><i style="width:29%;background:var(--fish)"></i></span></div>
+    <div class="nv" style="--h:var(--cook)"><span class="pi tint"><svg width="13" height="13"><use href="#food"/></svg></span>Aşçılık<span class="r">61</span><span class="mbar"><i style="width:20%;background:var(--cook)"></i></span></div>
+    <div class="grp over">Genel</div>
+    <div class="nv"><svg width="17" height="17"><use href="#users"/></svg>Karakterler</div>
+    <div class="nv"><svg width="17" height="17"><use href="#tools"/></svg>Araçlar</div>
+    <div class="foot"><div class="nv" style="flex:1"><svg width="17" height="17"><use href="#gear"/></svg>Ayarlar</div></div>
+  </aside>
+  <div class="main">
+    <div class="top"><div class="col"><span class="h1">Bugün</span></div><span class="cap">Kaelin · Arathi Highlands</span><span class="ib"><svg width="14" height="14"><use href="#close"/></svg></span></div>
+    <div class="body">
+      <div class="card" style="padding:0">
+        <div class="todo"><span class="ico tint" style="--h:var(--mine)"><svg width="16" height="16"><use href="#pick"/></svg></span><div class="col"><span class="h3">Madencilik sınırda: Expert rütbesini öğren</span><span class="cap">Eğitmen Stormwind'de · yolu ~3 dk · 1g</span></div><span class="btn sm pri"><svg width="12" height="12"><use href="#route"/></svg>Yol tarifi</span></div>
+        <div class="todo"><span class="ico it-moon"></span><div class="col"><span class="h3">Mooncloth hazır</span><span class="cap">Thorin · Terzilik · 3 saattir bekliyor</span></div><span class="btn sm ghost"><svg width="12" height="12"><use href="#check"/></svg>Tamam</span></div>
+        <div class="todo"><span class="ico tint" style="--h:var(--tail)"><svg width="16" height="16"><use href="#cart"/></svg></span><div class="col"><span class="h3">Terzilik için 2 malzeme eksik</span><span class="cap">26 Wool Cloth, 4 Red Dye · ≈ <span class="s">48s</span></span></div><span class="btn sm">Listeyi aç</span></div>
+        <div class="todo"><span class="ico tint" style="--h:var(--cook)"><svg width="16" height="16"><use href="#food"/></svg></span><div class="col"><span class="h3">Çantandaki balıklarla 14 Aşçılık puanı</span><span class="cap"><span class="or">Brilliant Smallfish</span> ×14 · ateş gerekli</span></div><span class="btn sm">Göster</span></div>
+      </div>
+      <div class="sh"><span class="over">Bu hafta</span><span class="more">Geçmiş ›</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div class="card stat"><span class="cap">Toplamada</span><div class="v">6 sa 12 dk</div><span class="cap">11 oturum</span></div>
+        <div class="card stat"><span class="cap">Kazanç</span><div class="v"><span class="g">31g</span> <span class="s">40s</span></div><span class="cap okc">saatte 5g 6s</span></div>
+        <div class="card stat"><span class="cap">Beceri</span><div class="v">+47</div><span class="cap">4 meslekte</span></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 2 · Meslek sayfası ======================= -->
+<section id="s2">
+<h2>2 · Bir meslek: Terzilik → Yol</h2>
+<p>Başlıkta beceri ve rütbe sınırları tek çubukta. Sekmeler sadece bu meslekte işe yarayanlar (zanaat: Yol, Alışveriş, Tarifler, Yükseltmeler; toplama: Oturum, Analiz, Noktalar). Yol, en ucuz beceri planını bir zaman çizelgesi olarak gösterir; "Sıradaki" adım her zaman en üstte ve büyük.</p>
+<div class="stage"><div class="win">
+  <aside class="side">
+    <div class="brand"><span class="mark"><svg width="15" height="15"><use href="#logo"/></svg></span>CraftNest</div>
+    <div class="find"><svg width="14" height="14"><use href="#search"/></svg>Ara veya git<span class="key">N</span></div>
+    <div class="nv"><svg width="17" height="17"><use href="#home"/></svg>Bugün<span class="badge">4</span></div>
+    <div class="grp over">Mesleklerim</div>
+    <div class="nv on" style="--h:var(--tail)"><span class="pi tint"><svg width="13" height="13"><use href="#needle"/></svg></span>Terzilik<span class="r">142</span><span class="mbar"><i style="width:47%;background:var(--tail)"></i></span></div>
+    <div class="nv" style="--h:var(--mine)"><span class="pi tint"><svg width="13" height="13"><use href="#pick"/></svg></span>Madencilik<span class="r warnc">150</span><span class="mbar"><i style="width:50%;background:var(--mine)"></i></span></div>
+    <div class="nv" style="--h:var(--fish)"><span class="pi tint"><svg width="13" height="13"><use href="#fish"/></svg></span>Balıkçılık<span class="r">88</span><span class="mbar"><i style="width:29%;background:var(--fish)"></i></span></div>
+    <div class="nv" style="--h:var(--cook)"><span class="pi tint"><svg width="13" height="13"><use href="#food"/></svg></span>Aşçılık<span class="r">61</span><span class="mbar"><i style="width:20%;background:var(--cook)"></i></span></div>
+    <div class="grp over">Genel</div>
+    <div class="nv"><svg width="17" height="17"><use href="#users"/></svg>Karakterler</div>
+    <div class="nv"><svg width="17" height="17"><use href="#tools"/></svg>Araçlar</div>
+    <div class="foot"><div class="nv" style="flex:1"><svg width="17" height="17"><use href="#gear"/></svg>Ayarlar</div></div>
+  </aside>
+  <div class="main">
+    <div class="body" style="padding-top:22px">
+      <div class="row" style="--h:var(--tail)"><span class="ico xl tint"><svg width="24" height="24"><use href="#needle"/></svg></span>
+        <div class="col" style="gap:6px"><div class="row" style="gap:8px"><span class="h1">Terzilik</span><span class="pill mute">Journeyman</span><span class="sp"></span><span class="num" style="font-size:15px">142 <span class="cap">/ 150</span></span></div>
+          <div class="bar big"><i style="width:47.3%"></i><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span></div>
+          <div class="ticks cap"><span style="left:25%">75</span><span style="left:50%">150</span><span style="left:75%">225</span><span style="left:100%">300</span></div></div>
+        <span class="ib"><svg width="16" height="16"><use href="#more"/></svg></span></div>
+      <div class="tabs" style="margin-top:14px"><span class="on">Yol</span><span>Alışveriş <span class="n">2 eksik</span></span><span>Tarifler</span><span>Yükseltmeler <span class="n">2</span></span></div>
+      <div class="card hero" style="margin-top:16px"><div class="row">
+        <span class="ico lg it-glove"></span>
+        <div class="col"><span class="over goldc">Sıradaki</span><span class="h2 ye" style="font-size:15px">Heavy Woolen Gloves</span><span class="cap">142 → 148 · 9 yapım · her yapımda %75 puan</span></div>
+        <div style="text-align:right"><div class="num" style="font-size:15px"><span class="g">1g</span> <span class="s">12s</span></div><span class="cap">malzeme</span></div>
+      </div>
+      <div class="row" style="margin-top:12px; gap:8px"><span class="btn pri">Meslek penceresinde aç</span><span class="btn ghost">Neden bu?</span><span class="sp"></span><span class="pill ok"><svg width="11" height="11"><use href="#check"/></svg>Malzemen 4 yapıma yetiyor</span></div></div>
+      <div class="sh"><span class="over">Sonra</span><span class="more">150'ye ≈ <span class="g">1g</span> <span class="s">34s</span> · 3 adım</span></div>
+      <div class="tl">
+        <div class="st"><span class="ico it-shirt"></span><div class="col"><span class="h3 ye">Gray Woolen Shirt</span><span class="cap">148 → 150 · 3 yapım</span></div><span class="num s">22s</span></div>
+        <div class="st"><span class="ico tint" style="--h:var(--gold)"><svg width="15" height="15"><use href="#book"/></svg></span><div class="col"><span class="h3">Expert'i öğren</span><span class="cap">Georgio Bolero · Stormwind City · 120 yd</span></div><span class="num g">1g</span></div>
+        <div class="st"><span class="ico it-silk"></span><div class="col"><span class="h3 or">Bolt of Silk Cloth</span><span class="cap">150 → 160 · 10 yapım · eğitmenden öğren</span></div><span class="num s">— </span></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 3 · Meslek penceresi yanında ======================= -->
+<section id="s3">
+<h2>3 · Oyunun meslek penceresinin yanında: yardımcı panel ve tooltip'ler</h2>
+<p>Panel meslek penceresine yapışık açılır, aynı boyda; üç sekme: Sıradaki, Alışveriş, Yükseltme. Alışveriş: yol planının bütün malzemesi; çanta, banka ve alt karakterlerdekiler düşülür; eksikler tek tuşla Auctionator'a gider. Aynı bilgi malzemenin tooltip'inde de durur.</p>
+<div class="stage"><div class="flex" style="gap:0; align-items:stretch;">
+  <div class="gamewin" style="width:320px;height:520px;"><div class="gt">Tailoring</div>
+    <div style="padding:12px 14px; color:#d8c79a; font-size:12px; line-height:2;">
+      <div style="color:#9c8c68;font-size:11px">oyunun penceresi</div>
+      <div class="or">Red Woolen Bag</div><div class="ye" style="background:rgba(255,210,100,.16);margin:0 -8px;padding:0 8px;border-radius:3px">Heavy Woolen Gloves</div><div class="ye">Gray Woolen Shirt</div><div class="gr">Woolen Cape</div><div class="gr">Simple Kilt</div><div class="gy">Brown Linen Pants</div><div class="gy">Linen Bag</div></div></div>
+  <div class="win" style="width:330px;height:520px;border-radius:0 14px 14px 0;flex-direction:column;">
+    <div class="row" style="padding:14px 14px 0; gap:10px; --h:var(--tail)"><span class="ico sm tint"><svg width="12" height="12"><use href="#needle"/></svg></span><span class="h2">Terzilik</span><span class="num cap">142 / 150</span><span class="sp"></span><span class="ib" style="width:24px;height:24px"><svg width="12" height="12"><use href="#close"/></svg></span></div>
+    <div style="padding:12px 14px 0"><div class="seg" style="width:100%"><span style="flex:1;justify-content:center">Sıradaki</span><span class="on" style="flex:1;justify-content:center">Alışveriş</span><span style="flex:1;justify-content:center"><svg width="10" height="10" style="color:var(--ok)"><use href="#up"/></svg>2</span></div></div>
+    <div style="padding:14px; display:flex; flex-direction:column; gap:12px; flex:1;">
+      <div><div class="row"><span class="h3">150'ye kadar</span><span class="sp"></span><span class="cap">5 / 7 tamam</span></div><div class="bar thin" style="margin-top:8px;--h:var(--ok)"><i style="width:71%"></i></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="row" style="gap:10px"><span class="ico sm it-wool"></span><div class="col"><div class="row" style="gap:6px"><span>Wool Cloth</span><span class="sp"></span><span class="num warnc">34 / 60</span></div><div class="bar thin" style="--h:var(--warn)"><i style="width:56%"></i></div></div></div>
+        <div class="row" style="gap:10px"><span class="ico sm it-dye"></span><div class="col"><div class="row" style="gap:6px"><span>Red Dye</span><span class="sp"></span><span class="num warnc">2 / 6</span></div><div class="bar thin" style="--h:var(--warn)"><i style="width:33%"></i></div></div></div>
+        <div class="row" style="gap:10px"><span class="ico sm it-thread"></span><div class="col"><div class="row" style="gap:6px"><span>Fine Thread</span><span class="sp"></span><span class="num okc">18 / 18</span></div><div class="bar thin" style="--h:var(--ok)"><i style="width:100%"></i></div></div></div>
+        <div class="row" style="gap:10px"><span class="ico sm it-bolt"></span><div class="col"><div class="row" style="gap:6px"><span>Bolt of Woolen Cloth</span><span class="sp"></span><span class="num okc">12 / 12</span></div><div class="bar thin" style="--h:var(--ok)"><i style="width:100%"></i></div></div></div>
+      </div>
+      <div class="cap">Sayılan: çanta, banka, Thorin · <span style="color:var(--t2)">Değiştir</span></div>
+      <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:6px;">
+        <div class="row"><span class="sub">Eksiklerin değeri</span><span class="sp"></span><span class="num"><span class="s">48s</span> <span class="c">20c</span></span></div>
+        <span class="btn pri"><svg width="13" height="13"><use href="#cart"/></svg>Auctionator'a gönder</span>
+      </div>
+    </div>
+  </div>
+  <div style="width:36px"></div>
+  <div style="display:flex;flex-direction:column;gap:16px;padding-top:40px">
+    <div class="tip"><div style="font-weight:600;color:#fff">Wool Cloth</div><div style="color:#fff">Trade Goods</div><div style="color:#fff">Max Stack: 20</div>
+      <div class="hd"><svg width="10" height="10"><use href="#logo"/></svg>CRAFTNEST</div>
+      <div class="kv"><span>Terzilik yolunda</span><b>60 gerekli</b></div>
+      <div class="kv"><span>Sende</span><b>34 <span style="color:var(--t3)">· çanta 20, banka 8, Thorin 6</span></b></div>
+      <div class="kv"><span>Eksik</span><b class="warnc">26 · ≈ 36s</b></div></div>
+    <div class="tip"><div style="font-weight:600;color:#1eff00">Pattern: Red Woolen Bag</div><div style="color:#fff">Requires Tailoring (115)</div>
+      <div class="hd"><svg width="10" height="10"><use href="#logo"/></svg>CRAFTNEST</div>
+      <div class="kv"><span>Thorin</span><b class="okc">Biliyor</b></div>
+      <div class="kv"><span>Kaelin</span><b class="goldc">Öğrenebilir</b></div>
+      <div class="kv"><span>Mirelle</span><b style="color:var(--t3)">64 · yetmiyor</b></div></div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 4 · Toplama ======================= -->
+<section id="s4">
+<h2>4 · Bir toplama mesleği: Madencilik → Oturum, Analiz ve Noktalar</h2>
+<p>Oturum büyük bir sayaçla başlar; ekranda küçük bir oturum kartı kalır. Analiz geçmiş oturumlardan "nerede, ne kadar kazandırıyor"u söyler. Toplama noktası hafızası varsayılan kapalı; açılınca topladığın noktalar haritada, eskiler soluk.</p>
+<div class="stage"><div class="flex">
+  <div class="win" style="width:600px;height:580px;">
+    <div class="main"><div class="body" style="padding-top:22px">
+      <div class="row" style="--h:var(--mine)"><span class="ico xl tint"><svg width="24" height="24"><use href="#pick"/></svg></span>
+        <div class="col" style="gap:6px"><div class="row" style="gap:8px"><span class="h1">Madencilik</span><span class="pill warn">Sınırda</span><span class="sp"></span><span class="num" style="font-size:15px">150 <span class="cap">/ 150</span></span></div>
+          <div class="bar big"><i style="width:50%"></i><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span></div></div></div>
+      <div class="tabs" style="margin-top:16px"><span>Oturum</span><span class="on">Analiz</span><span>Noktalar</span></div>
+      <div class="row" style="margin-top:16px"><div class="seg"><span class="on">30 gün</span><span>Hepsi</span></div><span class="sp"></span><span class="cap">11 oturum · 6 sa 12 dk</span></div>
+      <div class="card hero" style="margin-top:14px"><div class="row"><div class="col"><span class="over goldc">En iyi yerin</span><span class="h2" style="font-size:15px">Arathi Highlands</span><span class="cap">6 oturum · en çok Iron Ore ve Mithril Ore</span></div><div style="text-align:right"><div class="num" style="font-size:20px;font-weight:600"><span class="g">4g</span> <span class="s">27s</span></div><span class="cap">saatte</span></div></div></div>
+      <div class="sh"><span class="over">Saatte, bölgeye göre</span></div>
+      <div class="chart" style="--h:var(--mine)">
+        <div class="r"><span>Arathi Highlands</span><div class="b"><i style="width:100%"></i></div><span class="num" style="text-align:right">4g 27s</span></div>
+        <div class="r"><span>Badlands</span><div class="b"><i style="width:71%"></i></div><span class="num" style="text-align:right">3g 3s</span></div>
+        <div class="r"><span>Wetlands</span><div class="b"><i style="width:39%"></i></div><span class="num" style="text-align:right">1g 67s</span></div>
+        <div class="r"><span>Hillsbrad Foothills</span><div class="b"><i style="width:30%"></i></div><span class="num" style="text-align:right">1g 29s</span></div>
+      </div>
+      <div class="cap" style="margin-top:10px">Değer, oturumun bittiği günkü fiyat: Auctionator, yoksa satıcı.</div>
+    </div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <div><div class="over" style="margin-bottom:8px">Ekranda: oturum kartı</div>
+      <div class="card" style="width:270px;background:rgba(16,17,21,.94);box-shadow:0 0 0 1px var(--line2),0 14px 34px rgba(0,0,0,.5)">
+        <div class="row" style="--h:var(--mine)"><span class="ico sm tint"><svg width="12" height="12"><use href="#pick"/></svg></span><span class="h3">Madencilik</span><span class="sp"></span><span class="ib" style="width:22px;height:22px"><svg width="11" height="11"><use href="#pause"/></svg></span><span class="ib" style="width:22px;height:22px"><svg width="11" height="11"><use href="#stop"/></svg></span></div>
+        <div class="num" style="font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:8px">42:10</div>
+        <div class="row" style="gap:16px;margin-top:2px"><span class="cap"><b style="color:var(--t1);font-weight:500">31</b> maden</span><span class="cap"><b class="g" style="font-weight:500">4g 27s</b>/sa</span><span class="cap"><b class="okc" style="font-weight:500">+6</b> beceri</span></div>
+        <div class="row" style="gap:6px;margin-top:10px"><span class="ico sm it-iron"></span><span class="ico sm it-ore"></span><span class="ico sm it-stone"></span><span class="ico sm it-gem"></span></div>
+      </div></div>
+    <div><div class="over" style="margin-bottom:8px">Dünya haritası: Noktalar açıkken</div>
+      <div class="map" style="width:370px;height:250px">
+        <span class="lbl" style="left:96px;top:104px">ARATHI HIGHLANDS</span>
+        <span class="p o" style="left:70px;top:60px"></span><span class="p o" style="left:140px;top:52px"></span><span class="p o" style="left:226px;top:80px"></span><span class="p o old" style="left:290px;top:180px"></span><span class="p o" style="left:190px;top:196px"></span><span class="p o" style="left:96px;top:180px"></span><span class="p h" style="left:316px;top:104px"></span><span class="p h old" style="left:50px;top:220px"></span>
+        <div class="tip" style="position:absolute;left:200px;top:150px;width:150px;padding:6px 9px"><div style="font-weight:600">Iron Deposit</div><div class="cap" style="color:var(--t2)">7 kez · son 2 gün önce</div></div>
+      </div></div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 5 · Ara veya git ======================= -->
+<section id="s5">
+<h2>5 · Ara veya git: addona "oraya nasıl giderim?" diye sor</h2>
+<p>Bir kısayol (ya da kenar çubuğundaki kutu) ekranın ortasında tek bir palet açar. Yazdığın şey bir yer, bir eğitmen, bir tarif, bir toplama noktası ya da bir ayar olabilir. Enter: rota çizilir, Nav Pill ilk adımı gösterir. Pencereyi açmana gerek yok.</p>
+<div class="stage" style="padding:0"><div class="scene" style="height:560px;width:1240px;border-radius:0;box-shadow:none">
+  <div style="position:absolute;left:50%;top:20px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:rgba(16,17,21,.92);box-shadow:0 0 0 1px var(--line2),0 10px 30px rgba(0,0,0,.5)">
+    <svg width="24" height="24" style="color:var(--gold);transform:rotate(-30deg)"><use href="#arrow"/></svg><div class="col" style="gap:0"><span class="h3">Deeprun Tram</span><span class="cap">180 yd · adım 1 / 3 · toplam ~4 dk</span></div><svg width="16" height="16" style="color:var(--t2);margin-left:6px"><use href="#walk"/></svg></div>
+  <span class="ann" style="left:calc(50% + 150px);top:30px"><b>1</b>Nav Pill: ilk adım</span>
+  <div style="position:absolute;left:60px;top:96px;width:560px;border-radius:14px;background:rgba(16,17,21,.97);box-shadow:0 0 0 1px var(--line2),0 30px 70px rgba(0,0,0,.6);overflow:hidden">
+    <div class="row" style="height:56px;padding:0 18px;gap:12px;border-bottom:1px solid var(--line)"><svg width="18" height="18" style="color:var(--gold)"><use href="#compass"/></svg><span style="font-size:16px">terzilik eğit<span style="display:inline-block;width:1.5px;height:18px;background:var(--gold);vertical-align:-3px;margin-left:1px"></span></span><span class="sp"></span><span class="key">Esc</span></div>
+    <div style="padding:8px">
+      <div class="over" style="padding:8px 10px 6px">Eğitmenler</div>
+      <div class="row" style="padding:8px 10px;border-radius:8px;background:var(--s3);--h:var(--tail)"><span class="ico sm tint"><svg width="12" height="12"><use href="#needle"/></svg></span><div class="col"><span class="h3">Terzilik eğitmeni · Expert <span class="pill gold" style="height:18px;margin-left:4px">sıradaki rütben</span></span><span class="cap">Georgio Bolero · Stormwind City</span></div><span class="num cap">~4 dk</span><span class="key"><svg width="11" height="11"><use href="#enter"/></svg></span></div>
+      <div class="row" style="padding:8px 10px;--h:var(--tail)"><span class="ico sm tint"><svg width="12" height="12"><use href="#needle"/></svg></span><div class="col"><span class="h3">Terzilik eğitmeni · Artisan</span><span class="cap">Uthrar Threx · Ironforge · beceri 200 gerekir</span></div><span class="num cap">~1 dk</span></div>
+      <div class="over" style="padding:12px 10px 6px">Tarifler</div>
+      <div class="row" style="padding:8px 10px"><span class="ico sm it-bag"></span><div class="col"><span class="h3" style="color:#1eff00">Pattern: Red Woolen Bag</span><span class="cap">Satıcı · Rungor · Stormwind City</span></div><span class="num cap">~4 dk</span></div>
+      <div class="over" style="padding:12px 10px 6px">Ayarlar</div>
+      <div class="row" style="padding:8px 10px"><span class="ico sm" style="background:var(--s3)"><svg width="12" height="12" style="color:var(--t2)"><use href="#gear"/></svg></span><div class="col"><span class="h3">Rütbe sınırı hatırlatıcısı</span><span class="cap">Ayarlar › Özellikler › Meslekler</span></div></div>
+    </div>
+    <div class="row" style="height:36px;padding:0 18px;border-top:1px solid var(--line);gap:14px"><span class="cap"><span class="key">↑</span> <span class="key">↓</span> seç</span><span class="cap"><span class="key"><svg width="10" height="10"><use href="#enter"/></svg></span> yol tarifi</span><span class="cap"><span class="key">⇧</span> + <span class="key"><svg width="10" height="10"><use href="#enter"/></svg></span> sadece işaretle</span></div>
+  </div>
+  <span class="ann" style="left:60px;top:62px"><b>2</b>Tek arama: yer, eğitmen, tarif, ayar</span>
+  <div style="position:absolute;right:60px;top:96px;width:330px;border-radius:14px;background:rgba(16,17,21,.95);box-shadow:0 0 0 1px var(--line2),0 24px 60px rgba(0,0,0,.55);padding:16px">
+    <div class="row"><div class="col"><span class="over">Rota · ~4 dk</span><span class="h2">Terzilik eğitmeni · Expert</span><span class="cap">Stormwind City · Georgio Bolero</span></div><span class="ib"><svg width="13" height="13"><use href="#close"/></svg></span></div>
+    <div class="tl" style="margin-top:10px">
+      <div class="st"><span class="ico" style="background:var(--gold);color:var(--on-gold);border-radius:50%"><svg width="15" height="15"><use href="#walk"/></svg></span><div class="col"><span class="h3">Deeprun Tram'e yürü</span><span class="cap">Ironforge · 180 yd · ~30 sn</span></div></div>
+      <div class="st"><span class="ico" style="background:var(--s3);border-radius:50%"><svg width="15" height="15"><use href="#tram"/></svg></span><div class="col"><span class="h3">Tram ile Stormwind'e</span><span class="cap">~2 dk</span></div></div>
+      <div class="st"><span class="ico" style="background:var(--s3);border-radius:50%"><svg width="15" height="15"><use href="#pin"/></svg></span><div class="col"><span class="h3">Georgio Bolero</span><span class="cap">Mage Quarter · 260 yd · ~40 sn</span></div></div>
+    </div>
+    <div class="row" style="margin-top:8px;gap:8px"><span class="btn pri" style="flex:1">Yola çık</span><span class="btn">TomTom'a gönder</span></div>
+  </div>
+  <span class="ann" style="right:60px;top:62px"><b>3</b>Enter: adım adım rota</span>
+</div></div>
+</section>
+
+<!-- ======================= 6 · Bilgi çubuğu ======================= -->
+<section id="s6">
+<h2>6 · Bilgi çubuğu: meslek öğeleri, gruplar ve LDB</h2>
+<p>Öğeler anlamına göre gruplanır, aralarında ince ayırıcı. Yeni öğeler: meslek becerileri (sınırdaysa sarı), aktif oturum, sıradaki bekleme süresi, alışveriş listesi, yem süresi, aktif hedef. Her öğe tıklanınca ilgili şeyi açar. Titan Panel ya da ElvUI kullanan, aynı öğeleri kendi çubuğunda gösterebilir (LibDataBroker).</p>
+<div class="stage" style="height:440px;width:900px">
+  <div style="display:inline-flex;align-items:center;gap:0;height:32px;padding:0 6px;border-radius:10px;background:rgba(14,15,18,.9);box-shadow:0 0 0 1px var(--line2),0 10px 26px rgba(0,0,0,.45);white-space:nowrap">
+    <span class="row" style="gap:6px;padding:0 9px;height:26px;border-radius:7px;background:var(--s2)"><svg width="13" height="13" style="color:var(--tail)"><use href="#needle"/></svg><span class="num">142</span><svg width="13" height="13" style="color:var(--mine);margin-left:6px"><use href="#pick"/></svg><span class="num warnc">150</span></span>
+    <span style="width:1px;height:14px;background:var(--line2);margin:0 6px"></span>
+    <span class="row" style="gap:6px;padding:0 9px"><span style="width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)"></span><span class="num">42:10</span><span class="cap"><span class="g">4g 27s</span>/sa</span></span>
+    <span class="row" style="gap:6px;padding:0 9px"><svg width="13" height="13" style="color:var(--t2)"><use href="#hour"/></svg><span class="okc">Mooncloth</span></span>
+    <span class="row" style="gap:6px;padding:0 9px"><svg width="13" height="13" style="color:var(--t2)"><use href="#cart"/></svg><span class="num">5/7</span></span>
+    <span style="width:1px;height:14px;background:var(--line2);margin:0 6px"></span>
+    <span class="row" style="gap:6px;padding:0 9px"><svg width="13" height="13" style="color:var(--gold);transform:rotate(40deg)"><use href="#arrow"/></svg><span>Stormwind</span><span class="cap num">1,2k yd · ~3 dk</span></span>
+    <span style="width:1px;height:14px;background:var(--line2);margin:0 6px"></span>
+    <span class="row" style="gap:6px;padding:0 9px"><span class="num g">84g</span></span>
+    <span class="row" style="gap:6px;padding:0 9px"><svg width="13" height="13" style="color:var(--t2)"><use href="#armor"/></svg><span class="num">87%</span></span>
+  </div>
+  <div class="tip" style="position:absolute;left:32px;top:76px;width:290px">
+    <div style="font-weight:600">Mesleklerin</div>
+    <div style="margin-top:6px;display:flex;flex-direction:column;gap:7px">
+      <div><div class="kv"><span>Terzilik</span><b>142 / 150</b></div><div class="bar thin" style="--h:var(--tail);margin-top:3px"><i style="width:94.6%"></i></div></div>
+      <div><div class="kv"><span>Madencilik</span><b class="warnc">150 / 150 · Expert'i öğren</b></div><div class="bar thin" style="--h:var(--mine);margin-top:3px"><i style="width:100%"></i></div></div>
+      <div><div class="kv"><span>Balıkçılık</span><b>88 / 150 <span class="okc">+25</span></b></div><div class="bar thin" style="--h:var(--fish);margin-top:3px"><i style="width:58.6%"></i></div></div>
+    </div>
+    <div class="cap" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)">Tık: meslek penceresi · Sağ tık: CraftNest'te aç</div>
+  </div>
+  <div class="card" style="position:absolute;left:360px;top:76px;width:470px;background:rgba(16,17,21,.97);box-shadow:0 0 0 1px var(--line2),0 18px 40px rgba(0,0,0,.5)">
+    <div class="row"><span class="h2">Bilgi çubuğu</span><span class="sp"></span><span class="sw on"></span></div>
+    <div class="cap" style="margin:2px 0 10px">Göstermek istediklerini seç; sırayı çubukta sürükleyerek değiştir.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+      <div><div class="over" style="margin-bottom:8px">Meslek</div><div style="display:flex;flex-direction:column;gap:7px"><div class="row" style="gap:8px"><span class="sw on"></span>Beceriler</div><div class="row" style="gap:8px"><span class="sw on"></span>Oturum</div><div class="row" style="gap:8px"><span class="sw on"></span>Bekleme</div><div class="row" style="gap:8px"><span class="sw on"></span>Alışveriş</div><div class="row" style="gap:8px"><span class="sw"></span>Yem süresi</div></div></div>
+      <div><div class="over" style="margin-bottom:8px">Yolculuk</div><div style="display:flex;flex-direction:column;gap:7px"><div class="row" style="gap:8px"><span class="sw on"></span>Aktif hedef</div><div class="row" style="gap:8px"><span class="sw"></span>Koordinat</div><div class="row" style="gap:8px"><span class="sw"></span>Hearthstone</div></div></div>
+      <div><div class="over" style="margin-bottom:8px">Karakter</div><div style="display:flex;flex-direction:column;gap:7px"><div class="row" style="gap:8px"><span class="sw on"></span>Para</div><div class="row" style="gap:8px"><span class="sw on"></span>Dayanıklılık</div><div class="row" style="gap:8px"><span class="sw"></span>Çanta</div><div class="row" style="gap:8px"><span class="sw"></span>Ping, FPS</div></div></div>
+    </div>
+    <div class="div" style="margin:12px 0"></div>
+    <div class="row"><div class="col"><span class="h3">Diğer çubuklarda da göster</span><span class="cap">Titan Panel, ElvUI, ChocolateBar (LibDataBroker)</span></div><span class="sw on"></span></div>
+  </div>
+</div>
+</section>
+
+<!-- ======================= 7 · Karakterler ======================= -->
+<section id="s7">
+<h2>7 · Karakterler ve bekleme süreleri</h2>
+<p>Hesabındaki bütün karakterlerin meslekleri tek bakışta; renk mesleğin rengi, sarı sınırda demek. Bekleme süresi hazır olunca Bugün'e bir satır düşer.</p>
+<div class="stage"><div class="win" style="height:430px">
+  <aside class="side">
+    <div class="brand"><span class="mark"><svg width="15" height="15"><use href="#logo"/></svg></span>CraftNest</div>
+    <div class="find"><svg width="14" height="14"><use href="#search"/></svg>Ara veya git<span class="key">N</span></div>
+    <div class="nv"><svg width="17" height="17"><use href="#home"/></svg>Bugün<span class="badge">4</span></div>
+    <div class="grp over">Mesleklerim</div>
+    <div class="nv" style="--h:var(--tail)"><span class="pi tint"><svg width="13" height="13"><use href="#needle"/></svg></span>Terzilik<span class="r">142</span></div>
+    <div class="nv" style="--h:var(--mine)"><span class="pi tint"><svg width="13" height="13"><use href="#pick"/></svg></span>Madencilik<span class="r warnc">150</span></div>
+    <div class="grp over">Genel</div>
+    <div class="nv on"><svg width="17" height="17"><use href="#users"/></svg>Karakterler</div>
+    <div class="nv"><svg width="17" height="17"><use href="#tools"/></svg>Araçlar</div>
+  </aside>
+  <div class="main">
+    <div class="top"><span class="h1">Karakterler</span><span class="sp"></span><div class="seg"><span class="on">Meslekler</span><span>Bekleme süreleri</span></div></div>
+    <div class="body">
+      <table class="t">
+        <tr><th class="over">Karakter</th><th class="over">Meslekler</th><th class="over">Bekleme</th></tr>
+        <tr><td><div class="col"><span class="h3" style="color:#FFF569">Kaelin</span><span class="cap">32 · şu an</span></div></td>
+          <td><div class="row" style="gap:14px">
+            <div style="width:96px;--h:var(--tail)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--tail)"><use href="#needle"/></svg><span class="num" style="font-size:11.5px">142</span></div><div class="bar thin" style="margin-top:4px"><i style="width:47%"></i></div></div>
+            <div style="width:96px;--h:var(--warn)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--mine)"><use href="#pick"/></svg><span class="num warnc" style="font-size:11.5px">150</span></div><div class="bar thin" style="margin-top:4px"><i style="width:50%"></i></div></div>
+            <div style="width:60px;--h:var(--fish)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--fish)"><use href="#fish"/></svg><span class="num" style="font-size:11.5px">88</span></div><div class="bar thin" style="margin-top:4px"><i style="width:29%"></i></div></div>
+          </div></td><td><span class="sub">Salt Shaker · 2s 14dk</span></td></tr>
+        <tr><td><div class="col"><span class="h3" style="color:#C79C6E">Thorin</span><span class="cap">60 · dün</span></div></td>
+          <td><div class="row" style="gap:14px">
+            <div style="width:96px;--h:var(--tail)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--tail)"><use href="#needle"/></svg><span class="num" style="font-size:11.5px">300</span></div><div class="bar thin" style="margin-top:4px"><i style="width:100%"></i></div></div>
+            <div style="width:96px;--h:var(--skin)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--skin)"><use href="#paw"/></svg><span class="num" style="font-size:11.5px">265</span></div><div class="bar thin" style="margin-top:4px"><i style="width:88%"></i></div></div>
+            <div style="width:60px;--h:var(--cook)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--cook)"><use href="#food"/></svg><span class="num" style="font-size:11.5px">225</span></div><div class="bar thin" style="margin-top:4px"><i style="width:75%"></i></div></div>
+          </div></td><td><span class="pill ok">Mooncloth hazır</span></td></tr>
+        <tr><td><div class="col"><span class="h3" style="color:#69CCF0">Mirelle</span><span class="cap">21 · 3 gün önce</span></div></td>
+          <td><div class="row" style="gap:14px">
+            <div style="width:96px;--h:var(--tail)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--tail)"><use href="#needle"/></svg><span class="num" style="font-size:11.5px">64</span></div><div class="bar thin" style="margin-top:4px"><i style="width:21%"></i></div></div>
+            <div style="width:96px;--h:var(--herb)"><div class="row" style="gap:5px"><svg width="11" height="11" style="color:var(--herb)"><use href="#leaf"/></svg><span class="num" style="font-size:11.5px">71</span></div><div class="bar thin" style="margin-top:4px"><i style="width:24%"></i></div></div>
+          </div></td><td><span class="cap">—</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 8 · Ayarlar ======================= -->
+<section id="s8">
+<h2>8 · Ayarlar → Özellikler ve ilk kurulum: hepsi kapalıyken addon yokmuş gibi</h2>
+<p>Bütün anahtarlar tek listede, üç grupta. Üstteki durum satırı kaç özelliğin açık olduğunu ve hiçbir şey açık değilse "şu an hiçbir şey çalışmıyor" der. İlk kurulumda oyuncu ne yaptığını seçer; seçmediği her şey kapalı başlar.</p>
+<div class="stage"><div class="flex">
+  <div class="win" style="width:600px;height:600px">
+    <div class="main"><div class="top"><span class="h1">Ayarlar</span><span class="sp"></span><span class="ib"><svg width="14" height="14"><use href="#close"/></svg></span></div>
+    <div class="body">
+      <div class="tabs"><span>Genel</span><span class="on">Özellikler</span><span>Yol bulma</span><span>Uyumluluk</span><span>Veri</span></div>
+      <div class="card" style="margin-top:16px;display:flex;gap:12px;align-items:center;background:var(--ok-soft);box-shadow:inset 0 0 0 1px rgba(111,211,154,.28)"><svg width="18" height="18" style="color:var(--ok);flex:none"><use href="#power"/></svg><div class="col"><span class="h3">Hiçbir özellik açık değil</span><span class="cap" style="color:var(--t2)">CraftNest şu an hiçbir olay dinlemiyor, ekranda hiçbir şey çizmiyor.</span></div><span class="btn sm">Önerilenleri aç</span></div>
+      <div class="sh"><span class="over">Meslekler</span><span class="more">0 / 7</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+        <div class="row" style="gap:10px"><span class="sw"></span>Meslek penceresi paneli</div><div class="row" style="gap:10px"><span class="sw"></span>Malzeme tooltip'i</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Tarif tooltip'i</div><div class="row" style="gap:10px"><span class="sw"></span>Bekleme süreleri</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Rütbe sınırı hatırlatıcısı</div><div class="row" style="gap:10px"><span class="sw"></span>Karakter özeti</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Bugün'deki öneriler</div>
+      </div>
+      <div class="sh"><span class="over">Toplama ve balık</span><span class="more">0 / 6</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+        <div class="row" style="gap:10px"><span class="sw"></span>Toplama oturumu</div><div class="row" style="gap:10px"><span class="sw"></span>Toplama noktası hafızası</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Deri yüzülebilir ceset</div><div class="row" style="gap:10px"><span class="sw"></span>Takip yeteneği hatırlatıcısı</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Tek tuşla balık</div><div class="row" style="gap:10px"><span class="sw"></span>Ses güçlendirici</div>
+      </div>
+      <div class="sh"><span class="over">Yol ve araçlar</span><span class="more">0 / 7</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+        <div class="row" style="gap:10px"><span class="sw"></span>Nav Pill</div><div class="row" style="gap:10px"><span class="sw"></span>Haritada Shift + sağ tık</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Otomatik tamir</div><div class="row" style="gap:10px"><span class="sw"></span>Çöpleri sat</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Hızlı yağma</div><div class="row" style="gap:10px"><span class="sw"></span>Satıcıda en iyi yiyecek</div>
+        <div class="row" style="gap:10px"><span class="sw"></span>Bilgi çubuğu</div>
+      </div>
+    </div></div>
+  </div>
+  <div style="width:400px">
+    <div class="over" style="margin-bottom:8px">İlk kurulum · 2 / 2</div>
+    <div class="card" style="padding:22px;background:rgba(16,17,21,.97);box-shadow:0 0 0 1px var(--line2),0 24px 60px rgba(0,0,0,.55)">
+      <div class="h1">Neyle uğraşıyorsun?</div>
+      <div class="sub" style="margin:4px 0 16px">Seçtiklerine göre birkaç özelliği açarım. Gerisi kapalı kalır.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="opt on" style="--h:var(--mine)"><span class="ico sm tint"><svg width="12" height="12"><use href="#pick"/></svg></span><div class="col"><span class="h3">Toplama</span><span class="cap">Oturum, ceset işareti, takip hatırlatıcısı</span></div><span class="check"><svg width="12" height="12"><use href="#check"/></svg></span></div>
+        <div class="opt" style="--h:var(--tail)"><span class="ico sm tint"><svg width="12" height="12"><use href="#needle"/></svg></span><div class="col"><span class="h3">Zanaat</span><span class="cap">Meslek penceresi paneli, tooltip'ler, bekleme</span></div><span class="check"></span></div>
+        <div class="opt on" style="--h:var(--fish)"><span class="ico sm tint"><svg width="12" height="12"><use href="#fish"/></svg></span><div class="col"><span class="h3">Balıkçılık</span><span class="cap">Tek tuş, ses, yem</span></div><span class="check"><svg width="12" height="12"><use href="#check"/></svg></span></div>
+        <div class="opt" style="--h:var(--gold)"><span class="ico sm tint"><svg width="12" height="12"><use href="#compass"/></svg></span><div class="col"><span class="h3">Yol bulma</span><span class="cap">Nav Pill ve adım adım rota</span></div><span class="check"></span></div>
+      </div>
+      <div class="row" style="margin-top:18px"><span class="btn ghost" style="padding:0">Hiçbirini açma</span><span class="sp"></span><span class="btn pri">Başla</span></div>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 9 · 300'e rehber ======================= -->
+<section id="s9">
+<h2>9 · Meslek → Rehber: 300'e kadar adım adım</h2>
+<p>Bütün yol tek listede: yapılacak tarif, eğitmende öğrenilecek rütbe, satıcıdan alınacak tarif, toplanacak yer. Bulunduğun adım açık ve büyük; her adımın tek eylemi var (Kuyruğa ekle, Yol tarifi). Malzemeyi satın mı alacaksın, kendin mi toplayacaksın, üstten seçilir; rehber ona göre yeniden hesaplanır.</p>
+<div class="stage"><div class="win" style="height:640px">
+  <div class="main"><div class="body" style="padding-top:22px">
+    <div class="row" style="--h:var(--tail)"><span class="ico lg tint"><svg width="20" height="20"><use href="#needle"/></svg></span>
+      <div class="col"><span class="h1">Terzilik rehberi</span><span class="sub">142 → 300 · 14 adım kaldı · ≈ <span class="g">24g</span> <span class="s">30s</span> · ~3 sa</span></div>
+      <div class="seg"><span>Satın al</span><span>Topla</span><span class="on">En ucuz</span></div></div>
+    <div class="bar" style="margin-top:14px;--h:var(--tail)"><i style="width:47%"></i></div>
+    <div style="margin-top:18px">
+      <div class="row" style="padding:8px 0;opacity:.55"><span class="ico sm" style="background:var(--ok-soft);color:var(--ok);border-radius:50%"><svg width="12" height="12"><use href="#check"/></svg></span><span class="sub" style="flex:1">1–142 · 9 adım tamamlandı</span><span class="cap">Göster</span></div>
+      <div class="card hero" style="margin:6px 0 10px">
+        <div class="row"><span class="ico it-glove"></span><div class="col"><span class="over goldc">Şimdi · adım 10 / 23</span><span class="h2 ye" style="font-size:15px">Heavy Woolen Gloves ×9</span><span class="cap">142 → 148 · tarif sarıya döner, sonra bir sonraki adıma geç</span></div><div style="text-align:right"><div class="num"><span class="g">1g</span> <span class="s">12s</span></div><span class="cap">malzeme</span></div></div>
+        <div class="row" style="margin-top:10px;gap:14px;flex-wrap:wrap"><span class="cap"><span class="okc">✓</span> Bolt of Woolen Cloth 18/18</span><span class="cap"><span class="warnc">●</span> Wool Cloth 34/60 · <span style="color:var(--t2)">AH ≈ 36s</span></span><span class="cap"><span class="okc">✓</span> Coarse Thread 9/9 <span class="pill mute" style="height:16px;font-size:10px">satıcı</span></span></div>
+        <div class="row" style="margin-top:12px;gap:8px"><span class="btn pri">9 tanesini yap</span><span class="btn">Eksikleri Auctionator'a gönder</span></div>
+      </div>
+      <div class="tl">
+        <div class="st"><span class="ico tint" style="--h:var(--gold);border-radius:50%"><svg width="15" height="15"><use href="#book"/></svg></span><div class="col"><span class="h3">Expert Terzilik'i öğren</span><span class="cap">Eğitmen · Georgio Bolero · Stormwind · 1g · beceri 125+</span></div><span class="btn sm ghost"><svg width="12" height="12"><use href="#route"/></svg>Git</span></div>
+        <div class="st"><span class="ico it-bag" style="border-radius:50%"></span><div class="col"><span class="h3" style="color:#1eff00">Pattern: Red Woolen Bag satın al</span><span class="cap">Satıcı · Rungor · Stormwind · 50s · sınırlı stok</span></div><span class="btn sm ghost"><svg width="12" height="12"><use href="#route"/></svg>Git</span></div>
+        <div class="st"><span class="ico it-silk" style="border-radius:50%"></span><div class="col"><span class="h3 or">Bolt of Silk Cloth ×24</span><span class="cap">150 → 165 · Silk Cloth ×96: AH'den al ya da topla</span></div><span class="num s">2g 40s</span></div>
+        <div class="st"><span class="ico tint" style="--h:var(--herb);border-radius:50%"><svg width="15" height="15"><use href="#map"/></svg></span><div class="col"><span class="h3">Silk Cloth topla</span><span class="cap">Topla modunda: Defias Pillagers · Westfall Lighthouse · saatte ~60</span></div><span class="btn sm ghost"><svg width="12" height="12"><use href="#route"/></svg>Git</span></div>
+      </div>
+    </div>
+  </div></div>
+</div></div>
+</section>
+
+<!-- ======================= 10 · Kârlı tarifler ======================= -->
+<section id="s10">
+<h2>10 · Kâr: en çok kazandıran tarifler ve maliyet dökümü</h2>
+<p>Maliyet her malzeme için en ucuz kaynaktan: satıcı satıyorsa satıcı fiyatı (Empty Vial gibi), yoksa Auctionator, kendin yapabiliyorsan yapım maliyeti. Kâr = satış fiyatı − %5 müzayede payı − maliyet. Fiyatın yaşı her satırda; eski fiyatlar soluk.</p>
+<div class="stage"><div class="flex">
+<div class="win" style="width:700px;height:520px">
+  <div class="main"><div class="body" style="padding-top:22px">
+    <div class="row"><div class="col"><span class="h1">Kâr</span><span class="sub">Simya · bildiğin 24 tarif · fiyatlar 2 saat önce</span></div><div class="seg"><span class="on">Bildiklerim</span><span>Öğrenebileceklerim</span></div></div>
+    <table class="t" style="margin-top:14px">
+      <tr><th class="over">Tarif</th><th class="over" style="text-align:right">Maliyet</th><th class="over" style="text-align:right">Satış</th><th class="over" style="text-align:right">Kâr</th></tr>
+      <tr style="background:var(--s2)"><td><div class="row" style="gap:10px"><span class="ico sm it-gem"></span><div class="col"><span class="h3">Elixir of Agility</span><span class="cap">AH'de 14 adet · günde ~9 satılır</span></div></div></td><td class="num" style="text-align:right"><span class="s">38s</span></td><td class="num" style="text-align:right"><span class="g">1g</span> <span class="s">20s</span></td><td style="text-align:right"><span class="pill ok">+76s · %200</span></td></tr>
+      <tr><td><div class="row" style="gap:10px"><span class="ico sm it-dye"></span><div class="col"><span class="h3">Greater Healing Potion</span><span class="cap">AH'de 41 adet</span></div></div></td><td class="num" style="text-align:right"><span class="s">52s</span></td><td class="num" style="text-align:right"><span class="s">95s</span></td><td style="text-align:right"><span class="pill ok">+38s · %73</span></td></tr>
+      <tr><td><div class="row" style="gap:10px"><span class="ico sm it-moon"></span><div class="col"><span class="h3">Swiftness Potion</span><span class="cap">AH'de 3 adet · fiyat 3 gün önce</span></div></div></td><td class="num" style="text-align:right"><span class="s">12s</span></td><td class="num" style="text-align:right;opacity:.55"><span class="s">40s</span></td><td style="text-align:right;opacity:.55"><span class="pill mute">+26s</span></td></tr>
+      <tr><td><div class="row" style="gap:10px"><span class="ico sm it-fish"></span><div class="col"><span class="h3">Lesser Mana Potion</span><span class="cap">AH'de 60 adet</span></div></div></td><td class="num" style="text-align:right"><span class="s">9s</span></td><td class="num" style="text-align:right"><span class="s">11s</span></td><td style="text-align:right"><span class="pill mute">+1s</span></td></tr>
+      <tr><td><div class="row" style="gap:10px"><span class="ico sm it-stone"></span><div class="col"><span class="h3">Elixir of Fortitude</span><span class="cap">AH'de 0 adet · satış fiyatı yok</span></div></div></td><td class="num" style="text-align:right"><span class="s">64s</span></td><td style="text-align:right" class="cap">—</td><td style="text-align:right" class="cap">satıcıya 15s</td></tr>
+    </table>
+  </div></div>
+</div>
+<div class="tip" style="width:300px;margin-top:120px">
+  <div style="font-weight:600;color:#fff">Elixir of Agility · maliyet</div>
+  <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">
+    <div class="kv"><span>Stranglekelp ×1</span><b>14s <span style="color:var(--t3)">AH</span></b></div>
+    <div class="kv"><span>Goldthorn ×1</span><b>22s <span style="color:var(--t3)">AH</span></b></div>
+    <div class="kv"><span>Leaded Vial ×1</span><b>2s <span class="okc">satıcı</span></b></div>
+  </div>
+  <div class="hd" style="margin-top:8px">NEDEN SATICI?</div>
+  <div class="cap" style="color:var(--t2)">Leaded Vial müzayedede 9s ama satıcı sınırsız satıyor: 2s. En ucuz kaynak sayılır.</div>
+  <div class="kv" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)"><span>Satış − %5 − maliyet</span><b class="okc">+76s</b></div>
+</div>
+</div></div>
+</section>
+
+<!-- ======================= 11 · Toplu craft kuyruğu ======================= -->
+<section id="s11">
+<h2>11 · Toplu craft: kuyruk ve tek tıkla "hepsini yap"</h2>
+<p>Rehberden, Kâr sayfasından ya da tarifin sağ tıkından kuyruğa eklenir. Bir tık bir satırın hepsini yapar (oyun 20 Simple Chest'i art arda yapar); sonraki tık sonraki satır. Malzemesi eksik satır soluk ve neyin eksik olduğunu söyler.</p>
+<div class="stage"><div class="flex" style="gap:0;align-items:stretch">
+  <div class="gamewin" style="width:300px;height:470px"><div class="gt">Tailoring</div><div style="padding:12px 14px;color:#9c8c68;font-size:11px">oyunun penceresi</div></div>
+  <div class="win" style="width:340px;height:470px;border-radius:0 14px 14px 0;flex-direction:column">
+    <div class="row" style="padding:14px 14px 0;gap:10px;--h:var(--tail)"><span class="ico sm tint"><svg width="12" height="12"><use href="#needle"/></svg></span><span class="h2">Terzilik</span><span class="sp"></span><span class="ib" style="width:24px;height:24px"><svg width="12" height="12"><use href="#close"/></svg></span></div>
+    <div style="padding:12px 14px 0"><div class="seg" style="width:100%"><span style="flex:1;justify-content:center">Sıradaki</span><span style="flex:1;justify-content:center">Alışveriş</span><span class="on" style="flex:1;justify-content:center">Kuyruk 3</span></div></div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:6px;flex:1">
+      <div class="row" style="gap:10px;padding:8px;border-radius:8px;background:var(--s2)"><span class="ico sm it-glove"></span><div class="col"><span class="h3">Simple Chest</span><span class="cap okc">malzeme 20'ye yetiyor</span></div><span class="num" style="font-size:15px">×20</span></div>
+      <div class="row" style="gap:10px;padding:8px"><span class="ico sm it-shirt"></span><div class="col"><span class="h3">Gray Woolen Shirt</span><span class="cap okc">malzeme 3'e yetiyor</span></div><span class="num">×3</span></div>
+      <div class="row" style="gap:10px;padding:8px;opacity:.55"><span class="ico sm it-wool"></span><div class="col"><span class="h3">Heavy Woolen Gloves</span><span class="cap warnc">eksik: Wool Cloth 26</span></div><span class="num">×9</span></div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:6px">
+        <div class="row cap"><span>Toplam: 32 yapım · ≈ 1 dk 50 sn</span><span class="sp"></span><span>Temizle</span></div>
+        <span class="btn pri" style="height:38px;font-size:13px">Yap: Simple Chest ×20</span>
+        <span class="cap" style="text-align:center">Bir tık bir satır · tuş ata: Ayarlar › Kısayollar</span>
+      </div>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 12 · Disenchant ======================= -->
+<section id="s12">
+<h2>12 · Kolay disenchant: Alt + tık ya da tek düğmeyle sıradaki</h2>
+<p>İki yol: çantada Alt basılıyken bozulabilir eşyanın üstünde altın bir çerçeve belirir, tıklayınca bozulur. Ya da Disenchant penceresindeki büyük düğme: her tık listedeki sıradaki eşyayı bozar. Her satır "bozdurursan ne çıkar, satarsan kaç para" der; ruhsal bağlı, set ya da korunan eşyalar listeye girmez.</p>
+<div class="stage"><div class="flex">
+<div class="win" style="width:420px;height:470px;flex-direction:column">
+  <div class="row" style="padding:16px 18px 6px"><span class="ico sm tint" style="--h:#B88CF2"><svg width="12" height="12"><use href="#spark"/></svg></span><span class="h2">Disenchant</span><span class="sp"></span><span class="cap">6 eşya</span><span class="ib" style="width:24px;height:24px"><svg width="12" height="12"><use href="#close"/></svg></span></div>
+  <div style="padding:6px 18px 0;display:flex;flex-direction:column;gap:2px">
+    <div class="row" style="gap:10px;padding:8px;border-radius:8px;background:var(--s2);box-shadow:inset 2px 0 0 var(--gold)"><span class="ico sm it-glove" style="box-shadow:inset 0 0 0 1.5px #1eff00"></span><div class="col"><span class="h3" style="color:#1eff00">Gnarled Staff</span><span class="cap">Strange Dust ×1–2 · ≈ 18s · satarsan 9s</span></div><span class="pill ok">Boz</span></div>
+    <div class="row" style="gap:10px;padding:8px"><span class="ico sm it-shirt" style="box-shadow:inset 0 0 0 1.5px #1eff00"></span><div class="col"><span class="h3" style="color:#1eff00">Ridge Cleaver of the Bear</span><span class="cap">Strange Dust · Lesser Magic Essence · ≈ 31s · satarsan 22s</span></div><span class="pill ok">Boz</span></div>
+    <div class="row" style="gap:10px;padding:8px"><span class="ico sm it-iron" style="box-shadow:inset 0 0 0 1.5px #0070dd"></span><div class="col"><span class="h3" style="color:#0070dd">Thornblade</span><span class="cap">Small Glimmering Shard · ≈ 1g 10s · satarsan 1g 60s</span></div><span class="pill warn">Sat</span></div>
+    <div class="row" style="gap:10px;padding:8px;opacity:.5"><span class="ico sm it-bolt" style="box-shadow:inset 0 0 0 1.5px #1eff00"></span><div class="col"><span class="h3" style="color:#1eff00">Woolen Cape</span><span class="cap">yoksay listesinde · sağ tık: geri al</span></div></div>
+  </div>
+  <div style="margin-top:auto;padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px">
+    <span class="btn pri" style="height:40px;font-size:13px"><svg width="14" height="14"><use href="#spark"/></svg>Boz: Gnarled Staff</span>
+    <span class="cap" style="text-align:center">Her tık bir eşya · savaşta çalışmaz · çantada Alt + tık da olur</span>
+  </div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+  <div class="over">Çantada Alt basılıyken</div>
+  <div style="display:grid;grid-template-columns:repeat(4,44px);gap:4px;padding:10px;border-radius:8px;background:linear-gradient(180deg,#2b2318,#1a150f);box-shadow:0 0 0 2px #5b4a32">
+    <span class="ico lg it-fish" style="width:44px;height:44px;opacity:.45"></span><span class="ico lg it-glove" style="width:44px;height:44px;box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(242,180,92,.6)"></span><span class="ico lg it-stone" style="width:44px;height:44px;opacity:.45"></span><span class="ico lg it-shirt" style="width:44px;height:44px"></span>
+    <span class="ico lg it-ore" style="width:44px;height:44px;opacity:.45"></span><span class="ico lg it-iron" style="width:44px;height:44px"></span><span class="ico lg it-wool" style="width:44px;height:44px;opacity:.45"></span><span class="ico lg it-bolt" style="width:44px;height:44px;opacity:.45"></span>
+  </div>
+  <div class="tip" style="width:250px"><div style="font-weight:600;color:#1eff00">Gnarled Staff</div><div class="hd">CRAFTNEST</div><div class="kv"><span>Tıkla: disenchant</span><b>≈ 18s</b></div><div class="kv"><span>Satarsan</span><b>9s</b></div></div>
+</div>
+</div></div>
+</section>
+
+<!-- ======================= 13 · Toplu enchant ======================= -->
+<section id="s13">
+<h2>13 · Toplu enchant: aynı eşyaya onaysız, art arda</h2>
+<p>Meslek penceresinin yanındaki panelde: enchant ve hedef eşya seçilir, düğmeye (ya da atadığın tuşa) her basışta bir enchant, "eskisinin yerine geçsin mi?" penceresi kendiliğinden onaylanır. Sayaç kalanı gösterir; malzeme ya da beceri bitince düğme durur.</p>
+<div class="stage"><div class="win" style="width:380px;height:480px;flex-direction:column">
+  <div class="row" style="padding:16px 18px 6px;--h:#B88CF2"><span class="ico sm tint"><svg width="12" height="12"><use href="#spark"/></svg></span><span class="h2">Enchanting</span><span class="num cap">104 / 150</span><span class="sp"></span><span class="ib" style="width:24px;height:24px"><svg width="12" height="12"><use href="#close"/></svg></span></div>
+  <div style="padding:10px 18px;display:flex;flex-direction:column;gap:14px;flex:1">
+    <div><div class="over" style="margin-bottom:6px">Enchant</div><div class="row" style="gap:10px;padding:10px;border-radius:10px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line2)"><span class="ico sm" style="background:linear-gradient(145deg,#b58cf2,#4b2f7a)"></span><div class="col"><span class="h3 ye">Enchant Bracer – Minor Stamina</span><span class="cap">Strange Dust ×3 · 100 basışa yetiyor</span></div></div></div>
+    <div><div class="over" style="margin-bottom:6px">Hedef eşya</div><div class="row" style="gap:10px;padding:10px;border-radius:10px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line2)"><span class="ico sm it-glove"></span><div class="col"><span class="h3">Frayed Bracers</span><span class="cap">çantada · sürükle-bırak ya da tıkla</span></div><span class="cap">Değiştir</span></div></div>
+    <div class="card" style="text-align:center;padding:18px">
+      <div class="num" style="font-size:34px;font-weight:600;letter-spacing:-.02em">87</div><div class="cap">basış kaldı · 13 yapıldı · +9 beceri</div>
+      <div class="bar thin" style="margin-top:12px;--h:#B88CF2"><i style="width:13%"></i></div>
+    </div>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:6px">
+      <span class="btn pri" style="height:40px;font-size:13px">Enchant bas</span>
+      <span class="cap" style="text-align:center">Tuş: <span class="key">F</span> · onay penceresi kendiliğinden geçilir</span>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ======================= 14 · Işıltılar ======================= -->
+<section id="s14">
+<h2>14 · Işıltılar: maden, bitki, görev nesnesi, deri yüzülecek ceset</h2>
+<p>Önündeki etkileşim hedefine türüne göre renkli, sakin bir ışık. Her tür ayrı açılıp kapanır; renk ve stil seçilir, önizleme anında değişir. Lueur yüklüyse kart bunu söyler ve tek tıkla Nestie'nin ışıltılarını kapatır; ikisi aynı oyun ayarlarını kullanır.</p>
+<div class="stage"><div class="flex">
+  <div class="scene" style="width:460px;height:420px">
+    <div style="position:absolute;left:70px;top:150px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(224,149,94,.85),rgba(224,149,94,.25) 45%,transparent 70%)"></div>
+    <div style="position:absolute;left:100px;top:186px;width:50px;height:38px;border-radius:12px 18px 8px 14px;background:linear-gradient(145deg,#8b8478,#3f3a33);box-shadow:inset 6px -4px 0 rgba(224,149,94,.55)"></div>
+    <span class="cap" style="position:absolute;left:92px;top:262px;color:#f3e7c4">Copper Vein</span>
+    <div style="position:absolute;left:260px;top:90px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(116,207,135,.75),rgba(116,207,135,.2) 45%,transparent 70%)"></div>
+    <div style="position:absolute;left:290px;top:118px;width:30px;height:34px"><svg width="30" height="34" style="color:#7fd38f"><use href="#leaf"/></svg></div>
+    <span class="cap" style="position:absolute;left:280px;top:180px;color:#f3e7c4">Peacebloom</span>
+    <div style="position:absolute;left:280px;top:260px;width:110px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(255,206,120,.8),rgba(255,176,77,.2) 45%,transparent 70%)"></div>
+    <div style="position:absolute;left:315px;top:288px;color:#FFCE78"><svg width="40" height="34"><use href="#paw"/></svg></div>
+    <span class="cap" style="position:absolute;left:300px;top:352px;color:#f3e7c4">Plainstrider · yüzülebilir</span>
+    <span class="ann" style="left:16px;top:16px"><b>i</b>Sadece önündeki hedef parlar (oyunun etkileşim hedefi)</span>
+  </div>
+  <div class="win" style="width:420px;height:420px;flex-direction:column">
+    <div style="padding:18px 20px 8px"><span class="h2">Işıltılar</span><div class="cap" style="margin-top:2px">Önündeki toplanabilir şeyi renkli bir ışıkla göster</div></div>
+    <div style="margin:4px 20px 6px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);box-shadow:inset 0 0 0 1px rgba(242,195,92,.3);display:flex;gap:10px;align-items:center"><svg width="16" height="16" style="color:var(--warn);flex:none"><use href="#alert"/></svg><span class="cap" style="color:var(--t2);flex:1">Lueur de yüklü ve aynı işi yapıyor.</span><span class="btn sm">Bunu kapat</span></div>
+    <div style="padding:6px 20px;display:flex;flex-direction:column;gap:12px">
+      <div class="row"><span style="width:12px;height:12px;border-radius:50%;background:var(--mine)"></span><span style="flex:1">Maden</span><span class="cap">Aura</span><span class="sw on"></span></div>
+      <div class="row"><span style="width:12px;height:12px;border-radius:50%;background:var(--herb)"></span><span style="flex:1">Bitki</span><span class="cap">Aura</span><span class="sw on"></span></div>
+      <div class="row"><span style="width:12px;height:12px;border-radius:50%;background:#F2CB5A"></span><span style="flex:1">Görev nesnesi</span><span class="cap">Işın</span><span class="sw on"></span></div>
+      <div class="row"><span style="width:12px;height:12px;border-radius:50%;background:#FFCE78"></span><span style="flex:1">Deri yüzülecek ceset</span><span class="cap">Kıvılcım</span><span class="sw on"></span></div>
+      <div class="row"><span style="width:12px;height:12px;border-radius:50%;background:#6FA8F2"></span><span style="flex:1">Sandık</span><span class="cap">Aura</span><span class="sw"></span></div>
+      <div class="div"></div>
+      <div class="row"><span style="flex:1">Savaşta gizle</span><span class="sw on"></span></div>
+      <div class="row"><span style="flex:1">Becerin yetmiyorsa gri</span><span class="sw on"></span></div>
+    </div>
+  </div>
+</div></div>
+</section>
+</div>
+</body>
+</html>

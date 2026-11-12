@@ -1,0 +1,17 @@
+# BigWigs packager config (https://github.com/BigWigsMods/packager).
+# Only the Nestie/ folder ships; the repo root holds docs, tools and tests.
+package-as: Nestie
+
+move-folders:
+  Nestie/Nestie: Nestie
+
+ignore:
+  - docs
+  - tools
+  - tests
+  - CLAUDE.md
+  - README.md
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

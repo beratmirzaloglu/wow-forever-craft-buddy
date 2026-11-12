@@ -1,0 +1,137 @@
+-- Button (04 §3): 28 px high, as wide as its text plus 12 px each side (Turkish runs longer, so the
+-- width is measured, never fixed). States: normal, hover, pressed, disabled.
+--   primary    accent fill, dark text          (one per screen: the main action)
+--   secondary  bg.selected fill, strong rim    (the default)
+--   ghost      no fill; hover bg.hover          (quiet actions)
+--   danger     danger fill, dark text          (reset)
+--
+--   ns.UI.Button:Create(parent, { variant = "primary", textKey = "ACTION_DIRECTIONS", onClick = fn })
+local ADDON_NAME, ns = ...
+
+local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
+local math_max = math.max
+
+local Button = {}
+ns.UI.Button = Button
+
+Button.VARIANTS = {
+  primary = { fill = "accent", text = "text.onAccent", overlay = true },
+  secondary = { fill = "bg.selected", border = "border.strong", text = "text.primary", overlay = true },
+  ghost = { text = "text.secondary", hoverFill = "bg.hover", pressedFill = "bg.selected", hoverText = "text.primary" },
+  danger = { fill = "danger", text = "text.onAccent", overlay = true },
+}
+
+local Methods = {}
+
+-- Repaints for the variant, state ("normal" | "hover" | "pressed") and enabled flag.
+function Methods:Paint()
+  local v = Button.VARIANTS[self.variant]
+  local state = self.enabled and self.state or "normal"
+  local fill = (state == "pressed" and v.pressedFill) or (state ~= "normal" and v.hoverFill) or v.fill
+  Widgets.SetSurface(self, fill, v.border)
+  local overlay = v.overlay and ((state == "pressed" and "state.pressed") or (state == "hover" and "state.hover")) or nil
+  Widgets.PaintOrHide(self.overlay, overlay)
+  Widgets.TextColor(self.label, (state ~= "normal" and v.hoverText) or v.text)
+  self:SetAlpha(self.enabled and 1 or Theme.alpha.disabled)
+end
+
+function Methods:SetState(state)
+  self.state = state
+  self:Paint()
+end
+
+-- Enables or disables clicks and shows the disabled look.
+function Methods:SetEnabled(enabled)
+  self.enabled = enabled and true or false
+  if self.enabled then self:Enable() else self:Disable() end
+  self:Paint()
+end
+
+function Methods:IsEnabled()
+  return self.enabled
+end
+
+-- Another variant (a two-step button turning primary for its second click).
+function Methods:SetVariant(variant)
+  if not Button.VARIANTS[variant] then return end
+  self.variant = variant
+  if self.icon then Widgets.Paint(self.icon, Button.VARIANTS[variant].text) end
+  self:Paint()
+end
+
+-- Width = text + padding, at least opts.width.
+function Methods:Fit()
+  local width = Widgets.TextWidth(self.label) + 2 * Theme.space[3]
+  if self.icon then width = width + Theme.icon.inline + Theme.space[1] + 2 end
+  self.fitWidth = math_max(self.minWidth or 0, width)
+  self:SetWidth(self.fitWidth)
+end
+Methods.Relayout = Methods.Fit
+
+-- Static label that follows the language.
+function Methods:SetTextKey(key, args)
+  ns.UI.Text.Set(self.label, key, args)
+  self:Fit()
+end
+
+-- Dynamic label (not re-translated).
+function Methods:SetLabel(text)
+  ns.UI.Text.Clear(self.label)
+  self.label:SetText(text)
+  self:Fit()
+end
+
+local function onEnter(self) if self.enabled then self:SetState("hover") end end
+local function onLeave(self) self:SetState("normal") end
+local function onMouseDown(self) if self.enabled then self:SetState("pressed") end end
+local function onMouseUp(self)
+  self:SetState(self:IsMouseOver() and "hover" or "normal")
+end
+local function onClick(self, mouseButton)
+  if self.enabled and self.onClick then Util.SafeCallAs("widgets:button", self.onClick, self, mouseButton) end
+end
+
+-- opts: variant, textKey + textArgs | text, onClick(self, mouseButton), width (minimum),
+--       icon (Theme texture name, drawn before the text), disabled
+function Button:Create(parent, opts)
+  opts = opts or {}
+  local b = CreateFrame("Button", nil, parent)
+  Widgets.Mix(b, Methods)
+  b.variant = Button.VARIANTS[opts.variant] and opts.variant or "secondary"
+  b.minWidth, b.onClick = opts.width, opts.onClick
+  b.state, b.enabled = "normal", opts.disabled ~= true
+  b:SetHeight(Theme.size.control)
+
+  Widgets.Surface(b, "control")
+  b.overlay = Widgets.RoundedTexture(b, "BORDER", "control", 0)
+  b.label = b:CreateFontString(nil, "OVERLAY")
+  b.label:SetFontObject(Theme.font("button"))
+  if opts.icon then
+    b.icon = b:CreateTexture(nil, "ARTWORK")
+    b.icon:SetTexture(Theme.texture(opts.icon))
+    b.icon:SetSize(Theme.icon.inline, Theme.icon.inline)
+    b.icon:SetPoint("LEFT", b, "LEFT", Theme.space[3], 0)
+    b.label:SetPoint("LEFT", b.icon, "RIGHT", Theme.space[1] + 2, 0)
+  else
+    b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
+  end
+
+  if opts.textKey then
+    ns.UI.Text.Set(b.label, opts.textKey, opts.textArgs)
+  elseif opts.text then
+    b.label:SetText(opts.text)
+  end
+
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b:SetScript("OnEnter", onEnter)
+  b:SetScript("OnLeave", onLeave)
+  b:SetScript("OnMouseDown", onMouseDown)
+  b:SetScript("OnMouseUp", onMouseUp)
+  b:SetScript("OnClick", onClick)
+
+  b:SetEnabled(b.enabled)
+  if b.icon then Widgets.Paint(b.icon, Button.VARIANTS[b.variant].text) end
+  b:Fit()
+  Widgets.FollowLanguage(b)
+  return b
+end

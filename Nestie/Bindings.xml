@@ -1,0 +1,18 @@
+<!--
+  Key bindings (docs/04-UI-UX.md §4.4). The client loads this file from the addon folder by itself.
+  No key is assigned by default. The names are BINDING_HEADER_NESTIE and BINDING_NAME_*, filled in
+  the chosen language by Core/Locale.lua.
+-->
+<Bindings>
+  <Binding name="NESTIE_TOGGLE" header="NESTIE" category="ADDONS">
+    Nestie:Toggle()
+  </Binding>
+  <!-- One-key fishing (docs/24-FEATURE-PROFESSIONS.md, ADR-041): Nestie puts an override binding on
+       this key (cast, then interact); the body only runs without one and says why. -->
+  <Binding name="NESTIE_FISHING" category="ADDONS">
+    Nestie:FishingKey()
+  </Binding>
+  <Binding name="NESTIE_SESSION" category="ADDONS">
+    Nestie:ToggleSession()
+  </Binding>
+</Bindings>

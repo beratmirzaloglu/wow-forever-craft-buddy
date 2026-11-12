@@ -1,0 +1,65 @@
+-- Services/Prices (docs/24-FEATURE-PROFESSIONS.md §Değer, ADR-041): the auction price from
+-- Auctionator when it is loaded, switched on and knows the item, else the vendor price.
+
+local VENDOR = { [2770] = 5, [6303] = 1, [2589] = 13 } -- copper Ore, Raw Slitherskin Mackerel, Linen Cloth
+
+local function start(opts)
+  opts = opts or {}
+  local calls = {}
+  local globals = {
+    UISpecialFrames = {},
+    C_Item = {
+      GetItemInfo = function(id)
+        if VENDOR[id] then return "Item " .. id, "|Hitem:" .. id .. "|h", 1, 1, 1, "", "", 20, "", 134400, VENDOR[id] end
+      end,
+    },
+  }
+  if opts.auctionator then
+    globals.Auctionator = { API = { v1 = {
+      GetAuctionPriceByItemID = function(caller, id)
+        calls[#calls + 1] = caller
+        return opts.auctionator[id]
+      end,
+    } } }
+  end
+  local env, ctl = T.WoW.NewEnv({ globals = globals })
+  if opts.auctionator then ctl.loadedAddons.Auctionator = true end
+  env.NestieDB = opts.saved
+  local ns = T.WoW.Load(env, T.WoW.ReadToc())
+  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("PLAYER_LOGIN")
+  return ns.Services.Prices, ns, calls
+end
+
+describe("Prices", function()
+  it("picks the auction price when there is one, else the vendor price", function()
+    local Prices = start()
+    expect({ Prices.Pick("auction", 120, 5) }).toEqual({ 120, "auction" })
+    expect({ Prices.Pick("auction", nil, 5) }).toEqual({ 5, "vendor" })
+    expect({ Prices.Pick("auction", 0, 5) }).toEqual({ 5, "vendor" })
+    expect({ Prices.Pick("vendor", 120, 5) }).toEqual({ 5, "vendor" })
+    expect(Prices.Pick("auction", nil, 0)).toBeNil()
+  end)
+
+  it("uses vendor prices without Auctionator", function()
+    local Prices, ns = start()
+    expect({ Prices:HasAuction(), ns.Integrations:GetState("auctionator") }).toEqual({ false, "not_detected" })
+    expect({ Prices:Value(2770, "auction") }).toEqual({ 5, "vendor" })
+  end)
+
+  it("asks Auctionator as Nestie, and falls back per item", function()
+    local Prices, ns, calls = start({ auctionator = { [2770] = 95 } })
+    expect({ Prices:HasAuction(), ns.Integrations:GetState("auctionator") }).toEqual({ true, "active" })
+    expect({ Prices:Value(2770, "auction") }).toEqual({ 95, "auction" })
+    expect({ Prices:Value(2589, "auction") }).toEqual({ 13, "vendor" })
+    expect({ Prices:Value(2770, "vendor") }).toEqual({ 5, "vendor" })
+    expect(calls[1]).toBe("Nestie")
+  end)
+
+  it("leaves Auctionator alone when the player switches the integration off", function()
+    local Prices, ns, calls = start({ auctionator = { [2770] = 95 } })
+    ns.Integrations:SetEnabled("auctionator", false)
+    expect({ Prices:HasAuction(), Prices:Value(2770, "auction") }).toEqual({ false, 5, "vendor" })
+    expect(#calls).toBe(0)
+  end)
+end)

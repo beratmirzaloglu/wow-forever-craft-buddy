@@ -1,0 +1,18 @@
+# Data pipeline output
+tools/out/
+
+# Editor / tool backups
+*.bak
+*.swp
+*~
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Packager output (BigWigs packager, docs/curseforge/PROJECT.md)
+.release/
+
+# Python bytecode (tools/gallery/shrink.py)
+__pycache__/

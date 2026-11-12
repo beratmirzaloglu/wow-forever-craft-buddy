@@ -1,0 +1,161 @@
+# Weekly data refresh (docs/03-DATA.md §9, ADR-056). Asks whether QuestieDB, CMaNGOS classic-db or the Forever
+# client (wago.tools) is newer than tools/build-data/sources.json; when one is (or on "Run workflow" with force),
+# rebuilds every data file from the newest sources, runs the offline tests and opens (or updates) one pull request,
+# "data-refresh/<branch>", with what changed. Nothing is merged by itself: GitHub notifies the owner of the pull
+# request, and of a failed run.
+#
+# A push that changes this workflow or a data pipeline's code (the scripts and hand-kept files at the top of
+# tools/build-data/, tools/build-data/refresh/) runs it too, as a dry run (no pull request), so
+# a change to them is tried on the newest sources before it lands. The data it writes (tools/build-data/cmangos/,
+# forever/, sources.json, Nestie/Data/) starts no run: merging a refresh pull request does not run it again.
+name: Data refresh
+
+on:
+  schedule:
+    - cron: "41 3 * * 1" # Mondays 03:41 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even when no source changed"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - ".github/workflows/data-refresh.yml"
+      - "tools/build-data/*.lua"
+      - "tools/build-data/*.js"
+      - "tools/build-data/refresh/**"
+
+concurrency:
+  group: data-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      questiedb: ${{ steps.check.outputs.questiedb }}
+      cmangos: ${{ steps.check.outputs.cmangos }}
+      forever: ${{ steps.check.outputs.forever }}
+      forever_changed: ${{ steps.check.outputs.forever_changed }}
+      summary: ${{ steps.check.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Compare the sources with sources.json
+        id: check
+        run: node tools/build-data/refresh/check.js --github-output
+
+  refresh:
+    needs: check
+    if: needs.check.outputs.changed == 'true' || inputs.force || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=20
+    env:
+      QUESTIEDB_SHA: ${{ needs.check.outputs.questiedb }}
+      CMANGOS_SHA: ${{ needs.check.outputs.cmangos }}
+      FOREVER_BUILD: ${{ needs.check.outputs.forever }}
+      FOREVER_CHANGED: ${{ needs.check.outputs.forever_changed == 'true' || (inputs.force && 'true') || (github.event_name == 'push' && 'true') || 'false' }}
+      DRY_RUN: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Lua 5.1 and the MySQL client
+        run: |
+          echo "QUESTIEDB=$RUNNER_TEMP/QuestieDB" >> "$GITHUB_ENV"
+          echo "CMANGOS=$RUNNER_TEMP/classic-db" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 mysql-client
+          printf '[client]\nhost=127.0.0.1\nport=3306\nuser=root\npassword=root\n' > ~/.my.cnf
+          chmod 600 ~/.my.cnf
+
+      - name: QuestieDB at ${{ needs.check.outputs.questiedb }}
+        run: |
+          git init -q "$QUESTIEDB"
+          git -C "$QUESTIEDB" remote add origin "$(jq -r .questiedb.repo tools/build-data/sources.json)"
+          git -C "$QUESTIEDB" fetch -q --depth 1 origin "$QUESTIEDB_SHA"
+          git -C "$QUESTIEDB" checkout -q FETCH_HEAD
+      - name: Generate QuestieDB's baked Forever data
+        run: |
+          cd "$QUESTIEDB"
+          lua5.1 generate.lua Forever
+          test -f QuestieDB_Forever.toc
+
+      - name: CMaNGOS classic-db at ${{ needs.check.outputs.cmangos }}
+        run: |
+          git init -q "$CMANGOS"
+          git -C "$CMANGOS" remote add origin "$(jq -r .cmangos.repo tools/build-data/sources.json)"
+          git -C "$CMANGOS" fetch -q --depth 1 origin "$CMANGOS_SHA"
+          git -C "$CMANGOS" checkout -q FETCH_HEAD
+      - name: Install classic-db into MariaDB
+        run: tools/build-data/refresh/cmangos-db.sh "$CMANGOS" classicmangos
+
+      - name: Rebuild the data
+        id: build
+        continue-on-error: true
+        run: tools/build-data/refresh/run.sh
+
+      - name: Describe the changes
+        id: report
+        run: |
+          node tools/build-data/refresh/check.js --write --questiedb "$QUESTIEDB_SHA" --cmangos "$CMANGOS_SHA" --forever "$FOREVER_BUILD"
+          node tools/build-data/refresh/report.js --out "$RUNNER_TEMP/body.md" --github-output
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          git status --short
+
+      - name: Keep the logs and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-refresh
+          path: tools/out/
+          retention-days: 30
+
+      - name: Open or update the pull request
+        if: steps.report.outputs.has_changes == 'true' && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.report.outputs.title }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          branch="data-refresh/$BASE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -A Nestie tools/build-data
+          git commit -q -m "$TITLE" -m "Built by the data-refresh workflow: QuestieDB ${QUESTIEDB_SHA:0:7}, CMaNGOS classic-db ${CMANGOS_SHA:0:7}, Forever client $FOREVER_BUILD."
+          git push -f origin "$branch"
+          number=$(gh pr list --head "$branch" --base "$BASE" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated pull request #$number" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr create --base "$BASE" --head "$branch" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Fail when a step or the tests failed
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::A data step or the tests failed: see the step table in the summary and the data-refresh artifact."
+          exit 1

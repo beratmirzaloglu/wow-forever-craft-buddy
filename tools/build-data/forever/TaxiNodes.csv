@@ -1,0 +1,102 @@
+ID,Name_lang,ContinentID,Pos_0,Pos_1,MountCreatureID_0,MountCreatureID_1
+1,Northshire Abbey,0,-8889,-0.5,308,0
+2,"Stormwind, Elwynn",0,-8832.8,478.6,0,541
+3,Programmer Isle,0,16391.8,16341.2,308,0
+4,"Sentinel Hill, Westfall",0,-10628.9,1036.7,0,541
+5,"Lakeshire, Redridge",0,-9429.1,-2231.4,0,541
+6,"Ironforge, Dun Morogh",0,-4821.8,-1155.4,0,541
+7,"Menethil Harbor, Wetlands",0,-3792.3,-783.3,0,541
+8,"Thelsamar, Loch Modan",0,-5421.9,-2930,0,541
+9,"Booty Bay, Stranglethorn",0,-14271.8,299.9,0,541
+10,"The Sepulcher, Silverpine Forest",0,478.9,1536.6,3574,0
+11,"Undercity, Tirisfal",0,1568.6,268,3574,0
+12,"Darkshire, Duskwood",0,-10515.5,-1261.7,0,541
+13,"Tarren Mill, Hillsbrad",0,-0.1,-859.9,3574,0
+14,"Southshore, Hillsbrad",0,-711.5,-515.5,0,541
+15,Eastern Plaguelands,0,2253.4,-5344.9,0,541
+16,"Refuge Pointe, Arathi",0,-1240.5,-2515.1,0,541
+17,"Hammerfall, Arathi",0,-916.3,-3496.9,2224,0
+18,"Booty Bay, Stranglethorn",0,-14444.3,509.6,2224,0
+19,"Booty Bay, Stranglethorn",0,-14473,464.1,0,541
+20,"Grom'gol, Stranglethorn",0,-12414.2,146.3,2224,0
+21,"Kargath, Badlands",0,-6634,-2180.1,2224,0
+22,"Thunder Bluff, Mulgore",1,-1197.2,29.7,2224,0
+23,"Orgrimmar, Durotar",1,1677.6,-4315.7,2224,0
+24,"Generic, World target for Zeppelin Paths",0,-6666,-2222.3,0,0
+25,"Crossroads, The Barrens",1,-441.8,-2596.1,2224,0
+26,"Auberdine, Darkshore",1,6341.4,557.7,0,3837
+27,"Rut'theran Village, Teldrassil",1,8643.6,841,0,3837
+28,"Astranaar, Ashenvale",1,2827.3,-289.2,0,3837
+29,"Sun Rock Retreat, Stonetalon Mountains",1,966.6,1040.3,2224,0
+30,"Freewind Post, Thousand Needles",1,-5407.7,-2414.3,2224,0
+31,"Thalanaar, Feralas",1,-4491.9,-775.9,0,3837
+32,"Theramore, Dustwallow Marsh",1,-3825.4,-4516.6,0,541
+33,"Stonetalon Peak, Stonetalon Mountains",1,2681.1,1461.7,0,3837
+34,"Transport, Booty Bay - Ratchet",1,-1965.2,-5824.3,0,0
+35,"Transport, Orgrimmar Zepplins",1,1320.1,-4649.2,0,0
+36,"Generic, World target",0,-8644.6,433.3,15665,0
+37,"Nijel's Point, Desolace",1,139.2,1325.8,0,3837
+38,"Shadowprey Village, Desolace",1,-1767.6,3263.9,2224,0
+39,"Gadgetzan, Tanaris",1,-7224,-3734.6,0,541
+40,"Gadgetzan, Tanaris",1,-7048.9,-3780.4,2224,0
+41,"Feathermoon, Feralas",1,-4373.8,3338.6,0,3837
+42,"Camp Mojache, Feralas",1,-4419.9,199.3,2224,0
+43,"Aerie Peak, The Hinterlands",0,283.7,-2002.8,0,541
+44,"Valormok, Azshara",1,3661.5,-4390.4,2224,0
+45,"Nethergarde Keep, Blasted Lands",0,-11112.3,-3435.7,0,541
+46,"Southshore Ferry, Hillsbrad",0,-986.4,-547.9,0,0
+47,"Transport, Grom'gol - Orgrimmar",0,-12418.8,235.4,0,0
+48,"Bloodvenom Post, Felwood",1,5068.4,-337.2,2224,0
+49,Moonglade,1,7458.5,-2487.2,0,3837
+50,"Transport, Menethil Ships",0,0,0,0,0
+51,"Transport, Rut'theran - Auberdine",0,0,0,0,0
+52,"Everlook, Winterspring",1,6799.2,-4742.4,0,3837
+53,"Everlook, Winterspring",1,6813.1,-4611.1,2224,0
+54,"Transport, Feathermoon - Feralas",1,-4203.9,3284,0,0
+55,"Brackenwall Village, Dustwallow Marsh",1,-3147.4,-2842.2,2224,0
+56,"Stonard, Swamp of Sorrows",0,-10457,-3279.3,2224,0
+57,"Fishing Village, Teldrassil",1,8701.5,991.4,0,3837
+58,"Zoram'gar Outpost, Ashenvale",1,3374.7,997,2224,0
+59,"Dun Baldar, Alterac Valley",30,574.2,-46.7,0,541
+60,"Frostwolf Keep, Alterac Valley",30,-1335.4,-319.7,3574,0
+61,"Splintertree Post, Ashenvale",1,2302.4,-2524.6,2224,0
+62,"Nighthaven, Moonglade",1,7793.6,-2403.5,0,3837
+63,"Nighthaven, Moonglade",1,7787.7,-2404.1,2224,0
+64,"Talrendis Point, Azshara",1,2722,-3880.6,0,3837
+65,"Talonbranch Glade, Felwood",1,6205.9,-1949.6,0,3837
+66,"Chillwind Camp, Western Plaguelands",0,931.3,-1430.1,0,541
+67,"Light's Hope Chapel, Eastern Plaguelands",0,2271.1,-5340.8,0,541
+68,"Light's Hope Chapel, Eastern Plaguelands",0,2327.4,-5286.9,3574,0
+69,Moonglade,1,7470.4,-2123.4,2224,0
+70,"Flame Crest, Burning Steppes",0,-7504,-2187.5,2224,0
+71,"Morgan's Vigil, Burning Steppes",0,-8364.6,-2738.4,0,541
+72,"Cenarion Hold, Silithus",1,-6811.4,836.7,2224,0
+73,"Cenarion Hold, Silithus",1,-6761.8,772,0,3837
+74,"Thorium Point, Searing Gorge",0,-6552.6,-1168.3,0,541
+75,"Thorium Point, Searing Gorge",0,-6554.9,-1100.1,2224,0
+76,"Revantusk Village, The Hinterlands",0,-635.3,-4720.5,2224,0
+77,"Camp Taurajo, The Barrens",1,-2380.7,-1882.7,2224,0
+78,Naxxramas,0,3133.3,-3399.9,0,0
+79,"Marshal's Refuge, Un'Goro Crater",1,-6113.8,-1142.7,2224,541
+80,"Ratchet, The Barrens",1,-894.6,-3773,2224,541
+84,"Plaguewood Tower, Eastern Plaguelands",0,2998.7,-3050.1,17660,17660
+85,"Northpass Tower, Eastern Plaguelands",0,3109.3,-4285.1,3574,541
+86,"Eastwall Tower, Eastern Plaguelands",0,2499.2,-4742.9,3574,541
+87,"Crown Guard Tower, Eastern Plaguelands",0,1857.6,-3658.5,3574,541
+559,"Summit of Eternity, Mount Hyjal",1,5283.2,-3306.7,2224,541
+2913,Quest Path 9571: 1.60.0 - Shaman - Level 40 Quest - Thousand Needles - H - 6,1,-5167.3,-2788.5,2224,2224
+2914,Quest Path 9574: 1.60.0 - Shaman - Level 40 Quest - Thousand Needles - H - 6 - Flight Back,1,-5459.7,-2468.3,2224,2224
+2930,Quest Path 9620: S03 - Runecarving - Shaman - Level 40 Rune - Corrupted Fire Totem - Tal Taxi Path - KJA,1,7470.7,-2126.8,2224,2224
+3203,"Rog'mar, Riverglades",0,-7923.7,-4783,2224,0
+3205,"Tidegear Coast, Dun Morogh",0,-4375.7,864.8,0,541
+3206,"zzOLDBolder'ok, Riverglades",0,-6554.9,-1100.1,2224,0
+3207,"zzOLDRiverglades, Farholde Keep",0,-711.5,-515.5,0,541
+3208,"zzOLDPowderfuse Port, Riverglades",1,-894.6,-3773,2224,541
+3242,"Tainted Foothills, Mount Hyjal",1,4393.5,-2836.4,2224,541
+3260,Quest Path 11512: 1.60.0 - Dalaran Translocation Path,0,73.1,224.2,263854,263854
+3261,Quest Path 11515: 1.60.0 - Shaman - Level 40 Quest - Thousand Needles - A - 6,1,-5167.3,-2788.5,3837,3837
+3262,Quest Path 11517: 1.60.0 - Shaman - Level 40 Quest - Thousand Needles - A - 6 - Flight Back,1,-4491.9,-775.9,3837,3837
+3274,"Powderfuse Port, Riverglades",0,-8157.2,-5724.7,2224,0
+3275,"Powderfuse Port, Riverglades",0,-8180,-5616.3,0,541
+3276,"Farholde Keep, Riverglades",0,-9104.1,-4830.5,0,541
+3361,Quest Path 12018: 1.60.1 - Zephras Isle - Spires Wind Bridge,2991,3014.2,134.7,263854,263854

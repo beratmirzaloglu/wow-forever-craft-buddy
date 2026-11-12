@@ -1,0 +1,193 @@
+-- Upgrade sources (docs/24-FEATURE-PROFESSIONS.md §Yükseltmeler, docs/12-COMPATIBILITY.md §3, ADR-068): who says
+-- an item is better than what the character wears. Nestie's own gear advisor (the Gear module registers it), Pawn
+-- and ForeverGear (soft integrations: only their public API, after checking it is there; each can be switched off in
+-- Settings → Compatibility). The player picks one, or "auto" takes the first one there in AUTO_ORDER.
+--
+--   Upgrades:Register({ id, labelKey | label, available() -> bool, check(link) -> true | false | nil })
+--   Upgrades:List()                       -> { { id, labelKey, label, available } } in AUTO_ORDER
+--   Upgrades:Resolve(choice)              -> the source a choice ("auto" or an id) uses now, or nil
+--   Upgrades:Check(link, choice)          -> true | false | nil (not known yet), the source's id
+--   Upgrades:Ask(id, link)                -> the same from a source already resolved (a list of items)
+--   Upgrades:Name(id)                     -> the source's name
+--
+-- A source answers nil while it cannot tell yet (the item not in the client's cache, Pawn over its time budget):
+-- the caller asks again later. NESTIE_UPGRADES_CHANGED goes out when an answer may have changed (another scale or
+-- profile in the source, a source came or went). Equipment and level changes the caller hears itself.
+-- Nothing of Pawn's or ForeverGear's is hooked or written; Nestie never registers with Pawn as a bag addon (that
+-- would switch Pawn's own bag arrows off).
+local ADDON_NAME, ns = ...
+
+local Compat, Util = ns.Compat, ns.Util
+local L = ns.L
+local ipairs, type, pcall = ipairs, type, pcall
+
+local Upgrades = {}
+ns.Services.Upgrades = Upgrades
+
+Upgrades.MESSAGE = "NESTIE_UPGRADES_CHANGED"
+Upgrades.AUTO_ORDER = { "forevergear", "pawn", "nestie" } -- the player's own upgrade addon first
+
+local sources = {} -- id -> def
+
+function Upgrades:Register(def)
+  assert(type(def) == "table" and type(def.id) == "string", "an upgrade source needs an id")
+  assert(type(def.check) == "function" and type(def.available) == "function", "an upgrade source needs check and available")
+  sources[def.id] = def
+end
+
+local function available(def)
+  if not def or ns.Integrations:IsSafeMode() then return false end
+  local ok, yes = Util.SafeCallAs("upgrades:" .. def.id .. ":available", def.available)
+  return ok and yes == true
+end
+
+-- The source a choice uses (pure; tests/upgrades_spec.lua): the chosen one when it is there, else the first one
+-- there in `order`. isThere(id) -> bool.
+function Upgrades.Pick(choice, order, isThere)
+  if choice and choice ~= "auto" and isThere(choice) then return choice end
+  for _, id in ipairs(order) do
+    if isThere(id) then return id end
+  end
+  return nil
+end
+
+function Upgrades:Resolve(choice)
+  return Upgrades.Pick(choice, Upgrades.AUTO_ORDER, function(id) return available(sources[id]) end)
+end
+
+function Upgrades:IsAvailable(id)
+  return available(sources[id])
+end
+
+function Upgrades:List()
+  local list = {}
+  for _, id in ipairs(Upgrades.AUTO_ORDER) do
+    local def = sources[id]
+    if def then list[#list + 1] = { id = id, labelKey = def.labelKey, label = def.label, available = available(def) } end
+  end
+  return list
+end
+
+function Upgrades:Name(id)
+  local def = sources[id]
+  if not def then return nil end
+  return def.labelKey and L[def.labelKey] or def.label
+end
+
+-- Whether an item (its chat link) is an upgrade now by a source: true, false or nil (not known yet, no source).
+function Upgrades:Ask(id, link)
+  local def = id and sources[id]
+  if not def or type(link) ~= "string" or Compat.IsSecret(link) then return nil end
+  local ok, answer = Util.SafeCallAs("upgrades:" .. id, def.check, link)
+  if not ok then return false end
+  if answer == nil then return nil end
+  return answer == true
+end
+
+-- The same by the source the choice uses now, and that source's id.
+function Upgrades:Check(link, choice)
+  local id = self:Resolve(choice)
+  return self:Ask(id, link), id
+end
+
+function Upgrades:Changed()
+  ns.Bus:Send(Upgrades.MESSAGE)
+end
+
+---------------------------------------------------------------------------
+-- Pawn: PawnShouldItemLinkHaveUpgradeArrow(link, checkLevel) -> true | false | nil ("not sure yet": no item
+-- data, or over its time budget of 2/60 of each quarter second). It complains in chat when asked before
+-- PawnIsInitialized. Its documented contract for other addons (Pawn.lua).
+---------------------------------------------------------------------------
+
+local pawnOn = false
+
+local function pawnApi()
+  local fn = _G.PawnShouldItemLinkHaveUpgradeArrow
+  if type(fn) == "function" then return fn end
+  return nil
+end
+
+Upgrades:Register({
+  id = "pawn", label = "Pawn",
+  available = function() return pawnOn and pawnApi() ~= nil end,
+  check = function(link)
+    if _G.PawnIsInitialized ~= true then return nil end
+    local ok, answer = pcall(pawnApi(), link, true)
+    if not ok then return false end
+    if answer == nil or Compat.IsSecret(answer) then return nil end
+    return answer == true
+  end,
+})
+
+ns.Integrations:Register({
+  id = "pawn",
+  labelKey = "COMPAT_PAWN",
+  addon = "Pawn",
+  detect = function() return Compat.IsAddOnLoaded("Pawn") and pawnApi() ~= nil end,
+  enable = function()
+    pawnOn = true
+    Upgrades:Changed()
+  end,
+  disable = function()
+    pawnOn = false
+    Upgrades:Changed()
+  end,
+})
+
+---------------------------------------------------------------------------
+-- ForeverGear: _G.ForeverGearAPI (apiVersion 2), "the public, intentionally small integration surface for other
+-- addons": IsReady(), IsUpgrade(link) -> bool (its active profile and minimum upgrade), RegisterCallback(owner, fn)
+-- (fn(reason) when its equipment, level, profile or weights change).
+---------------------------------------------------------------------------
+
+local foreverOn = false
+Upgrades.FOREVERGEAR_OWNER = "Nestie"
+
+local function foreverApi()
+  local api = _G.ForeverGearAPI
+  if type(api) == "table" and type(api.IsUpgrade) == "function" then return api end
+  return nil
+end
+
+Upgrades:Register({
+  id = "forevergear", label = "ForeverGear",
+  available = function() return foreverOn and foreverApi() ~= nil end,
+  check = function(link)
+    local api = foreverApi()
+    if type(api.IsReady) == "function" then
+      local ok, ready = pcall(api.IsReady, api)
+      if not ok or ready ~= true then return nil end
+    end
+    local ok, answer = pcall(api.IsUpgrade, api, link)
+    return ok and answer == true
+  end,
+})
+
+ns.Integrations:Register({
+  id = "forevergear",
+  labelKey = "COMPAT_FOREVERGEAR",
+  addon = "ForeverGear",
+  detect = function() return Compat.IsAddOnLoaded("ForeverGear") and foreverApi() ~= nil end,
+  enable = function()
+    foreverOn = true
+    local api = foreverApi()
+    if type(api.RegisterCallback) == "function" then -- one callback per owner: registering again replaces it
+      pcall(api.RegisterCallback, api, Upgrades.FOREVERGEAR_OWNER, function()
+        if foreverOn then Util.SafeCallAs("upgrades:forevergear:changed", Upgrades.Changed, Upgrades) end
+      end)
+    end
+    Upgrades:Changed()
+  end,
+  disable = function()
+    foreverOn = false
+    local api = foreverApi()
+    if api and type(api.UnregisterCallback) == "function" then pcall(api.UnregisterCallback, api, Upgrades.FOREVERGEAR_OWNER) end
+    Upgrades:Changed()
+  end,
+})
+
+-- Nestie's own advisor changed its view (gear, level, talents, scales): every answer from it may differ.
+ns.Bus:Listen("NESTIE_GEAR_CHANGED", function() Upgrades:Changed() end, "Services.Upgrades")
+ns.Bus:Listen("NESTIE_SAFE_MODE_CHANGED", function() Upgrades:Changed() end, "Services.Upgrades")
+ns.Bus:Listen("NESTIE_MODULE_CHANGED", function(name) if name == "Gear" then Upgrades:Changed() end end, "Services.Upgrades")

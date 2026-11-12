@@ -1,0 +1,368 @@
+-- Reads NPC, item and quest data from an installed QuestieDB addon in "baked" mode: entity rows are
+-- base64 + CBOR values in the TOC metadata (`## X-Npc-<id>-S: ...`), static corrections already
+-- folded in (docs/03-DATA.md §5, ADR-016).
+--
+-- QuestieDB's own Lua files supply the layout: src/meta/*Meta.lua (field indices),
+-- src/config.lua (flavor -> rules), src/corrections/enum/expansions.lua (npcFlags values) and
+-- support/<flavor>/Zones/*.lua (areaID -> uiMapID, dungeons). They run in a sandbox with only
+-- the stubs they need; nothing is hardcoded here.
+--
+--   local db = Loader.Load({ dir = "<AddOns>/QuestieDB", flavor = "Forever", here = "tools/build-data/" })
+
+local decode = dofile((... or "tools/build-data/") .. "decode.lua")
+
+local Loader = {}
+
+local function readFile(path)
+  local fh = assert(io.open(path, "rb"), "cannot open " .. path)
+  local text = fh:read("*a")
+  fh:close()
+  return text
+end
+
+-- Runs a QuestieDB file with a minimal environment and returns its result and environment.
+local function runSandboxed(path, globals, ...)
+  local chunk = assert(loadfile(path))
+  local env = {
+    pairs = pairs, ipairs = ipairs, next = next, type = type, select = select,
+    tonumber = tonumber, tostring = tostring, setmetatable = setmetatable, getmetatable = getmetatable,
+    rawget = rawget, rawset = rawset, error = error, assert = assert, unpack = unpack, pcall = pcall,
+    string = string, table = table, math = math,
+  }
+  for k, v in pairs(globals or {}) do env[k] = v end
+  setfenv(chunk, env)
+  return chunk(...), env
+end
+
+-- Evaluates a `[[return { ... }]]` data string in an empty sandbox.
+local function evalData(text)
+  local chunk = assert(loadstring(text))
+  setfenv(chunk, {})
+  return chunk()
+end
+
+-- QuestieLoader stand-in: ImportModule returns one table per name, each with a `private` table.
+local function newQuestieLoader()
+  local modules = {}
+  local loader = {}
+  function loader:ImportModule(name)
+    modules[name] = modules[name] or { private = {} }
+    return modules[name]
+  end
+  loader.CreateModule = loader.ImportModule
+  return loader, modules
+end
+
+-- Faction of a stored friendlyToFaction value: "A" | "H" | "AH" | nil (hostile to both).
+-- Mirrors src/meta/normalize.lua (strings) and its numeric reader (0 A, 1 H, 2 AH, 3 nil).
+function Loader.NormalizeFaction(value)
+  if value == nil or value == "" or value == 3 then return nil end
+  if value == "A" or value == 0 then return "A" end
+  if value == "H" or value == 1 then return "H" end
+  return "AH"
+end
+
+-- QuestieDB's zone tables only (support/<flavor>/Zones/*.lua): areaID -> uiMapID through sub-zone parents, the
+-- parent of a sub-zone and the dungeons' areas. Needs no baked TOC, so a plain QuestieDB checkout will do
+-- (build-fishing.lua).
+--   local zones = Loader.Zones("<AddOns>/QuestieDB/", "Forever")
+--   zones.UiMapId(areaId) -> uiMapID or nil      zones.Parent(areaId) -> areaID or nil      zones.dungeonAreas
+--   zones.dungeons: the raw table of dungeons.lua (db.Dungeons)
+function Loader.Zones(dir, flavorName)
+  dir = dir:gsub("[/\\]$", "") .. "/"
+  -- A flavor without its own zone files (Vanilla) uses the shared ones.
+  local zoneDir = dir .. "support/" .. flavorName .. "/Zones/"
+  local probe = io.open(zoneDir .. "dungeons.lua", "rb")
+  if probe then probe:close() else zoneDir = dir .. "support/Zones/" end
+  local questieLoader, modules = newQuestieLoader()
+  local zoneGlobals = {
+    QuestieLoader = questieLoader,
+    UnitFactionGroup = function() return "Alliance" end,
+  }
+  modules.Expansions = { private = {}, Current = 0, Era = 0, Tbc = 1, Wotlk = 2, Cata = 3, MoP = 4 }
+  runSandboxed(zoneDir .. "areaIdToUiMapId.lua", zoneGlobals)
+  runSandboxed(zoneDir .. "subZoneToParentZone.lua", zoneGlobals)
+  runSandboxed(zoneDir .. "dungeons.lua", zoneGlobals)
+  local zone = modules.ZoneDB.private
+  local areaToUi = evalData(zone.areaIdToUiMapId)
+  local areaToUiOverride = zone.areaIdToUiMapIdOverride and evalData(zone.areaIdToUiMapIdOverride) or {}
+  local subToParent = zone.subZoneToParentZone and evalData(zone.subZoneToParentZone) or {}
+  if zone.subZoneToParentZoneOverride then
+    for k, v in pairs(evalData(zone.subZoneToParentZoneOverride)) do subToParent[k] = v end
+  end
+  local dungeonAreas = {}
+  for areaId, entry in pairs(zone.dungeons or {}) do
+    dungeonAreas[areaId] = entry[1] or true
+    for _, alt in ipairs(entry[2] or {}) do dungeonAreas[alt] = entry[1] or true end
+  end
+
+  local zones = { dungeonAreas = dungeonAreas, dungeons = zone.dungeons or {} }
+  -- areaID -> uiMapID, through sub-zone parents. nil when unknown or suppressed (0).
+  function zones.UiMapId(areaId)
+    for _ = 1, 8 do
+      local mapped = areaToUiOverride[areaId]
+      if mapped == nil then mapped = areaToUi[areaId] end
+      if mapped ~= nil then return mapped ~= 0 and mapped or nil end
+      areaId = subToParent[areaId]
+      if not areaId then return nil end
+    end
+    return nil
+  end
+  function zones.Parent(areaId) return subToParent[areaId] end
+  return zones
+end
+
+-- A QuestieDB checkout in source mode (no baked TOC): the raw entity rows of data/<Flavor>/<prefix><Kind>DB.lua,
+-- read as data. Each file only assigns QuestieDB.<kind>Keys and QuestieDB.<kind>Data (a `[[return { ... }]]`
+-- string): the file runs in the sandbox with a QuestieLoader stand-in, the string in an empty one. Static
+-- corrections are NOT applied (they are code the generator runs), so this is for categories the corrections do
+-- not touch (build-town.lua: auctioneers, pet trainers, mailboxes); NPC names, titles, flags, factions and
+-- spawns come as QuestieDB stores them.
+--   local db = Loader.Source({ dir = "<checkout>", flavor = "Forever" })
+--   db.NpcIds() db.Npc(id) -> { id, name, subName, flags, faction, minLevel, maxLevel, rank }
+--   db.NpcSpawns(id) -> { [areaId] = { {x, y} } }
+--   db.ObjectIds() db.Object(id) -> { id, name, spawns }   db.HasFlag(flags, name)   db.UiMapId   db.dungeonAreas
+function Loader.Source(opts)
+  local dir = opts.dir:gsub("[/\\]$", "") .. "/"
+  local flavorName = opts.flavor or "Forever"
+  local config = runSandboxed(dir .. "src/config.lua")
+  local flavor = assert(config.flavorByName[flavorName], "unknown QuestieDB flavor " .. flavorName)
+  local lib = { Meta = {}, Enum = {} }
+  runSandboxed(dir .. "src/corrections/enum/expansions.lua", nil, "QuestieDB", lib)
+  local rules = flavor.rules or flavor.expansion
+  local npcFlags = assert(lib.Enum.byExpansion[rules] and lib.Enum.byExpansion[rules].npcFlags,
+    "no npcFlags for rules " .. tostring(rules))
+  local prefix = flavor.dataPrefix or flavorName:lower()
+
+  local function read(kind)
+    local questieLoader, modules = newQuestieLoader()
+    runSandboxed(dir .. "data/" .. flavorName .. "/" .. prefix .. kind .. "DB.lua", { QuestieLoader = questieLoader })
+    local module = modules.QuestieDB
+    local lower = kind:lower()
+    local keys = assert(module[lower .. "Keys"], "no " .. lower .. "Keys in the " .. kind .. " data")
+    local data = assert(module[lower .. "Data"], "no " .. lower .. "Data in the " .. kind .. " data")
+    return keys, (type(data) == "string") and evalData(data) or data
+  end
+  local NK, npcs = read("Npc")
+  local OK, objects = read("Object")
+
+  local version = "?"
+  local toc = io.open(dir .. "QuestieDB.toc", "rb")
+  if toc then
+    version = toc:read("*a"):match("## Version:%s*([^\r\n]+)") or "?"
+    toc:close()
+  end
+  local commit = "?"
+  local git = io.popen('git -C "' .. dir .. '" rev-parse --short=7 HEAD 2>/dev/null')
+  if git then
+    commit = git:read("*l") or "?"
+    git:close()
+  end
+
+  local zones = Loader.Zones(dir, flavorName)
+  local db = {
+    flavor = flavorName, rules = rules, npcFlags = npcFlags, dungeonAreas = zones.dungeonAreas,
+    UiMapId = zones.UiMapId, ParentArea = zones.Parent,
+    source = ("QuestieDB %s (%s, %s, source data)"):format(version, flavorName, commit),
+  }
+  local function ids(rows)
+    local list = {}
+    for id in pairs(rows) do list[#list + 1] = id end
+    table.sort(list)
+    return list
+  end
+  function db.NpcIds() return ids(npcs) end
+  function db.Npc(id)
+    local row = npcs[id]
+    if not row then return nil end
+    return { id = id, name = row[NK.name], subName = row[NK.subName], flags = row[NK.npcFlags] or 0,
+      faction = Loader.NormalizeFaction(row[NK.friendlyToFaction]), zoneID = row[NK.zoneID],
+      minLevel = row[NK.minLevel], maxLevel = row[NK.maxLevel], rank = row[NK.rank] }
+  end
+  function db.NpcSpawns(id) return npcs[id] and npcs[id][NK.spawns] or nil end
+  function db.ObjectIds() return ids(objects) end
+  function db.Object(id)
+    local row = objects[id]
+    if not row then return nil end
+    return { id = id, name = row[OK.name], spawns = row[OK.spawns] }
+  end
+  function db.HasFlag(flags, name)
+    local value = assert(npcFlags[name], "unknown npc flag " .. name)
+    return math.floor((flags or 0) / value) % 2 == 1
+  end
+  return db
+end
+
+function Loader.Load(opts)
+  local dir = opts.dir:gsub("[/\\]$", "") .. "/"
+  local flavorName = opts.flavor or "Forever"
+
+  -- Metadata store: only the entity prefixes we read.
+  local tocPath = dir .. "QuestieDB_" .. flavorName .. ".toc"
+  local store, header = {}, {}
+  for line in readFile(tocPath):gmatch("[^\r\n]+") do
+    local key, value = line:match("^## ([%w%-_]+):%s*(.*)$")
+    if key then
+      if key:find("^X%-Npc%-") or key:find("^X%-Item%-") or key:find("^X%-Quest%-") or key:find("^X%-Object%-") then
+        store[key] = value
+      else
+        header[key] = value
+      end
+    end
+  end
+
+  local function getStored(key)
+    local value = store[key]
+    if not value then return nil end
+    local parts = value:match("^~(%d+)~$")
+    if not parts then return value end
+    local buffer = {}
+    for i = 1, tonumber(parts) do
+      buffer[i] = assert(store[key .. "-" .. i], "missing chunk " .. i .. " of " .. key)
+    end
+    return table.concat(buffer)
+  end
+
+  -- Layout and constants from QuestieDB itself.
+  local lib = { Meta = {}, Enum = {} }
+  local npcMeta = runSandboxed(dir .. "src/meta/npcMeta.lua", nil, "QuestieDB", lib)
+  local itemMeta = runSandboxed(dir .. "src/meta/itemMeta.lua", nil, "QuestieDB", lib)
+  local questMeta = runSandboxed(dir .. "src/meta/questMeta.lua", nil, "QuestieDB", lib)
+  local objectMeta = runSandboxed(dir .. "src/meta/objectMeta.lua", nil, "QuestieDB", lib)
+  local config = runSandboxed(dir .. "src/config.lua")
+  local flavor = assert(config.flavorByName[flavorName], "unknown QuestieDB flavor " .. flavorName)
+  runSandboxed(dir .. "src/corrections/enum/expansions.lua", nil, "QuestieDB", lib)
+  local rules = flavor.rules or flavor.expansion
+  local npcFlags = assert(lib.Enum.byExpansion[rules] and lib.Enum.byExpansion[rules].npcFlags,
+    "no npcFlags for rules " .. tostring(rules))
+
+  local zones = Loader.Zones(dir, flavorName)
+  local dungeonAreas = zones.dungeonAreas
+
+  local db = {
+    flavor = flavorName, rules = rules, npcFlags = npcFlags, dungeonAreas = dungeonAreas,
+    source = ("QuestieDB %s (%s, %s)"):format(header.Version or "?", flavorName,
+      (header["X-BUILD-COMMIT"] or "?"):sub(1, 7)),
+  }
+
+  db.UiMapId = zones.UiMapId
+
+  local function idsOf(prefix)
+    local ids = {}
+    local pattern = "^" .. prefix:gsub("%-", "%%-") .. "(%d+)%-S$"
+    for key in pairs(store) do
+      local id = key:match(pattern)
+      if id then ids[#ids + 1] = tonumber(id) end
+    end
+    table.sort(ids)
+    return ids
+  end
+
+  local function presence(row, fieldIndex)
+    local bit = 2 ^ (fieldIndex - 1)
+    return row and row.p and math.floor(row.p / bit) % 2 == 1
+  end
+
+  local function readTable(prefix, id, fieldIndex)
+    local stored = getStored(prefix .. id .. "-" .. fieldIndex)
+    return stored and decode.value(stored) or nil
+  end
+
+  local N, I, Q = npcMeta.keys, itemMeta.keys, questMeta.keys
+
+  function db.NpcIds() return idsOf("X-Npc-") end
+
+  -- { id, name, subName, flags, faction, zoneID, minLevel, maxLevel } or nil.
+  function db.Npc(id)
+    local stored = getStored("X-Npc-" .. id .. "-S")
+    if not stored then return nil end
+    local row = decode.value(stored)
+    return {
+      id = id, name = row[N.name], subName = row[N.subName], flags = row[N.npcFlags] or 0,
+      faction = Loader.NormalizeFaction(row[N.friendlyToFaction]), zoneID = row[N.zoneID],
+      minLevel = row[N.minLevel], maxLevel = row[N.maxLevel], rank = row[N.rank], hasSpawns = presence(row, N.spawns),
+    }
+  end
+
+  -- { [areaId] = { { x, y, phase? }, ... } } or nil.
+  function db.NpcSpawns(id)
+    return readTable("X-Npc-", id, N.spawns)
+  end
+
+  function db.ItemName(itemId)
+    local stored = getStored("X-Item-" .. itemId .. "-S")
+    return stored and decode.value(stored)[I.name] or nil
+  end
+
+  -- npcID -> true for every NPC that sells one of the given items. (Item class/subclass cannot
+  -- be used: this Classic-based data stores food as consumable 0/0, like potions.)
+  function db.VendorsOfItems(itemIds)
+    local vendors = {}
+    for _, itemId in ipairs(itemIds) do
+      for _, npcId in ipairs(readTable("X-Item-", itemId, I.vendors) or {}) do vendors[npcId] = true end
+    end
+    return vendors
+  end
+
+  -- NPC IDs that drop an item (quest items included), or {}.
+  function db.ItemNpcDrops(itemId)
+    return readTable("X-Item-", itemId, I.npcDrops) or {}
+  end
+
+  function db.QuestIds() return idsOf("X-Quest-") end
+
+  -- A quest's objectives: { creature, object, item, reputation, killCredits, spell } where
+  --   creature    = { { npcId, text?, icon }, ... }
+  --   item        = { { itemId, text?, icon }, ... }
+  --   killCredits = { { { npcId, ... }, baseNpcId, baseText?, icon }, ... }
+  -- or nil for a quest without any (a delivery, a talk-to).
+  function db.QuestObjectives(id)
+    return readTable("X-Quest-", id, Q.objectives)
+  end
+
+  function db.QuestName(id)
+    local stored = getStored("X-Quest-" .. id .. "-S")
+    return stored and decode.value(stored)[Q.name] or nil
+  end
+
+  -- Named fields of one entity: { [fieldName] = value } with only the asked fields, or nil when the
+  -- entity does not exist. kind: "Npc" | "Item" | "Quest" | "Object". Scalars come from the -S row,
+  -- tables from their own key.
+  local metas = { Npc = npcMeta, Item = itemMeta, Quest = questMeta, Object = objectMeta }
+  function db.Fields(kind, id, names)
+    local meta = assert(metas[kind], "unknown kind " .. tostring(kind))
+    local prefix = "X-" .. kind .. "-"
+    local stored = getStored(prefix .. id .. "-S")
+    if not stored then return nil end
+    local row = decode.value(stored)
+    local out = {}
+    for _, name in ipairs(names) do
+      local index = assert(meta.keys[name], kind .. " has no field " .. name)
+      if meta.types[index] == "table" then
+        out[name] = presence(row, index) and readTable(prefix, id, index) or nil
+      else
+        out[name] = row[index]
+      end
+    end
+    return out
+  end
+
+  -- The zone a sub-zone belongs to (Grim Guzzler -> Blackrock Depths), or nil.
+  db.ParentArea = zones.Parent
+
+  function db.ItemIds() return idsOf("X-Item-") end
+  function db.ObjectIds() return idsOf("X-Object-") end
+
+  -- The raw dungeon table of support/<flavor>/Zones/dungeons.lua:
+  -- { [areaID] = { name, { altAreaID, ... } | nil, parentAreaID, { { areaID, x, y }, ... } } }
+  function db.Dungeons() return zones.dungeons end
+
+  function db.HasFlag(flags, name)
+    local value = assert(npcFlags[name], "unknown npc flag " .. name)
+    return math.floor(flags / value) % 2 == 1
+  end
+
+  return db
+end
+
+return Loader

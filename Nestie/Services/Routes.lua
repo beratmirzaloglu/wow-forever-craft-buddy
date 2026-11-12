@@ -1,0 +1,380 @@
+-- Step-by-step routes (docs/22-FEATURE-ROUTES.md §Oyunda, ADR-033). Every Nestie waypoint becomes a route of legs
+-- (walk, fly, boat, zeppelin, airship) when walking straight there is not clearly the fastest way: Routes takes
+-- Waypoints:Set over (Waypoints:SetRouter) and places one leg at a time as a waypoint of its own
+-- (Set(..., { leg = true })). It plans again from where the player is only on the events that end a leg: arriving
+-- at a leg's end, a new zone, the end of a flight (PLAYER_CONTROL_GAINED) and a new continent. No ticker; while
+-- flying, and while waiting for or riding a transport, it waits for the landing or the other dock.
+--
+-- Known flight points are learned when a flight map opens (TAXIMAP_OPENED) and kept per character in
+-- NestieCharDB.routes.known; settings.routes.flights = "all" uses every flight point of the faction instead.
+--
+-- Messages: NESTIE_ROUTE_CHANGED(route | nil, reason)
+--   "start"    a route was placed            "step"  a leg ended, the next one is shown
+--   "replan"   the legs changed from here    "arrived" | "cleared" | "replaced" | "off" | "failed"  it ended
+-- route = { goal, legs (still to go, legs[1] shown), done (behind), seconds (still to go), noFlights } (read only)
+local ADDON_NAME, ns = ...
+
+local Compat, Util, Bus, Events = ns.Compat, ns.Util, ns.Bus, ns.Events
+local L = ns.L
+local ipairs, next, type, math_abs, math_floor, math_max, table_insert, table_remove, table_concat =
+  ipairs, next, type, math.abs, math.floor, math.max, table.insert, table.remove, table.concat
+
+local Routes = {}
+ns.Services.Routes = Routes
+
+local OWNER = "Routes"
+
+---------------------------------------------------------------------------
+-- Pure rules (no WoW API; tests/routes_spec.lua)
+---------------------------------------------------------------------------
+
+local Pure = {}
+Routes.Pure = Pure
+
+-- yards from a leg's end that count as there: a flight lands on its own; a transport docks off the pier
+Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200 }
+-- arrival yards for the waypoint of a walk to a dock or a flight master (the default 10 for the goal)
+Pure.ARRIVAL = { dock = 40, flight = 20 }
+
+function Pure.IsRide(leg)
+  return leg ~= nil and leg.kind ~= "walk" and leg.kind ~= "fly"
+end
+
+-- Whether the player (a Position snapshot) is at the end of a leg. The last leg ends only on the waypoint's own
+-- arrival (byArrival), as every other waypoint does.
+function Pure.Reached(leg, pos, last, byArrival)
+  if not (leg and pos and pos.live and pos.wx) or pos.continentID ~= leg.to.c then return false end
+  if last and leg.kind == "walk" then return byArrival == true end
+  local dx, dy = pos.wx - leg.to.wx, pos.wy - leg.to.wy
+  return dx * dx + dy * dy <= Pure.REACH[leg.kind] ^ 2
+end
+
+-- The locale key of a leg's step: what to do to finish it.
+function Pure.StepKey(leg, last)
+  if leg.kind == "walk" then
+    if not last and leg.to.kind == "flight" then return "ROUTE_GO_FLIGHT" end
+    if not last and leg.to.kind == "dock" then return "ROUTE_GO_" .. leg.to.t.kind:upper() end
+    return "ROUTE_WALK"
+  end
+  return "ROUTE_" .. leg.kind:upper() -- ROUTE_FLY, ROUTE_BOAT, ROUTE_ZEPPELIN, ROUTE_AIRSHIP
+end
+
+function Pure.Arrival(leg, last)
+  if leg.kind ~= "walk" or last then return nil end
+  return Pure.ARRIVAL[leg.to.kind]
+end
+
+-- Whether a waypoint (m, x, y) is already at a place.
+function Pure.SameTarget(w, place)
+  return w ~= nil and w.m == place.m and math_abs(w.x - place.x) < 1e-4 and math_abs(w.y - place.y) < 1e-4
+end
+
+-- Whole minutes for a time in seconds, at least 1.
+function Pure.Minutes(seconds)
+  return math_max(1, math_floor((seconds or 0) / 60 + 0.5))
+end
+
+function Pure.SamePlace(a, b)
+  return a ~= nil and b ~= nil and a.c == b.c and math_abs(a.wx - b.wx) < 1 and math_abs(a.wy - b.wy) < 1
+end
+
+-- The route as the steps a player follows (the Nav Pill, the route card): a walk to a flight master or a dock and
+-- the flight or ride from there are one step, the last walk is one of its own.
+-- -> { { kind, main (the step's flight, ride or walk), legs, seconds, done, current } }, index of the current one
+function Pure.Steps(route)
+  local all = {}
+  for _, leg in ipairs(route.done) do all[#all + 1] = { leg = leg, done = true } end
+  for i, leg in ipairs(route.legs) do all[#all + 1] = { leg = leg, current = i == 1 } end
+  local steps, current, i = {}, nil, 1
+  while i <= #all do
+    local a, b = all[i], all[i + 1]
+    local parts = { a }
+    if a.leg.kind == "walk" and b and b.leg.kind ~= "walk" and Pure.SamePlace(a.leg.to, b.leg.from) then
+      parts[2] = b
+    end
+    local last = parts[#parts]
+    local step = { kind = last.leg.kind, main = last.leg, legs = {}, seconds = 0, done = last.done == true }
+    for k, p in ipairs(parts) do
+      step.legs[k] = p.leg
+      step.seconds = step.seconds + p.leg.seconds
+      if p.current then step.current = true end
+    end
+    steps[#steps + 1] = step
+    if step.current then current = #steps end
+    i = i + #parts
+  end
+  return steps, current
+end
+
+---------------------------------------------------------------------------
+-- Service
+---------------------------------------------------------------------------
+
+local route -- the route being shown, or nil
+local knownRevision = 0 -- grows when a flight point is learned: the cached places are built again
+
+local function setting(key)
+  if not ns.DB:IsReady() then return nil end
+  return ns.DB:Get("settings.routes." .. key)
+end
+
+local function knownSet()
+  local known = ns.DB:IsReady() and ns.DB:GetChar("routes.known")
+  if type(known) ~= "table" then
+    known = {}
+    if ns.DB:IsReady() then ns.DB:SetChar("routes.known", known) end
+  end
+  return known
+end
+
+local function findOpts()
+  local Player = ns.Services.Player
+  local faction = Player:GetFactionCode()
+  local all = setting("flights") == "all"
+  return {
+    faction = faction,
+    known = not all and knownSet() or nil,
+    key = (faction or "-") .. ":" .. (all and "all" or knownRevision),
+    speed = ns.Services.Routing.Pure.WalkSpeed(Player:GetLevel()),
+  }, all
+end
+
+local function plan(pos, goal)
+  local opts, all = findOpts()
+  local found = ns.Services.Routing:Find({ c = pos.continentID, wx = pos.wx, wy = pos.wy, kind = "start" }, goal, opts)
+  return found, not all and next(opts.known) == nil
+end
+
+local function send(reason)
+  Bus:Send("NESTIE_ROUTE_CHANGED", route, reason)
+end
+
+local function unwatch()
+  Bus:Unlisten("NESTIE_POSITION_CHANGED", OWNER)
+  Events:Off("ZONE_CHANGED_NEW_AREA", OWNER)
+  Events:Off("PLAYER_CONTROL_GAINED", OWNER)
+end
+
+-- Ends the route; its last leg waypoint stays (Waypoints removes it on arrival, ✕ or a new waypoint).
+local function finish(reason)
+  if not route then return end
+  route = nil
+  unwatch()
+  send(reason)
+end
+
+-- Places the waypoint of legs[1] unless it is already there (a new route always places it: a fresh title, a ping).
+-- -> the provider, or nil when it could not.
+local function show(reason)
+  local leg = route.legs[1]
+  local last = #route.legs == 1
+  local target = leg.to
+  local active = ns.Services.Waypoints:GetActive()
+  if reason ~= "start" and active and active.leg and Pure.SameTarget(active, target) then
+    route.provider = active.provider
+  else
+    local title = last and route.goal.title
+      or L:F("ROUTE_STEP_TITLE", { step = L[Pure.StepKey(leg, last)], place = target.name or "?" })
+    local provider = ns.Services.Waypoints:Set(target, title, { leg = true, arrival = Pure.Arrival(leg, last) })
+    if not provider then
+      finish("failed")
+      return nil
+    end
+    route.provider = provider
+  end
+  send(reason)
+  return route.provider
+end
+
+local function replan(pos, reason)
+  local found, noFlights = plan(pos, route.goal)
+  if found then
+    route.legs, route.seconds, route.noFlights = found.legs, found.seconds, noFlights
+  end
+  route.continent = pos.continentID
+  show(reason)
+end
+
+-- A leg may have ended: move it behind and plan the rest from here. "recalculate" plans even while waiting.
+local function progress(reason)
+  if not route or Compat.IsOnTaxi() then return end -- flying: the landing tells
+  local pos = ns.Services.Position:Get()
+  if not (pos and pos.live and pos.continentID and pos.wx) then return end
+  local leg = route.legs[1]
+  if Pure.Reached(leg, pos, #route.legs == 1, reason == "arrived") then
+    table_insert(route.done, table_remove(route.legs, 1))
+    if #route.legs == 0 then return finish("arrived") end
+    return replan(pos, "step")
+  end
+  if Pure.IsRide(leg) and reason ~= "recalculate" then return end -- waiting for or on board a transport
+  replan(pos, "replan")
+end
+
+local function onPosition(pos)
+  if not (route and pos and pos.live and pos.continentID) then return end
+  if pos.continentID ~= route.continent then -- a loading screen: a transport, a portal, a hearthstone
+    route.continent = pos.continentID
+    return progress("continent")
+  end
+  if Pure.IsRide(route.legs[1]) and Pure.Reached(route.legs[1], pos) then progress("docked") end
+end
+
+local function watch()
+  Bus:Listen("NESTIE_POSITION_CHANGED", onPosition, OWNER)
+  Events:On("ZONE_CHANGED_NEW_AREA", function() progress("zone") end, OWNER)
+  Events:On("PLAYER_CONTROL_GAINED", function() progress("landed") end, OWNER)
+end
+
+local function minutesText(seconds)
+  return L:F("ROUTE_MINUTES", { n = Pure.Minutes(seconds) })
+end
+
+local function printSummary()
+  local steps = {}
+  for i, leg in ipairs(route.legs) do steps[i] = L["ROUTE_KIND_" .. leg.kind:upper()] end
+  Util.Print(L:F("ROUTE_SUMMARY", { time = minutesText(route.seconds), steps = table_concat(steps, " → ") }))
+end
+
+-- The router (Waypoints:SetRouter): a route to the spawn, or nil to let Waypoints place a plain waypoint.
+function Routes:Start(spawn, title)
+  local c, wx, wy = ns.Services.Geo:ToWorld(spawn.m, spawn.x, spawn.y)
+  local pos = ns.Services.Position:Get()
+  if not (c and pos and pos.continentID and pos.wx) then
+    finish("replaced")
+    return nil
+  end
+  local goal = { kind = "goal", c = c, wx = wx, wy = wy, m = spawn.m, x = spawn.x, y = spawn.y, name = title,
+    title = title }
+  local found, noFlights = plan(pos, goal)
+  if not found or found.walk then
+    finish("replaced")
+    return nil
+  end
+  local fresh = route == nil
+  route = { goal = goal, legs = found.legs, done = {}, seconds = found.seconds, noFlights = noFlights,
+    continent = pos.continentID }
+  if fresh then watch() end
+  local provider = show("start")
+  if provider and setting("chat") then printSummary() end
+  if provider and setting("mapClick") ~= false and ns.DB:Get("hints.routes") ~= true then
+    ns.DB:Set("hints.routes", true) -- the map shortcut, once
+    Util.Print(L.ROUTE_HINT_MAP_CLICK)
+  end
+  return provider
+end
+
+-- The route being shown (read only), or nil.
+function Routes:Get()
+  return route
+end
+
+-- Plans the rest of the route again from where the player is (the route card's button).
+function Routes:Recalculate()
+  progress("recalculate")
+end
+
+-- Learns the flight points of the open flight map.
+local function learn()
+  local ids = Compat.GetKnownTaxiNodes()
+  if not ids then return end
+  local known, added = knownSet(), false
+  for _, id in ipairs(ids) do
+    if not known[id] then
+      known[id] = true
+      added = true
+    end
+  end
+  if added then
+    knownRevision = knownRevision + 1
+    if route and setting("flights") ~= "all" then progress("recalculate") end
+  end
+end
+
+local function onWaypoint(active, reason, previous)
+  if not route then return end
+  if reason == "set" then
+    if not (active and active.leg) then finish("replaced") end
+  elseif previous and previous.leg then
+    if reason == "arrived" then
+      progress("arrived")
+    else
+      finish(reason) -- "cleared" (✕) or "replaced" (the user's own waypoint)
+    end
+  end
+end
+
+local function applyRouter()
+  local on = setting("auto") ~= false
+  ns.Services.Waypoints:SetRouter(on and function(spawn, title) return Routes:Start(spawn, title) end or nil)
+  return on
+end
+
+local function onSetting(path)
+  if path == "settings.routes.auto" then
+    if not applyRouter() and route then
+      local goal = route.goal
+      finish("off")
+      ns.Services.Waypoints:Set(goal, goal.title) -- straight there, as before
+    end
+  elseif path == "settings.routes.flights" then
+    knownRevision = knownRevision + 1
+    if route then progress("recalculate") end
+  end
+end
+
+---------------------------------------------------------------------------
+-- Flight times measured in game (P25-4): from the flight map's click (TakeTaxiNode, hooked) to the landing
+-- (PLAYER_CONTROL_GAINED off the taxi), kept per direct flight in NestieDB.routes.measured (the mean of the
+-- last ones) and used over the client's own times.
+---------------------------------------------------------------------------
+
+Pure.MEASURE_MIN, Pure.MEASURE_MAX = 10, 1800 -- seconds a measured flight may take; anything else is dropped
+Pure.MEASURE_WEIGHT = 0.5 -- a new measure's share of the kept mean
+
+-- The kept time after one more flight of `seconds`.
+function Pure.Measure(old, seconds)
+  if type(seconds) ~= "number" or seconds < Pure.MEASURE_MIN or seconds > Pure.MEASURE_MAX then return old end
+  if type(old) ~= "number" then return math_floor(seconds + 0.5) end
+  return math_floor(old + (seconds - old) * Pure.MEASURE_WEIGHT + 0.5)
+end
+
+local flight -- { from, to, at }: the flight under way
+
+local function measured()
+  local m = ns.DB:IsReady() and ns.DB:Get("routes.measured")
+  if type(m) ~= "table" then
+    m = {}
+    if ns.DB:IsReady() then ns.DB.global.routes = ns.DB.global.routes or {}; ns.DB.global.routes.measured = m end
+  end
+  return m
+end
+Routes.Measured = measured
+
+local function onTakeTaxi(slot)
+  local here, slots = Compat.TaxiNodeSlots()
+  local to = slots and slots[slot]
+  if here and to and here ~= to then flight = { from = here, to = to, at = GetTime() } end
+end
+
+local function onLanded()
+  if not flight or Compat.IsOnTaxi() then return end
+  local f = flight
+  flight = nil
+  local key = f.from .. ":" .. f.to
+  local m = measured()
+  m[key] = Pure.Measure(m[key], GetTime() - f.at)
+  ns.Services.Routing:ApplyMeasured({ [key] = m[key] })
+end
+
+function Routes:Init()
+  Bus:Listen("NESTIE_WAYPOINT_CHANGED", onWaypoint, OWNER)
+  Bus:Listen("NESTIE_SETTINGS_CHANGED", onSetting, OWNER)
+  Events:On("TAXIMAP_OPENED", learn, OWNER)
+  -- (an owner of its own: the route's legs switch their PLAYER_CONTROL_GAINED on and off under OWNER)
+  Events:On("PLAYER_CONTROL_GAINED", function() Util.SafeCallAs("routes:landed", onLanded) end, "Routes.flights")
+  if type(TakeTaxiNode) == "function" and type(hooksecurefunc) == "function" then
+    hooksecurefunc("TakeTaxiNode", function(slot) Util.SafeCallAs("routes:taxi", onTakeTaxi, slot) end)
+  end
+  ns.Services.Routing:ApplyMeasured(measured())
+  applyRouter()
+end

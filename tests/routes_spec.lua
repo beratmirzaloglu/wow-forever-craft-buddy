@@ -1,0 +1,402 @@
+-- Services/Routes.lua (P17-4, docs/22-FEATURE-ROUTES.md §Oyunda, ADR-033): taking Waypoints:Set over, one leg at a
+-- time, the events that end a leg (arrival, the end of a flight, a new continent), waiting while flying and for a
+-- transport, known flight points from the flight map, the settings and the chat summary.
+
+local function vector(x, y)
+  return { GetXY = function() return x, y end }
+end
+
+---------------------------------------------------------------------------
+-- Pure rules
+---------------------------------------------------------------------------
+
+local Pure
+do
+  local env = T.WoW.NewEnv()
+  Pure = T.WoW.Load(env, T.WoW.ReadToc()).Services.Routes.Pure
+end
+
+describe("Routes.Pure", function()
+  local dock = { kind = "dock", c = 0, wx = 100, wy = 0, t = { kind = "zeppelin" }, m = 1, x = 0.5, y = 0.25 }
+  local function pos(wx, c) return { continentID = c or 0, wx = wx, wy = 0, live = true } end
+
+  it("knows a leg's end by the yards its kind allows", function()
+    expect(Pure.Reached({ kind = "walk", to = dock }, pos(130))).toBe(true)
+    expect(Pure.Reached({ kind = "walk", to = dock }, pos(150))).toBe(false)
+    expect(Pure.Reached({ kind = "zeppelin", to = dock }, pos(290))).toBe(true)
+    expect(Pure.Reached({ kind = "zeppelin", to = dock }, pos(100, 1))).toBe(false)
+    expect(Pure.Reached({ kind = "walk", to = dock }, { continentID = 0, wx = 100, wy = 0, live = false })).toBe(false)
+  end)
+
+  it("ends the last walk only on the waypoint's own arrival", function()
+    expect(Pure.Reached({ kind = "walk", to = dock }, pos(100), true)).toBe(false)
+    expect(Pure.Reached({ kind = "walk", to = dock }, pos(100), true, true)).toBe(true)
+  end)
+
+  it("names a step by what finishes it", function()
+    expect(Pure.StepKey({ kind = "walk", to = dock })).toBe("ROUTE_GO_ZEPPELIN")
+    expect(Pure.StepKey({ kind = "walk", to = { kind = "flight" } })).toBe("ROUTE_GO_FLIGHT")
+    expect(Pure.StepKey({ kind = "walk", to = dock }, true)).toBe("ROUTE_WALK")
+    expect(Pure.StepKey({ kind = "fly", to = {} })).toBe("ROUTE_FLY")
+    expect(Pure.StepKey({ kind = "boat", to = {} })).toBe("ROUTE_BOAT")
+    expect(Pure.Arrival({ kind = "walk", to = dock })).toBe(40)
+    expect(Pure.Arrival({ kind = "walk", to = dock }, true)).toBeNil()
+    expect(Pure.Arrival({ kind = "fly", to = dock })).toBeNil()
+  end)
+
+  it("rounds to whole minutes, at least one", function()
+    expect(Pure.Minutes(20)).toBe(1)
+    expect(Pure.Minutes(150)).toBe(3)
+    expect(Pure.Minutes(nil)).toBe(1)
+    expect(Pure.SameTarget({ m = 1, x = 0.5, y = 0.25 }, dock)).toBe(true)
+    expect(Pure.SameTarget({ m = 2, x = 0.5, y = 0.25 }, dock)).toBe(false)
+  end)
+end)
+
+---------------------------------------------------------------------------
+-- Service against a fake client: map 100 on continent 0 and map 200 on continent 1, 10 000 yards each
+-- (x * 10 000 = world yards). Alliance flight points Alpha and Beta on 100, the Horde's Gamma, and an Alliance
+-- boat from West Dock (100) to East Dock (200). The goal stands in the middle of 200.
+---------------------------------------------------------------------------
+
+local GOAL = { m = 200, x = 0.5, y = 0.5 }
+local NEAR = { m = 100, x = 0.12, y = 0.13 }
+
+local function travel()
+  return {
+    flights = {
+      [1] = { "Alpha, Zone", 0, 1000, 1000, 100, 10, 10, f = "A" },
+      [2] = { "Beta, Zone", 0, 9000, 1000, 100, 90, 10, f = "A" },
+      [3] = { "Gamma, Zone", 0, 1000, 9000, 100, 10, 90, f = "H" },
+    },
+    links = { [1] = { [2] = 60 }, [2] = { [1] = 60 } },
+    transports = {
+      { id = 9, kind = "boat", f = "A", cycle = 200, legs = { 80, 80 },
+        stops = { { 0, 9000, 2000, 100, 90, 20, "West Dock" }, { 1, 1000, 1000, 200, 10, 10, "East Dock" } } },
+    },
+  }
+end
+
+-- state: faction, saved (NestieDB), savedChar (NestieCharDB); the player on state.map at state.x, state.y.
+local function start(state)
+  state.map, state.x, state.y = state.map or 100, state.x or 0.1, state.y or 0.12
+  state.routes = {}
+  local env, ctl = T.WoW.NewEnv({ globals = {
+    UnitFactionGroup = function() return state.faction or "Alliance" end,
+    UnitClass = function() return "Localized", "WARRIOR" end,
+    UnitLevel = function() return 20 end,
+    UnitOnTaxi = function() return state.taxi == true end,
+    GetTaxiMapID = function() return 1415 end,
+    C_TaxiMap = { GetAllTaxiNodes = function() return state.taxiNodes end },
+    C_Map = {
+      GetBestMapForUnit = function() return state.map end,
+      GetPlayerMapPosition = function() return vector(state.x, state.y) end,
+      GetWorldPosFromMapPos = function(mapID, p)
+        if mapID == 100 then return 0, vector(p.x * 10000, p.y * 10000) end
+        if mapID == 200 then return 1, vector(p.x * 10000, p.y * 10000) end
+      end,
+      GetMapInfo = function(mapID) return ({ [100] = { name = "West", mapType = 3 }, [200] = { name = "East", mapType = 3 } })[mapID] end,
+    },
+  } })
+  env.NestieDB = state.saved
+  env.NestieCharDB = state.savedChar
+  local ns = T.WoW.Load(env, T.WoW.ReadToc())
+  ns.Data.LoadTravel = travel
+  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("PLAYER_LOGIN")
+  ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
+  ns.Bus:Listen("NESTIE_ROUTE_CHANGED", function(route, reason) state.routes[#state.routes + 1] = reason end, "test")
+  local t = { state = state, env = env, ctl = ctl, ns = ns, Routes = ns.Services.Routes, Waypoints = ns.Services.Waypoints }
+  function t.move(map, x, y)
+    state.map, state.x, state.y = map, x, y
+    ns.Services.Position:Update()
+  end
+  function t.kinds()
+    local out = {}
+    for i, leg in ipairs(t.Routes:Get().legs) do out[i] = leg.kind end
+    return out
+  end
+  function t.title()
+    local w = t.Waypoints:GetActive()
+    return w and w.title
+  end
+  function t.learn(ids)
+    state.taxiNodes = {}
+    for _, id in ipairs(ids) do state.taxiNodes[#state.taxiNodes + 1] = { nodeID = id, state = 1 } end
+    state.taxiNodes[#state.taxiNodes + 1] = { nodeID = 99, state = 2 } -- on the map, not known
+    ctl.Fire("TAXIMAP_OPENED", 1)
+  end
+  return t
+end
+
+describe("Routes", function()
+  it("turns a waypoint on another continent into a route, without flights before a flight map was open", function()
+    local t = start({})
+    expect(t.Waypoints:Set(GOAL, "Thrall")).toBe("Nestie")
+    local route = t.Routes:Get()
+    expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
+    expect(route.noFlights).toBe(true)
+    expect(route.goal.title).toBe("Thrall")
+    expect(t.Waypoints:GetActive().leg).toBe(true)
+    expect(t.title()).toBe("Go to the boat · West Dock")
+    expect(t.Waypoints:GetActive().arrival).toBe(40)
+    expect(t.state.routes).toEqual({ "start" })
+  end)
+
+  it("learns the known flight points from the flight map and plans with them", function()
+    local t = start({})
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.learn({ 1, 2 })
+    expect(t.env.NestieCharDB.routes.known).toEqual({ [1] = true, [2] = true })
+    expect(t.kinds()).toEqual({ "walk", "fly", "walk", "boat", "walk" })
+    expect(t.title()).toBe("Go to the flight master · Alpha")
+    expect(t.Routes:Get().noFlights).toBe(false)
+    expect(t.state.routes).toEqual({ "start", "replan" })
+  end)
+
+  it("uses every flight point of the faction when asked", function()
+    local t = start({ saved = { settings = { routes = { flights = "all" } } } })
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.kinds()).toEqual({ "walk", "fly", "walk", "boat", "walk" })
+  end)
+
+  it("shows the legs one by one as the events end them, waiting while flying and for the boat", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.move(100, 0.1, 0.1) -- at Alpha's flight master
+    expect(t.kinds()).toEqual({ "fly", "walk", "boat", "walk" })
+    expect(#t.Routes:Get().done).toBe(1)
+    expect(t.title()).toBe("Fly · Beta")
+
+    t.state.taxi = true
+    t.move(100, 0.9, 0.1) -- landing at Beta, still on the flight
+    t.ctl.Fire("ZONE_CHANGED_NEW_AREA")
+    expect(t.kinds()).toEqual({ "fly", "walk", "boat", "walk" })
+    t.state.taxi = false
+    t.ctl.Fire("PLAYER_CONTROL_GAINED")
+    expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
+    expect(t.title()).toBe("Go to the boat · West Dock")
+
+    t.move(100, 0.9, 0.2) -- on the pier
+    expect(t.kinds()).toEqual({ "boat", "walk" })
+    expect(t.title()).toBe("Take the boat · East Dock")
+    local before = #t.state.routes
+    t.ctl.Fire("ZONE_CHANGED_NEW_AREA") -- waiting for the boat: no new plan
+    expect(#t.state.routes).toBe(before)
+
+    t.move(200, 0.1, 0.1) -- the boat docks on the other continent
+    expect(t.kinds()).toEqual({ "walk" })
+    expect(t.title()).toBe("Thrall")
+    expect(#t.Routes:Get().done).toBe(4)
+
+    t.move(200, 0.5, 0.5)
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.state.routes[#t.state.routes]).toBe("arrived")
+    expect(t.Waypoints:GetActive()).toBeNil()
+  end)
+
+  it("plans again from where the player is on a new zone", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.move(100, 0.9, 0.12) -- walked to Beta instead of Alpha
+    t.ctl.Fire("ZONE_CHANGED_NEW_AREA")
+    expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
+    expect(t.state.routes[#t.state.routes]).toBe("replan")
+  end)
+
+  it("keeps a short walk a plain waypoint", function()
+    local t = start({})
+    t.Waypoints:Set(NEAR, "Near")
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.Waypoints:GetActive().leg).toBeNil()
+    expect(t.title()).toBe("Near")
+  end)
+
+  it("ends the route on ✕ and gives way to a new waypoint", function()
+    local t = start({})
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.Waypoints:Clear()
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.state.routes[#t.state.routes]).toBe("cleared")
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.Waypoints:Set(NEAR, "Near")
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.title()).toBe("Near")
+    expect(t.state.routes[#t.state.routes]).toBe("replaced")
+  end)
+
+  it("keeps the Horde off the Alliance boat", function()
+    local t = start({ faction = "Horde" })
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.title()).toBe("Thrall")
+  end)
+
+  it("places plain waypoints with routes off, and turns a route back into one", function()
+    local t = start({})
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.ns.DB:Set("settings.routes.auto", false)
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.state.routes[#t.state.routes]).toBe("off")
+    expect({ t.title(), t.Waypoints:GetActive().leg }).toEqual({ "Thrall", nil })
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.Routes:Get()).toBeNil()
+    t.ns.DB:Set("settings.routes.auto", true)
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.Routes:Get() ~= nil).toBe(true)
+  end)
+
+  it("writes the steps to chat when asked, in both languages", function()
+    local t = start({ saved = { settings = { language = "enUS", routes = { chat = true } } } })
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.ctl.ChatText()).toContain("Route, about 45 min: Walk → Boat → Walk")
+    t.ns.Locale:Set("trTR")
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.ctl.ChatText()).toContain("Rota, yaklaşık 45 dk: Yürü → Gemi → Yürü")
+    expect(t.title()).toBe("Gemiye git · West Dock")
+  end)
+end)
+
+describe("Routes on the Nav Pill and the route card", function()
+  local function pill(t) return t.ns.UI.NavPill:GetFrame() end
+  local function texts(t)
+    local f = pill(t)
+    return { f.name:GetText(), f.detail:GetText() }
+  end
+  local function click(frame, button)
+    frame:GetScript("OnMouseDown")(frame, button)
+    frame:GetScript("OnMouseUp")(frame, button)
+  end
+  local function known() return { savedChar = { routes = { known = { [1] = true, [2] = true } } } } end
+
+  it("shows the step, its glyph and what to do now, and goes on without \"You've arrived\"", function()
+    local t = start(known())
+    t.Waypoints:Set(GOAL, "Thrall")
+    local f = pill(t)
+    expect(texts(t)[1]).toBe("1/3 · Flight: Beta")
+    expect(texts(t)[2]).toContain("Flight master: Alpha · ")
+    expect({ f.kind:IsShown(), f.glyph, f.mini:IsShown(), f.arrow:IsShown() })
+      .toEqual({ true, "flight", true, false })
+
+    t.move(100, 0.1, 0.1)
+    expect(t.ns.UI.NavPill:IsArriving()).toBe(false)
+    expect(texts(t)).toEqual({ "1/3 · Flight: Beta", "Talk to the flight master" })
+    expect(f.mini:IsShown()).toBe(false)
+    t.state.taxi = true
+    t.move(100, 0.5, 0.1)
+    expect(texts(t)[2]).toBe("In flight · ~1 min")
+
+    t.move(100, 0.9, 0.1)
+    t.state.taxi = false
+    t.ctl.Fire("PLAYER_CONTROL_GAINED")
+    expect(texts(t)[1]).toBe("2/3 · Boat: East Dock")
+    expect(texts(t)[2]).toContain("Dock: West Dock · ")
+    expect(f.glyph).toBe("boat")
+    t.move(100, 0.9, 0.2)
+    expect(texts(t)[2]).toBe("Board when the boat docks")
+    t.move(100, 0.5, 0.2) -- sailing away from the dock
+    expect(texts(t)[2]).toBe("On board · ~1 min")
+
+    t.move(200, 0.1, 0.1)
+    expect(texts(t)[1]).toBe("3/3 · Thrall")
+    expect(texts(t)[2]).toContain(" · East")
+    expect(f.glyph).toBe("walk")
+    t.move(200, 0.5, 0.5)
+    expect(t.ns.UI.NavPill:IsArriving()).toBe(true)
+    expect(texts(t)[1]).toBe("You've arrived")
+  end)
+
+  it("opens the route card on a click: every step with its time, and plans again", function()
+    local t = start(known())
+    t.Waypoints:Set(GOAL, "Thrall")
+    click(pill(t), "LeftButton")
+    local Card = t.ns.UI.RouteCard
+    expect(Card:IsShown()).toBe(true)
+    local card = Card:GetFrame()
+    local rows = {}
+    for i, r in ipairs(card.rows) do
+      if r:IsShown() then rows[i] = { r.title:GetText(), r.sub:GetText(), r.time:GetText(), r.bg:IsShown() } end
+    end
+    expect(rows).toEqual({
+      { "Fly", "Alpha → Beta", "2 min", true },
+      { "Take the boat", "West Dock → East Dock", "~6 min", false },
+      { "Walk", "East Dock → Thrall", "18 min", false },
+    })
+    local minutes = t.Routes.Pure.Minutes(t.Routes:Get().seconds)
+    expect(card.header:GetText()).toBe("ROUTE · ~" .. minutes .. " MIN")
+    expect(card.note:IsShown()).toBe(false)
+    expect(card:GetParent()).toBe(pill(t))
+
+    t.move(100, 0.1, 0.1) -- the first walk is behind: the step stays current until the flight ends
+    expect(card.rows[1].bg:IsShown()).toBe(true)
+    card.again:GetScript("OnClick")(card.again, "LeftButton")
+    expect(Card:IsShown()).toBe(true)
+    click(pill(t), "LeftButton")
+    expect(Card:IsShown()).toBe(false)
+  end)
+
+  it("says how to learn flight points, in both languages, and closes with the route", function()
+    local t = start({})
+    t.Waypoints:Set(GOAL, "Thrall")
+    local f = pill(t)
+    click(f, "LeftButton")
+    local card = t.ns.UI.RouteCard:GetFrame()
+    expect(card.note:IsShown()).toBe(true)
+    expect(card.note:GetText()).toContain("flight master")
+    t.ns.Locale:Set("trTR")
+    expect(card.rows[1].title:GetText()).toBe("Gemiye bin")
+    expect(texts(t)[1]).toBe("1/2 · Gemi: East Dock")
+    expect(card.header:GetText()).toContain("ROTA · ~")
+    t.Waypoints:Clear()
+    expect(t.ns.UI.RouteCard:IsShown()).toBe(false)
+  end)
+
+  it("does not open a card for a plain waypoint, nor after a drag", function()
+    local t = start(known())
+    t.Waypoints:Set(NEAR, "Near")
+    click(pill(t), "LeftButton")
+    expect(t.ns.UI.RouteCard:IsShown()).toBe(false)
+    t.Waypoints:Set(GOAL, "Thrall")
+    local f = pill(t)
+    f:GetScript("OnMouseDown")(f, "LeftButton")
+    f:GetScript("OnDragStart")(f)
+    f:GetScript("OnDragStop")(f)
+    f:GetScript("OnMouseUp")(f, "LeftButton")
+    expect(t.ns.UI.RouteCard:IsShown()).toBe(false)
+  end)
+end)
+
+describe("Measured flight times (P25-4)", function()
+  local Pure
+  do
+    local env = T.WoW.NewEnv()
+    Pure = T.WoW.Load(env, T.WoW.ReadToc()).Services.Routes.Pure
+  end
+
+  it("keeps a mean of the flights taken and drops what cannot be a flight", function()
+    expect(Pure.Measure(nil, 70.4)).toBe(70)
+    expect(Pure.Measure(70, 90)).toBe(80)
+    expect(Pure.Measure(80, 3)).toBe(80)
+    expect(Pure.Measure(80, 5000)).toBe(80)
+  end)
+
+  it("times a flight from the click to the landing and routes with it", function()
+    local s = { taxi = false, now = 100 }
+    local env, ctl, ns = T.WoW.Boot({ globals = {
+      GetTime = function() return s.now end,
+      UnitOnTaxi = function() return s.taxi end,
+      GetTaxiMapID = function() return 1415 end,
+      TakeTaxiNode = function() end,
+      C_TaxiMap = { GetAllTaxiNodes = function()
+        return { { nodeID = 2, state = 0, slotIndex = 1 }, { nodeID = 4, state = 1, slotIndex = 2 } }
+      end },
+    } })
+    env.TakeTaxiNode(2) -- the hook sees Stormwind -> Sentinel Hill
+    s.taxi, s.now = true, 110
+    ctl.Fire("PLAYER_CONTROL_LOST")
+    s.taxi, s.now = false, 160
+    ctl.Fire("PLAYER_CONTROL_GAINED")
+    expect(env.NestieDB.routes.measured["2:4"]).toBe(60)
+    expect(ns.Services.Routing:Data().links[2][4]).toBe(60) -- the client said 72
+  end)
+end)

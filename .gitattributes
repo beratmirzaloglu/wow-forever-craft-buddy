@@ -1,0 +1,7 @@
+# Keep LF in the repo on every OS (the dev machine is Windows).
+* text=auto eol=lf
+
+*.tga binary
+*.ttf binary
+*.png binary
+*.blp binary
