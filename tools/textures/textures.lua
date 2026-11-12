@@ -478,7 +478,7 @@ end
 -- 9-slice panels, one per radius token (04 §2.3: badge 4, control 6, card 8, window 10), used with
 -- SetTextureSliceMargins(r, r, r, r); filled to the edge so the stretched middle has no seam.
 local PANEL = 32
-for _, r in ipairs({ 4, 6, 8, 10 }) do
+for _, r in ipairs({ 4, 6, 8, 10, 12, 14 }) do
   Textures.shapes["rounded-" .. r] = function(u, v)
     return roundedRect(u * PANEL, v * PANEL, 0, 0, PANEL, PANEL, r)
   end
@@ -493,6 +493,8 @@ Textures.list = {
   { name = "rounded-6", size = PANEL },
   { name = "rounded-8", size = PANEL },
   { name = "rounded-10", size = PANEL },
+  { name = "rounded-12", size = PANEL },
+  { name = "rounded-14", size = PANEL },
   { name = "logo", size = SIZE },
   { name = "gear", size = SIZE },
   { name = "close", size = SIZE },

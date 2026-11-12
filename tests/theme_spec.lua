@@ -38,20 +38,20 @@ describe("Theme tokens", function()
 
   it("match 04 §2.3", function()
     expect(Theme.space).toEqual({ [1] = 4, [2] = 8, [3] = 12, [4] = 16, [6] = 24 })
-    expect(Theme.radius).toEqual({ window = 10, card = 8, control = 6, badge = 4 })
+    expect(Theme.radius).toEqual({ window = 14, card = 12, control = 8, badge = 6 })
     expect(Theme.icon).toEqual({ inline = 16, category = 20, row = 28, card = 36 })
     expect({ Theme.size.windowWidth, Theme.size.windowHeight, Theme.size.header, Theme.size.footer,
       Theme.size.sidebar, Theme.size.sidebarItem, Theme.size.rowHeight, Theme.size.rowCompact, Theme.size.contentPadding })
-      .toEqual({ 720, 520, 40, 24, 168, 32, 44, 32, 16 })
+      .toEqual({ 840, 580, 52, 24, 214, 34, 44, 32, 16 })
     expect({ Theme.size.windowMinWidth, Theme.size.windowMinHeight, Theme.size.windowMaxWidth, Theme.size.windowMaxHeight })
-      .toEqual({ 560, 380, 960, 720 })
+      .toEqual({ 640, 420, 1120, 820 })
   end)
 
   it("match the typography table of 04 §2.2", function()
     local sizes = {}
     for token, spec in pairs(Theme.FONTS) do sizes[token] = spec.weight .. " " .. spec.size end
     expect(sizes).toEqual({
-      title = "semibold 15", heading = "semibold 13", body = "regular 12", caption = "regular 11",
+      display = "semibold 26", title = "semibold 19", heading = "semibold 14", body = "regular 12", caption = "regular 11",
       overline = "semibold 10", numeric = "medium 12", wordmark = "semibold 14", button = "semibold 12", label = "medium 12", strong = "semibold 12",
     })
   end)
@@ -72,7 +72,7 @@ describe("Theme fonts", function()
     local Theme = ns.UI.Theme
     local heading = Theme.font("heading")
     expect(created.CraftBuddyFontHeading).toBe(heading)
-    expect({ heading.file, heading.size }).toEqual({ Theme.FONT_FILES.semibold, 13 })
+    expect({ heading.file, heading.size }).toEqual({ Theme.FONT_FILES.semibold, 14 })
     expect(heading.shadow).toEqual({ 0, -1 })
     expect(heading.shadowColor).toEqual({ 0, 0, 0, 0.5 })
     expect(heading.color).toEqual({ Theme.color("text.primary") })
@@ -92,7 +92,7 @@ describe("Theme fonts", function()
     local ns = boot({ failInter = true })
     local Theme = ns.UI.Theme
     local title = Theme.font("title")
-    expect({ title.file, title.size }).toEqual({ "Fonts\\ARIALN.TTF", 16 })
+    expect({ title.file, title.size }).toEqual({ "Fonts\\ARIALN.TTF", 20 })
     expect(Theme.UsesFallbackFont("semibold")).toBe(true)
     expect(Theme.UsesFallbackFont("regular")).toBe(false)
   end)

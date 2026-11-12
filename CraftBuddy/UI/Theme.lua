@@ -19,27 +19,42 @@ ns.UI.Theme = Theme
 ---------------------------------------------------------------------------
 
 Theme.colors = {
-  ["bg.window"] = { 0.059, 0.067, 0.082, 0.96 },
-  ["bg.sidebar"] = { 0.075, 0.086, 0.106, 1 },
-  ["bg.raised"] = { 0.094, 0.106, 0.133, 1 },
-  ["bg.hover"] = { 0.122, 0.137, 0.173, 1 },
-  ["bg.selected"] = { 0.149, 0.169, 0.212, 1 },
-  ["border.subtle"] = { 1, 1, 1, 0.06 },
+  -- The 4.0 palette (docs/26 §4.4, ui-mockup-v4.html): a calm dark window, a darker sidebar, warm white text and
+  -- one gold accent for the main action.
+  ["bg.window"] = { 0.063, 0.067, 0.082, 0.97 }, -- #101115
+  ["bg.sidebar"] = { 0.047, 0.051, 0.063, 1 }, -- #0C0D10
+  ["bg.raised"] = { 0.086, 0.094, 0.114, 1 }, -- #16181D: cards
+  ["bg.hover"] = { 0.114, 0.125, 0.149, 1 }, -- #1D2026
+  ["bg.selected"] = { 0.149, 0.165, 0.196, 1 }, -- #262A32
+  ["border.subtle"] = { 1, 1, 1, 0.07 },
   ["border.strong"] = { 1, 1, 1, 0.12 },
-  ["text.primary"] = { 0.925, 0.933, 0.949, 1 },
-  ["text.secondary"] = { 0.639, 0.663, 0.710, 1 },
-  ["text.muted"] = { 0.420, 0.447, 0.502, 1 },
-  ["accent"] = { 0.910, 0.659, 0.290, 1 },
-  ["accent.soft"] = { 0.910, 0.659, 0.290, 0.14 },
-  ["accent.rim"] = { 0.910, 0.659, 0.290, 0.28 }, -- highlight card border
-  ["success"] = { 0.373, 0.769, 0.541, 1 },
-  ["warning"] = { 0.910, 0.761, 0.353, 1 },
-  ["danger"] = { 0.886, 0.427, 0.361, 1 },
-  ["success.soft"] = { 0.373, 0.769, 0.541, 0.14 }, -- badge fills
-  ["warning.soft"] = { 0.910, 0.761, 0.353, 0.14 },
-  ["warning.rim"] = { 0.910, 0.761, 0.353, 0.28 }, -- the notice band's border (P23-5)
-  ["danger.soft"] = { 0.886, 0.427, 0.361, 0.14 },
-  ["text.onAccent"] = { 0.102, 0.071, 0.024, 1 }, -- text on accent / danger fills (#1A1206)
+  ["text.primary"] = { 0.957, 0.949, 0.933, 1 }, -- #F4F2EE
+  ["text.secondary"] = { 0.663, 0.671, 0.698, 1 }, -- #A9ABB2
+  ["text.muted"] = { 0.435, 0.447, 0.482, 1 }, -- #6F727B
+  ["accent"] = { 0.949, 0.706, 0.361, 1 }, -- #F2B45C
+  ["accent.soft"] = { 0.949, 0.706, 0.361, 0.12 },
+  ["accent.rim"] = { 0.949, 0.706, 0.361, 0.32 }, -- highlight card border
+  ["success"] = { 0.435, 0.827, 0.604, 1 }, -- #6FD39A
+  ["warning"] = { 0.949, 0.765, 0.361, 1 }, -- #F2C35C
+  ["danger"] = { 0.933, 0.478, 0.408, 1 }, -- #EE7A68
+  ["success.soft"] = { 0.435, 0.827, 0.604, 0.12 }, -- badge fills
+  ["warning.soft"] = { 0.949, 0.765, 0.361, 0.12 },
+  ["warning.rim"] = { 0.949, 0.765, 0.361, 0.3 }, -- the notice band's border (P23-5)
+  ["danger.soft"] = { 0.933, 0.478, 0.408, 0.12 },
+  ["text.onAccent"] = { 0.106, 0.071, 0.024, 1 }, -- text on accent / danger fills (#1B1206)
+  -- One hue per profession (docs/26 §4.4): its icon tile, skill bar and chart
+  ["prof.ALCHEMY"] = { 0.373, 0.839, 0.769, 1 },
+  ["prof.BLACKSMITHING"] = { 0.725, 0.761, 0.812, 1 },
+  ["prof.ENCHANTING"] = { 0.780, 0.545, 0.941, 1 },
+  ["prof.ENGINEERING"] = { 0.400, 0.639, 0.949, 1 },
+  ["prof.HERBALISM"] = { 0.455, 0.812, 0.529, 1 },
+  ["prof.LEATHERWORKING"] = { 0.769, 0.478, 0.322, 1 },
+  ["prof.MINING"] = { 0.878, 0.584, 0.369, 1 },
+  ["prof.SKINNING"] = { 0.812, 0.655, 0.486, 1 },
+  ["prof.TAILORING"] = { 0.659, 0.545, 0.961, 1 },
+  ["prof.COOKING"] = { 0.941, 0.498, 0.369, 1 },
+  ["prof.FIRST_AID"] = { 0.910, 0.420, 0.478, 1 },
+  ["prof.FISHING"] = { 0.322, 0.737, 0.824, 1 },
   ["state.hover"] = { 1, 1, 1, 0.08 }, -- overlay on filled controls
   ["state.pressed"] = { 0, 0, 0, 0.16 },
   ["icon.rim"] = { 0, 0, 0, 0.6 }, -- 1 px frame around game icons
@@ -106,12 +121,14 @@ end
 ---------------------------------------------------------------------------
 
 Theme.space = { [1] = 4, [2] = 8, [3] = 12, [4] = 16, [6] = 24 } -- 4 px grid
-Theme.radius = { window = 10, card = 8, control = 6, badge = 4 } -- 9-slice: Media/Textures/rounded-<r>
+Theme.radius = { window = 14, card = 12, control = 8, badge = 6 } -- 9-slice: Media/Textures/rounded-<r>
 Theme.icon = { inline = 16, category = 20, row = 28, card = 36 }
 Theme.size = {
-  windowWidth = 720, windowHeight = 520,
-  windowMinWidth = 560, windowMinHeight = 380, windowMaxWidth = 960, windowMaxHeight = 720,
-  header = 40, footer = 24, sidebar = 168, sidebarItem = 32,
+  windowWidth = 840, windowHeight = 580,
+  windowMinWidth = 640, windowMinHeight = 420, windowMaxWidth = 1120, windowMaxHeight = 820,
+  header = 52, footer = 24, sidebar = 214, sidebarItem = 34,
+  profIcon = 22, profBar = 2, -- a profession in the sidebar: its tinted icon tile and the skill line under it
+  pageIcon = 52, skillBar = 8, -- a profession page's header: the icon tile and the skill bar
   rowHeight = 44, rowCompact = 32, contentPadding = 16,
   control = 28, iconButton = 24, toggleWidth = 28, toggleHeight = 16, toggleThumb = 10, badge = 16,
   listHeader = 24, arrow = 12, arrowLarge = 16, emptyWidth = 300,
@@ -166,7 +183,7 @@ Theme.motion = setmetatable({
 ---------------------------------------------------------------------------
 
 Theme.TEXTURES = {
-  "pin", "pin-ring", "edge-arrow", "rounded-4", "rounded-6", "rounded-8", "rounded-10",
+  "pin", "pin-ring", "edge-arrow", "rounded-4", "rounded-6", "rounded-8", "rounded-10", "rounded-12", "rounded-14",
   "logo", "gear", "close", "check", "lock", "arrow", "waypoint", "compass", "icon-mask", "grip", "sword", "bolt",
   "quest", "coin", "armor", "bag", "signal", "gauge", "clock", "bars", "spark", "layout", "target", "star", "flask", "home", "upgrade",
   "search", "back", "map", "walk", "flight", "boat", "zeppelin",
@@ -199,8 +216,9 @@ Theme.FONT_FILES = {
 
 -- token -> weight, size (04 §2.2)
 Theme.FONTS = {
-  title = { weight = "semibold", size = 15 },
-  heading = { weight = "semibold", size = 13 },
+  display = { weight = "semibold", size = 26 }, -- big numbers: the session timer, a skill on its page
+  title = { weight = "semibold", size = 19 },
+  heading = { weight = "semibold", size = 14 },
   body = { weight = "regular", size = 12 },
   caption = { weight = "regular", size = 11 },
   overline = { weight = "semibold", size = 10 },

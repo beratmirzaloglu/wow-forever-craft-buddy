@@ -123,7 +123,7 @@ describe("Flight times window", function()
     expect(t.texts()).toEqual({
       "Sentinel Hill | ~1 min 15 s",
       "Lakeshire | ~1 min 30 s",
-      "Darkshire|cff6b7280 · 1 stop|r | ~2 min 40 s",
+      "Darkshire|cff6f727b · 1 stop|r | ~2 min 40 s",
     })
     local point, rel, relPoint = f:GetPoint(1)
     expect({ point, rel == t.map, relPoint }).toEqual({ "TOPLEFT", true, "TOPRIGHT" })
@@ -137,7 +137,7 @@ describe("Flight times window", function()
     expect(t.texts()).toEqual({
       "Sentinel Hill | 1 min 11 s",
       "Lakeshire | ~1 min 30 s",
-      "Darkshire|cff6b7280 · 1 stop|r | 2 min 38 s",
+      "Darkshire|cff6f727b · 1 stop|r | 2 min 38 s",
     })
     local rows = t.FT:GetRows()
     local lines = t.FT.TipLines(rows[3], {})
@@ -151,7 +151,7 @@ describe("Flight times window", function()
     t.ns.Locale:Set("trTR")
     local f = t.open()
     expect({ f.title:GetText(), f.from:GetText(), t.texts()[3] })
-      .toEqual({ "CraftBuddy · Uçuş süreleri", "Buradan: Stormwind", "Darkshire|cff6b7280 · 1 aktarma|r | ~2 dk 40 sn" })
+      .toEqual({ "CraftBuddy · Uçuş süreleri", "Buradan: Stormwind", "Darkshire|cff6f727b · 1 aktarma|r | ~2 dk 40 sn" })
     t.ctl.Fire("TAXIMAP_CLOSED")
     expect(f:IsShown()).toBe(false)
     t.ns.Integrations:SetSafeMode(true)
