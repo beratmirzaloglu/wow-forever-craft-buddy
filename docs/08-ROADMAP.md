@@ -21,10 +21,10 @@
 
 | Durum | ID | Görev | Bağımlı |
 |---|---|---|---|
-| [ ] | C1-1 | Tasarım token'ları (renk, köşe, yazı), meslek renkleri, yeni yuvarlak dokular | — |
-| [ ] | C1-2 | Uygulama ikonu C (gülen örs): TOC, minimap butonu, kenar çubuğu | — |
-| [ ] | C1-3 | Kabuk: kenar çubuğunda marka + arama; MESLEKLERİM (karakterin meslekleri, beceri çubuğu); GENEL; altta Ayarlar ve Destek. Genel bakış yok; pencere son sayfayla açılır | C1-1 |
-| [ ] | C1-4 | Meslek sayfası: başlık (ikon, ad, rütbe, rütbe çizgili beceri çubuğu, sınırda bant) ve mesleğe göre sekmeler | C1-3 |
+| [x] | C1-1 | Tasarım token'ları (renk, köşe, yazı), meslek renkleri, yeni yuvarlak dokular | — |
+| [x] | C1-2 | Uygulama ikonu C (gülen örs): TOC, minimap butonu, kenar çubuğu | — |
+| [~] | C1-3 | Kabuk: kenar çubuğunda marka + arama; MESLEKLERİM (karakterin meslekleri, beceri çubuğu); GENEL; altta Ayarlar ve Destek. Genel bakış yok; pencere son sayfayla açılır | C1-1 |
+| [~] | C1-4 | Meslek sayfası: başlık (ikon, ad, rütbe, rütbe çizgili beceri çubuğu, sınırda bant) ve mesleğe göre sekmeler | C1-3 |
 | [ ] | C1-5 | Ayarlar → Özellikler: bütün anahtarlar gruplu, "n/m açık · hiçbir şey çalışmıyor" durumu, grup başına "Hepsini aç" | C1-3 |
 | [ ] | C1-6 | İlk kurulum 2. adım: "Neyle uğraşıyorsun?" (Toplama, Zanaat, Balıkçılık, Yol bulma) | C1-5 |
 

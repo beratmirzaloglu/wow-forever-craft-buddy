@@ -208,7 +208,6 @@ local function pageEntries()
     out[#out + 1] = { kind = "page", text = L[labelKey], where = where, icon = icon, desc = desc,
       go = go or function() UI.MainFrame:Open(id) end }
   end
-  if UI.MainFrame:IsRegistered(UI.Sidebar.HOME) then add(UI.Sidebar.HOME, "NAV_HOME", "home") end
   for _, e in ipairs(UI.Sidebar.Pages()) do
     add(e.id, e.labelKey, e.icon, nil, e.module and e.module.descKey and L[e.module.descKey])
     if e.hub then
@@ -308,8 +307,9 @@ local function move(delta)
   render()
 end
 
-function Search:Build(window)
-  box = UI.SearchBox:Create(window.header, { placeholderKey = "SEARCH_PLACEHOLDER",
+-- parent: where the box sits (the sidebar, C1-3); the window keeps it as window.search.
+function Search:Build(window, parent)
+  box = UI.SearchBox:Create(parent or window, { placeholderKey = "SEARCH_PLACEHOLDER",
     onChange = function(query) Search:Update(query) end })
   if box.edit.SetAltArrowKeyMode then box.edit:SetAltArrowKeyMode(false) end
   box.onArrow = function(key)

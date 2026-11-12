@@ -218,7 +218,18 @@ ns.Locale:Register("enUS", {
 
   -- Sidebar groups (rendered upper-case with Util.Upper)
   GROUP_EXPLORE = "Explore",
-  GROUP_UTILITY = "Utility",
+  GROUP_UTILITY = "General",
+  PROFPAGE_SKILL = "{rank} / {max}",
+  PROFPAGE_TAB_GUIDE = "Guide",
+  PROFPAGE_TAB_FISHING = "Fishing",
+  PROFPAGE_TAB_WHERE = "Where to fish",
+  PROFPAGE_TAB_SESSION = "Sessions",
+  PROFPAGE_TAB_TRACKING = "Tracking",
+  PROFPAGE_TAB_CORPSES = "Corpses",
+  PROFPAGE_NOT_LEARNED = "Not learned",
+  PROFPAGE_AT_CAP = "You are at this rank's cap. A trainer teaches the next rank.",
+  GROUP_PROFESSIONS = "My professions",
+  SIDEBAR_NO_PROFESSIONS = "No profession yet. A trainer in any city teaches one.",
   GROUP_CHARACTER = "Character",
   GROUP_SOCIAL = "Social",
 

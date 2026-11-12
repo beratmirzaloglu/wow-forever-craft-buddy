@@ -219,7 +219,18 @@ ns.Locale:Register("trTR", {
 
   -- Sidebar groups (rendered upper-case with Util.Upper)
   GROUP_EXPLORE = "Keşif",
-  GROUP_UTILITY = "Araçlar",
+  GROUP_UTILITY = "Genel",
+  PROFPAGE_SKILL = "{rank} / {max}",
+  PROFPAGE_TAB_GUIDE = "Rehber",
+  PROFPAGE_TAB_FISHING = "Balık",
+  PROFPAGE_TAB_WHERE = "Nerede tutulur",
+  PROFPAGE_TAB_SESSION = "Oturumlar",
+  PROFPAGE_TAB_TRACKING = "Takip",
+  PROFPAGE_TAB_CORPSES = "Cesetler",
+  PROFPAGE_NOT_LEARNED = "Öğrenilmedi",
+  PROFPAGE_AT_CAP = "Bu rütbenin sınırındasın. Sonraki rütbeyi bir eğitmen öğretir.",
+  GROUP_PROFESSIONS = "Mesleklerim",
+  SIDEBAR_NO_PROFESSIONS = "Henüz mesleğin yok. Her şehirde bir eğitmen öğretir.",
   GROUP_CHARACTER = "Karakter",
   GROUP_SOCIAL = "Sosyal",
 

@@ -79,7 +79,6 @@ UI\Shell\Hubs.lua
 UI\Shell\SettingRows.lua
 UI\Shell\CardPage.lua
 UI\Shell\RemindersPage.lua
-UI\Shell\HomePage.lua
 UI\Shell\LayoutMode.lua
 UI\Shell\Search.lua
 UI\Shell\SettingsPage.lua
@@ -118,6 +117,7 @@ Modules\Professions\Guide.lua
 Modules\Professions\Skinning.lua
 Modules\Professions\Tracking.lua
 Modules\Professions\Page.lua
+Modules\Professions\ProfPage.lua
 Modules\InfoBar\Logic.lua
 Modules\InfoBar\Module.lua
 Modules\InfoBar\Bar.lua

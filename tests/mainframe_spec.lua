@@ -1,6 +1,7 @@
--- UI/Shell/MainFrame (P7-1, P23-12, docs/04-UI-UX.md §4.5, 25 §3.3): built on first open, saved place /
--- size / page, clamped size and scale, live location chip, the footer (waypoint, location, hint, Support,
--- version), page hosting with a placeholder, ESC, sounds, hiding in combat and language changes. Dragging, resizing and the open animation
+-- UI/Shell/MainFrame (C1-3, docs/26 §4.1): built on first open, saved place / size / page, clamped size and
+-- scale, no header bar or footer (the sidebar runs full height, a drag strip and a close button sit over the
+-- content), page hosting with a placeholder, the first profession when nothing is remembered, ESC, sounds,
+-- hiding in combat. Dragging, resizing and the open animation
 -- themselves are checked in game (09 §0 9l).
 
 local sounds = {}
@@ -17,17 +18,6 @@ local function fire(frame, script, ...)
   return frame:GetScript(script)(frame, ...)
 end
 
--- The position the window reads (Position:Get / GetUnavailableReason).
-local Position = ns.Services.Position
-local fakePos, fakeReason
-Position.Get = function() return fakePos end
-Position.GetUnavailableReason = function() return fakeReason end
-ns.Compat.GetMapName = function(id) return id == 1429 and "Elwynn Forest" or nil end
--- The waypoint the footer reads.
-local fakeWaypoint, cleared
-ns.Services.Waypoints.GetActive = function() return fakeWaypoint end
-ns.Services.Waypoints.Clear = function() cleared = true; fakeWaypoint = nil end
-
 local function contains(list, value)
   for _, v in ipairs(list) do if v == value then return true end end
   return false
@@ -39,12 +29,6 @@ describe("MainFrame.Pure", function()
     expect({ Pure.ClampSize(800, 600) }).toEqual({ 800, 600 })
     expect({ Pure.ClampSize(nil, "x") }).toEqual({ 840, 580 })
     expect({ Pure.ClampSize(800, 440) }).toEqual({ 800, 440 }) -- the sidebar scrolls: no taller minimum (P23-7)
-  end)
-
-  it("says on the footer's left the waypoint, else a location that is not live, else a hint", function()
-    expect({ Pure.FooterLeft({}, "Woo Ping · 1.2k yd", "success", "x") }).toEqual({ "waypoint", "Woo Ping · 1.2k yd" })
-    expect({ Pure.FooterLeft(nil, nil, "warning", "In a dungeon") }).toEqual({ "location", "In a dungeon" })
-    expect({ Pure.FooterLeft(nil, nil, "success", "Live") }).toEqual({ "hint", "Tip: Shift + right-click the world map for directions" })
   end)
 
   it("restores a saved place and falls back to the centre", function()
@@ -64,7 +48,6 @@ describe("MainFrame", function()
     expect(MF:GetWindow()).toBeNil()
     local db = ns.DB:Get("window")
     db.w, db.h, db.point, db.relPoint, db.x, db.y = 800, 700, "TOPLEFT", "TOPLEFT", 100, -50
-    fakePos = { uiMapID = 1429, x = 0.412, y = 0.658, live = true }
     expect(env.CraftBuddy:Toggle()).toBe(true)
     local window = MF:GetWindow()
     local point, rel, relPoint, x, y = window:GetPoint(1)
@@ -72,45 +55,16 @@ describe("MainFrame", function()
       .toEqual({ 800, 700, "TOPLEFT", true, "TOPLEFT", 100, -50 })
     expect({ env.CraftBuddyMainFrame == window, contains(env.UISpecialFrames, "CraftBuddyMainFrame"), sounds })
       .toEqual({ true, true, { 850 } })
+    -- No Overview: nothing remembered opens the first profession the character has, else the first page.
+    expect(MF:GetPage()).toBe(MF:DefaultPage())
+    expect({ window.chip, window.footer, window.close:IsShown(), window.sidebar:IsShown() }).toEqual({ nil, nil, true, true })
   end)
 
-  it("shows the live location in the chip and the footer while open", function()
+  it("closes from its close button", function()
     local window = MF:GetWindow()
-    expect({ window.chip.label:GetText(), window.chip.dot.craftbuddyToken }).toEqual({ "Elwynn Forest · 41.2, 65.8", "success" })
-    local footer = window.footer
-    expect({ footer.kind, footer.status:GetText(), footer.dot:IsShown(), footer.pin:IsShown(), footer.version:GetText(), footer.support.label:GetText() })
-      .toEqual({ "hint", "Tip: Shift + right-click the world map for directions", false, false, "v" .. ns.version, "Support" })
-    expect(contains(Position:GetUsers(), "UI.MainFrame")).toBe(true)
-    fakePos, fakeReason = { uiMapID = 1429, x = 0.412, y = 0.658, live = false }, "instance"
-    ns.Bus:Send("CRAFTBUDDY_LOCATION_UNAVAILABLE", "instance")
-    expect({ window.footer.status:GetText(), window.footer.dot.craftbuddyToken, window.footer.dot:IsShown() })
-      .toEqual({ "In a dungeon · last known position", "warning", true })
-    fakePos, fakeReason = nil, "unknown"
-    ns.Bus:Send("CRAFTBUDDY_POSITION_CHANGED")
-    expect({ window.chip.label:GetText(), window.footer.status:GetText() }).toEqual({ "Location unknown", "Your location isn't known yet" })
-    fakePos, fakeReason = { uiMapID = 1429, x = 0.412, y = 0.658, live = true }, nil
-    ns.Bus:Send("CRAFTBUDDY_POSITION_CHANGED")
-  end)
-
-  it("shows the active waypoint in the footer, with a button that takes it away", function()
-    local footer = MF:GetWindow().footer
-    fakeWaypoint = { title = "Woo Ping", m = 1429, x = 0.5, y = 0.5 } -- no world position: where it is
-    ns.Bus:Send("CRAFTBUDDY_WAYPOINT_CHANGED", fakeWaypoint, "set")
-    expect({ footer.kind, footer.status:GetText(), footer.pin:IsShown(), footer.clear:IsShown(), footer.dot:IsShown() })
-      .toEqual({ "waypoint", "Woo Ping · Elwynn Forest", true, true, false })
-    fire(footer.clear, "OnClick", "LeftButton")
-    expect({ cleared, footer.kind, footer.clear:IsShown() }).toEqual({ true, "hint", false })
-  end)
-
-  it("opens Support from the footer, and drops the link with its setting", function()
-    local footer = MF:GetWindow().footer
-    fire(footer.support, "OnClick", "LeftButton")
-    expect(MF:GetPage()).toBe("Support")
-    ns.DB:Set("settings.showSupport", false)
-    expect(footer.support:IsShown()).toBe(false)
-    ns.DB:Set("settings.showSupport", true)
-    expect(footer.support:IsShown()).toBe(true)
-    MF:Open("Professions")
+    fire(window.close, "OnClick", "LeftButton")
+    expect(window:IsShown()).toBe(false)
+    MF:Open("Settings")
   end)
 
   it("remembers where it was dragged and how big it was made", function()
@@ -135,9 +89,7 @@ describe("MainFrame", function()
 
   it("hosts pages, made once, with a placeholder for pages that do not exist yet", function()
     local window = MF:GetWindow()
-    -- The remembered Professions page is the module's own page.
-    expect({ MF:GetPage(), window.placeholder:IsShown(), ns.Modules.Professions.Page:GetFrame():IsShown() })
-      .toEqual({ "Professions", false, true })
+    expect({ MF:GetPage(), window.placeholder:IsShown() }).toEqual({ "Settings", false })
     local made, shown, hidden, changes = 0, 0, 0, {}
     ns.Bus:Listen("CRAFTBUDDY_PAGE_CHANGED", function(id) changes[#changes + 1] = tostring(id) end, "test")
     MF:RegisterPage("Test", {
@@ -176,7 +128,7 @@ describe("MainFrame", function()
     MF:Open("Test")
     for i = #sounds, 1, -1 do sounds[i] = nil end
     MF:Close()
-    expect({ window:IsShown(), sounds, contains(Position:GetUsers(), "UI.MainFrame") }).toEqual({ false, { 851 }, false })
+    expect({ window:IsShown(), sounds }).toEqual({ false, { 851 } })
     MF:Open()
     ctl.Fire("PLAYER_REGEN_DISABLED")
     expect(window:IsShown()).toBe(true) -- hideInCombat is off by default
@@ -192,14 +144,5 @@ describe("MainFrame", function()
     MF:Toggle()
     expect(sounds).toEqual({})
     ns.DB:Set("settings.sounds", true)
-  end)
-
-  it("writes the footer in the new language at once", function()
-    local window = MF:GetWindow()
-    ns.Locale:Set("trTR")
-    expect({ window.footer.status:GetText(), window.footer.support.label:GetText() })
-      .toEqual({ "İpucu: yol tarifi için dünya haritasında Shift + sağ tık", "Destek" })
-    ns.Locale:Set("enUS")
-    expect(#ctl.errors).toBe(0)
   end)
 end)

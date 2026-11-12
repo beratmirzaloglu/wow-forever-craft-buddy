@@ -1,10 +1,11 @@
--- The main window (docs/04-UI-UX.md §4.5, 25 §3): a header (logo, wordmark, search, live location chip,
--- close), the sidebar area (Sidebar fills it, P7-2), the page area and a footer (the active waypoint or
--- the location state, Support, the version; P23-12). Created on first open. Moved by its header,
--- resized from the bottom-right grip within 560 × 380 … 960 × 720 (the sidebar scrolls, so the module
--- count never makes it taller), kept on screen, closed by ESC; place, size and page are remembered
--- (CraftBuddyDB.window) and settings.uiScale scales it. Opens with alpha 0→1 and scale 0.98→1 (120 ms)
--- unless motion is reduced. With settings.hideInCombat it steps aside while in combat.
+-- The main window (docs/26 §4.2, ui-mockup-v4.html §1–§2, C1-3): the sidebar runs the window's full height (the
+-- brand, the search box, the player's professions, the general pages, Settings and Support at the bottom; UI.Sidebar
+-- fills it) and the page area takes the rest, with the close button in the top-right corner. No header strip and no
+-- footer: the page names itself, the Nav Pill tells the waypoint. Created on first open. Moved by the strip over
+-- the page area's top (window.header) and by the brand, resized from the bottom-right grip within
+-- 640 × 420 … 1120 × 820, kept on screen, closed by ESC; place, size and page are remembered (CraftBuddyDB.window)
+-- and settings.uiScale scales it. Opens with alpha 0→1 and scale 0.98→1 (120 ms) unless motion is reduced. With
+-- settings.hideInCombat it steps aside while in combat.
 --
 --   ns.UI.MainFrame:Toggle()          -- bare /craftbuddy, CraftBuddy:Toggle(), the key binding (P7-4)
 --   ns.UI.MainFrame:Open("Conveniences")  -- CraftBuddy:Open(pageId); nil opens the last page
@@ -17,7 +18,7 @@
 -- is selected and shows the placeholder. An unknown id or a disabled module shows it too, with no
 -- current page. When the remembered page is gone, Open() starts on DefaultPage().
 -- A module in a hub (UI.Hubs, P23-8) is a tab: its id opens the hub on that tab, and the hub is the page.
--- The first Open() of a session (login or /reload) without a page shows Overview ("Home", S3-C).
+-- There is no Overview (docs/26 §11): the window opens on the last page, else the first profession.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
@@ -35,10 +36,6 @@ MainFrame.Pure = Pure
 local NAME = "CraftBuddyMainFrame"
 local OWNER = "UI.MainFrame"
 local LIVE_OWNER = "UI.MainFrame.live" -- listeners that only run while the window is shown
-local DOT = 6
-local FOOTER_GLYPH = 12
-local CHIP_HEIGHT = 22
-local CHIP_MIN = 96 -- the location chip's least width in a narrow window
 local GRIP = 12
 local SCALE_MIN, SCALE_MAX = 0.8, 1.3
 
@@ -85,7 +82,6 @@ local built = {} -- id -> { def, frame }
 local currentPage
 local hiddenForCombat = false
 local skipPageShow = false -- Open is about to switch pages: the old one is not shown on the way
-local openedThisSession = false -- the first Open() of a session shows Overview (S3-C)
 
 local function saved()
   return ns.DB:Get("window")
@@ -96,114 +92,6 @@ local function playSound(kit)
   if type(PlaySound) == "function" and type(SOUNDKIT) == "table" and SOUNDKIT[kit] then
     PlaySound(SOUNDKIT[kit])
   end
-end
-
----------------------------------------------------------------------------
--- Header chip and footer
----------------------------------------------------------------------------
-
--- status token, footer text for the current position.
-local function locationStatus()
-  local Position = ns.Services.Position
-  local pos = Position:Get()
-  if pos and pos.live then return "success", L.FOOTER_LIVE, pos end
-  if pos then
-    local reason = Position:GetUnavailableReason()
-    return "warning", reason == "instance" and L.FOOTER_LAST_KNOWN_INSTANCE or L.FOOTER_LAST_KNOWN, pos
-  end
-  return "warning", L.FOOTER_NO_POSITION, nil
-end
-
--- The footer's left side (P23-12): the active waypoint with its distance and a clear button; else
--- the location state while it is not live; else a hint. Returns kind, text.
-function Pure.FooterLeft(waypoint, lines, token, locationText)
-  if waypoint then return "waypoint", lines end
-  if token ~= "success" then return "location", locationText end
-  return "hint", L.FOOTER_HINT
-end
-
-local function waypointLine(w)
-  local NavPill = UI.NavPill
-  if not (NavPill and NavPill.Pure) then return w.title or "?" end
-  local continent = ns.Compat.GetContinentMapID(w.m)
-  local names = { zone = ns.Compat.GetMapName(w.m), continent = continent and ns.Compat.GetMapName(continent) or nil }
-  local state = NavPill.Pure.State(w, ns.Services.Position:Get(), nil)
-  local title, detail = NavPill.Pure.Lines(state, w, names)
-  return L:F("FOOTER_WAYPOINT", { title = title, detail = detail }), state
-end
-
--- Chip: "Elwynn Forest · 41.2, 65.8" with a green (live) or yellow (last known) dot.
-function MainFrame:RefreshStatus()
-  if not window then return end
-  local token, footerText, pos = locationStatus()
-  local chip = window.chip
-  Widgets.Paint(chip.dot, token)
-  if pos and pos.uiMapID and pos.x and pos.y then
-    chip.label:SetText(ns.Services.Display.Place({ m = pos.uiMapID, x = pos.x, y = pos.y }))
-  else
-    chip.label:SetText(L.WINDOW_LOCATION_UNKNOWN)
-  end
-  chip.natural = Theme.space[2] + DOT + Theme.space[1] + 2 + Widgets.TextWidth(chip.label) + Theme.space[2]
-  self:LayoutHeader()
-  self:RefreshFooter(token, footerText)
-end
-
--- The search box (P23-17) takes up to Theme.size.search between the wordmark and the location chip;
--- when the window is narrow the chip gives way first (its text is cut), then the box, down to
--- Theme.size.searchMin.
-function Pure.HeaderWidths(free, chipNatural, gap)
-  local size = Theme.size
-  local search = math_min(size.search, math_max(size.searchMin, free - chipNatural - gap))
-  local chip = math_max(CHIP_MIN, math_min(chipNatural, free - search - gap))
-  return search, chip
-end
-
-function MainFrame:LayoutHeader()
-  if not window then return end
-  local chip, search = window.chip, window.search
-  local width = window.header:GetWidth() or 0
-  local natural = chip.natural or CHIP_MIN
-  if width <= 0 or not search then
-    chip:SetWidth(natural)
-    return
-  end
-  local left = Theme.size.contentPadding + Theme.icon.category + Theme.space[2] + Widgets.TextWidth(window.wordmark) + Theme.space[4]
-  local right = Theme.space[3] + (window.close:GetWidth() or 0) + Theme.space[2]
-  local searchWidth, chipWidth = Pure.HeaderWidths(width - left - right, natural, Theme.space[3])
-  search:SetWidth(searchWidth)
-  chip:SetWidth(chipWidth)
-end
-
-function MainFrame:RefreshFooter(token, locationText)
-  if not window then return end
-  if not token then token, locationText = locationStatus() end
-  local footer = window.footer
-  local w = ns.Services.Waypoints:GetActive()
-  local line, state
-  if w then line, state = waypointLine(w) end
-  local kind, text = Pure.FooterLeft(w, line, token, locationText)
-  footer.kind = kind
-  footer.status:SetText(text or "")
-  footer.dot:SetShown(kind == "location")
-  if kind == "location" then Widgets.Paint(footer.dot, token) end
-  footer.pin:SetShown(kind == "waypoint")
-  footer.clear:SetShown(kind == "waypoint")
-  local bearing = state and state.kind == "near" and state.bearing or nil
-  footer.arrow:SetBearing(bearing)
-  footer.arrow:SetShown(bearing ~= nil)
-  footer.status:ClearAllPoints()
-  if kind == "hint" then
-    footer.status:SetPoint("LEFT", footer, "LEFT", Theme.size.contentPadding, 0)
-  else
-    footer.status:SetPoint("LEFT", kind == "waypoint" and footer.pin or footer.dot, "RIGHT", Theme.space[1] + 2, 0)
-  end
-  footer.arrow:ClearAllPoints()
-  footer.arrow:SetPoint("LEFT", footer.status, "RIGHT", Theme.space[1], 0)
-  footer.clear:ClearAllPoints()
-  footer.clear:SetPoint("LEFT", bearing and footer.arrow or footer.status, "RIGHT", Theme.space[1], 0)
-  Widgets.TextColor(footer.status, kind == "waypoint" and "text.secondary" or "text.muted")
-  local support = ns.DB:Get("settings.showSupport") ~= false
-  footer.support:SetShown(support)
 end
 
 ---------------------------------------------------------------------------
@@ -238,13 +126,16 @@ local function pageDef(id)
   end
 end
 
--- Overview, else the first page in sidebar order, else Settings: where the window opens when the
+-- The first profession, else the first page in sidebar order, else Settings: where the window opens when the
 -- remembered page is gone.
 function MainFrame:DefaultPage()
-  if registered.Home and registered.Home.create then return "Home" end
+  if UI.Sidebar and UI.Sidebar.FirstPage then
+    local first = UI.Sidebar.FirstPage()
+    if first and pageDef(first) then return first end
+  end
   for _, group in ipairs(ns.ModuleManager:GetGroups()) do
     for _, m in ipairs(group.modules) do
-      if not m.hub then return m.name end
+      if not m.hub and not m.navHidden then return m.name end
     end
   end
   if registered.Settings then return "Settings" end
@@ -427,160 +318,73 @@ end
 ---------------------------------------------------------------------------
 
 local function onShow()
-  ns.Services.Position:Acquire(OWNER)
-  local refresh = function() MainFrame:RefreshStatus() end
-  for _, msg in ipairs({ "CRAFTBUDDY_POSITION_CHANGED", "CRAFTBUDDY_LOCATION_UNAVAILABLE", "CRAFTBUDDY_WAYPOINT_CHANGED" }) do
-    ns.Bus:Listen(msg, refresh, LIVE_OWNER)
-  end
-  MainFrame:RefreshStatus()
   if not skipPageShow then setPageShown(currentPage, true) end
 end
 
 local function onHide()
-  ns.Services.Position:Release(OWNER)
-  ns.Bus:UnlistenAll(LIVE_OWNER)
   setPageShown(currentPage, false)
   if not hiddenForCombat then playSound("IG_MAINMENU_CLOSE") end
 end
 
-local function buildHeader()
-  local pad = Theme.size.contentPadding
+local function startMoving() window:StartMoving() end
+local function stopMoving()
+  window:StopMovingOrSizing()
+  savePlace()
+end
+
+-- The sidebar (UI.Sidebar fills it) down the whole left side, the page area beside it, the close button in the
+-- corner and the strip over the page area's top that moves the window (under the pages, so their own controls
+-- still take clicks).
+local function buildBody()
+  local sidebar = CreateFrame("Frame", nil, window)
+  sidebar:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
+  sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, 0)
+  sidebar:SetWidth(Theme.size.sidebar)
+  sidebar.bg = Widgets.RoundedTexture(sidebar, "BACKGROUND", "window", 1, 2)
+  sidebar.bg:ClearAllPoints()
+  sidebar.bg:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 1, -1)
+  sidebar.bg:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", Theme.radius.window, 1)
+  Widgets.Paint(sidebar.bg, "bg.sidebar")
+  local edge = sidebar:CreateTexture(nil, "ARTWORK")
+  edge:SetColorTexture(1, 1, 1, 1)
+  Widgets.Paint(edge, "border.subtle")
+  if PixelUtil and PixelUtil.SetWidth then PixelUtil.SetWidth(edge, 1) else edge:SetWidth(1) end
+  edge:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", 0, -1)
+  edge:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", 0, 1)
+  window.sidebar = sidebar
+
   local header = CreateFrame("Frame", nil, window)
-  header:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
+  header:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 0, 0)
   header:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, 0)
   header:SetHeight(Theme.size.header)
   header:EnableMouse(true)
   header:RegisterForDrag("LeftButton")
-  header:SetScript("OnDragStart", function() window:StartMoving() end)
-  header:SetScript("OnDragStop", function()
-    window:StopMovingOrSizing()
-    savePlace()
-  end)
+  header:SetScript("OnDragStart", startMoving)
+  header:SetScript("OnDragStop", stopMoving)
   window.header = header
 
-  local logo = header:CreateTexture(nil, "ARTWORK")
-  logo:SetTexture(Theme.texture("logo"))
-  logo:SetSize(Theme.icon.category, Theme.icon.category)
-  logo:SetPoint("LEFT", header, "LEFT", pad, 0)
-  Widgets.Paint(logo, "accent")
-  local wordmark = header:CreateFontString(nil, "OVERLAY")
-  wordmark:SetFontObject(Theme.font("wordmark"))
-  Widgets.TextColor(wordmark, "text.primary")
-  wordmark:SetText("CraftBuddy")
-  wordmark:SetPoint("LEFT", logo, "RIGHT", Theme.space[2], 0)
-  window.wordmark = wordmark
-
-  window.close = UI.IconButton:Create(header, { icon = "close", tooltipKey = "ACTION_CLOSE",
+  window.close = UI.IconButton:Create(window, { icon = "close", tooltipKey = "ACTION_CLOSE",
     onClick = function() window:Hide() end })
-  window.close:SetPoint("RIGHT", header, "RIGHT", -Theme.space[3], 0)
+  window.close:SetPoint("TOPRIGHT", window, "TOPRIGHT", -Theme.space[3], -Theme.space[3])
+  window.close:SetFrameLevel(header:GetFrameLevel() + 5)
 
-  local chip = CreateFrame("Frame", nil, header)
-  chip:SetHeight(CHIP_HEIGHT)
-  chip:SetPoint("RIGHT", window.close, "LEFT", -Theme.space[2], 0)
-  Widgets.Surface(chip, "window")
-  Widgets.SetSurface(chip, "bg.raised", "border.subtle")
-  chip.dot = chip:CreateTexture(nil, "ARTWORK")
-  chip.dot:SetTexture(Theme.texture("pin"))
-  chip.dot:SetSize(DOT, DOT)
-  chip.dot:SetPoint("LEFT", chip, "LEFT", Theme.space[2], 0)
-  chip.label = chip:CreateFontString(nil, "OVERLAY")
-  chip.label:SetFontObject(Theme.font("caption"))
-  Widgets.TextColor(chip.label, "text.secondary")
-  chip.label:SetPoint("LEFT", chip.dot, "RIGHT", Theme.space[1] + 2, 0)
-  chip.label:SetPoint("RIGHT", chip, "RIGHT", -Theme.space[2], 0) -- cut when the chip gives way
-  chip.label:SetJustifyH("LEFT")
-  chip.label:SetWordWrap(false)
-  window.chip = chip
+  local pad = Theme.space[6]
+  local content = CreateFrame("Frame", nil, window)
+  content:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", pad, -(Theme.space[4] + Theme.space[1]))
+  content:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -pad, Theme.space[4])
+  content:SetFrameLevel(header:GetFrameLevel() + 1)
+  window.content = content
 
-  if UI.Search then
-    UI.Search:Build(window)
-    window.search:SetPoint("LEFT", wordmark, "RIGHT", Theme.space[4], 0)
-  end
-  header:SetScript("OnSizeChanged", function() MainFrame:LayoutHeader() end)
-
-  local line = Widgets.Line(header, "ARTWORK", "border.subtle")
-  line:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", 0, 0)
-  line:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", 0, 0)
-end
-
--- A small footer button: a glyph and, optionally, a label; text.muted, primary on hover.
-local function footerButton(footer, glyph, labelKey, tooltipKey, onClick)
-  local button = CreateFrame("Button", nil, footer)
-  button:SetHeight(Theme.size.footer)
-  button.glyph = button:CreateTexture(nil, "ARTWORK")
-  button.glyph:SetTexture(Theme.texture(glyph))
-  button.glyph:SetSize(FOOTER_GLYPH - 2, FOOTER_GLYPH - 2)
-  button.glyph:SetPoint("LEFT", button, "LEFT", 0, 0)
-  if glyph == "close" then Widgets.Paint(button.glyph, "text.muted") end
-  if labelKey then
-    button.label = button:CreateFontString(nil, "OVERLAY")
-    button.label:SetFontObject(Theme.font("caption"))
-    Widgets.TextColor(button.label, "text.secondary")
-    button.label:SetPoint("LEFT", button.glyph, "RIGHT", Theme.space[1], 0)
-    UI.Text.Set(button.label, labelKey)
-  end
-  button.Relayout = function()
-    button:SetWidth(FOOTER_GLYPH + (button.label and (Theme.space[1] + Widgets.TextWidth(button.label)) or 0))
-  end
-  button:Relayout()
-  Widgets.FollowLanguage(button)
-  button:RegisterForClicks("LeftButtonUp")
-  button:SetScript("OnEnter", function()
-    if button.label then Widgets.TextColor(button.label, "text.primary") end
-    if glyph == "close" then Widgets.Paint(button.glyph, "text.primary") end
-  end)
-  button:SetScript("OnLeave", function()
-    if button.label then Widgets.TextColor(button.label, "text.secondary") end
-    if glyph == "close" then Widgets.Paint(button.glyph, "text.muted") end
-  end)
-  button:SetScript("OnClick", function() Util.SafeCallAs("window:footer", onClick) end)
-  if tooltipKey and not labelKey then UI.Tooltip:Attach(button, tooltipKey, "ANCHOR_TOP") end
-  return button
-end
-
-local function buildFooter()
-  local pad = Theme.size.contentPadding
-  local footer = CreateFrame("Frame", nil, window)
-  footer:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, 0)
-  footer:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", 0, 0)
-  footer:SetHeight(Theme.size.footer)
-  footer.dot = footer:CreateTexture(nil, "ARTWORK")
-  footer.dot:SetTexture(Theme.texture("pin"))
-  footer.dot:SetSize(DOT, DOT)
-  footer.dot:SetPoint("LEFT", footer, "LEFT", pad, 0)
-  footer.pin = footer:CreateTexture(nil, "ARTWORK")
-  footer.pin:SetTexture(Theme.texture("waypoint"))
-  footer.pin:SetSize(FOOTER_GLYPH, FOOTER_GLYPH)
-  footer.pin:SetPoint("LEFT", footer, "LEFT", pad - 2, 0)
-  Widgets.Paint(footer.pin, "accent")
-  footer.status = footer:CreateFontString(nil, "OVERLAY")
-  footer.status:SetFontObject(Theme.font("caption"))
-  footer.status:SetWordWrap(false)
-  Widgets.TextColor(footer.status, "text.muted")
-  footer.status:SetPoint("LEFT", footer.dot, "RIGHT", Theme.space[1] + 2, 0)
-  footer.arrow = UI.DirectionArrow:Create(footer)
-  footer.arrow:Hide()
-  footer.clear = footerButton(footer, "close", nil, "NAV_REMOVE", function()
-    ns.Services.Waypoints:Clear()
-    MainFrame:RefreshFooter()
-  end)
-  footer.version = footer:CreateFontString(nil, "OVERLAY")
-  footer.version:SetFontObject(Theme.font("caption"))
-  Widgets.TextColor(footer.version, "text.muted")
-  UI.Text.Set(footer.version, "SIDEBAR_VERSION", { version = ns.version })
-  footer.version:SetPoint("RIGHT", footer, "RIGHT", -(pad + GRIP), 0)
-  footer.support = footerButton(footer, "heart", "NAV_SUPPORT", "NAV_SUPPORT", function() MainFrame:Open("Support") end)
-  footer.support:SetPoint("RIGHT", footer.version, "LEFT", -Theme.space[3], 0)
-  Widgets.Paint(footer.support.glyph, "danger")
-  local line = Widgets.Line(footer, "ARTWORK", "border.subtle")
-  line:SetPoint("TOPLEFT", footer, "TOPLEFT", 0, 0)
-  line:SetPoint("TOPRIGHT", footer, "TOPRIGHT", 0, 0)
-  window.footer = footer
+  window.placeholder = UI.EmptyState:Create(content, { variant = "neutral", icon = "logo",
+    titleKey = "WINDOW_EMPTY_TITLE", bodyKey = "WINDOW_EMPTY_BODY" })
+  window.placeholder:SetPoint("CENTER", content, "CENTER", 0, 0)
+  window.placeholder:Hide()
 
   -- Resize grip in the bottom-right corner.
   local grip = CreateFrame("Button", nil, window)
   grip:SetSize(GRIP, GRIP)
   grip:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -Theme.space[1], Theme.space[1])
+  grip:SetFrameLevel(content:GetFrameLevel() + 5)
   grip.icon = grip:CreateTexture(nil, "ARTWORK")
   grip.icon:SetAllPoints(grip)
   grip.icon:SetTexture(Theme.texture("grip"))
@@ -597,38 +401,12 @@ local function buildFooter()
   window.grip = grip
 end
 
-local function buildBody()
-  local body = CreateFrame("Frame", nil, window)
-  body:SetPoint("TOPLEFT", window.header, "BOTTOMLEFT", 0, 0)
-  body:SetPoint("BOTTOMRIGHT", window.footer, "TOPRIGHT", 0, 0)
-  window.body = body
-
-  local sidebar = CreateFrame("Frame", nil, body)
-  sidebar:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
-  sidebar:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 0, 0)
-  sidebar:SetWidth(Theme.size.sidebar)
-  sidebar.bg = sidebar:CreateTexture(nil, "BACKGROUND")
-  sidebar.bg:SetColorTexture(1, 1, 1, 1)
-  sidebar.bg:SetAllPoints(sidebar)
-  Widgets.Paint(sidebar.bg, "bg.sidebar")
-  local edge = sidebar:CreateTexture(nil, "ARTWORK")
-  edge:SetColorTexture(1, 1, 1, 1)
-  Widgets.Paint(edge, "border.subtle")
-  if PixelUtil and PixelUtil.SetWidth then PixelUtil.SetWidth(edge, 1) else edge:SetWidth(1) end
-  edge:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", 0, 0)
-  edge:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", 0, 0)
-  window.sidebar = sidebar
-
-  local pad = Theme.size.contentPadding
-  local content = CreateFrame("Frame", nil, body)
-  content:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", pad, -pad)
-  content:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -pad, pad)
-  window.content = content
-
-  window.placeholder = UI.EmptyState:Create(content, { variant = "neutral", icon = "logo",
-    titleKey = "WINDOW_EMPTY_TITLE", bodyKey = "WINDOW_EMPTY_BODY" })
-  window.placeholder:SetPoint("CENTER", content, "CENTER", 0, 0)
-  window.placeholder:Hide()
+-- The sidebar's brand moves the window too (UI.Sidebar calls this with its brand frame).
+function MainFrame:MakeDragHandle(frame)
+  frame:EnableMouse(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", startMoving)
+  frame:SetScript("OnDragStop", stopMoving)
 end
 
 local function build()
@@ -648,8 +426,6 @@ local function build()
   window.shadow:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", Theme.space[2], -Theme.space[4])
   Widgets.Paint(window.shadow, "shadow")
 
-  buildHeader()
-  buildFooter()
   buildBody()
   if UI.Sidebar then UI.Sidebar:Build(window.sidebar) end
   applyPlace()
@@ -658,13 +434,11 @@ local function build()
   window:SetScript("OnShow", onShow)
   window:SetScript("OnHide", onHide)
   if UI.GamepadNav then UI.GamepadNav:Attach(window) end -- settings.gamepad (P22-7)
-  window.Relayout = function() MainFrame:RefreshStatus() end
   Widgets.FollowLanguage(window)
   if type(UISpecialFrames) == "table" then UISpecialFrames[#UISpecialFrames + 1] = NAME end -- ESC closes it
 
   ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
     if path == "settings.uiScale" or path == "*" then applyScale() end
-    if path == "settings.showSupport" or path == "*" then MainFrame:RefreshFooter() end
   end, OWNER)
   ns.Events:On("PLAYER_REGEN_DISABLED", function()
     if window:IsShown() and ns.DB:Get("settings.hideInCombat") == true then
@@ -690,8 +464,6 @@ function MainFrame:Open(pageId)
   if not window then build() end
   hiddenForCombat = false
   local target = pageId or currentPage or saved().page
-  if pageId == nil and not openedThisSession and registered.Home and registered.Home.create then target = "Home" end
-  openedThisSession = true
   if pageId == nil and not pageDef(target) and not (UI.Hubs and UI.Hubs:HubOf(target)) then target = self:DefaultPage() end
   local switching = currentPage == nil or target ~= currentPage
   if not window:IsShown() then

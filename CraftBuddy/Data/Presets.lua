@@ -12,5 +12,5 @@ ns.Data.Presets = {
   { id = "recommended", titleKey = "PRESET_RECOMMENDED", descKey = "PRESET_RECOMMENDED_DESC", recommended = true,
     features = { "conveniences.repair", "conveniences.junk", "professions.guide", "professions.skinning",
       "professions.tracking" } },
-  { id = "custom", titleKey = "PRESET_CUSTOM", descKey = "PRESET_CUSTOM_DESC", features = {}, page = "Home" },
+  { id = "custom", titleKey = "PRESET_CUSTOM", descKey = "PRESET_CUSTOM_DESC", features = {}, page = "Settings" },
 }

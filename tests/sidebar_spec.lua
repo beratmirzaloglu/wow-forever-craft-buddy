@@ -1,9 +1,17 @@
--- UI/Shell/Sidebar (P7-2, P23-7, docs/04-UI-UX.md §4.5, 25 §2, §3.1): groups (Character, Utility; an
--- empty group is left out) and items from ModuleManager and the hubs, selection following the page, Settings at the
--- bottom, a list that scrolls instead of making the window taller, the badge, modules leaving and
--- coming back when they are switched off and on, and labels in the current language.
+-- UI/Shell/Sidebar (C1-3, docs/26 §4.2, ui-mockup-v4.html §1–§2): the brand, the search box, MY PROFESSIONS
+-- (the character's professions with skill and line, a profession at its rank's cap in the warning colour), the
+-- module groups and hubs, Settings and Support at the bottom with the version, selection following the page,
+-- the profession pages (C1-4), modules leaving and coming back, and both languages.
 
-local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
+local skills = {
+  [1] = { name = "Tailoring", rank = 150, max = 150, skillLine = 197 },
+  [2] = { name = "Fishing", rank = 42, max = 75, skillLine = 356 },
+}
+local env, ctl, ns = T.WoW.Boot({ globals = {
+  UISpecialFrames = {},
+  GetProfessions = function() return 1, nil, nil, 2 end,
+  GetProfessionInfo = function(i) local s = skills[i]; return s.name, nil, s.rank, s.max, 0, 0, s.skillLine end,
+} })
 local MF, Sidebar = ns.UI.MainFrame, ns.UI.Sidebar
 
 local function fire(frame, script, ...)
@@ -34,14 +42,15 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Home", "Professions", "InfoBar", "Conveniences", "Reminders", "Settings" }
+local ALL = { "Prof:TAILORING", "Prof:FISHING", "InfoBar", "Conveniences", "Reminders", "Settings", "Support" }
 
 describe("Sidebar.Pure", function()
-  it("puts the modules and the hubs in their groups by order, leaving hub tabs and empty groups out", function()
+  it("puts the modules and the hubs in their groups by order, leaving hub tabs, hidden modules and empty groups out", function()
     local groups = {
       { id = "explore", modules = { { name = "W", enabled = true, order = 10, titleKey = "W" } } },
       { id = "utility", modules = { { name = "C", enabled = true, order = 40, titleKey = "C" },
         { name = "I", enabled = true, order = 36, titleKey = "I", hub = "Screen" },
+        { name = "P", enabled = true, order = 2, titleKey = "P", navHidden = true },
         { name = "X", enabled = false, order = 1, titleKey = "X" } } },
       { id = "character", modules = { { name = "Q", enabled = false, order = 30, titleKey = "Q" } } },
     }
@@ -52,68 +61,90 @@ describe("Sidebar.Pure", function()
     for i, e in ipairs(list) do out[i] = e.header or e.id end
     expect(out).toEqual({ "GROUP_EXPLORE", "W", "GROUP_UTILITY", "C", "Screen" })
   end)
+
+  it("fills the line under a profession by its share of 300", function()
+    local P = Sidebar.Pure
+    expect({ P.SkillShare(150), P.SkillShare(0), P.SkillShare(400), P.SkillShare(nil) }).toEqual({ 0.5, 0, 1, 0 })
+  end)
 end)
 
 describe("Sidebar", function()
-  it("lists Overview, the enabled modules and the hubs under their groups, then Settings", function()
-    MF:Open() -- the first open of a session: Overview (S3-C)
-    expect({ MF:GetPage(), Sidebar:GetSelected(), item("Home").label:GetText() }).toEqual({ "Home", "Home", "Overview" })
-    MF:Open("Professions")
+  it("opens on the first profession: the brand, the search, the professions, General, Settings and Support", function()
+    MF:Open()
+    expect({ MF:GetPage(), Sidebar:GetSelected() }).toEqual({ "Prof:TAILORING", "Prof:TAILORING" })
     expect(ids()).toEqual(ALL)
-    expect({ item("Professions").label:GetText(), item("Conveniences").label:GetText(), item("Reminders").label:GetText(),
-      item("InfoBar").label:GetText(), item("Settings").label:GetText() })
-      .toEqual({ "Professions", "Conveniences", "Reminders", "Info Bar", "Settings" })
+    local tailoring, fishing = item("Prof:TAILORING"), item("Prof:FISHING")
+    expect({ tailoring.label:GetText(), tailoring.skill:GetText(), tailoring.skill.craftbuddyToken, tailoring.tile.rim.craftbuddyToken })
+      .toEqual({ "Tailoring", "150", "warning", "prof.TAILORING" }) -- at Journeyman's cap
+    expect({ fishing.label:GetText(), fishing.skill:GetText(), fishing.skill.craftbuddyToken }).toEqual({ "Fishing", "42", "text.muted" })
+    expect({ Sidebar:GetBrand().wordmark:GetText(), item("Support").label:GetText(), Sidebar:GetVersion():GetText() })
+      .toEqual({ "CraftBuddy", "Support", "v" .. ns.version })
     local texts = sidebarTexts()
-    expect(texts).never.toContain("EXPLORE") -- no module in it
-    expect(texts).toContain("CHARACTER")
-    expect(texts).toContain("UTILITY")
-    expect(texts).never.toContain("v" .. ns.version) -- the version is in the footer now
-    expect(item("Support")).toBeNil()
+    expect(texts).toContain("MY PROFESSIONS")
+    expect(texts).toContain("GENERAL")
+    expect(item("Professions")).toBeNil() -- its cards live on the profession pages
   end)
 
-  it("marks the page the window shows: fill, text, accent icon and bar", function()
-    local weapons, services = item("Professions"), item("InfoBar")
-    expect({ Sidebar:GetSelected(), weapons.bg.craftbuddyToken, weapons.label.craftbuddyToken, weapons.bar:IsShown() })
-      .toEqual({ "Professions", "bg.selected", "text.primary", true })
-    expect({ weapons.themed, weapons.icon.craftbuddyToken }).toEqual({ true, "accent" }) -- the fish glyph
-    expect({ services.bg:IsShown(), services.label.craftbuddyToken, services.bar:IsShown(), services.icon.craftbuddyToken })
-      .toEqual({ false, "text.secondary", false, "text.secondary" })
-    fire(services, "OnEnter")
-    expect({ services.bg.craftbuddyToken, services.label.craftbuddyToken, services.icon.craftbuddyToken })
-      .toEqual({ "bg.hover", "text.primary", "text.primary" })
-    fire(services, "OnLeave")
+  it("shows a profession's page: header, rank, skill, the cap band and its tabs", function()
+    local page = ns.Modules.Professions.ProfPage:GetPage("TAILORING")
+    expect({ page:IsShown(), page.name:GetText(), page.rank.label:GetText(), page.skill:GetText():match("^150"), page.cap:IsShown() })
+      .toEqual({ true, "Tailoring", "Journeyman", "150", true })
+    expect(page:GetTab()).toBe("guide")
+    MF:Open("Prof:FISHING")
+    local fish = ns.Modules.Professions.ProfPage:GetPage("FISHING")
+    expect({ fish.cap:IsShown(), fish:GetTab(), fish:GetTabFrame("fishing"):IsShown() }).toEqual({ false, "fishing", true })
+    fish:SelectTab("where")
+    expect({ fish:GetTab(), fish:GetTabFrame("fishing"):IsShown(), fish:GetTabFrame("where"):IsShown(), ns.DB:Get("window.profTabs").FISHING })
+      .toEqual({ "where", false, true, "where" })
+  end)
+
+  it("marks the page the window shows: fill, text and bar", function()
+    MF:Open("InfoBar")
+    local bar, conv = item("InfoBar"), item("Conveniences")
+    expect({ Sidebar:GetSelected(), bar.bg.craftbuddyToken, bar.label.craftbuddyToken, bar.bar:IsShown() })
+      .toEqual({ "InfoBar", "bg.selected", "text.primary", true })
+    expect({ conv.bg:IsShown(), conv.label.craftbuddyToken, conv.bar:IsShown() }).toEqual({ false, "text.secondary", false })
+    fire(conv, "OnEnter")
+    expect({ conv.bg.craftbuddyToken, conv.label.craftbuddyToken }).toEqual({ "bg.hover", "text.primary" })
+    fire(conv, "OnLeave")
   end)
 
   it("opens a page on click and follows pages opened elsewhere, a hub's tab selecting the hub", function()
-    fire(item("InfoBar"), "OnClick", "LeftButton")
-    expect({ MF:GetPage(), Sidebar:GetSelected(), item("InfoBar").bar:IsShown(), item("Professions").bar:IsShown() })
-      .toEqual({ "InfoBar", "InfoBar", true, false })
+    fire(item("Prof:FISHING"), "OnClick", "LeftButton")
+    expect({ MF:GetPage(), Sidebar:GetSelected(), item("Prof:FISHING").bar:IsShown(), item("InfoBar").bar:IsShown() })
+      .toEqual({ "Prof:FISHING", "Prof:FISHING", true, false })
     fire(item("Settings"), "OnClick", "LeftButton")
     expect({ MF:GetPage(), item("Settings").bar:IsShown(), ns.UI.SettingsPage:GetPage():IsShown() }).toEqual({ "Settings", true, true })
+    fire(item("Support"), "OnClick", "LeftButton")
+    expect(MF:GetPage()).toBe("Support")
     env.CraftBuddy:Open("Notifications")
     expect({ MF:GetPage(), Sidebar:GetSelected(), ns.UI.Hubs:GetPage("Reminders"):GetTab() })
       .toEqual({ "Reminders", "Reminders", "Notifications" })
-    env.CraftBuddy:Open("Professions")
-    expect(Sidebar:GetSelected()).toBe("Professions")
     MF:Open("Nope")
-    expect({ Sidebar:GetSelected(), item("Professions").bar:IsShown() }).toEqual({ nil, false })
+    expect({ Sidebar:GetSelected(), item("InfoBar").bar:IsShown() }).toEqual({ nil, false })
   end)
 
   it("drops a module that is switched off, moving off its page, and brings it back", function()
-    MF:Open("Professions")
-    ns.ModuleManager:SetEnabled("Professions", false)
-    expect({ ids(), MF:GetPage(), Sidebar:GetSelected() })
-      .toEqual({ { "Home", "InfoBar", "Conveniences", "Reminders", "Settings" }, "Home", "Home" })
     MF:Open("InfoBar")
     ns.ModuleManager:SetEnabled("InfoBar", false)
-    expect({ ids()[2], MF:GetPage() }).toEqual({ "Conveniences", "Home" })
+    expect({ ids()[3], MF:GetPage() }).toEqual({ "Conveniences", "Prof:TAILORING" })
     ns.ModuleManager:SetEnabled("InfoBar", true)
-    ns.ModuleManager:SetEnabled("Professions", true)
-    expect({ ids(), MF:GetPage() }).toEqual({ ALL, "Home" })
+    expect(ids()).toEqual(ALL)
   end)
 
-  it("keeps Reminders, a hub with only its own tab", function()
-    expect(item("Reminders") ~= nil).toBe(true)
+  it("drops Support with its setting", function()
+    ns.DB:Set("settings.showSupport", false)
+    expect(item("Support")).toBeNil()
+    ns.DB:Set("settings.showSupport", true)
+    expect(item("Support") ~= nil).toBe(true)
+  end)
+
+  it("follows a skill point and a new rank", function()
+    skills[2].rank = 43
+    skills[1].max = 225
+    ctl.Fire("SKILL_LINES_CHANGED")
+    ctl.Advance(1)
+    expect({ item("Prof:FISHING").skill:GetText(), item("Prof:TAILORING").skill.craftbuddyToken }).toEqual({ "43", "text.muted" })
   end)
 
   it("never makes the window taller for its list: the list scrolls", function()
@@ -126,39 +157,40 @@ describe("Sidebar", function()
   end)
 
   it("counts what a module asks for at its item's right", function()
-    local m = ns.ModuleManager:Get("Professions")
+    local m = ns.ModuleManager:Get("Conveniences")
     local badge = m.navBadge
     m.navBadge = function() return "9" end
     Sidebar:RefreshBadges()
-    local weapons = item("Professions")
-    expect({ weapons.badge:IsShown(), weapons.badge.text:GetText(), select(2, weapons.label:GetPoint(2)) == weapons.badge })
-      .toEqual({ true, "9", true })
+    local conv = item("Conveniences")
+    expect({ conv.badge:IsShown(), conv.badge.text:GetText() }).toEqual({ true, "9" })
     m.navBadge = function() return nil end
     ns.Bus:Send("CRAFTBUDDY_PLAYER_CHANGED", "level")
-    expect(weapons.badge:IsShown()).toBe(false)
+    expect(conv.badge:IsShown()).toBe(false)
     m.navBadge = badge
-  end)
-
-  it("uses the module's game icon when it has no glyph", function()
-    local m = ns.ModuleManager:Get("Professions")
-    local navIcon = m.navIcon
-    m.navIcon = nil
-    Sidebar:Refresh()
-    local services = item("Professions")
-    expect({ services.themed, services.icon.craftbuddyToken }).toEqual({ false, nil })
-    m.navIcon = navIcon
-    Sidebar:Refresh()
   end)
 
   it("writes every label in the new language at once", function()
     ns.Locale:Set("trTR")
-    expect({ item("Professions").label:GetText(), item("InfoBar").label:GetText(), item("Conveniences").label:GetText(),
-      item("Reminders").label:GetText(), item("Settings").label:GetText() })
-      .toEqual({ "Meslekler", "Bilgi çubuğu", "Kolaylıklar", "Hatırlatıcılar", "Ayarlar" })
+    expect({ item("Prof:TAILORING").label:GetText(), item("InfoBar").label:GetText(), item("Conveniences").label:GetText(),
+      item("Settings").label:GetText(), item("Support").label:GetText() })
+      .toEqual({ "Terzilik", "Bilgi çubuğu", "Kolaylıklar", "Ayarlar", "Destek" })
     local texts = sidebarTexts()
-    expect(texts).toContain("KARAKTER")
-    expect(texts).toContain("ARAÇLAR")
+    expect(texts).toContain("MESLEKLERİM")
+    expect(texts).toContain("GENEL")
     ns.Locale:Set("enUS")
     expect(#ctl.errors).toBe(0)
+  end)
+end)
+
+describe("Sidebar without professions", function()
+  it("says how to get one, and the window opens on the first page", function()
+    local _, ctl2, ns2 = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
+    ns2.UI.MainFrame:Open()
+    expect({ ns2.UI.MainFrame:GetPage(), ns2.UI.Sidebar:GetItems()[1].id }).toEqual({ "InfoBar", "InfoBar" })
+    local found = false
+    for _, region in ipairs(ctl2.frames) do
+      if region.__type == "FontString" and region:IsShown() and region:GetText() == "No profession yet. A trainer in any city teaches one." then found = true end
+    end
+    expect(found).toBe(true)
   end)
 end)

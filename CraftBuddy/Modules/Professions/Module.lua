@@ -23,6 +23,7 @@ local M = ns.ModuleManager:Register("Professions", {
   icon = "Interface\\Icons\\Trade_Fishing",
   navIcon = "fish",
   group = "character",
+  navHidden = true, -- its cards live on the profession pages (ProfPage.lua, C1-4)
   defaults = {
     oneKey = { enabled = true, lure = false }, -- does nothing until the player sets a key; lure: the key puts a lure
       -- on the pole first (ADR-067); key: CraftBuddy's fishing key (ADR-070, never written to the key bindings);
