@@ -303,6 +303,76 @@ ELEMENTS.hearth = {
   end,
 }
 
+-- The profession with the highest skill (C5-4): "Tailoring 142/150", in the warning colour at a rank's cap.
+local function mainProfession()
+  local best
+  for _, p in ipairs(ns.Services.Player:GetProfessions()) do
+    if p.key ~= "FISHING" and p.key ~= "COOKING" and p.key ~= "FIRST_AID" and (not best or (p.rank or 0) > (best.rank or 0)) then
+      best = p
+    end
+  end
+  return best or ns.Services.Player:GetProfessions()[1]
+end
+
+ELEMENTS.profession = {
+  icon = "hammer",
+  read = function()
+    local p = mainProfession()
+    if not p then return L.INFOBAR_NONE, "text.muted" end
+    local atCap = p.rank and p.max and p.rank >= p.max and p.max < 300
+    return L:F("INFOBAR_PROFESSION", { name = L:Term("PROF_" .. p.key), rank = p.rank or 0, max = p.max or 300 }),
+      atCap and "warning" or "text.primary"
+  end,
+  tooltip = function()
+    local lines = { { L.INFOBAR_ELEMENT_PROFESSION, "text.primary" } }
+    for _, p in ipairs(ns.Services.Player:GetProfessions()) do
+      local atCap = p.rank and p.max and p.rank >= p.max and p.max < 300
+      lines[#lines + 1] = { L:Term("PROF_" .. p.key), "text.secondary", right = (p.rank or 0) .. " / " .. (p.max or 300),
+        rightToken = atCap and "warning" or "text.primary" }
+    end
+    lines[#lines + 1] = hint("INFOBAR_HINT_PROFESSION")
+    return lines
+  end,
+  click = function()
+    local p = mainProfession()
+    UI.MainFrame:Open(p and ("Prof:" .. p.key) or nil)
+  end,
+}
+
+-- The next recipe cooldown of this character (C5-4): its name and the time left, or Ready.
+local function nextCooldown()
+  local me = ns.Services.Characters:Me()
+  local best
+  for spell, cd in pairs(me and me.cooldowns or {}) do
+    if type(cd) == "table" and cd.ready and (not best or cd.ready < best.ready) then best = { spell = spell, ready = cd.ready, name = cd.name } end
+  end
+  return best
+end
+
+ELEMENTS.cooldown = {
+  icon = "clock", ticks = true,
+  read = function()
+    local cd = nextCooldown()
+    if not cd then return L.INFOBAR_NONE, "text.muted" end
+    local left = cd.ready - time()
+    if left <= 0 then return L:F("INFOBAR_COOLDOWN_READY", { name = cd.name or "?" }), "success" end
+    return durationText(left), "text.secondary"
+  end,
+  tooltip = function()
+    local lines = { { L.INFOBAR_ELEMENT_COOLDOWN, "text.primary" } }
+    local me = ns.Services.Characters:Me()
+    for spell, cd in pairs(me and me.cooldowns or {}) do
+      local left = (cd.ready or 0) - time()
+      lines[#lines + 1] = { cd.name or Compat.GetSpellName(spell) or "?", "text.secondary",
+        right = left <= 0 and L.INFOBAR_HEARTH_READY or durationText(left), rightToken = left <= 0 and "success" or "text.primary" }
+    end
+    if #lines == 1 then lines[#lines + 1] = { L.INFOBAR_COOLDOWN_NONE, "text.muted" } end
+    lines[#lines + 1] = hint("INFOBAR_HINT_CHARACTERS")
+    return lines
+  end,
+  click = function() UI.MainFrame:Open("Characters") end,
+}
+
 Bar.ELEMENTS = ELEMENTS
 
 -- An element's text and colour token now (the page's preview reads them too).

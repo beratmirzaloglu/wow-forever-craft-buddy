@@ -8,7 +8,7 @@
 local ADDON_NAME, ns = ...
 
 local Launcher = ns.UI.Launcher
-local next, type = next, type
+local next, type, ipairs, tostring = next, type, ipairs, tostring
 
 local DataBroker = {}
 ns.UI.DataBroker = DataBroker
@@ -51,6 +51,31 @@ function DataBroker:GetObject()
   return object
 end
 
+-- A data feed for data panels (C5-4): the professions and their skill, "Tailoring 142 · Mining 150". Made with the
+-- launcher; its text follows the professions (an addon message, no game event of its own).
+local feed
+function DataBroker.FeedText()
+  local parts = {}
+  for _, p in ipairs(ns.Services.Player:GetProfessions()) do
+    parts[#parts + 1] = ns.L:Term("PROF_" .. p.key) .. " " .. tostring(p.rank or 0)
+  end
+  return #parts > 0 and table.concat(parts, " · ") or ns.L.INFOBAR_NONE
+end
+
+function DataBroker:GetFeed()
+  if feed then return feed end
+  local lib = self.Library()
+  if not lib then return nil end
+  feed = lib:NewDataObject(Launcher.BRAND .. " Professions", {
+    type = "data source", label = ns.L.LDB_PROFESSIONS, icon = Launcher.ICON, text = DataBroker.FeedText(),
+    OnClick = function() if DataBroker:IsLive() then ns.UI.MainFrame:Toggle() end end,
+  })
+  ns.Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", function(field)
+    if field == "professions" and feed and DataBroker:IsLive() then feed.text = DataBroker.FeedText() end
+  end, "UI.DataBroker.feed")
+  return feed
+end
+
 ns.Integrations:Register({
   id = "databroker",
   labelKey = "COMPAT_DATABROKER",
@@ -58,6 +83,8 @@ ns.Integrations:Register({
   enable = function()
     DataBroker:GetObject()
     DataBroker:Use("databroker", true)
+    local f = DataBroker:GetFeed()
+    if f then f.text = DataBroker.FeedText() end
   end,
   disable = function() DataBroker:Use("databroker", false) end,
 })

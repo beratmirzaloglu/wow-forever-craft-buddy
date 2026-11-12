@@ -57,7 +57,7 @@ describe("Search", function()
     local window = MF:GetWindow()
     local box = Search:GetBox()
     expect({ window.search == box, box.hint:GetText(), select(2, box:GetPoint(1)) == ns.UI.Sidebar:GetBrand() })
-      .toEqual({ true, "Search settings and pages", true })
+      .toEqual({ true, "Search or go", true })
   end)
 
   it("finds settings on card pages, Settings and Reminders, with their page", function()
@@ -67,6 +67,15 @@ describe("Search", function()
     expect(texts(Search:Find("waypoint").settings)).toContain("Waypoint | Settings · Map and route")
     expect(found.nearest).toBeNil()
     expect(#Search:Find("r").settings).toBe(0) -- one letter looks nothing up
+  end)
+
+  it("offers to go to a town with a flight master, and goes there", function()
+    local found = Search:Find("stormwind")
+    expect(found.places[1].text).toBe("Stormwind, Elwynn")
+    local set
+    ns.Services.Waypoints.Set = function(_, spawn, title) set = { spawn.m, title } end
+    found.places[1].go()
+    expect(set).toEqual({ 1453, "Stormwind, Elwynn" })
   end)
 
   it("finds pages and hub tabs", function()
@@ -134,7 +143,7 @@ describe("Search", function()
     ns.Locale:Set("trTR")
     expect(texts(Search:Find("tamır").settings)).toContain("Otomatik tamir | Kolaylıklar")
     expect(texts(Search:Find("EKRANDA KALMA").settings)).toContain("Ekranda kalma süresi | Hatırlatıcılar")
-    expect(Search:GetBox().hint:GetText()).toBe("Ayar veya sayfa ara")
+    expect(Search:GetBox().hint:GetText()).toBe("Ara veya git")
     Search:GetBox():SetText("bilgi çub")
     expect(texts(Search:Find("bilgi çub").pages)[1]).toBe("Bilgi çubuğu")
     expect(items()).toContain("Bilgi çubuğu")

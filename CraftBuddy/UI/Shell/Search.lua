@@ -17,13 +17,14 @@ local ADDON_NAME, ns = ...
 local Util = ns.Util
 local L = ns.L
 local UI = ns.UI
-local ipairs, type, table_sort, math_min = ipairs, type, table.sort, math.min
+local ipairs, pairs, type, table_sort, math_min = ipairs, pairs, type, table.sort, math.min
 
 local Search = {}
 UI.Search = Search
 
 Search.MAX = 5 -- results per section
 Search.MIN = 2 -- letters before anything is looked up
+Search.PLACES = 4 -- towns to go to (C5-3)
 Search.WIDTH = 360 -- the result list
 local OWNER = "UI.Search"
 
@@ -233,19 +234,43 @@ local function pageEntries()
   return out
 end
 
+-- "Or go" (docs/26 §4.3 #5, C5-3): the towns with a flight master of the player's side (Data/Travel). Enter puts a
+-- waypoint there; Services/Routes turns it into the route (flights, boats) when walking is not the fastest.
+local towns
+local function placeEntries()
+  if not towns then
+    towns = {}
+    local data = type(ns.Data.LoadTravel) == "function" and ns.Data.LoadTravel() or nil
+    for _, f in pairs(data and data.flights or {}) do
+      towns[#towns + 1] = { name = f[1], m = f[5], x = f[6] / 100, y = f[7] / 100, side = f.f }
+    end
+    table.sort(towns, function(a, b) return a.name < b.name end)
+  end
+  local code = ns.Services.Player:GetFactionCode()
+  local out = {}
+  for _, t in ipairs(towns) do
+    if not code or not t.side or t.side:find(code, 1, true) then
+      out[#out + 1] = { kind = "place", text = t.name, where = L.SEARCH_GO, icon = "waypoint",
+        go = function() ns.Services.Waypoints:Set({ m = t.m, x = t.x, y = t.y }, t.name) end }
+    end
+  end
+  return out
+end
+
 -- Everything a query finds, ranked.
 function Search:Find(query)
   local q = Pure.Fold(query)
-  local found = { settings = {}, pages = {} }
+  local found = { settings = {}, pages = {}, places = {} }
   if #q < Search.MIN then return found end
   found.settings = Pure.Rank(settingEntries(), q, Search.MAX)
   found.pages = Pure.Rank(pageEntries(), q, Search.MAX)
+  found.places = Pure.Rank(placeEntries(), q, Search.PLACES)
   return found
 end
 
 -- Every entry the search knows now (tests, /craftbuddy debug).
 function Search:Index()
-  return { settings = settingEntries(), pages = pageEntries() }
+  return { settings = settingEntries(), pages = pageEntries(), places = placeEntries() }
 end
 
 ---------------------------------------------------------------------------
@@ -282,6 +307,7 @@ local function render()
   end
   section("SEARCH_SETTINGS", found.settings or {})
   section("SEARCH_PAGES", found.pages or {})
+  section("SEARCH_PLACES", found.places or {})
   if #items == 0 then
     items[1] = { textKey = "SEARCH_EMPTY", textArgs = { query = box:GetText() }, disabled = true }
   end

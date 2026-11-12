@@ -34,7 +34,7 @@
 |---|---|---|---|
 | [~] | C2-1 | Bilinen tarifler karakter başına saklanır (meslek penceresi açıldığında); beceri ve rütbe bütün karakterler için | — |
 | [~] | C2-2 | Satıcı fiyatları: elle tutulan sınırsız satıcı malzemeleri tablosu + açılan satıcıdan öğrenilen fiyatlar; en ucuz kaynak (satıcı / müzayede / yapım) | — |
-| [ ] | C2-3 | Rehber omurgaları (`Data/Guides`): her Forever mesleği için aralıklar, tarifler, öğren / satın al / topla adımları; kendi metnimiz | C2-1 |
+| [~] | C2-3 | Rehber omurgaları (`Data/Guides`): her Forever mesleği için aralıklar, tarifler, öğren / satın al / topla adımları; kendi metnimiz | C2-1 |
 
 ## C3 · Zanaat
 
@@ -62,10 +62,10 @@
 
 | Durum | ID | Görev | Bağımlı |
 |---|---|---|---|
-| [ ] | C5-1 | Karakterler sayfası: meslekler ve bekleme süreleri; hazır olunca bir kez bildirim | C2-1 |
-| [ ] | C5-2 | Rütbe sınırı hatırlatıcısı (meslek sayfasında bant, kenar çubuğunda nokta) | C1-4 |
-| [ ] | C5-3 | Ara veya git paleti: meslek eğitmenleri, tarif satıcıları, bölgeler, ayarlar; Enter rota | C2-3 |
-| [ ] | C5-4 | Bilgi çubuğu: meslek, oturum, bekleme, alışveriş öğeleri; LibDataBroker | C3-2, C5-1 |
+| [~] | C5-1 | Karakterler sayfası: meslekler ve bekleme süreleri; hazır olunca bir kez bildirim | C2-1 |
+| [~] | C5-2 | Rütbe sınırı hatırlatıcısı (meslek sayfasında bant, kenar çubuğunda nokta) | C1-4 |
+| [~] | C5-3 | Ara veya git paleti: meslek eğitmenleri, tarif satıcıları, bölgeler, ayarlar; Enter rota | C2-3 |
+| [~] | C5-4 | Bilgi çubuğu: meslek, oturum, bekleme, alışveriş öğeleri; LibDataBroker | C3-2, C5-1 |
 
 ## C6 · Test paketi
 
