@@ -6,12 +6,12 @@
 
 | Alan | Değer |
 |---|---|
-| Proje ID | `1762075` (TOC'ta `X-Curse-Project-ID`). Yönetim: `https://authors.curseforge.com/#/projects/1762075` |
+| Proje ID | Henüz yok: CraftBuddy için yeni proje açılınca buraya ve TOC'a (`X-Curse-Project-ID`) yazılır. `1762075` **Nestie'nin** projesidir; CraftBuddy oraya yüklenmez |
 | Oyun | World of Warcraft |
 | Proje adı | `CraftBuddy` |
-| Özet (summary) | `A lightweight helper for WoW Forever: auto repair and junk selling, quest help, fishing and professions, gear upgrades, missing buffs and tracking, threat and an info bar, in one tidy window.` |
-| Ana kategori | Miscellaneous |
-| Ek kategoriler | Quests & Leveling, Professions, Bags & Inventory, Combat (CurseForge en fazla 4 ek kategori alıyor; 3.0 ile Map & Minimap ve Auction & Economy çıktı) |
+| Özet (summary) | `Your profession companion for WoW Forever: a guide to 300 for every profession, shopping list, profit, craft queue, gathering and fishing helpers, step-by-step directions, in one clean window.` |
+| Ana kategori | Professions |
+| Ek kategoriler | Auction & Economy, Map & Minimap, Bags & Inventory, Miscellaneous |
 | Lisans | GNU General Public License version 3 (GPLv3) |
 | Yorumlar | Açık (açıklama hata bildirimi için yorum istiyor) |
 | Dağıtım | Allow distribution to 3rd party (WowUp gibi yöneticiler de indirebilir) |
@@ -27,50 +27,52 @@ Aşağıdaki iki bölüm (İngilizce üstte, Türkçe altta) açıklama alanına
 
 # CraftBuddy
 
-**Your nest of handy tools for World of Warcraft: Forever.** A lightweight helper that takes the small daily chores off your hands: repairs and junk, quests, fishing and professions, gear upgrades, missing buffs and tracking, threat and the bars on your screen, all in one tidy window.
+**Your profession companion for World of Warcraft: Forever.** Every profession from 1 to 300 in one clean window: what to make next, what to buy, what sells, where to gather and fish, and how to get there.
 
-> **New in 3.3:** **flight times** beside the flight map (Settings → Waypoint, off by default), and several **skinnable corpses glow** at once (Professions, off by default). **3.1** brought upgrade icons in **Baganator** (CraftBuddy is its upgrade source) and buffs cast in combat leaving the reminder at once. Since 3.0 CraftBuddy is lighter: it leaves to other addons what they already do better: **Questie** for finding trainers and vendors, **Auctionator** for the auction house, **OpenMap** for a seamless map, **What's Training?** for your trainer's spells, and the game's own **Dungeon Journal**. The missing buff reminder also watches **Find Herbs, Find Minerals and Find Treasure**.
+> **Alpha.** CraftBuddy is new (it grew out of Nestie). Every feature starts **off**: with everything off CraftBuddy does nothing at all, as if it were not installed. Turn on what you want in Settings → Features, or pick what you do at the first start.
 
-## The window
+## Your professions
 
-- **Overview:** the first page you see each session: every feature with its switch and the page it lives on.
-- **Search:** type in the header to find any setting or page. Arrow keys and Enter take you there. `/craftbuddy search repair` works too.
-- **Tidy pages:** a sidebar in two groups (Character, Utility), one card per feature that folds away while it is off, and a yellow band when another addon already does the same job, with a button to turn off CraftBuddy's side.
-- **Quick menu:** right-click the minimap button to open CraftBuddy, switch your automations and start the layout mode.
-- **Layout mode:** move the Info Bar, threat meter, buff icons, direction pill and the rest at once, even what isn't showing right now, with an optional grid (`/craftbuddy move`).
+The sidebar lists your professions with their skill; a profession at its rank's cap turns yellow. Each one has its own page:
 
-## Features
+- **Guide to 300:** the whole way from your skill now: the step you are on as a big card (recipe × how many, the skill range, your reagents, the cost after selling the products back to a vendor), the next steps, and a trainer step at every rank's cap. It prefers recipes an experienced crafter would pick and tells you when another is much cheaper right now. "Cheapest" or "I gather" for the reagents.
+- **Shopping:** every reagent the whole way needs, against your bags, your bank and your other characters'. **Send to Auctionator** makes a shopping list there.
+- **Profit:** your recipes (or the ones a trainer teaches you now) by profit, from the cheapest source of each reagent: vendor, auction house or your own craft.
+- **Queue:** queue a step or a recipe; at the profession window one click crafts the next row.
+- **Enchanting:** an **Enchant and confirm** button that also answers "replace the enchant?", a **Disenchant** tab with "disenchant or sell?", and **Alt + click** to disenchant in your bags.
+- **Gathering (Mining, Herbalism, Skinning):** where to gather at your skill, with a waypoint to each zone; sessions and gold per hour by place; glows on the ore, herb or quest object in front of you; a glow on corpses you can skin; node memory with a **route on the minimap**.
+- **Fishing:** one-key fishing with the lure, a louder bobber, **where to level** at your skill, where each fish is caught, catch alerts (sound or voice), a fishing outfit that goes on and off with your session.
+- **Lockpicking** and **Camping** pages, a **Characters** page with every character's professions and cooldowns, and tooltips that tell what your guides still need and who knows a recipe.
 
-- **Conveniences:** auto repair (guild or own gold), sell junk with never-sell and always-sell lists, the best food for your level at vendors, fast loot, decline duels, accept invites from friends or your guild, accept resurrections, confirm bind-on-pickup loot.
-- **Quests:** auto accept and turn in (you always pick between rewards yourself), quest marks and counts on nameplates, a coin on the reward that sells for most.
-- **Professions:** one-key fishing that also puts the lure on, a sound enhancer for the bobber's splash, a gathering session window (catches, value, skill gain, history), where to fish in every area, a skill-up guide beside the profession window (tabs per recipe colour, and an Upgrades tab that marks what you can craft that Pawn, ForeverGear or CraftBuddy calls an upgrade) and the route to your rank's cap, and a glow on corpses you can skin. Values use Auctionator's prices when it is installed.
-- **Gear:** upgrade percentage for every talent spec in item tooltips, green arrows on upgrades in bags, at vendors and on quest rewards (in Baganator its own upgrade icon), Pawn scale import.
-- **Buffs:** icons for missing buffs, weapon oils and poisons, and tracking abilities (Find Herbs, Find Minerals, Find Treasure; your class's tracking if you want), each with its own switch. In combat the last list stays and a buff you cast leaves it at once.
-- **Your screen:** the **Info Bar** (coordinates, gold, durability, latency, FPS and more, with a live preview to drag elements around), a **threat meter** in the game's damage meter look with an aggro warning, clearer **damage numbers** and hiding the bag bar and micro menu (**game bars**).
-- **Directions:** Shift + right-click on the world map for a step-by-step route to any spot, on foot, by flight, boat, zeppelin or airship, with CraftBuddy's own direction pill (or TomTom's arrow), and flight times beside the flight master's map.
+## Also
+
+- **Directions:** Shift + right-click on the world map, or type a town in "Search or go", for a step-by-step route on foot, by flight, boat or zeppelin, with CraftBuddy's direction pill (or TomTom's arrow).
+- **Conveniences:** auto repair, sell junk, fast loot, the best food at vendors.
+- **Info Bar:** your main profession, the next cooldown, gold, durability, latency, FPS, clock and more.
+- **Minimap:** one button that holds your addons' minimap buttons (optional).
 
 ## Languages
 
-Fully localized in **English** and **Turkish**. Pick a language at first login, then Simple, Recommended or your own choice of features. Switch any time without a reload (`/craftbuddy lang`).
+Fully localized in **English** and **Turkish**. Pick a language at first login, then what you do (gathering, crafting, fishing, everyday help). Switch any time without a reload (`/craftbuddy lang`).
 
 ## Commands
 
 - `/craftbuddy` (or `/cbuddy`): open or close the CraftBuddy window
 - `/craftbuddy menu`: the quick menu
-- `/craftbuddy search <text>`: search settings and pages
+- `/craftbuddy search <text>`: search settings and pages, or a town to go to
 - `/craftbuddy move`: layout mode
 - `/craftbuddy help`: every command
 - `/craftbuddy safe`: turn every integration and hook off, for troubleshooting
 
 ## Compatibility
 
-CraftBuddy works with the plain Blizzard UI and plays nicely with popular addons (Questie, TomTom, OpenMap, Auctionator, ElvUI, minimap and button-bag addons). It never changes another addon's frames, menus or settings, adds nothing to Blizzard's menus, uses its own tooltip, and every integration can be turned off. It needs no libraries; LibDBIcon and LibDataBroker are used when another addon provides them.
+CraftBuddy works with the plain Blizzard UI and plays nicely with popular addons (Questie, TomTom, OpenMap, Auctionator, Pawn, ForeverGear, Forever Fishing, Lueur, ElvUI). Where another addon already does the same job, CraftBuddy says so and steps aside. It never changes another addon's settings, uses its own tooltip, and every integration can be turned off. It needs no libraries; LibDBIcon and LibDataBroker are used when another addon provides them.
 
 ## Credits
 
-- Quest targets and zone tables are derived from the [Questie](https://github.com/Questie/Questie) / [QuestieDB](https://github.com/Questie/QuestieDB) database (GPLv3). Thanks to the Questie team and its contributors.
+- Zone tables are derived from the [Questie](https://github.com/Questie/Questie) / [QuestieDB](https://github.com/Questie/QuestieDB) database (GPLv3). Thanks to the Questie team and its contributors.
 - The fishing waters (what each area and fishing school gives, and where the schools appear) and where recipes are learned come from the [CMaNGOS classic-db](https://github.com/cmangos/classic-db) database (GPLv3). Thanks to the CMaNGOS team.
-- Fonts: [Inter](https://rsms.me/inter/); for the damage numbers [Anton](https://github.com/googlefonts/AntonFont), [Russo One](https://fonts.google.com/specimen/Russo+One), [Bangers](https://github.com/googlefonts/bangers) and [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack). All under the SIL Open Font License 1.1.
+- Font: [Inter](https://rsms.me/inter/), under the SIL Open Font License 1.1.
 - CraftBuddy is released under GPLv3.
 
 ## Support
@@ -83,56 +85,58 @@ Crypto (send only on the network shown):
 
 - Tether (USDT), Tron (TRC-20) network: `TXDtCu6dMR9HMVmAGDHBeLcyWXfTVmjGdY`
 
-In game: **Support** at the bottom of the CraftBuddy window (you can hide it in Settings → Data and about).
+In game: **Support** at the bottom of the sidebar (you can hide it in Settings → About).
 
 ---
 
 # CraftBuddy (Türkçe)
 
-**World of Warcraft: Forever için yardımcı araçların yuvası.** Her gün yaptığın küçük işleri senin yerine yapan hafif bir yardımcı: tamir ve çöpler, görevler, balık ve meslekler, ekipman yükseltmeleri, eksik bufflar ve takip, tehdit ve ekranındaki çubuklar; hepsi tek ve toplu bir pencerede.
+**World of Warcraft: Forever için meslek arkadaşın.** Her meslek 1'den 300'e tek ve sade bir pencerede: sırada ne yapacağın, ne alacağın, ne satıldığı, nerede toplayıp balık tutacağın ve oraya nasıl gideceğin.
 
-> **3.3'te yeni:** uçuş haritasının yanında **uçuş süreleri** (Ayarlar → Waypoint, varsayılan kapalı) ve aynı anda birden çok **deri yüzülebilir ceset parlar** (Meslekler, varsayılan kapalı). **3.1** ile **Baganator**'da yükseltme ikonları (CraftBuddy onun yükseltme kaynağı) geldi, savaşta attığın buff hatırlatıcıdan hemen düşüyor. 3.0'dan beri CraftBuddy daha hafif: başka addonların zaten daha iyi yaptığı işleri onlara bırakıyor: eğitmen ve satıcı bulmak için **Questie**, müzayede için **Auctionator**, dikişsiz harita için **OpenMap**, eğitmende ne var diye bakmak için **What's Training?** ve oyunun kendi **Dungeon Journal**'ı. Eksik buff hatırlatıcısı **Find Herbs, Find Minerals ve Find Treasure**'ı da izler.
+> **Alfa.** CraftBuddy yeni (Nestie'den doğdu). Her özellik **kapalı** başlar: hepsi kapalıyken CraftBuddy hiçbir şey yapmaz, yüklü değilmiş gibidir. İstediklerini Ayarlar → Özellikler'den aç ya da ilk açılışta neyle uğraştığını seç.
 
-## Pencere
+## Mesleklerin
 
-- **Genel bakış:** her oturumda ilk gördüğün sayfa: her özellik anahtarıyla ve bulunduğu sayfayla.
-- **Arama:** başlığa yaz; her ayarı veya sayfayı bul. Ok tuşları ve Enter seni oraya götürür. `/craftbuddy ara tamir` de çalışır.
-- **Toplu sayfalar:** iki gruplu kenar çubuğu (Karakter, Araçlar), her özellik için kapalıyken katlanan tek bir kart ve başka bir addon aynı işi zaten yapıyorsa CraftBuddy'nin tarafını kapatan düğmeli sarı bir bant.
-- **Hızlı menü:** minimap butonuna sağ tıkla; CraftBuddy'yi aç, otomasyonlarını aç/kapat, yerleşim modunu başlat.
-- **Yerleşim modu:** bilgi çubuğunu, tehdit sayacını, buff ikonlarını, yön okunu ve diğerlerini, şu an görünmeyenleri de, birden taşı; istersen ızgarayla (`/craftbuddy move`).
+Kenar çubuğunda meslekler becerileriyle durur; rütbe sınırındaki meslek sarıya döner. Her birinin kendi sayfası var:
 
-## Özellikler
+- **300'e rehber:** bulunduğun beceriden bütün yol: üzerinde olduğun adım büyük kartta (tarif × kaç tane, beceri aralığı, malzemelerin, ürünleri satıcıya satınca kalan maliyet), sonraki adımlar ve her rütbe sınırında eğitmen adımı. Deneyimli bir zanaatkârın seçeceği tarifleri tercih eder, başka biri şu an çok daha ucuzsa söyler. Malzeme için "En ucuz" ya da "Kendim toplarım".
+- **Alışveriş:** bütün yolun malzemesi; çantan, bankan ve diğer karakterlerininkiyle karşılaştırılır. **Auctionator'a gönder** orada alışveriş listesi kurar.
+- **Kâr:** tariflerin (ya da eğitmenin şu an öğretebilecekleri) kâra göre; her malzeme en ucuz kaynağından: satıcı, müzayede ya da kendi yapımın.
+- **Kuyruk:** bir adımı ya da tarifi kuyruğa ekle; meslek penceresinde tek tık sıradaki satırı yapar.
+- **Enchanting:** "eskisinin yerine geçsin mi?" sorusunu da geçen **Enchant bas ve onayla** düğmesi, "boz mu sat mı?" diyen **Disenchant** sekmesi ve çantada **Alt + tık** ile bozma.
+- **Toplama (Madencilik, Bitki, Deri):** becerine göre nerede toplanır, her bölgeye yol işaretiyle; oturumlar ve yer başına saatlik kazanç; önündeki maden, bitki ya da görev nesnesinde ışıltı; deri yüzülebilir cesette ışıltı; **minimapte rota** çizen toplama noktası hafızası.
+- **Balıkçılık:** yemi de takan tek tuşla balık, yüksek şamandıra sesi, becerine göre **nerede kasılır**, hangi balık nerede, yakalama uyarıları (ses ya da konuşma), oturumla giyilip çıkarılan balık takımı.
+- **Kilit Açma** ve **Kamp** sayfaları, her karakterin meslek ve bekleme sürelerini gösteren **Karakterler** sayfası, rehberlerinin daha neye ihtiyacı olduğunu ve bir tarifi kimin bildiğini söyleyen tooltip'ler.
 
-- **Kolaylıklar:** otomatik tamir (lonca veya kendi paran), "asla satma" ve "her zaman sat" listeleriyle çöp satışı, satıcıda seviyene uygun en iyi yiyecek, hızlı yağma, düelloları reddetme, arkadaşlarından veya loncandan gelen davetleri kabul etme, diriltmeyi kabul etme, alınca bağlanan ganimeti onaylama.
-- **Görevler:** otomatik kabul ve teslim (ödüller arasında seçimi her zaman sen yaparsın), nameplate'te görev işareti ve kalan sayı, en pahalıya satılan ödülde bir altın.
-- **Meslekler:** yemi de takan tek tuşla balık, şamandıranın sesini öne çıkaran ses güçlendirici, toplama oturumu penceresi (toplananlar, değer, beceri artışı, geçmiş), her bölgede nerede balık tutulur, meslek penceresinin yanında beceri rehberi (tarif rengine göre sekmeler ve Pawn, ForeverGear ya da CraftBuddy'nin yükseltme dediği yapılabilir eşyaları gösteren Yükseltmeler sekmesi) ve rütbenin sınırına kadar yol planı, derisini yüzebileceğin cesetlerde ışık. Auctionator kuruluysa değerler onun fiyatıyla.
-- **Ekipman:** eşya tooltip'inde her yetenek ağacı için yükseltme yüzdesi; çantada, satıcıda ve görev ödüllerinde yükseltmelere yeşil ok (Baganator'da onun kendi yükseltme ikonu); Pawn ölçeği içe aktarma.
-- **Bufflar:** eksik bufflar, silah yağları ve zehirler, takip yetenekleri (Find Herbs, Find Minerals, Find Treasure; istersen sınıfının takipleri) için ikonlar, her birinin kendi anahtarıyla. Savaşta son liste kalır, attığın buff ondan hemen düşer.
-- **Ekranın:** **bilgi çubuğu** (koordinat, para, dayanıklılık, gecikme, FPS ve fazlası; öğeleri sürükleyebileceğin canlı önizlemeyle), oyunun hasar sayacı görünümünde aggro uyarılı **tehdit sayacı**, daha okunur **hasar sayıları** ve çanta çubuğunu ve mikro menüyü gizleme (**oyun çubukları**).
-- **Yol tarifi:** dünya haritasında Shift + sağ tık ile her yere adım adım rota; yürüyerek, uçuşla, gemiyle, zeplinle veya hava gemisiyle; CraftBuddy'nin kendi yön okuyla (ya da TomTom'un okuyla); uçuş ustasının haritasının yanında uçuş süreleri.
+## Ayrıca
+
+- **Yol tarifi:** dünya haritasında Shift + sağ tık ya da "Ara veya git"e bir şehir adı: yürüyerek, uçuşla, gemiyle ya da zeplinle adım adım rota; CraftBuddy'nin yön okuyla (ya da TomTom'un okuyla).
+- **Kolaylıklar:** otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek.
+- **Bilgi çubuğu:** ana mesleğin, sıradaki bekleme süresi, altın, dayanıklılık, ping, FPS, saat ve daha fazlası.
+- **Minimap:** addonlarının minimap butonlarını tek butonda toplar (isteğe bağlı).
 
 ## Diller
 
-Baştan sona **Türkçe** ve **İngilizce**. Dili ilk girişte seç, sonra Sade, Önerilen veya kendi seçtiğin özellikler. İstediğin zaman `/reload` olmadan değiştir (`/craftbuddy lang`). Türkçe arayüzde oyun terimleri Türkçe veya orijinal (İngilizce) gösterilebilir.
+Baştan sona **Türkçe** ve **İngilizce**. Dili ilk girişte seç, sonra neyle uğraştığını (toplama, zanaat, balıkçılık, günlük yardım). İstediğin zaman `/reload` olmadan değiştir (`/craftbuddy lang`). Türkçe arayüzde oyun terimleri Türkçe veya orijinal (İngilizce) gösterilebilir.
 
 ## Komutlar
 
 - `/craftbuddy` (veya `/cbuddy`): CraftBuddy penceresini aç veya kapat
 - `/craftbuddy menu`: hızlı menü
-- `/craftbuddy ara <metin>`: ayarları ve sayfaları ara
+- `/craftbuddy ara <metin>`: ayarları ve sayfaları ara, ya da gidilecek bir şehir
 - `/craftbuddy move`: yerleşim modu
 - `/craftbuddy help`: bütün komutlar
 - `/craftbuddy safe`: sorun ararken bütün entegrasyonları ve kancaları kapat
 
 ## Uyumluluk
 
-CraftBuddy düz Blizzard arayüzüyle çalışır ve popüler addonlarla (Questie, TomTom, OpenMap, Auctionator, ElvUI, minimap ve buton toplayıcı addonlar) çakışmaz. Başka bir addonun frame'ine, menüsüne veya ayarına dokunmaz, Blizzard'ın menülerine bir şey eklemez, kendi tooltip'ini kullanır ve her entegrasyon kapatılabilir. Kütüphane gerektirmez; başka bir addon LibDBIcon ve LibDataBroker getirirse onları kullanır.
+CraftBuddy düz Blizzard arayüzüyle çalışır ve popüler addonlarla (Questie, TomTom, OpenMap, Auctionator, Pawn, ForeverGear, Forever Fishing, Lueur, ElvUI) çakışmaz. Başka bir addon aynı işi zaten yapıyorsa bunu söyler ve kenara çekilir. Başka addonların ayarlarına dokunmaz, kendi tooltip'ini kullanır ve her entegrasyon kapatılabilir. Kütüphane gerektirmez; başka bir addon LibDBIcon ve LibDataBroker getirirse onları kullanır.
 
 ## Atıflar
 
-- Görev hedefleri ve bölge tabloları [Questie](https://github.com/Questie/Questie) / [QuestieDB](https://github.com/Questie/QuestieDB) veritabanından türetilir (GPLv3). Questie ekibine ve katkı verenlere teşekkürler.
+- Bölge tabloları [Questie](https://github.com/Questie/Questie) / [QuestieDB](https://github.com/Questie/QuestieDB) veritabanından türetilir (GPLv3). Questie ekibine ve katkı verenlere teşekkürler.
 - Balık suları (her bölgenin ve balık sürüsünün verdikleri, sürülerin çıktığı yerler) ve tariflerin nerede öğrenildiği [CMaNGOS classic-db](https://github.com/cmangos/classic-db) veritabanından gelir (GPLv3). CMaNGOS ekibine teşekkürler.
-- Fontlar: [Inter](https://rsms.me/inter/); hasar sayıları için [Anton](https://github.com/googlefonts/AntonFont), [Russo One](https://fonts.google.com/specimen/Russo+One), [Bangers](https://github.com/googlefonts/bangers) ve [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack). Hepsi SIL Open Font License 1.1.
+- Font: [Inter](https://rsms.me/inter/), SIL Open Font License 1.1.
 - CraftBuddy GPLv3 lisanslıdır.
 
 ## Destek
@@ -145,7 +149,7 @@ Kripto (sadece gösterilen ağdan gönder):
 
 - Tether (USDT), Tron (TRC-20) ağı: `TXDtCu6dMR9HMVmAGDHBeLcyWXfTVmjGdY`
 
-Oyunda: CraftBuddy penceresinin altındaki **Destek** (Ayarlar → Veri ve hakkında'dan gizleyebilirsin).
+Oyunda: kenar çubuğunun altındaki **Destek** (Ayarlar → Hakkında'dan gizleyebilirsin).
 
 ---
 

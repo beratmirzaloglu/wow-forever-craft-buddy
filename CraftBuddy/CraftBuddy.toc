@@ -138,6 +138,7 @@ Modules\Professions\Outfit.lua
 Modules\Professions\Reminders.lua
 Modules\Professions\Analysis.lua
 Modules\Professions\GatherGuide.lua
+Modules\Professions\FishLevel.lua
 Modules\Characters\Module.lua
 Modules\InfoBar\Logic.lua
 Modules\InfoBar\Module.lua

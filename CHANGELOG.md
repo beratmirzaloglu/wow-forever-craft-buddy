@@ -1,5 +1,36 @@
 # CraftBuddy
 
+## 0.2.0-alpha.1
+
+First public alpha of CraftBuddy, a profession addon for World of Warcraft: Forever (it grew out of Nestie). Every
+feature starts off; with everything off CraftBuddy does nothing.
+
+- **New window:** your professions in the sidebar with their skill, a page per profession, Settings → Features with
+  every switch, "What do you do?" at the first start.
+- **Crafting:** a guide to 300 with recommended recipes, a shopping list (bags, bank, alts; send to Auctionator),
+  profit, a craft queue, the trade window panel (cheapest skill-ups, next queued craft, Enchant and confirm),
+  disenchanting (tab and Alt + click), material and recipe tooltips.
+- **Gathering and fishing:** where to gather and where to level Fishing at your skill, gold per hour by place, node
+  memory with a route on the minimap, glows, catch alerts, a fishing outfit, Lockpicking and Camping pages.
+- **More:** Characters page with cooldowns, cooldown and rank cap reminders, "Search or go" to towns, profession and
+  cooldown on the Info Bar, gold with two decimals, local or realm clock, and grouping addon buttons on the minimap.
+
+**Türkçe**
+
+CraftBuddy'nin ilk açık alfa sürümü: World of Warcraft: Forever için bir meslek addonu (Nestie'den doğdu). Her özellik
+kapalı başlar; hepsi kapalıyken CraftBuddy hiçbir şey yapmaz.
+
+- **Yeni pencere:** kenar çubuğunda becerileriyle meslekler, her mesleğe bir sayfa, bütün anahtarlarıyla Ayarlar →
+  Özellikler, ilk açılışta "Neyle uğraşıyorsun?".
+- **Zanaat:** önerilen tariflerle 300'e rehber, alışveriş listesi (çanta, banka, alt'lar; Auctionator'a gönder), kâr,
+  yapım kuyruğu, meslek penceresi paneli (en ucuz puanlar, kuyruktaki sıradaki, Enchant bas ve onayla), disenchant
+  (sekme ve Alt + tık), malzeme ve tarif tooltip'leri.
+- **Toplama ve balık:** becerine göre nerede toplanır ve balık nerede kasılır, yer başına saatlik kazanç, minimapte
+  rotalı toplama noktası hafızası, ışıltılar, yakalama uyarıları, balık takımı, Kilit Açma ve Kamp sayfaları.
+- **Dahası:** bekleme süreleriyle Karakterler sayfası, bekleme süresi ve rütbe sınırı hatırlatıcıları, şehirlere
+  "Ara veya git", bilgi çubuğunda meslek ve bekleme süresi, iki ondalıklı altın, yerel ya da sunucu saati ve
+  minimapteki addon butonlarını toplama.
+
 ## 0.1.0-test.1
 
 First test build of CraftBuddy, a profession addon for World of Warcraft: Forever. It starts from Nestie 3.7.1's

@@ -1105,3 +1105,53 @@ function Logic.RouteLength(points, order)
   end
   return total
 end
+
+
+-- Where to level Fishing (user request, 0.2.0-test.9): a catch can give a point anywhere, a fish that gets away gives
+-- nothing (CMaNGOS: catch chance = skill - base + 5 %, clean from base + 95). So the best waters are the clean ones,
+-- the highest base among them first (better fish for the same points); then the ones that catch most.
+-- areas = { [areaID] = { uiMapID, base, loot } } -> { { area, map, base, chance, clean } }, one per map, at most max.
+-- near(map) -> yards from the player, or nil (another continent): within a tier the nearer waters come first.
+function Logic.LevelWaters(areas, skill, max, near)
+  skill = tonumber(skill) or 0
+  local byMap = {}
+  for area, a in pairs(areas or {}) do
+    local base = a[2]
+    local chance = math_max(0, math_min(100, skill - base + 5))
+    if chance > 0 then
+      local row = { area = area, map = a[1], base = base, chance = chance, clean = chance >= 100 }
+      local have = byMap[a[1]]
+      if not have or (row.clean and not have.clean) or (row.clean == have.clean and row.base > have.base) then
+        byMap[a[1]] = row
+      end
+    end
+  end
+  local out = {}
+  for _, r in pairs(byMap) do
+    r.yards = near and near(r.map) or nil
+    out[#out + 1] = r
+  end
+  table_sort(out, function(x, y)
+    if x.clean ~= y.clean then return x.clean end
+    if x.clean then
+      if x.base ~= y.base then return x.base > y.base end
+    elseif x.chance ~= y.chance then
+      return x.chance > y.chance
+    end
+    if (x.yards ~= nil) ~= (y.yards ~= nil) then return x.yards ~= nil end
+    if x.yards and y.yards and x.yards ~= y.yards then return x.yards < y.yards end
+    return x.area < y.area
+  end)
+  for i = #out, (max or 8) + 1, -1 do out[i] = nil end
+  return out
+end
+
+-- The next skill at which better waters stop losing fish: the smallest base + 95 above the skill, and that base.
+function Logic.NextCleanSkill(areas, skill)
+  local best
+  for _, a in pairs(areas or {}) do
+    local at = a[2] + Logic.CLEAN_AFTER
+    if at > (skill or 0) and (not best or at < best) then best = at end
+  end
+  return best
+end

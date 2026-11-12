@@ -158,3 +158,15 @@ describe("Minimap gathering route", function()
     expect(ctl.errors).toEqual({})
   end)
 end)
+
+describe("Fishing: where to level", function()
+  it("puts clean waters first, the highest first, then the ones that catch most; one per map", function()
+    local areas = { [1] = { 10, -20, {} }, [2] = { 20, 55, {} }, [3] = { 30, 130, {} }, [4] = { 10, -70, {} }, [5] = { 40, 205, {} } }
+    local w = Logic.LevelWaters(areas, 100)
+    local maps = {}
+    for i, r in ipairs(w) do maps[i] = r.map .. ":" .. (r.clean and "clean" or r.chance) end
+    expect(maps).toEqual({ "10:clean", "20:50" }) -- base 130 catches nothing yet at 100 (-25 %)
+    expect(Logic.NextCleanSkill(areas, 100)).toBe(150)
+    expect(P.ProfPage.TabsFor("FISHING")[2].id).toBe("fishlevel")
+  end)
+end)
