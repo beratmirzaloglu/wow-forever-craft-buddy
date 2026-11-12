@@ -84,8 +84,20 @@ local function oneKeyOn()
   return M():IsEnabled() and db().oneKey.enabled ~= false and not ns.Integrations:IsSafeMode()
 end
 
+-- Forever Fishing raises the splash sound with the same options (docs/26 §11.2, §12.4): while it is loaded, its
+-- sound wins and CraftBuddy's enhancer stays off (the card says so).
+Fishing.SOUND_OWNERS = { { name = "Forever Fishing", folder = "ForeverFishing" } }
+
+function Fishing:SoundOwners()
+  local names = {}
+  for _, a in ipairs(Fishing.SOUND_OWNERS) do
+    if Compat.IsAddOnLoaded(a.folder) then names[#names + 1] = a.name end
+  end
+  return names
+end
+
 local function soundOn()
-  return M():IsEnabled() and db().sound.enabled == true and not ns.Integrations:IsSafeMode()
+  return M():IsEnabled() and db().sound.enabled == true and not ns.Integrations:IsSafeMode() and #Fishing:SoundOwners() == 0
 end
 
 local function lureOn()

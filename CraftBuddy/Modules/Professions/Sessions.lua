@@ -140,6 +140,7 @@ local function onSlotCleared(index)
   if not (s and slot) then return end
   window.slots[index] = nil
   Logic.AddItem(s, slot.itemID, slot.count)
+  Sessions.lastCatch = { itemID = slot.itemID, at = GetTime() } -- the session card lights its tile up (catch recap)
   if not window.caught then
     window.caught = true
     s.catches = (s.catches or 0) + 1

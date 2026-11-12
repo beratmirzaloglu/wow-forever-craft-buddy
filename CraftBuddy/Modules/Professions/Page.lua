@@ -427,6 +427,7 @@ function Page.Groups()
     { id = "sound", titleKey = "FISHING_SOUND_CARD", descKey = "FISHING_SOUND_DESC", icon = "sound", section = FISHING,
       switch = { get = function() return M.db.sound.enabled == true end, set = write("sound.enabled") },
       rows = {
+        UI.SettingRows.OtherAddons(function() return Fishing:SoundOwners() end, "FISHING_SOUND_OTHER", function() write("sound.enabled")(false) end),
         { type = "range", labelKey = "FISHING_SOUND_VOLUME", descKey = "FISHING_SOUND_VOLUME_DESC", min = 30, max = 100, step = 5,
           format = UI.Slider.Percent,
           get = function() return tonumber(M.db.sound.volume) or 100 end, set = write("sound.volume") },
@@ -481,6 +482,19 @@ function Page.Groups()
           get = function() return M.db.fishAlerts.voice == true end, set = write("fishAlerts.voice") },
         { type = "button", labelKey = "FISH_ALERTS_TRY", buttonKey = "FISH_ALERTS_TRY_BUTTON",
           onClick = function() Professions.FishAlerts:Alert("catch") end },
+      } },
+    { id = "outfit", titleKey = "OUTFIT_CARD", descKey = "OUTFIT_DESC", icon = "armor", section = FISHING,
+      switch = { get = function() return M.db.outfit.enabled == true end, set = write("outfit.enabled") },
+      rows = {
+        { type = "button", labelKey = "OUTFIT_SAVE", descKey = "OUTFIT_SAVE_DESC", buttonKey = "OUTFIT_SAVE_BUTTON",
+          onClick = function() Professions.Outfit:Save(); relayout() end },
+        { type = "button", labelKey = "OUTFIT_WEAR", buttonKey = "OUTFIT_WEAR_BUTTON",
+          desc = function() return Professions.Outfit:IsWearing() and L.OUTFIT_WEARING or L.OUTFIT_NOT_WEARING end,
+          visible = function() return Professions.Outfit:HasSet() end,
+          onClick = function()
+            if Professions.Outfit:IsWearing() then Professions.Outfit:TakeOff() else Professions.Outfit:PutOn() end
+            relayout()
+          end },
       } },
     { id = "glows", titleKey = "GLOWS_CARD", descKey = "GLOWS_DESC", icon = "glow", section = SESSIONS,
       switch = { get = function() return M.db.glows.enabled == true end, set = write("glows.enabled") },

@@ -1589,3 +1589,11 @@ function Compat.SpeakText(text)
   local destination = Enum and Enum.VoiceTtsDestination and Enum.VoiceTtsDestination.LocalPlayback or 1
   return (pcall(vc.SpeakText, voice, text, destination, 0, 100))
 end
+
+-- Puts an item from the bags on (C_Item.EquipItemByName); false in combat or without the call.
+function Compat.EquipItem(itemID)
+  if Compat.InCombat() or not itemID then return false end
+  local fn = (C_Item and C_Item.EquipItemByName) or EquipItemByName
+  if type(fn) ~= "function" then return false end
+  return (pcall(fn, itemID))
+end

@@ -42,6 +42,7 @@ local M = ns.ModuleManager:Register("Professions", {
     hud = { enabled = true, scale = 1.0 },
     tooltips = { enabled = false },
     nodes = { enabled = false },
+    outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     cooldowns = { enabled = false }, -- a toast when a recipe cooldown is ready (Reminders.lua, C5-1)
     rankCap = { enabled = false, told = {} }, -- a toast at a rank's cap, once per rank (Reminders.lua, C5-2)
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
@@ -130,6 +131,7 @@ local function refreshAll()
   Professions.Glows:Refresh()
   Professions.FishAlerts:Refresh()
   Professions.Reminders:Refresh()
+  Professions.Outfit:Refresh()
 end
 
 function M:OnEnable()
@@ -180,6 +182,7 @@ function M:OnDisable()
   Professions.Glows:Refresh()
   Professions.FishAlerts:Refresh()
   Professions.Reminders:Refresh()
+  Professions.Outfit:Refresh()
 end
 
 ---------------------------------------------------------------------------

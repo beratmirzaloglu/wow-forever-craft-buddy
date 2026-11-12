@@ -39,6 +39,7 @@ local listening = false -- the session's messages (while the module is on)
 local hearingItems = false
 local ITEMS_OWNER = "Professions.Hud.items"
 
+Hud.RECAP = 1.5 -- seconds the just-caught item's tile shines (catch recap, docs/26 §12.4)
 local function M() return Professions.Module end
 local function db() return Professions.Module.db end
 local function sessions() return Professions.Sessions end
@@ -251,6 +252,11 @@ function Hud:Paint()
       tile:SetIcon(icon)
       tile.count:SetText(Util.FormatNumber(item.count))
       tile.item = item
+      local last = sessions().lastCatch
+      if last and last.itemID == item.itemID and last ~= tile.flashed and GetTime() - last.at < Hud.RECAP then
+        tile.flashed = last
+        Widgets.Flash(tile, Hud.RECAP)
+      end
       tile:ClearAllPoints()
       tile:SetPoint("TOPLEFT", itemsBelow, "BOTTOMLEFT", (i - 1) * (tileSize + space[1]), -space[2])
       tile:Show()

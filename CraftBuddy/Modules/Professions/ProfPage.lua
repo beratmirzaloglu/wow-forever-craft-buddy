@@ -33,7 +33,7 @@ ProfPage.MAX = 300
 local SESSION = { id = "session", labelKey = "PROFPAGE_TAB_SESSION", cards = { "session", "history" } }
 ProfPage.TABS = {
   FISHING = {
-    { id = "fishing", labelKey = "PROFPAGE_TAB_FISHING", cards = { "oneKey", "sound", "fishAlerts", "lure" } },
+    { id = "fishing", labelKey = "PROFPAGE_TAB_FISHING", cards = { "oneKey", "sound", "fishAlerts", "lure", "outfit" } },
     { id = "where", labelKey = "PROFPAGE_TAB_WHERE", cards = { "where" } },
     SESSION,
   },

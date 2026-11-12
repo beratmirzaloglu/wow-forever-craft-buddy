@@ -129,6 +129,7 @@ Modules\Professions\Tooltips.lua
 Modules\Professions\Nodes.lua
 Modules\Professions\Glows.lua
 Modules\Professions\FishAlerts.lua
+Modules\Professions\Outfit.lua
 Modules\Professions\Reminders.lua
 Modules\Professions\Analysis.lua
 Modules\Characters\Module.lua
