@@ -9,11 +9,10 @@ local ADDON_NAME, ns = ...
 ns.Data.Presets = {
   { id = "gathering", titleKey = "PRESET_GATHERING", descKey = "PRESET_GATHERING_DESC", icon = "spark", hue = "prof.MINING",
     kinds = { "gathering" },
-    features = { "professions.skinning", "professions.tracking", "professions.sessions", "professions.glows" } },
+    features = { "professions.skinning", "professions.tracking", "professions.glows" } },
   { id = "crafting", titleKey = "PRESET_CRAFTING", descKey = "PRESET_CRAFTING_DESC", icon = "hammer", hue = "prof.TAILORING",
     kinds = { "primary", "COOKING", "FIRST_AID" },
-    features = { "professions.guide", "professions.panel", "professions.tooltips", "professions.cooldowns",
-      "professions.rankCap" } },
+    features = { "professions.guide", "professions.tooltips", "professions.cooldowns", "professions.rankCap" } },
   { id = "fishing", titleKey = "PRESET_FISHING", descKey = "PRESET_FISHING_DESC", icon = "fish", hue = "prof.FISHING",
     kinds = { "FISHING" },
     features = { "professions.sound", "professions.lure", "professions.fishAlerts" } },
@@ -24,5 +23,4 @@ ns.Data.Presets = {
 
 -- Settings → Features "Turn on recommended": the profession helpers that show something only when it matters,
 -- and the two everyday ones.
-ns.Data.Recommended = { "conveniences.repair", "conveniences.junk", "professions.guide", "professions.panel",
-  "professions.tooltips", "professions.skinning", "professions.tracking", "professions.rankCap", "professions.cooldowns" }
+ns.Data.Recommended = { "conveniences.repair", "conveniences.junk", "professions.guide", "professions.tooltips", "professions.skinning", "professions.tracking", "professions.rankCap", "professions.cooldowns" }

@@ -1,0 +1,709 @@
+-- The crafting tabs of a profession page (docs/26 §4.3 #2, §10.2–§10.4, §11.1, §12.3, ui-mockup-v4.html §9–§10,
+-- C3-1 … C3-4): Guide · Shopping · Profit · Queue. They live in CraftBuddy's own window and listen only while shown.
+--
+-- Guide: the whole way from the skill now to 300 (Logic.FullPath over Data/Recipes): the step you are on as a large
+-- card (recipe × crafts, the skill range, its reagents with what you have, its cost, "Queue n" and "Show in the trade
+-- window"), then the next steps as a time line, a trainer step at every rank's cap. Costs come from the cheapest
+-- source (Prices:Cost); "Gather" counts what players gather as free. What the products bring back from a vendor is
+-- taken off (net); auction sales only when the player asks (craft.auctionSale, off).
+-- Shopping: every reagent the whole way needs, what the bags and the bank hold, what is missing and what that costs;
+-- "Send to Auctionator" makes a shopping list there when Auctionator is loaded.
+-- Profit: the known recipes by profit (sale − reagents); a row queues it.
+-- Queue: the crafts waiting for this profession; "Craft next" while its trade window is open.
+local ADDON_NAME, ns = ...
+
+local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
+local L = ns.L
+local UI = ns.UI
+local ipairs, pairs, type, tostring, math_floor, math_max, math_min = ipairs, pairs, type, tostring, math.floor, math.max, math.min
+
+local Professions = ns.Modules.Professions
+local Logic = Professions.Logic
+local ProfPage = Professions.ProfPage
+local Queue = Professions.Queue
+
+local CraftViews = {}
+Professions.CraftViews = CraftViews
+
+CraftViews.TIMELINE = 12 -- next steps shown under the card
+CraftViews.ESTIMATE = 4 -- without a price, a reagent counts as this many times its vendor sell price
+CraftViews.FALLBACK = 100 -- copper, for a reagent with no price at all (not yet in the client's cache)
+CraftViews.WIDTH = 560 -- before the window has laid the view out
+local ROW = 40
+local ICON = 28
+
+local function M() return Professions.Module end
+local function db() return M().db.craft end
+
+---------------------------------------------------------------------------
+-- The numbers
+---------------------------------------------------------------------------
+
+-- What a reagent costs in the guide: the cheapest source, else an estimate (flagged in `estimates`).
+local function costFn(mode, estimates)
+  local Prices = ns.Services.Prices
+  return function(id)
+    local price = Prices:Cost(id, mode)
+    if price then return price end
+    estimates[id] = true
+    local sell = Compat.GetItemSellPrice(id)
+    if sell and sell > 0 then return sell * CraftViews.ESTIMATE end
+    return CraftViews.FALLBACK
+  end
+end
+
+local function lineOf(key)
+  local prof = ns.Data.ProfessionByKey[key]
+  return prof and prof.skillLine
+end
+
+-- Everything the Guide and Shopping tabs show for a profession.
+function CraftViews.Compute(key)
+  local line = lineOf(key)
+  local entry = ns.Services.Player:GetProfession(key)
+  local rank, max = entry and entry.rank or 1, entry and entry.max or 75
+  local recipes = M():RecipesFor(line)
+  local set = ns.Services.Characters:KnownSet(line)
+  local estimates = {}
+  local priceOf = costFn(db().mode, estimates)
+  local auctionSale = db().auctionSale == true
+  local path = Logic.FullPath({ recipes = recipes, from = rank, max = max, to = Logic.SKILL_TOP, priceOf = priceOf,
+    known = function(r) return set ~= nil and set[r.spell] == true end,
+    sellOf = function(id) return (ns.Services.Prices:Sale(id, auctionSale)) end })
+  local estimated = 0
+  for _ in pairs(estimates) do estimated = estimated + 1 end
+  return { key = key, line = line, rank = rank, max = max, learned = entry ~= nil, path = path, noData = #recipes == 0,
+    knowsRecipes = set ~= nil, estimates = estimates, estimated = estimated, priceOf = priceOf }
+end
+
+---------------------------------------------------------------------------
+-- Pieces
+---------------------------------------------------------------------------
+
+local function fontString(parent, token, color, wrap)
+  local fs = parent:CreateFontString(nil, "OVERLAY")
+  fs:SetFontObject(Theme.font(token))
+  fs:SetJustifyH("LEFT")
+  fs:SetWordWrap(wrap == true)
+  Widgets.TextColor(fs, color)
+  return fs
+end
+
+local function itemName(id)
+  local name, quality, icon = Compat.GetItemDisplay(id)
+  if not name then Compat.RequestItem(id) end
+  return name, quality, icon
+end
+
+local function recipeTitle(recipe)
+  local name, quality, icon
+  if recipe.item then name, quality, icon = itemName(recipe.item) end
+  name = name or Compat.GetSpellName(recipe.spell) or ("#" .. tostring(recipe.spell))
+  return name, quality, icon or Compat.GetSpellIcon(recipe.spell)
+end
+
+local function coin(copper)
+  return Compat.CoinText(math_floor((copper or 0) + 0.5)) or tostring(copper)
+end
+
+-- A plain list row: icon, title, caption, a value at the right, and an optional ghost button.
+local function newRow(parent, area)
+  local row = CreateFrame("Button", nil, parent)
+  row:SetHeight(ROW)
+  row.bg = Widgets.RoundedTexture(row, "BACKGROUND", "control", 0)
+  Widgets.PaintOrHide(row.bg, nil)
+  row.icon = Widgets.IconTile(row, ICON)
+  row.icon:SetPoint("LEFT", row, "LEFT", Theme.space[2], 0)
+  row.title = fontString(row, "body", "text.primary")
+  row.title:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", Theme.space[3], 0)
+  row.caption = fontString(row, "caption", "text.muted")
+  row.caption:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -2)
+  row.value = fontString(row, "numeric", "text.secondary")
+  row.value:SetJustifyH("RIGHT")
+  row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
+  row.title:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
+  row.caption:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
+  row:SetScript("OnEnter", function() if row.onClick then Widgets.PaintOrHide(row.bg, "bg.hover") end end)
+  row:SetScript("OnLeave", function() Widgets.PaintOrHide(row.bg, nil) end)
+  row:SetScript("OnClick", function(_, button) if row.onClick then row.onClick(button) end end)
+  if area then area:Wheel(row) end
+  return row
+end
+
+local function rowPool(view)
+  view.rows, view.used = view.rows or {}, 0
+end
+
+local function nextRow(view)
+  view.used = view.used + 1
+  local row = view.rows[view.used]
+  if not row then
+    row = newRow(view.area.child, view.area)
+    view.rows[view.used] = row
+  end
+  row.onClick = nil
+  row.icon:SetIcon(nil)
+  row.icon:SetLocked(false)
+  Widgets.Paint(row.icon.rim, "icon.rim")
+  Widgets.TextColor(row.title, "text.primary")
+  Widgets.TextColor(row.value, "text.secondary")
+  row:Show()
+  return row
+end
+
+local function hideRest(view)
+  for i = view.used + 1, #view.rows do view.rows[i]:Hide() end
+end
+
+local function placeRow(view, row, y)
+  row:ClearAllPoints()
+  row:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  row:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
+  return y + ROW + 2
+end
+
+local function newView(parent)
+  local view = CreateFrame("Frame", nil, parent)
+  view.area = UI.ScrollArea:Create(view)
+  view.area:SetAllPoints(view)
+  view:SetScript("OnSizeChanged", function() if view.key then view:Relayout() end end)
+  Widgets.FollowLanguage(view)
+  return view
+end
+
+-- A note band (neutral or warning) across the view.
+local function newNote(view)
+  local note = CreateFrame("Frame", nil, view.area.child)
+  Widgets.Surface(note, "control")
+  note.text = fontString(note, "caption", "text.secondary", true)
+  note.text:SetPoint("TOPLEFT", note, "TOPLEFT", Theme.space[3], -Theme.space[2])
+  note.text:SetPoint("RIGHT", note, "RIGHT", -Theme.space[3], 0)
+  return note
+end
+
+local function showNote(view, note, y, key, args, warn)
+  if not key then
+    note:Hide()
+    return y
+  end
+  Widgets.SetSurface(note, warn and "warning.soft" or "bg.raised", warn and "warning.rim" or "border.subtle")
+  UI.Text.Set(note.text, key, args)
+  note:ClearAllPoints()
+  note:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  note:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
+  note:SetHeight(Widgets.TextHeight(note.text) + 2 * Theme.space[2])
+  note:Show()
+  return y + note:GetHeight() + Theme.space[3]
+end
+
+local function listenWhileShown(view, events)
+  local owner = "Professions.CraftViews." .. tostring(view)
+  view.listenOwner = owner
+  local function again() if view:IsVisible() and view.key then view:Schedule() end end
+  for _, msg in ipairs({ "CRAFTBUDDY_PLAYER_CHANGED", ns.Services.Characters.MESSAGE, Queue.MESSAGE,
+    "CRAFTBUDDY_SETTINGS_CHANGED" }) do
+    ns.Bus:Listen(msg, again, owner)
+  end
+  for _, e in ipairs(events or {}) do ns.Events:On(e, again, owner) end
+end
+
+local function stopListening(view)
+  if view.listenOwner then
+    ns.Bus:UnlistenAll(view.listenOwner)
+    ns.Events:OffAll(view.listenOwner)
+  end
+end
+
+local function schedule(view)
+  if view.pending then return end
+  view.pending = true
+  C_Timer.After(0.1, function()
+    view.pending = false
+    if view.key then Util.SafeCallAs("profpage:craft", view.Relayout, view) end
+  end)
+end
+
+---------------------------------------------------------------------------
+-- Guide
+---------------------------------------------------------------------------
+
+local function reagentLine(recipe, crafts)
+  local parts = {}
+  for _, r in ipairs(recipe.reagents) do
+    local name = itemName(r.itemID) or ("#" .. r.itemID)
+    local need = r.count * crafts
+    local have = Compat.GetItemCountAll(r.itemID)
+    local mark = have >= need and Theme.wrap("success", "✓") or Theme.wrap("warning", "●")
+    parts[#parts + 1] = L:F("GUIDE_REAGENT", { mark = mark, name = name, have = math_min(have, need), need = need })
+  end
+  return table.concat(parts, L.LIST_SEPARATOR)
+end
+
+local function buildHero(view)
+  local hero = CreateFrame("Frame", nil, view.area.child)
+  Widgets.Surface(hero, "card")
+  hero.wash = Widgets.RoundedTexture(hero, "BACKGROUND", "card", 1, 2)
+  hero.overline = fontString(hero, "overline", "accent")
+  hero.overline:SetPoint("TOPLEFT", hero, "TOPLEFT", Theme.space[4], -Theme.space[4])
+  hero.icon = Widgets.IconTile(hero, Theme.icon.card)
+  hero.icon:SetPoint("TOPLEFT", hero.overline, "BOTTOMLEFT", 0, -Theme.space[2])
+  hero.title = fontString(hero, "heading", "text.primary")
+  hero.title:SetPoint("TOPLEFT", hero.icon, "TOPRIGHT", Theme.space[3], -1)
+  hero.caption = fontString(hero, "caption", "text.secondary")
+  hero.caption:SetPoint("TOPLEFT", hero.title, "BOTTOMLEFT", 0, -3)
+  hero.cost = fontString(hero, "numeric", "text.primary")
+  hero.cost:SetJustifyH("RIGHT")
+  hero.cost:SetPoint("TOPRIGHT", hero, "TOPRIGHT", -Theme.space[4], -(Theme.space[4] + 18))
+  hero.costLabel = fontString(hero, "caption", "text.muted")
+  hero.costLabel:SetJustifyH("RIGHT")
+  hero.costLabel:SetPoint("TOPRIGHT", hero.cost, "BOTTOMRIGHT", 0, -2)
+  hero.title:SetPoint("RIGHT", hero.cost, "LEFT", -Theme.space[3], 0)
+  hero.reagents = fontString(hero, "caption", "text.secondary", true)
+  hero.reagents:SetPoint("TOPLEFT", hero.icon, "BOTTOMLEFT", 0, -Theme.space[3])
+  hero.reagents:SetPoint("RIGHT", hero, "RIGHT", -Theme.space[4], 0)
+  hero.queue = UI.Button:Create(hero, { variant = "primary", textKey = "GUIDE_QUEUE", onClick = function()
+    local s = hero.step
+    if s and s.kind == "make" then
+      Queue:Add(s.recipe.spell, s.crafts, view.line, (recipeTitle(s.recipe)))
+      Widgets.Flash(hero.queue, 0.4)
+    end
+  end })
+  hero.open = UI.Button:Create(hero, { variant = "secondary", textKey = "GUIDE_SHOW_IN_WINDOW", onClick = function()
+    local s = hero.step
+    if s and s.kind == "make" then Compat.OpenRecipe(s.recipe.spell) end
+  end })
+  hero.open:SetPoint("LEFT", hero.queue, "RIGHT", Theme.space[2], 0)
+  return hero
+end
+
+local function layoutHero(view, hero, step, index, total, y)
+  hero.step = step
+  local width = view.area.child:GetWidth()
+  UI.Text.SetUpper(hero.overline, "GUIDE_NOW", { n = index, total = total })
+  if step.kind == "learn" then
+    hero.icon:SetIcon(nil)
+    hero.icon.glyph:SetTexture(Theme.texture("star"))
+    hero.icon.glyph:SetSize(Theme.icon.category, Theme.icon.category)
+    Widgets.Paint(hero.icon.glyph, "accent")
+    hero.icon.glyph:Show()
+    hero.title:SetText(L:F("GUIDE_LEARN_TITLE", { rank = L:Term(step.rankKey) }))
+    Widgets.TextColor(hero.title, "accent")
+    hero.caption:SetText(L:F("GUIDE_LEARN_CAPTION", { at = step.at }))
+    hero.cost:SetText("")
+    hero.costLabel:SetText("")
+    hero.reagents:SetText(L.GUIDE_LEARN_HINT)
+    hero.queue:Hide()
+    hero.open:Hide()
+  else
+    local name, quality, icon = recipeTitle(step.recipe)
+    hero.icon.glyph:Hide()
+    hero.icon:SetIcon(icon)
+    hero.title:SetText(L:F("GUIDE_MAKE_TITLE", { name = name, n = step.crafts }))
+    Widgets.TextColor(hero.title, quality and ("quality." .. quality) or "text.primary")
+    local caption = L:F("GUIDE_RANGE", { from = step.from, to = step.to })
+    if not step.known then
+      caption = caption .. L.LIST_SEPARATOR .. (step.recipe.source == "trainer"
+        and L:F("GUIDE_FROM_TRAINER", { price = coin(step.learnCost or step.recipe.price or 0) }) or L.GUIDE_NOT_KNOWN)
+    end
+    hero.caption:SetText(caption)
+    hero.cost:SetText(coin(step.net))
+    hero.costLabel:SetText(step.sell > 0 and L:F("GUIDE_NET", { sell = coin(step.sell) }) or L.GUIDE_REAGENTS_COST)
+    hero.reagents:SetText(reagentLine(step.recipe, step.crafts))
+    hero.queue:SetTextKey("GUIDE_QUEUE", { n = step.crafts })
+    hero.queue:Show()
+    hero.open:SetShown(Compat.CanOpenRecipe() and step.known == true)
+  end
+  local h = Theme.space[4] + Widgets.TextHeight(hero.overline) + Theme.space[2] + Theme.icon.card + Theme.space[3]
+    + Widgets.TextHeight(hero.reagents)
+  if hero.queue:IsShown() then
+    hero.queue:ClearAllPoints()
+    hero.queue:SetPoint("TOPLEFT", hero, "TOPLEFT", Theme.space[4], -(h + Theme.space[3]))
+    h = h + Theme.space[3] + Theme.size.control
+  end
+  h = h + Theme.space[4]
+  Widgets.SetSurface(hero, "bg.raised", "accent.rim")
+  Widgets.PaintOrHide(hero.wash, "accent.soft")
+  hero:ClearAllPoints()
+  hero:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  hero:SetWidth(width)
+  hero:SetHeight(h)
+  hero:Show()
+  return y + h + Theme.space[4]
+end
+
+local function guideRelayout(view)
+  local width = view:GetWidth() or 0
+  if width <= 0 then width = CraftViews.WIDTH end
+  view.area.child:SetWidth(width - Theme.space[2])
+  local c = CraftViews.Compute(view.key)
+  view.line, view.data = c.line, c
+  local path = c.path
+  rowPool(view)
+  local y = 0
+  -- top: summary and the mode
+  local steps = #path.steps
+  if c.rank >= Logic.SKILL_TOP then
+    view.summary:SetText(L.GUIDE_DONE_ALL)
+  else
+    view.summary:SetText(L:F("GUIDE_SUMMARY", { from = c.rank, to = Logic.SKILL_TOP, steps = steps, cost = coin(path.net) }))
+  end
+  view.summary:ClearAllPoints()
+  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
+  view.mode:ClearAllPoints()
+  view.mode:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+  view.mode:Refresh()
+  view.summary:SetPoint("RIGHT", view.mode, "LEFT", -Theme.space[3], 0)
+  y = y + Theme.size.control + Theme.space[3]
+  -- notes
+  local noteKey, noteArgs, warn
+  if c.noData then
+    noteKey = "GUIDE_NO_DATA"
+  elseif not c.learned then
+    noteKey, noteArgs = "GUIDE_NOT_LEARNED", { profession = L:Term("PROF_" .. view.key) }
+  elseif not c.knowsRecipes then
+    noteKey, noteArgs = "GUIDE_OPEN_WINDOW", { profession = L:Term("PROF_" .. view.key) }
+  elseif path.gap then
+    noteKey, noteArgs, warn = "GUIDE_GAP", { skill = path.gap }, true
+  end
+  y = showNote(view, view.note, y, noteKey, noteArgs, warn)
+  y = showNote(view, view.note2, y, c.estimated > 0 and "GUIDE_ESTIMATES" or nil, { n = c.estimated })
+  if c.rank > 1 and c.rank < Logic.SKILL_TOP then
+    local done = nextRow(view)
+    done.icon.glyph:SetTexture(Theme.texture("check"))
+    done.icon.glyph:SetSize(Theme.icon.inline, Theme.icon.inline)
+    Widgets.Paint(done.icon.glyph, "success")
+    done.icon.glyph:Show()
+    done.title:SetText(L:F("GUIDE_DONE_RANGE", { to = c.rank }))
+    Widgets.TextColor(done.title, "text.muted")
+    done.caption:SetText("")
+    done.value:SetText("")
+    y = placeRow(view, done, y)
+  end
+  if steps > 0 then
+    y = layoutHero(view, view.hero, path.steps[1], 1, steps, y)
+    for i = 2, math_min(steps, CraftViews.TIMELINE + 1) do
+      local s = path.steps[i]
+      local row = nextRow(view)
+      if s.kind == "learn" then
+        row.icon.glyph:SetTexture(Theme.texture("star"))
+        row.icon.glyph:SetSize(Theme.icon.inline, Theme.icon.inline)
+        Widgets.Paint(row.icon.glyph, "accent")
+        row.icon.glyph:Show()
+        row.title:SetText(L:F("GUIDE_LEARN_TITLE", { rank = L:Term(s.rankKey) }))
+        Widgets.TextColor(row.title, "accent")
+        row.caption:SetText(L:F("GUIDE_LEARN_CAPTION", { at = s.at }))
+        row.value:SetText("")
+      else
+        local name, quality, icon = recipeTitle(s.recipe)
+        row.icon.glyph:Hide()
+        row.icon:SetIcon(icon)
+        row.title:SetText(L:F("GUIDE_MAKE_TITLE", { name = name, n = s.crafts }))
+        Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
+        local caption = L:F("GUIDE_RANGE", { from = s.from, to = s.to })
+        if not s.known then
+          caption = caption .. L.LIST_SEPARATOR .. (s.recipe.source == "trainer" and L.GUIDE_TRAINER_SHORT or L.GUIDE_NOT_KNOWN)
+        end
+        row.caption:SetText(caption)
+        row.value:SetText(coin(s.net))
+        row.onClick = function() Queue:Add(s.recipe.spell, s.crafts, view.line, name) end
+      end
+      y = placeRow(view, row, y)
+    end
+    if steps > CraftViews.TIMELINE + 1 then
+      local more = nextRow(view)
+      more.icon:Hide()
+      more.title:SetText(L:F("GUIDE_MORE", { n = steps - CraftViews.TIMELINE - 1 }))
+      Widgets.TextColor(more.title, "text.muted")
+      more.caption:SetText("")
+      more.value:SetText("")
+      y = placeRow(view, more, y)
+      more.icon:Show()
+    end
+  else
+    view.hero:Hide()
+  end
+  hideRest(view)
+  view.area:SetContentHeight(y + Theme.space[4])
+end
+
+local function createGuide(parent, key)
+  local view = newView(parent)
+  view.key = key
+  view.summary = fontString(view.area.child, "body", "text.secondary")
+  view.mode = UI.Segmented:Create(view.area.child, {
+    options = { { value = "cheapest", textKey = "GUIDE_MODE_CHEAPEST" }, { value = "gather", textKey = "GUIDE_MODE_GATHER" } },
+    get = function() return db().mode end,
+    set = function(v) ns.DB:Set(M().PATH .. "craft.mode", v) end })
+  view.note, view.note2 = newNote(view), newNote(view)
+  view.hero = buildHero(view)
+  view.Relayout = guideRelayout
+  view.Schedule = schedule
+  return view
+end
+
+---------------------------------------------------------------------------
+-- Shopping
+---------------------------------------------------------------------------
+
+-- Auctionator's shopping list API (docs/12 §3: only its public API, after checking it is there).
+local function auctionatorList()
+  local api = type(Auctionator) == "table" and type(Auctionator.API) == "table" and Auctionator.API.v1
+  if type(api) == "table" and type(api.CreateShoppingList) == "function" and type(api.ConvertToSearchString) == "function" then
+    return api
+  end
+end
+
+function CraftViews.SendToAuctionator(name, list)
+  local api = auctionatorList()
+  if not api or ns.Integrations:GetState("auctionator") ~= "active" then return false end
+  local terms = {}
+  for _, e in ipairs(list) do
+    if e.missing > 0 then
+      local item = itemName(e.itemID)
+      if item then
+        local ok, term = Util.SafeCallAs("integration:auctionator:list", api.ConvertToSearchString, ns.Services.Prices.CALLER,
+          { searchString = item, isExact = true, quantity = e.missing })
+        if ok and term then terms[#terms + 1] = term end
+      end
+    end
+  end
+  if #terms == 0 then return false end
+  return (Util.SafeCallAs("integration:auctionator:list", api.CreateShoppingList, ns.Services.Prices.CALLER, name, terms))
+end
+
+local function shoppingRelayout(view)
+  local width = view:GetWidth() or 0
+  if width <= 0 then width = CraftViews.WIDTH end
+  view.area.child:SetWidth(width - Theme.space[2])
+  local c = CraftViews.Compute(view.key)
+  local list = Logic.ShoppingList(c.path.reagents, Compat.GetItemCountAll)
+  view.list = list
+  rowPool(view)
+  local missingCost, missing = 0, 0
+  for _, e in ipairs(list) do
+    if e.missing > 0 then
+      missing = missing + 1
+      missingCost = missingCost + e.missing * c.priceOf(e.itemID)
+    end
+  end
+  local y = 0
+  view.summary:SetText(#list == 0 and L.SHOP_NOTHING or L:F("SHOP_SUMMARY", { n = #list, missing = missing, cost = coin(missingCost) }))
+  view.summary:ClearAllPoints()
+  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
+  view.send:ClearAllPoints()
+  view.send:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+  view.send:SetShown(auctionatorList() ~= nil and missing > 0)
+  view.summary:SetPoint("RIGHT", view.area.child, "RIGHT", -(view.send:IsShown() and view.send:GetWidth() + Theme.space[3] or 0), 0)
+  y = y + Theme.size.control + Theme.space[3]
+  y = showNote(view, view.note, y, "SHOP_COUNTED")
+  local Prices = ns.Services.Prices
+  for _, e in ipairs(list) do
+    local row = nextRow(view)
+    local name, quality, icon = itemName(e.itemID)
+    row.icon.glyph:Hide()
+    row.icon:SetIcon(icon)
+    row.title:SetText(name or ("#" .. e.itemID))
+    Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
+    local _, source = Prices:Cost(e.itemID, db().mode)
+    local where = source and L["SHOP_SOURCE_" .. source:upper()] or L.SHOP_SOURCE_UNKNOWN
+    row.caption:SetText(L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where)
+    if e.missing > 0 then
+      row.value:SetText(L:F("SHOP_MISSING", { n = e.missing }))
+      Widgets.TextColor(row.value, "warning")
+    else
+      row.value:SetText("✓")
+      Widgets.TextColor(row.value, "success")
+    end
+    y = placeRow(view, row, y)
+  end
+  hideRest(view)
+  view.area:SetContentHeight(y + Theme.space[4])
+end
+
+local function createShopping(parent, key)
+  local view = newView(parent)
+  view.key = key
+  view.summary = fontString(view.area.child, "body", "text.secondary")
+  view.send = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "SHOP_SEND", onClick = function()
+    local name = L:F("SHOP_LIST_NAME", { profession = L:Term("PROF_" .. view.key) })
+    if CraftViews.SendToAuctionator(name, view.list or {}) then
+      Util.Print(L:F("SHOP_SENT", { name = name }))
+    end
+  end })
+  view.note = newNote(view)
+  view.Relayout = shoppingRelayout
+  view.Schedule = schedule
+  return view
+end
+
+---------------------------------------------------------------------------
+-- Profit
+---------------------------------------------------------------------------
+
+local function profitRelayout(view)
+  local width = view:GetWidth() or 0
+  if width <= 0 then width = CraftViews.WIDTH end
+  view.area.child:SetWidth(width - Theme.space[2])
+  local line = lineOf(view.key)
+  view.line = line
+  local set = ns.Services.Characters:KnownSet(line)
+  local known = {}
+  for _, r in ipairs(M():RecipesFor(line)) do
+    if set and set[r.spell] then known[#known + 1] = r end
+  end
+  local estimates = {}
+  local priceOf = costFn("cheapest", estimates)
+  local Prices = ns.Services.Prices
+  local auctionSale = db().auctionSale == true
+  local rows = Logic.ProfitList(known, priceOf, function(id) return (Prices:Sale(id, auctionSale)) end)
+  rowPool(view)
+  local y = 0
+  view.summary:SetText(L:F("PROFIT_SUMMARY", { n = #rows }))
+  view.summary:ClearAllPoints()
+  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 2))
+  view.auction:ClearAllPoints()
+  view.auction:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y - 4)
+  view.auction:Refresh()
+  y = y + Theme.size.control + Theme.space[3]
+  local noteKey
+  if not set then noteKey = "PROFIT_OPEN_WINDOW" elseif not Prices:HasAuction() then noteKey = "PROFIT_NO_AUCTIONATOR" end
+  y = showNote(view, view.note, y, noteKey, { profession = L:Term("PROF_" .. view.key) })
+  for _, e in ipairs(rows) do
+    local row = nextRow(view)
+    local name, quality, icon = recipeTitle(e.recipe)
+    row.icon.glyph:Hide()
+    row.icon:SetIcon(icon)
+    row.title:SetText(name)
+    Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
+    row.caption:SetText(L:F("PROFIT_CAPTION", { cost = coin(e.cost), sale = e.sale and coin(e.sale) or L.PROFIT_NO_SALE }))
+    if e.unknown then
+      row.value:SetText(L.PROFIT_UNKNOWN)
+      Widgets.TextColor(row.value, "text.muted")
+    else
+      row.value:SetText((e.profit >= 0 and "+" or "-") .. coin(math.abs(e.profit)))
+      Widgets.TextColor(row.value, e.profit > 0 and "success" or "danger")
+    end
+    local spell = e.recipe.spell
+    row.onClick = function() Queue:Add(spell, 1, line, name); Widgets.Flash(row, 0.3) end
+    y = placeRow(view, row, y)
+  end
+  hideRest(view)
+  view.area:SetContentHeight(y + Theme.space[4])
+end
+
+local function createProfit(parent, key)
+  local view = newView(parent)
+  view.key = key
+  view.summary = fontString(view.area.child, "body", "text.secondary")
+  view.auction = UI.Toggle:Create(view.area.child, { labelKey = "PROFIT_AUCTION_SALE",
+    get = function() return db().auctionSale == true end,
+    set = function(on) ns.DB:Set(M().PATH .. "craft.auctionSale", on) end })
+  view.note = newNote(view)
+  view.Relayout = profitRelayout
+  view.Schedule = schedule
+  return view
+end
+
+---------------------------------------------------------------------------
+-- Queue
+---------------------------------------------------------------------------
+
+-- Whether the trade window is open on this profession's line.
+local function windowOn(line)
+  local _, _, _, open = Compat.GetTradeSkillRecipes()
+  return open ~= nil and open == line
+end
+
+local function queueRelayout(view)
+  local width = view:GetWidth() or 0
+  if width <= 0 then width = CraftViews.WIDTH end
+  view.area.child:SetWidth(width - Theme.space[2])
+  local line = lineOf(view.key)
+  view.line = line
+  local entries = Queue:List(line)
+  rowPool(view)
+  local y = 0
+  local nextEntry = entries[1] and entries[1].entry
+  local open = windowOn(line)
+  if nextEntry then
+    view.craft:SetTextKey("QUEUE_CRAFT_NEXT", { name = nextEntry.name or "?", n = nextEntry.count })
+  else
+    view.craft:SetTextKey("QUEUE_CRAFT")
+  end
+  view.craft:SetEnabled(nextEntry ~= nil and open)
+  view.craft:ClearAllPoints()
+  view.craft:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  view.clear:ClearAllPoints()
+  view.clear:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+  view.clear:SetShown(#entries > 0)
+  y = y + Theme.size.control + Theme.space[3]
+  y = showNote(view, view.note, y, (#entries > 0 and not open) and "QUEUE_OPEN_WINDOW" or nil,
+    { profession = L:Term("PROF_" .. view.key) })
+  if #entries == 0 then
+    view.empty:Show()
+    view.empty:ClearAllPoints()
+    view.empty:SetPoint("TOP", view.area.child, "TOP", 0, -(y + Theme.space[6]))
+    y = y + Theme.space[6] + view.empty:GetHeight()
+  else
+    view.empty:Hide()
+  end
+  for _, it in ipairs(entries) do
+    local e = it.entry
+    local row = nextRow(view)
+    local recipe
+    for _, r in ipairs(M():RecipesFor(line)) do if r.spell == e.spell then recipe = r break end end
+    local name, quality, icon
+    if recipe then name, quality, icon = recipeTitle(recipe) end
+    row.icon.glyph:Hide()
+    row.icon:SetIcon(icon or Compat.GetSpellIcon(e.spell))
+    row.title:SetText(L:F("GUIDE_MAKE_TITLE", { name = name or e.name or "?", n = e.count }))
+    Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
+    row.caption:SetText(recipe and reagentLine(recipe, e.count) or "")
+    row.value:SetText(L.QUEUE_REMOVE)
+    Widgets.TextColor(row.value, "text.muted")
+    local index = it.index
+    row.onClick = function() Queue:Remove(index) end
+    y = placeRow(view, row, y)
+  end
+  hideRest(view)
+  view.area:SetContentHeight(y + Theme.space[4])
+end
+
+local function createQueue(parent, key)
+  local view = newView(parent)
+  view.key = key
+  view.craft = UI.Button:Create(view.area.child, { variant = "primary", textKey = "QUEUE_CRAFT", onClick = function()
+    local ok, why = Queue:CraftNext(view.line)
+    if not ok and why ~= "empty" then Util.Print(L:F("QUEUE_FAILED", { reason = tostring(why) })) end
+  end })
+  view.clear = UI.Button:Create(view.area.child, { variant = "ghost", textKey = "QUEUE_CLEAR",
+    onClick = function() Queue:Clear(view.line) end })
+  view.note = newNote(view)
+  view.empty = UI.EmptyState:Create(view.area.child, { variant = "neutral", icon = "hammer",
+    titleKey = "QUEUE_EMPTY_TITLE", bodyKey = "QUEUE_EMPTY_BODY" })
+  view.Relayout = queueRelayout
+  view.Schedule = schedule
+  return view
+end
+
+---------------------------------------------------------------------------
+-- Registration: the crafting professions' tabs
+---------------------------------------------------------------------------
+
+local function register(id, create, events)
+  ProfPage:RegisterView(id, {
+    create = function(parent, key) return create(parent, key) end,
+    onShow = function(view) listenWhileShown(view, events); view:Relayout() end,
+    onHide = function(view) stopListening(view) end,
+  })
+end
+
+register("guide", createGuide, { "BAG_UPDATE_DELAYED" })
+register("shopping", createShopping, { "BAG_UPDATE_DELAYED" })
+register("profit", createProfit, {})
+register("queue", createQueue, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED" })
+
+ProfPage.CRAFT_TABS[1] = { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", view = "guide" }
+ProfPage:AddTab("craft", { id = "shopping", labelKey = "PROFPAGE_TAB_SHOPPING", view = "shopping" }, "guide")
+ProfPage:AddTab("craft", { id = "profit", labelKey = "PROFPAGE_TAB_PROFIT", view = "profit" }, "shopping")
+ProfPage:AddTab("craft", { id = "queue", labelKey = "PROFPAGE_TAB_QUEUE", view = "queue" }, "profit")

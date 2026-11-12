@@ -754,6 +754,108 @@ function Logic.RoutePlan(opts)
   return plan
 end
 
+---------------------------------------------------------------------------
+-- The whole way to 300 (docs/26 §11.1, C3-1): the route rank by rank, a trainer step at each cap
+---------------------------------------------------------------------------
+
+Logic.RANK_CAPS = { 75, 150, 225, 300 }
+Logic.RANK_KEYS = { [75] = "RANK_JOURNEYMAN", [150] = "RANK_EXPERT", [225] = "RANK_ARTISAN" } -- the rank learned AT that cap
+Logic.SKILL_TOP = 300
+
+-- The cap after a skill: 75, 150, 225 or 300.
+function Logic.CapAfter(skill)
+  for _, cap in ipairs(Logic.RANK_CAPS) do
+    if skill < cap then return cap end
+  end
+  return Logic.SKILL_TOP
+end
+
+-- The whole way from the skill now to `to` (300): make steps from Logic.RoutePlan, rank by rank, and a "learn" step
+-- wherever the skill meets a rank's cap the character has not trained past.
+--   opts = { recipes, from, max (the cap now), to, priceOf, known, sellOf(itemID) -> copper | nil }
+--   -> { steps = { { kind = "make", from, to, recipe, crafts, cost, learnCost, known, sell, net }
+--                | { kind = "learn", at, rankKey } }, cost, sell, net, crafts, reagents, gap }
+-- sell: what the products bring back for sure (sellOf × made × crafts); net = cost − sell.
+function Logic.FullPath(opts)
+  local to = opts.to or Logic.SKILL_TOP
+  local skill, max = opts.from or 1, opts.max or Logic.CapAfter(opts.from or 1)
+  local path = { steps = {}, cost = 0, sell = 0, net = 0, crafts = 0, reagents = {}, from = skill, to = to }
+  local sellOf = opts.sellOf or function() return nil end
+  while skill < to do
+    if skill >= max then
+      local key = Logic.RANK_KEYS[max]
+      if not key then break end
+      path.steps[#path.steps + 1] = { kind = "learn", at = max, rankKey = key }
+      max = math_min(Logic.SKILL_TOP, max + 75)
+    end
+    local segTo = math_min(max, to)
+    local plan = Logic.RoutePlan({ recipes = opts.recipes, from = skill, to = segTo, priceOf = opts.priceOf, known = opts.known })
+    for _, s in ipairs(plan.steps) do
+      s.kind = "make"
+      local each = s.recipe.item and sellOf(s.recipe.item) or nil
+      s.sell = each and each * (s.recipe.made or 1) * s.crafts or 0
+      s.net = s.cost + (s.learnCost or 0) - s.sell
+      path.steps[#path.steps + 1] = s
+      path.sell = path.sell + s.sell
+    end
+    path.cost = path.cost + plan.cost
+    path.crafts = path.crafts + plan.crafts
+    for id, n in pairs(plan.reagents) do path.reagents[id] = (path.reagents[id] or 0) + n end
+    if plan.gap then
+      path.gap = plan.gap
+      break
+    end
+    skill = segTo
+  end
+  path.net = path.cost - path.sell
+  return path
+end
+
+-- The index of the step the skill is on now (the first make step, or the learn step at the cap), or nil.
+function Logic.PathNow(path)
+  return path and path.steps[1] and 1 or nil
+end
+
+-- What the whole path needs that the character does not have: { { itemID, need, have, missing } } by missing, most first.
+function Logic.ShoppingList(reagents, have)
+  local list = {}
+  for id, need in pairs(reagents or {}) do
+    local n = tonumber(have(id)) or 0
+    list[#list + 1] = { itemID = id, need = need, have = math_min(n, need), missing = math_max(0, need - n) }
+  end
+  table_sort(list, function(a, b)
+    if (a.missing > 0) ~= (b.missing > 0) then return a.missing > 0 end
+    if a.need ~= b.need then return a.need > b.need end
+    return a.itemID < b.itemID
+  end)
+  return list
+end
+
+-- Known recipes by profit (C3-3): { { recipe, cost, sale, profit, unknown } }, the best first; a recipe whose
+-- reagents or product have no price comes last.
+function Logic.ProfitList(recipes, priceOf, saleOf)
+  local out = {}
+  for _, r in ipairs(recipes) do
+    if r.item and #(r.reagents or {}) > 0 then
+      local cost, unknown = 0, false
+      for _, reagent in ipairs(r.reagents) do
+        local p = priceOf(reagent.itemID)
+        if p then cost = cost + p * reagent.count else unknown = true end
+      end
+      local each = saleOf(r.item)
+      local sale = each and each * (r.made or 1) or nil
+      out[#out + 1] = { recipe = r, cost = cost, sale = sale, unknown = unknown or sale == nil,
+        profit = (sale or 0) - cost }
+    end
+  end
+  table_sort(out, function(a, b)
+    if a.unknown ~= b.unknown then return not a.unknown end
+    if a.profit ~= b.profit then return a.profit > b.profit end
+    return a.recipe.spell < b.recipe.spell
+  end)
+  return out
+end
+
 -- Where a route ends: the cap now, or (at the cap) nothing until the next rank is trained.
 function Logic.RouteTarget(rank, max)
   if type(rank) ~= "number" or type(max) ~= "number" or rank >= max then return nil end

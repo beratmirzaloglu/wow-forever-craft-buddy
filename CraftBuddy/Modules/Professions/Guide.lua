@@ -533,7 +533,61 @@ local function paint(rank, max)
   y = Guide.PaintPlan(y, filter)
   y = Guide.PaintUpgrades(y, filter)
   y = Guide.PaintRoute(y, rank, max, filter == "upgrades")
+  y = Guide.PaintActions(y)
   frame:SetHeight(y + space[3])
+end
+
+-- Under everything (C3-4, C3-7): the queue's next craft for this profession, one click for all of its count; on
+-- Enchanting, the enchant button that also confirms the "replace the enchant?" question (a secure macro button,
+-- docs/26 §10.9, §12.1: the macro players use on Forever) and how many it did while the window was open.
+Guide.ENCHANTING = 333
+Guide.ENCHANT_NAME = "CraftBuddyEnchantButton"
+local enchanted = 0
+
+function Guide.PaintActions(y)
+  local space = Theme.space
+  local Queue = Professions.Queue
+  local e = Queue:Next(shownLine)
+  if not frame.craftNext then
+    frame.actionsTitle = fontString(frame, "overline", "text.muted")
+    frame.craftNext = UI.Button:Create(frame, { variant = "primary", textKey = "QUEUE_CRAFT", onClick = function()
+      local ok, why = Queue:CraftNext(shownLine)
+      if not ok and why ~= "empty" then Util.Print(L:F("QUEUE_FAILED", { reason = tostring(why) })) end
+    end })
+    frame.queueNote = fontString(frame, "caption", "text.muted")
+  end
+  local enchanting = shownLine == Guide.ENCHANTING
+  if enchanting and not frame.enchant and not Compat.InCombat() then
+    frame.enchant = UI.Button:CreateMacro(frame, { name = Guide.ENCHANT_NAME, textKey = "ENCHANT_BUTTON", variant = "secondary" })
+    if frame.enchant then Compat.SetMacroText(frame.enchant, UI.Lab.ENCHANT_MACRO) end
+  end
+  local any = e ~= nil or enchanting
+  frame.actionsTitle:SetShown(any)
+  frame.craftNext:SetShown(e ~= nil)
+  frame.queueNote:SetShown(e ~= nil)
+  if frame.enchant then frame.enchant:SetShown(enchanting) end
+  if not any then return y end
+  y = y + space[2]
+  UI.Text.SetUpper(frame.actionsTitle, "GUIDE_ACTIONS")
+  put(frame.actionsTitle, y)
+  y = y + Widgets.TextHeight(frame.actionsTitle) + space[2]
+  if e then
+    frame.craftNext:SetTextKey("QUEUE_CRAFT_NEXT", { name = e.name or "?", n = e.count })
+    frame.craftNext:ClearAllPoints()
+    frame.craftNext:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+    y = y + Theme.size.control + space[1]
+    local more = Queue:Count(shownLine) - 1
+    frame.queueNote:SetText(more > 0 and L:F("GUIDE_QUEUE_MORE", { n = more }) or L.GUIDE_QUEUE_LAST)
+    put(frame.queueNote, y)
+    y = y + Widgets.TextHeight(frame.queueNote) + space[2]
+  end
+  if enchanting and frame.enchant then
+    frame.enchant:SetTextKey(enchanted > 0 and "ENCHANT_BUTTON_COUNT" or "ENCHANT_BUTTON", { n = enchanted })
+    frame.enchant:ClearAllPoints()
+    frame.enchant:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+    y = y + Theme.size.control + space[1]
+  end
+  return y
 end
 
 -- The route section under the cheapest skill-ups (P21-4b), not on the Upgrades tab; returns the height used so far.
@@ -759,6 +813,16 @@ function opened()
     schedule()
   end
   Events:On("PLAYER_EQUIPMENT_CHANGED", changed, OPEN_OWNER)
+  enchanted = 0
+  Events:On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, spellID)
+    if unit ~= "player" or shownLine ~= Guide.ENCHANTING or Compat.IsSecret(spellID) then return end
+    local selected = Compat.GetSelectedRecipe()
+    if selected and selected == spellID then
+      enchanted = enchanted + 1
+      schedule()
+    end
+  end, OPEN_OWNER)
+  ns.Bus:Listen(Professions.Queue.MESSAGE, schedule, OPEN_OWNER)
   Events:On("PLAYER_LEVEL_UP", changed, OPEN_OWNER)
   ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, changed, OPEN_OWNER)
   ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", schedule, OPEN_OWNER)
@@ -767,6 +831,8 @@ end
 
 -- Follows the settings: hears the profession window open and close while the guide is on.
 function Guide:Refresh()
+  if on() then ns.Services.Characters:Use("guide") else ns.Services.Characters:Release("guide") end
+  if on() then ns.Services.Prices:Use("guide") else ns.Services.Prices:Release("guide") end
   if on() and not watching then
     watching = true
     ns.Events:On("TRADE_SKILL_SHOW", opened, OWNER)

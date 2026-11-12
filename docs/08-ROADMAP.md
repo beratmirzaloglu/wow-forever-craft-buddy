@@ -40,13 +40,13 @@
 
 | Durum | ID | Görev | Bağımlı |
 |---|---|---|---|
-| [ ] | C3-1 | Rehber sekmesi: omurga + canlı hesap (bulunduğun beceri, sende olan, yapım sayısı, maliyet); Sıradaki büyük kart; satıcıya satış geri dönüşü | C2-3 |
-| [ ] | C3-2 | Alışveriş listesi: bütün yolun malzemesi, çanta + banka + alt'lar düşülür; Auctionator'a gönder | C3-1 |
-| [ ] | C3-3 | Kâr sekmesi: bilinen tarifler kâra göre; maliyet dökümü tooltip'i | C2-2 |
-| [ ] | C3-4 | Kuyruk: her yerden ekle; meslek penceresi panelinde tek düğme, bir tık bir satır | C2-1 |
-| [ ] | C3-5 | Meslek penceresi paneli yeni tasarımda: Sıradaki · Alışveriş · Kuyruk · Yükseltme | C3-1, C3-4 |
+| [~] | C3-1 | Rehber sekmesi: omurga + canlı hesap (bulunduğun beceri, sende olan, yapım sayısı, maliyet); Sıradaki büyük kart; satıcıya satış geri dönüşü | C2-3 |
+| [~] | C3-2 | Alışveriş listesi: bütün yolun malzemesi, çanta + banka + alt'lar düşülür; Auctionator'a gönder | C3-1 |
+| [~] | C3-3 | Kâr sekmesi: bilinen tarifler kâra göre; maliyet dökümü tooltip'i | C2-2 |
+| [~] | C3-4 | Kuyruk: her yerden ekle; meslek penceresi panelinde tek düğme, bir tık bir satır | C2-1 |
+| [~] | C3-5 | Meslek penceresi paneli yeni tasarımda: Sıradaki · Alışveriş · Kuyruk · Yükseltme | C3-1, C3-4 |
 | [ ] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor) | C2-1, C3-2 |
-| [ ] | C3-7 | Toplu enchant paneli (güvenli makro düğmesi, sayaç) | — |
+| [~] | C3-7 | Toplu enchant paneli (güvenli makro düğmesi, sayaç) | — |
 | [ ] | C3-8 | Disenchant penceresi (sıradakini boz, boz/sat önerisi) | C2-2 |
 
 ## C4 · Toplama ve balık

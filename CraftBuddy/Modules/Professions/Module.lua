@@ -40,6 +40,8 @@ local M = ns.ModuleManager:Register("Professions", {
     sessions = { kind = "fishing", autoStart = false, autoStop = true, price = "auction" }, -- price: "auction" |
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
     hud = { enabled = true, scale = 1.0 },
+    craft = { mode = "cheapest", auctionSale = false }, -- the guide's costs (C3-1): "cheapest" | "gather";
+      -- auctionSale: count auction sales of the products (docs/26 §12.3: off, only the vendor's price is sure)
     hudPlace = { point = "CENTER", relPoint = "CENTER", x = -320, y = 160, locked = false }, -- UI.Movable
   },
   charDefaults = { history = {} }, -- and `session` while one runs (Sessions.lua)

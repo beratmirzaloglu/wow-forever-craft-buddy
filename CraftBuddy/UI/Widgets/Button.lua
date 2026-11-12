@@ -135,3 +135,27 @@ function Button:Create(parent, opts)
   Widgets.FollowLanguage(b)
   return b
 end
+
+-- A secure macro button that looks like a Button (snippet-less SecureActionButtonTemplate, 01 "Secure snippet"):
+-- a click runs its macro text (Compat.SetMacroText). nil in combat, when such buttons cannot be made.
+--   ns.UI.Button:CreateMacro(parent, { name = "CraftBuddyEnchant", textKey = "…", variant = "primary" })
+function Button:CreateMacro(parent, opts)
+  local b = ns.Compat.CreateMacroButton(opts.name, parent)
+  if not b then return nil end
+  local v = Button.VARIANTS[opts.variant or "primary"] or Button.VARIANTS.primary
+  b:SetHeight(Theme.size.control)
+  Widgets.Surface(b, "control")
+  Widgets.SetSurface(b, v.fill, v.border)
+  b.label = b:CreateFontString(nil, "OVERLAY")
+  b.label:SetFontObject(Theme.font("button"))
+  b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
+  Widgets.TextColor(b.label, v.text)
+  b.SetTextKey = function(self, key, args)
+    ns.UI.Text.Set(self.label, key, args)
+    self:SetWidth(math_max(Theme.size.control * 3, Widgets.TextWidth(self.label) + 2 * Theme.space[3]))
+  end
+  b:SetTextKey(opts.textKey, opts.textArgs)
+  b:HookScript("OnEnter", function(self) Widgets.SetSurface(self, v.fill, "border.strong") end)
+  b:HookScript("OnLeave", function(self) Widgets.SetSurface(self, v.fill, v.border) end)
+  return b
+end

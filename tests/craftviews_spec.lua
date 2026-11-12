@@ -1,0 +1,111 @@
+-- The crafting tabs (C3-1 … C3-4): the whole way to 300 rank by rank (Logic.FullPath), the shopping list, recipes by
+-- profit, and the views on a Tailoring page: the step you are on, the time line, the queue, Shopping and Profit.
+
+local bags = { [2589] = 10 }
+local env, ctl, ns = T.WoW.Boot({ globals = {
+  UISpecialFrames = {},
+  UnitName = function() return "Ayla" end,
+  GetRealmName = function() return "Forever" end,
+  GetProfessions = function() return 1 end,
+  GetProfessionInfo = function() return "Tailoring", nil, 1, 75, 0, 0, 197 end,
+  GetItemCount = function(id) return bags[id] or 0 end,
+  GetItemInfo = function(id) return "Item" .. id, nil, 1, 5, 1, nil, nil, 20, nil, 134400, 3 end,
+} })
+local Logic, P = ns.Modules.Professions.Logic, ns.Modules.Professions
+
+local function recipe(spell, learn, yellow, gray, reagent, count, item)
+  return { spell = spell, learn = learn, yellow = yellow, gray = gray, source = "trainer", price = 10, ups = 1,
+    item = item or spell + 1000, made = 1, reagents = { { itemID = reagent, count = count } } }
+end
+
+describe("Logic.FullPath", function()
+  local recipes = {
+    recipe(1, 1, 30, 60, 100, 1), recipe(2, 50, 80, 110, 101, 2), recipe(3, 100, 160, 200, 102, 1),
+    recipe(4, 150, 210, 240, 103, 1), recipe(5, 200, 260, 300, 104, 1), recipe(6, 250, 300, 320, 105, 1),
+  }
+  local priceOf = function() return 10 end
+
+  it("goes rank by rank with a trainer step at each cap", function()
+    local path = Logic.FullPath({ recipes = recipes, from = 1, max = 75, to = 300, priceOf = priceOf, sellOf = function() return 2 end })
+    local kinds = {}
+    for i, s in ipairs(path.steps) do kinds[i] = s.kind == "learn" and ("learn" .. s.at) or ("make" .. s.recipe.spell) end
+    expect(kinds[1]).toBe("make1")
+    expect(kinds).toContain("learn75")
+    expect(kinds).toContain("learn150")
+    expect(kinds).toContain("learn225")
+    expect({ path.gap, path.sell > 0, path.net == path.cost - path.sell }).toEqual({ nil, true, true })
+  end)
+
+  it("starts with the trainer at a cap, and stops at a gap", function()
+    local path = Logic.FullPath({ recipes = recipes, from = 75, max = 75, to = 300, priceOf = priceOf })
+    expect({ path.steps[1].kind, path.steps[1].rankKey }).toEqual({ "learn", "RANK_JOURNEYMAN" })
+    local short = Logic.FullPath({ recipes = { recipes[1] }, from = 1, max = 75, to = 300, priceOf = priceOf })
+    expect(short.gap).toBe(60)
+  end)
+
+  it("lists what is missing first, then by how much is needed", function()
+    local list = Logic.ShoppingList({ [1] = 10, [2] = 5, [3] = 20 }, function(id) return ({ [1] = 10, [2] = 1 })[id] or 0 end)
+    expect({ list[1].itemID, list[1].missing, list[2].itemID, list[2].missing, list[3].itemID, list[3].have })
+      .toEqual({ 3, 20, 2, 4, 1, 10 })
+  end)
+
+  it("orders known recipes by profit, unpriced last", function()
+    local rows = Logic.ProfitList({ recipe(1, 1, 10, 20, 100, 2, 501), recipe(2, 1, 10, 20, 101, 1, 502), recipe(3, 1, 10, 20, 102, 1, 503) },
+      function(id) if id ~= 102 then return 10 end end, function(id) return ({ [501] = 50, [502] = 5, [503] = 99 })[id] end)
+    expect({ rows[1].recipe.spell, rows[1].profit, rows[2].recipe.spell, rows[2].profit, rows[3].unknown }).toEqual({ 1, 30, 2, -5, true })
+  end)
+end)
+
+describe("Tailoring page tabs", function()
+  local MF, ProfPage = ns.UI.MainFrame, P.ProfPage
+
+  it("shows the guide: the summary, a note to open the window, and the step you are on", function()
+    MF:Open("Prof:TAILORING")
+    ctl.Advance(1)
+    local page = ProfPage:GetPage("TAILORING")
+    local view = page:GetTabFrame("guide")
+    expect({ page:GetTab(), view:IsShown() }).toEqual({ "guide", true })
+    expect(view.summary:GetText()).toContain("1 → 300")
+    expect(view.note.text:GetText()).toContain("Open your Tailoring window once")
+    expect({ view.hero:IsShown(), view.hero.overline:GetText():match("^NOW") ~= nil }).toEqual({ true, true })
+    expect(view.hero.queue:IsShown()).toBe(true)
+  end)
+
+  it("queues the step's crafts, and the Queue tab lists them", function()
+    local page = ProfPage:GetPage("TAILORING")
+    local view = page:GetTabFrame("guide")
+    local step = view.hero.step
+    view.hero.queue:GetScript("OnClick")(view.hero.queue, "LeftButton")
+    expect({ P.Queue:Count(197), P.Queue:Next(197).spell, P.Queue:Next(197).count }).toEqual({ 1, step.recipe.spell, step.crafts })
+    page:SelectTab("queue")
+    ctl.Advance(1)
+    local q = page:GetTabFrame("queue")
+    expect({ q.empty:IsShown(), q.rows[1]:IsShown(), q.craft:IsEnabled() }).toEqual({ false, true, false }) -- no trade window open
+    expect(q.note.text:GetText()).toContain("Open your Tailoring window to craft.")
+    q.rows[1]:GetScript("OnClick")(q.rows[1], "LeftButton")
+    ctl.Advance(1)
+    expect({ P.Queue:Count(197), q.empty:IsShown() }).toEqual({ 0, true })
+  end)
+
+  it("counts every reagent of the way in Shopping, and lists Profit", function()
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("shopping")
+    ctl.Advance(1)
+    local shop = page:GetTabFrame("shopping")
+    expect({ #shop.list > 0, shop.rows[1]:IsShown(), shop.send:IsShown() }).toEqual({ true, true, false }) -- no Auctionator
+    page:SelectTab("profit")
+    ctl.Advance(1)
+    local profit = page:GetTabFrame("profit")
+    expect(profit.note.text:GetText()).toContain("Open your Tailoring window once")
+  end)
+
+  it("writes the tabs in Turkish", function()
+    ns.Locale:Set("trTR")
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("guide")
+    ctl.Advance(1)
+    expect(page:GetTabFrame("guide").mode.segments[2].label:GetText()).toBe("Kendim toplarım")
+    ns.Locale:Set("enUS")
+    expect(ctl.errors).toEqual({})
+  end)
+end)

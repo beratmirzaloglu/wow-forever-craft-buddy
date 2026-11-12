@@ -1079,7 +1079,7 @@ describe("Skill-up guide", function()
       .toEqual({ true, { "Rough Blasting Powder", "Handful of Copper Bolts" }, "60/75", "skill.optimal" })
     expect(frame.rows[1].cost:GetText()).toBe("13|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t / point")
     t.ctl.Fire("TRADE_SKILL_CLOSE")
-    expect({ frame:IsShown(), t.ns.Events:Has("TRADE_SKILL_LIST_UPDATE") }).toEqual({ false, false })
+    expect({ frame:IsShown(), t.ns.Events:Has("TRADE_SKILL_UPDATE") }).toEqual({ false, false }) -- the guide stops; the characters store keeps TRADE_SKILL_LIST_UPDATE
   end)
 
   it("goes with the profession window even when the client does not say, and × closes it until it opens again", function()
@@ -1091,7 +1091,7 @@ describe("Skill-up guide", function()
     local frame = t.P.Guide:GetFrame()
     expect({ frame:IsShown(), select(2, frame:GetPoint(1)) == window }).toEqual({ true, true })
     window:Hide() -- closed, and no TRADE_SKILL_CLOSE came
-    expect({ frame:IsShown(), t.ns.Events:Has("TRADE_SKILL_LIST_UPDATE") }).toEqual({ false, false })
+    expect({ frame:IsShown(), t.ns.Events:Has("TRADE_SKILL_UPDATE") }).toEqual({ false, false }) -- the guide stops; the characters store keeps TRADE_SKILL_LIST_UPDATE
     window:Show()
     t.ctl.Fire("TRADE_SKILL_SHOW")
     t.ctl.Advance(0.3)

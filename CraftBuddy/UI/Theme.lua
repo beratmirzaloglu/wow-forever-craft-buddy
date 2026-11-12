@@ -44,6 +44,11 @@ Theme.colors = {
   ["danger.soft"] = { 0.933, 0.478, 0.408, 0.12 },
   ["text.onAccent"] = { 0.106, 0.071, 0.024, 1 }, -- text on accent / danger fills (#1B1206)
   -- One hue per profession (docs/26 §4.4): its icon tile, skill bar and chart
+  -- the game's own item qualities and recipe colours (shown as the game shows them, 26 §4.1 #5)
+  ["quality.0"] = { 0.616, 0.616, 0.616, 1 }, ["quality.1"] = { 1, 1, 1, 1 }, ["quality.2"] = { 0.118, 1, 0, 1 },
+  ["quality.3"] = { 0, 0.439, 0.867, 1 }, ["quality.4"] = { 0.639, 0.208, 0.933, 1 }, ["quality.5"] = { 1, 0.502, 0, 1 },
+  ["recipe.optimal"] = { 1, 0.502, 0.251, 1 }, ["recipe.medium"] = { 1, 1, 0, 1 }, ["recipe.easy"] = { 0.251, 0.749, 0.251, 1 },
+  ["recipe.trivial"] = { 0.502, 0.502, 0.502, 1 },
   ["prof.ALCHEMY"] = { 0.373, 0.839, 0.769, 1 },
   ["prof.BLACKSMITHING"] = { 0.725, 0.761, 0.812, 1 },
   ["prof.ENCHANTING"] = { 0.780, 0.545, 0.941, 1 },

@@ -72,6 +72,7 @@ UI\Widgets\TextArea.lua
 UI\Widgets\ItemDropList.lua
 UI\Widgets\SortableList.lua
 UI\Widgets\Toast.lua
+UI\Widgets\ScrollArea.lua
 UI\Widgets\Tabs.lua
 UI\Widgets\SearchBox.lua
 UI\Shell\MainFrame.lua
@@ -116,11 +117,13 @@ Modules\Professions\Fishing.lua
 Modules\Professions\Sessions.lua
 Modules\Professions\Hud.lua
 Modules\Professions\Where.lua
+Modules\Professions\Queue.lua
 Modules\Professions\Guide.lua
 Modules\Professions\Skinning.lua
 Modules\Professions\Tracking.lua
 Modules\Professions\Page.lua
 Modules\Professions\ProfPage.lua
+Modules\Professions\CraftViews.lua
 Modules\InfoBar\Logic.lua
 Modules\InfoBar\Module.lua
 Modules\InfoBar\Bar.lua
