@@ -42,6 +42,8 @@ local M = ns.ModuleManager:Register("Professions", {
     hud = { enabled = true, scale = 1.0 },
     tooltips = { enabled = false },
     nodes = { enabled = false },
+    cooldowns = { enabled = false }, -- a toast when a recipe cooldown is ready (Reminders.lua, C5-1)
+    rankCap = { enabled = false, told = {} }, -- a toast at a rank's cap, once per rank (Reminders.lua, C5-2)
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
     glows = { enabled = false, ore = true, herb = true, quest = true, chest = false }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false }, -- the guide's costs (C3-1): "cheapest" | "gather";
@@ -127,6 +129,7 @@ local function refreshAll()
   Professions.Nodes:Refresh()
   Professions.Glows:Refresh()
   Professions.FishAlerts:Refresh()
+  Professions.Reminders:Refresh()
 end
 
 function M:OnEnable()
@@ -149,6 +152,10 @@ function M:OnEnable()
     descKey = "GLOWS_DESC", icon = "glow", page = "Prof:HERBALISM" }, M.PATH .. "glows.enabled")
   Features:RegisterPath({ id = "professions.fishAlerts", owner = self.name, order = 3, section = "gathering", labelKey = "FISH_ALERTS_CARD",
     descKey = "FISH_ALERTS_DESC", icon = "bell", page = "Prof:FISHING" }, M.PATH .. "fishAlerts.enabled")
+  Features:RegisterPath({ id = "professions.cooldowns", owner = self.name, order = 9, section = "crafting", labelKey = "COOLDOWNS_CARD",
+    descKey = "COOLDOWNS_DESC", icon = "clock", page = "Characters" }, M.PATH .. "cooldowns.enabled")
+  Features:RegisterPath({ id = "professions.rankCap", owner = self.name, order = 10, section = "crafting", labelKey = "RANKCAP_CARD",
+    descKey = "RANKCAP_DESC", icon = "star", page = "Settings" }, M.PATH .. "rankCap.enabled")
   -- the lure reminder is on the Reminders page (P23-9)
   ns.Services.Reminders:Register({ id = "professions.lure", owner = self.name, section = "professions", order = 10,
     labelKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", channel = "toast", page = self.name,
@@ -172,6 +179,7 @@ function M:OnDisable()
   Professions.Nodes:Refresh()
   Professions.Glows:Refresh()
   Professions.FishAlerts:Refresh()
+  Professions.Reminders:Refresh()
 end
 
 ---------------------------------------------------------------------------

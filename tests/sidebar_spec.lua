@@ -42,7 +42,7 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Prof:TAILORING", "Prof:FISHING", "InfoBar", "Conveniences", "Reminders", "Settings", "Support" }
+local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "InfoBar", "Conveniences", "Reminders", "Settings", "Support" }
 
 describe("Sidebar.Pure", function()
   it("puts the modules and the hubs in their groups by order, leaving hub tabs, hidden modules and empty groups out", function()
@@ -127,7 +127,7 @@ describe("Sidebar", function()
   it("drops a module that is switched off, moving off its page, and brings it back", function()
     MF:Open("InfoBar")
     ns.ModuleManager:SetEnabled("InfoBar", false)
-    expect({ ids()[3], MF:GetPage() }).toEqual({ "Conveniences", "Prof:TAILORING" })
+    expect({ ids()[4], MF:GetPage() }).toEqual({ "Conveniences", "Prof:TAILORING" })
     ns.ModuleManager:SetEnabled("InfoBar", true)
     expect(ids()).toEqual(ALL)
   end)
@@ -186,7 +186,7 @@ describe("Sidebar without professions", function()
   it("says how to get one, and the window opens on the first page", function()
     local _, ctl2, ns2 = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
     ns2.UI.MainFrame:Open()
-    expect({ ns2.UI.MainFrame:GetPage(), ns2.UI.Sidebar:GetItems()[1].id }).toEqual({ "InfoBar", "InfoBar" })
+    expect({ ns2.UI.MainFrame:GetPage(), ns2.UI.Sidebar:GetItems()[1].id }).toEqual({ "Characters", "Characters" })
     local found = false
     for _, region in ipairs(ctl2.frames) do
       if region.__type == "FontString" and region:IsShown() and region:GetText() == "No profession yet. A trainer in any city teaches one." then found = true end
