@@ -95,3 +95,12 @@ describe("Prices: costs", function()
     expect(ctl.errors).toEqual({})
   end)
 end)
+
+describe("Characters: the alts' reagents", function()
+  it("counts what the other characters hold in bags and bank", function()
+    ns.DB:Get("characters")["Cora - Forever"] = { bags = { [2589] = 12 }, bank = { [2589] = 8, [2592] = 3 }, professions = {}, recipes = {}, cooldowns = {} }
+    local n, who = Characters:AltCount(2589)
+    expect({ n, who }).toEqual({ 20, { "Cora 20" } })
+    expect((Characters:AltCount(1))).toBe(0)
+  end)
+end)

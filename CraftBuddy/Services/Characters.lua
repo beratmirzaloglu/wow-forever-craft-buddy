@@ -6,6 +6,7 @@
 --     professions = { TAILORING = { rank = 142, max = 150 }, ... },
 --     recipes = { [skillLine] = { [spellID] = true, ... } },       -- saved when that profession's window is read
 --     cooldowns = { [spellID] = { ready = time, line = skillLine } },
+--     bags = { [itemID] = n }, bank = { [itemID] = n },             -- reagents, at logout and when the bank opens
 --   }
 --
 --   Characters:Use(owner) / Release(owner)  -- a feature that needs the store; nothing listens while none does
@@ -124,6 +125,52 @@ function Characters:ReadTradeSkill()
   return true
 end
 
+-- Reagents (every item a recipe in Data/Recipes uses), built once: the items whose counts are kept for the alts.
+local reagents
+local function reagentIDs()
+  if reagents then return reagents end
+  reagents = {}
+  local data = type(ns.Data.LoadRecipes) == "function" and ns.Data.LoadRecipes() or { lines = {} }
+  for _, rows in pairs(data.lines) do
+    for _, row in ipairs(rows) do
+      local list = row[10] or {}
+      for i = 1, #list - 1, 2 do reagents[list[i]] = true end
+    end
+  end
+  return reagents
+end
+
+-- The reagents in the bags (and, with the bank open, the bank), kept so the other characters' shopping lists count them.
+function Characters:SaveItems(bankOpen)
+  local me = self:Me()
+  if not me then return end
+  local bags, bank = {}, bankOpen and {} or me.bank
+  for id in pairs(reagentIDs()) do
+    local inBags = Compat.GetItemCount(id)
+    if inBags > 0 then bags[id] = inBags end
+    if bankOpen then
+      local inBank = Compat.GetItemCountAll(id) - inBags
+      if inBank > 0 then bank[id] = inBank end
+    end
+  end
+  me.bags, me.bank = bags, bank or {}
+end
+
+-- How many of an item the other characters hold (bags and bank, as last seen): total, { "Name 12", ... }.
+function Characters:AltCount(itemID)
+  local total, who = 0, {}
+  for _, c in ipairs(self:List()) do
+    if not c.me then
+      local n = ((c.data.bags or {})[itemID] or 0) + ((c.data.bank or {})[itemID] or 0)
+      if n > 0 then
+        total = total + n
+        who[#who + 1] = c.name .. " " .. n
+      end
+    end
+  end
+  return total, who
+end
+
 local function listen()
   if listening then return end
   listening = true
@@ -141,6 +188,8 @@ local function listen()
   end
   Events:On("TRADE_SKILL_SHOW", read, OWNER)
   Events:On("TRADE_SKILL_LIST_UPDATE", read, OWNER)
+  Events:On("BANKFRAME_OPENED", function() Util.SafeCallAs("characters:items", Characters.SaveItems, Characters, true) end, OWNER)
+  Events:On("PLAYER_LOGOUT", function() Util.SafeCallAs("characters:items", Characters.SaveItems, Characters, false) end, OWNER)
   Characters:SaveProfile()
 end
 

@@ -476,7 +476,8 @@ local function shoppingRelayout(view)
   if width <= 0 then width = CraftViews.WIDTH end
   view.area.child:SetWidth(width - Theme.space[2])
   local c = CraftViews.Compute(view.key)
-  local list = Logic.ShoppingList(c.path.reagents, Compat.GetItemCountAll)
+  local Chars = ns.Services.Characters
+  local list = Logic.ShoppingList(c.path.reagents, function(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end)
   view.list = list
   rowPool(view)
   local missingCost, missing = 0, 0
@@ -506,7 +507,10 @@ local function shoppingRelayout(view)
     Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
     local _, source = Prices:Cost(e.itemID, db().mode)
     local where = source and L["SHOP_SOURCE_" .. source:upper()] or L.SHOP_SOURCE_UNKNOWN
-    row.caption:SetText(L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where)
+    local caption = L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where
+    local alts = Chars:AltCount(e.itemID)
+    if alts > 0 then caption = caption .. L.LIST_SEPARATOR .. L:F("SHOP_ALTS", { n = alts }) end
+    row.caption:SetText(caption)
     if e.missing > 0 then
       row.value:SetText(L:F("SHOP_MISSING", { n = e.missing }))
       Widgets.TextColor(row.value, "warning")
@@ -547,9 +551,17 @@ local function profitRelayout(view)
   local line = lineOf(view.key)
   view.line = line
   local set = ns.Services.Characters:KnownSet(line)
+  local learnable = db().profitScope == "learnable"
+  local entry = ns.Services.Player:GetProfession(view.key)
+  local rank = entry and entry.rank or 1
   local known = {}
   for _, r in ipairs(M():RecipesFor(line)) do
-    if set and set[r.spell] then known[#known + 1] = r end
+    local isKnown = set and set[r.spell]
+    if learnable then
+      if not isKnown and r.source == "trainer" and (r.learn or r.yellow or 1) <= rank then known[#known + 1] = r end
+    elseif isKnown then
+      known[#known + 1] = r
+    end
   end
   local estimates = {}
   local priceOf = costFn("cheapest", estimates)
@@ -558,7 +570,11 @@ local function profitRelayout(view)
   local rows = Logic.ProfitList(known, priceOf, function(id) return (Prices:Sale(id, auctionSale)) end)
   rowPool(view)
   local y = 0
-  view.summary:SetText(L:F("PROFIT_SUMMARY", { n = #rows }))
+  view.summary:SetText(L:F(learnable and "PROFIT_SUMMARY_LEARNABLE" or "PROFIT_SUMMARY", { n = #rows }))
+  view.scope:ClearAllPoints()
+  view.scope:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  view.scope:Refresh()
+  y = y + Theme.size.control + Theme.space[2]
   view.summary:ClearAllPoints()
   view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 2))
   view.auction:ClearAllPoints()
@@ -566,7 +582,7 @@ local function profitRelayout(view)
   view.auction:Refresh()
   y = y + Theme.size.control + Theme.space[3]
   local noteKey
-  if not set then noteKey = "PROFIT_OPEN_WINDOW" elseif not Prices:HasAuction() then noteKey = "PROFIT_NO_AUCTIONATOR" end
+  if not set and not learnable then noteKey = "PROFIT_OPEN_WINDOW" elseif not Prices:HasAuction() then noteKey = "PROFIT_NO_AUCTIONATOR" end
   y = showNote(view, view.note, y, noteKey, { profession = L:Term("PROF_" .. view.key) })
   for _, e in ipairs(rows) do
     local row = nextRow(view)
@@ -575,7 +591,9 @@ local function profitRelayout(view)
     row.icon:SetIcon(icon)
     row.title:SetText(name)
     Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
-    row.caption:SetText(L:F("PROFIT_CAPTION", { cost = coin(e.cost), sale = e.sale and coin(e.sale) or L.PROFIT_NO_SALE }))
+    local caption = L:F("PROFIT_CAPTION", { cost = coin(e.cost), sale = e.sale and coin(e.sale) or L.PROFIT_NO_SALE })
+    if learnable then caption = caption .. L.LIST_SEPARATOR .. L:F("GUIDE_FROM_TRAINER", { price = coin(e.recipe.price or 0) }) end
+    row.caption:SetText(caption)
     if e.unknown then
       row.value:SetText(L.PROFIT_UNKNOWN)
       Widgets.TextColor(row.value, "text.muted")
@@ -584,7 +602,7 @@ local function profitRelayout(view)
       Widgets.TextColor(row.value, e.profit > 0 and "success" or "danger")
     end
     local spell = e.recipe.spell
-    row.onClick = function() Queue:Add(spell, 1, line, name); Widgets.Flash(row, 0.3) end
+    row.onClick = not learnable and function() Queue:Add(spell, 1, line, name); Widgets.Flash(row, 0.3) end or nil
     y = placeRow(view, row, y)
   end
   hideRest(view)
@@ -598,6 +616,10 @@ local function createProfit(parent, key)
   view.auction = UI.Toggle:Create(view.area.child, { labelKey = "PROFIT_AUCTION_SALE",
     get = function() return db().auctionSale == true end,
     set = function(on) ns.DB:Set(M().PATH .. "craft.auctionSale", on) end })
+  view.scope = UI.Segmented:Create(view.area.child, {
+    options = { { value = "known", textKey = "PROFIT_SCOPE_KNOWN" }, { value = "learnable", textKey = "PROFIT_SCOPE_LEARNABLE" } },
+    get = function() return db().profitScope or "known" end,
+    set = function(v) ns.DB:Set(M().PATH .. "craft.profitScope", v) end })
   view.note = newNote(view)
   view.Relayout = profitRelayout
   view.Schedule = schedule
