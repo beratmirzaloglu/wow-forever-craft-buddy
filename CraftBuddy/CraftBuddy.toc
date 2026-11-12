@@ -48,6 +48,8 @@ Services\Upgrades.lua
 Services\Reminders.lua
 Services\Features.lua
 Services\Recipes.lua
+Services\Characters.lua
+Data\VendorPrices.lua
 
 UI\Theme.lua
 UI\Text.lua

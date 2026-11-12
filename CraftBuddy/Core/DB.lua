@@ -106,6 +106,9 @@ DB.defaults = {
   modules = {},
   hints = { languagePrompt = 0, welcome = false, conveniences = false, routes = false },
   safeMode = false, -- /craftbuddy safe; persists until turned off (ADR-013)
+  characters = {}, -- Services/Characters: every character's professions, recipes and cooldowns
+  vendorPrices = {}, -- Services/Prices: [itemID] = { price, seen } read at open vendors (unlimited stock only)
+  queue = {}, -- Modules/Professions/Queue: { { spell, count, line, name } } crafts waiting, account-wide
 }
 
 DB.charDefaults = {

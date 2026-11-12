@@ -32,8 +32,8 @@
 
 | Durum | ID | Görev | Bağımlı |
 |---|---|---|---|
-| [ ] | C2-1 | Bilinen tarifler karakter başına saklanır (meslek penceresi açıldığında); beceri ve rütbe bütün karakterler için | — |
-| [ ] | C2-2 | Satıcı fiyatları: elle tutulan sınırsız satıcı malzemeleri tablosu + açılan satıcıdan öğrenilen fiyatlar; en ucuz kaynak (satıcı / müzayede / yapım) | — |
+| [~] | C2-1 | Bilinen tarifler karakter başına saklanır (meslek penceresi açıldığında); beceri ve rütbe bütün karakterler için | — |
+| [~] | C2-2 | Satıcı fiyatları: elle tutulan sınırsız satıcı malzemeleri tablosu + açılan satıcıdan öğrenilen fiyatlar; en ucuz kaynak (satıcı / müzayede / yapım) | — |
 | [ ] | C2-3 | Rehber omurgaları (`Data/Guides`): her Forever mesleği için aralıklar, tarifler, öğren / satın al / topla adımları; kendi metnimiz | C2-1 |
 
 ## C3 · Zanaat

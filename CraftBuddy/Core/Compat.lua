@@ -1529,3 +1529,39 @@ function Compat.CraftRecipe(recipeID, count)
   if ok then return true end
   return false, tostring(err)
 end
+
+---------------------------------------------------------------------------
+-- CraftBuddy 4.0 craft data (docs/26 §10–§12): the characters store, cooldowns, bank counts
+---------------------------------------------------------------------------
+
+-- "Name - Realm" of the player, or nil before the name is known.
+function Compat.GetPlayerKey()
+  local name = try(UnitName, "player")
+  if type(name) ~= "string" or Compat.IsSecret(name) or name == "" then return nil end
+  local realm = try(GetRealmName)
+  if type(realm) ~= "string" or Compat.IsSecret(realm) or realm == "" then return name end
+  return name .. " - " .. realm
+end
+
+-- Seconds until a recipe's cooldown is over (0: ready), or nil when it has none or the client cannot tell.
+function Compat.GetRecipeCooldown(recipeID)
+  local ui = C_TradeSkillUI
+  if not (ui and type(ui.GetRecipeCooldown) == "function") then return nil end
+  local ok, cooldown, isDayCooldown, _, maxCharges = pcall(ui.GetRecipeCooldown, recipeID)
+  if not ok then return nil end
+  cooldown = number(cooldown)
+  if cooldown and cooldown > 0 then return cooldown end
+  if isDayCooldown == true or (number(maxCharges) or 0) > 0 then return 0 end
+  return nil
+end
+
+-- How many of an item the character has in the bags and the bank.
+function Compat.GetItemCountAll(itemID)
+  local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
+  return number(try(fn, itemID, true)) or 0
+end
+
+-- The item's vendor sell price in copper (0: cannot be sold), nil while not cached.
+function Compat.GetItemVendorValue(itemID)
+  return Compat.GetItemSellPrice(itemID)
+end

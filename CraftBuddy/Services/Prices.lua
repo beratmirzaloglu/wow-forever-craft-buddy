@@ -7,7 +7,7 @@
 local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
-local type, tonumber = type, tonumber
+local type, tonumber, ipairs, time = type, tonumber, ipairs, time
 
 local Prices = {}
 ns.Services.Prices = Prices
@@ -51,6 +51,92 @@ end
 function Prices:Value(itemID, source)
   local auctionPrice = source ~= "vendor" and self:Auction(itemID) or nil
   return Prices.Pick(source, auctionPrice, Compat.GetItemSellPrice(itemID))
+end
+
+---------------------------------------------------------------------------
+-- What a reagent costs and what a product brings (docs/26 §10.3, §12.3, C2-2)
+---------------------------------------------------------------------------
+
+Prices.AH_CUT = 0.05 -- the auction house keeps 5 % of a sale
+Prices.GATHER_SUBCLASSES = { [5] = true, [6] = true, [7] = true, [9] = true } -- trade goods: cloth, leather, metal & stone, herb
+local OWNER = "Services.Prices"
+local users, learning = {}, false
+
+-- The vendor price of an item sold without a stock limit: copper, "seen" (read at a vendor) or "list"
+-- (Data/VendorPrices), or nil when no vendor sells it.
+function Prices:VendorBuy(itemID)
+  local seen = ns.DB:IsReady() and (ns.DB:Get("vendorPrices") or {})[itemID]
+  if type(seen) == "table" and type(seen.price) == "number" then return seen.price, "seen" end
+  local list = ns.Data.VendorPrices and ns.Data.VendorPrices[itemID]
+  if list then return list, "list" end
+  return nil
+end
+
+-- The cheapest source among the known ones (pure): vendorPrice and auctionPrice in copper or nil.
+-- -> copper, "vendor" | "auction" | nil
+function Prices.Cheapest(vendorPrice, auctionPrice)
+  local v = type(vendorPrice) == "number" and vendorPrice > 0 and vendorPrice or nil
+  local a = type(auctionPrice) == "number" and auctionPrice > 0 and auctionPrice or nil
+  if v and (not a or v <= a) then return v, "vendor" end
+  if a then return a, "auction" end
+  return nil
+end
+
+-- Whether an item is something players gather (cloth, leather, ore and stone, herbs).
+function Prices.IsGathered(itemID)
+  local classID, subClassID = Compat.GetItemClass(itemID)
+  return classID == 7 and Prices.GATHER_SUBCLASSES[subClassID] == true
+end
+
+-- What a reagent costs: mode "cheapest" (vendor or auction, the lower), "gather" (what players gather costs
+-- nothing but time, the rest the cheapest). -> copper, source ("vendor", "auction", "gather"), or nil.
+function Prices:Cost(itemID, mode)
+  if mode == "gather" and Prices.IsGathered(itemID) then return 0, "gather" end
+  return Prices.Cheapest((self:VendorBuy(itemID)), self:Auction(itemID))
+end
+
+-- What one product brings back for sure: the vendor's price; with useAuction, the auction price after the cut
+-- when that is more. -> copper, "vendor" | "auction", or nil.
+function Prices:Sale(itemID, useAuction)
+  local vendor = Compat.GetItemSellPrice(itemID)
+  vendor = type(vendor) == "number" and vendor > 0 and vendor or nil
+  if useAuction then
+    local a = self:Auction(itemID)
+    if a and a * (1 - Prices.AH_CUT) > (vendor or 0) then return math.floor(a * (1 - Prices.AH_CUT)), "auction" end
+  end
+  if vendor then return vendor, "vendor" end
+  return nil
+end
+
+-- Reads an open vendor: what it sells without a stock limit, at the price it asks this character.
+function Prices:LearnVendor()
+  local seen = ns.DB:Get("vendorPrices")
+  if type(seen) ~= "table" then return 0 end
+  local n, now = 0, time()
+  for _, item in ipairs(Compat.GetMerchantItems()) do
+    if item.available == -1 and item.price > 0 then
+      seen[item.itemID] = { price = math.floor(item.price / math.max(1, item.stack or 1) + 0.5), seen = now }
+      n = n + 1
+    end
+  end
+  return n
+end
+
+-- A feature that counts costs asks for vendors to be read while it is on.
+function Prices:Use(owner)
+  users[owner] = true
+  if not learning then
+    learning = true
+    ns.Events:On("MERCHANT_SHOW", function() Prices:LearnVendor() end, OWNER)
+  end
+end
+
+function Prices:Release(owner)
+  users[owner] = nil
+  if learning and next(users) == nil then
+    learning = false
+    ns.Events:OffAll(OWNER)
+  end
 end
 
 ns.Integrations:Register({
