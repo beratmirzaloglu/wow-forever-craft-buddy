@@ -72,7 +72,7 @@ describe("Support page", function()
   ns.Data.Support = {
     links = {
       { id = "coffee", name = "Buy Me a Coffee", url = "https://buymeacoffee.com/nestie", descKey = "SUPPORT_COFFEE_DESC" },
-      { id = "sponsors", name = "GitHub Sponsors", url = "https://github.com/sponsors/nestie", descKey = "SUPPORT_SPONSORS_DESC" },
+      { id = "sponsors", name = "GitHub Sponsors", url = "https://github.com/sponsors/craftbuddy", descKey = "SUPPORT_SPONSORS_DESC" },
       { id = "later", name = "Later", url = "", descKey = "SUPPORT_SPONSORS_DESC" },
     },
     wallets = {
@@ -97,11 +97,11 @@ describe("Support page", function()
     expect(Pure.ShortAddress(nil)).toBe("")
   end)
 
-  it("opens from the sidebar item and /nestie support: platforms, crypto and free ways", function()
-    env.SlashCmdList.NESTIE("support")
+  it("opens from the sidebar item and /craftbuddy support: platforms, crypto and free ways", function()
+    env.SlashCmdList.CRAFTBUDDY("support")
     page = Page:GetPage()
     expect({ MF:GetPage(), page:IsShown(), page.title:GetText(), page.subtitle:GetText() })
-      .toEqual({ "Support", true, "Support Nestie", "Nestie is free and every feature is for everyone" })
+      .toEqual({ "Support", true, "Support CraftBuddy", "CraftBuddy is free and every feature is for everyone" })
     local links, crypto, free = page:GetCard("links"), page:GetCard("crypto"), page:GetCard("free")
     expect({ links.overline:GetText(), crypto.overline:GetText(), free.overline:GetText() })
       .toEqual({ "SUPPORT PLATFORMS", "CRYPTO", "FREE WAYS TO HELP" })
@@ -119,7 +119,7 @@ describe("Support page", function()
     fire(page:GetCard("links").rows[2].control, "OnClick", "LeftButton")
     local dialog = Dialog:GetFrame()
     expect({ Dialog:IsShown(), dialog.title:GetText(), dialog.area:GetText(), dialog:GetHeight() })
-      .toEqual({ true, "Copy link", "https://github.com/sponsors/nestie", Theme.size.copyHeight })
+      .toEqual({ true, "Copy link", "https://github.com/sponsors/craftbuddy", Theme.size.copyHeight })
     expect(dialog.desc:GetText()).toBe("GitHub Sponsors: press Ctrl+C to copy the link, then paste it into your browser.")
     Dialog:Close()
   end)
@@ -156,13 +156,13 @@ describe("Support page", function()
     local card = ns2.UI.SupportPage:GetPage():GetCard("thanks")
     local f = card.rows[1].custom
     expect({ card:IsShown(), card.overline:GetText(), f.names:GetText() }).toEqual({ true, "THANK YOU", "ahmet · Zeynep" })
-    expect(f.desc:GetText()).toBe("To everyone who supports Nestie, in alphabetical order.")
+    expect(f.desc:GetText()).toBe("To everyone who supports CraftBuddy, in alphabetical order.")
   end)
 
   it("is written in Turkish after a language change", function()
     ns.Locale:Set("trTR")
     expect({ page.title:GetText(), page:GetCard("links").overline:GetText(), page:GetCard("crypto").rows[1].desc:GetText() })
-      .toEqual({ "Nestie'ye destek ol", "DESTEK PLATFORMLARI", "Ağ: Bitcoin · bc1qxy…0wlh" })
+      .toEqual({ "CraftBuddy'ye destek ol", "DESTEK PLATFORMLARI", "Ağ: Bitcoin · bc1qxy…0wlh" })
     expect(page:GetCard("links").rows[1].control.label:GetText()).toBe("Linki kopyala")
     ns.Locale:Set("enUS")
   end)

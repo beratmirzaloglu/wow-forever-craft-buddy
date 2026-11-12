@@ -1,6 +1,6 @@
 # 10 · Yeni Modül veya Özellik Ekleme
 
-Nestie bir "yuva"dır: yeni araçlar eklendikçe büyür. Ama **hafif** kalmalıdır (ADR-060): yeni bir özellik önce "başka bir addon bunu zaten iyi yapıyor mu?" sorusundan geçer. Questie (NPC'ler), Auctionator (müzayede), OpenMap (dikişsiz harita), What's Training? (eğitim listesi) ve oyunun Dungeon Journal'ının işini Nestie yapmaz. Bu rehber iki büyüklükte genişlemeyi anlatır.
+CraftBuddy bir "yuva"dır: yeni araçlar eklendikçe büyür. Ama **hafif** kalmalıdır (ADR-060): yeni bir özellik önce "başka bir addon bunu zaten iyi yapıyor mu?" sorusundan geçer. Questie (NPC'ler), Auctionator (müzayede), OpenMap (dikişsiz harita), What's Training? (eğitim listesi) ve oyunun Dungeon Journal'ının işini CraftBuddy yapmaz. Bu rehber iki büyüklükte genişlemeyi anlatır.
 
 | Ne eklemek istiyorsun? | Yol | Dokunulan dosyalar |
 |---|---|---|
@@ -25,7 +25,7 @@ Nestie bir "yuva"dır: yeni araçlar eklendikçe büyür. Ama **hafif** kalmalı
 ### 1. Dosyalar
 
 ```
-Nestie/Modules/RepairReminder/
+CraftBuddy/Modules/RepairReminder/
 ├─ Logic.lua     -- saf: dayanıklılık eşiği hesabı
 ├─ Module.lua    -- kayıt, olaylar, ayarlar
 └─ Page.lua      -- (opsiyonel) ana pencere sayfası
@@ -93,9 +93,9 @@ ns.Services.Reminders:Register({ id = "repairreminder.low", owner = self.name, s
 - [ ] Modül başka bir modülün dosyasına referans vermiyor.
 - [ ] Tüm metinler `L` üzerinden (`L.KEY`, `L:F`, `L:P`). Oyun terimleri `L:Term`. **Hem `enUS` hem `trTR`** anahtarları eklendi, `tests/locale_spec.lua` geçiyor.
 - [ ] Yeni oyun terimi varsa `11-LOCALIZATION.md` §4 sözlüğüne eklendi.
-- [ ] Statik metinler `ns.UI.Text.Set` ile atandı; dinamik içerik `NESTIE_LANGUAGE_CHANGED` ile yenileniyor. Dil değişince reload gerekmiyor.
+- [ ] Statik metinler `ns.UI.Text.Set` ile atandı; dinamik içerik `CRAFTBUDDY_LANGUAGE_CHANGED` ile yenileniyor. Dil değişince reload gerekmiyor.
 - [ ] Modül hem Türkçe hem İngilizce arayüzde gezildi; taşan metin yok.
-- [ ] Uyumluluk kurallarına uyuyor (`12-COMPATIBILITY.md` §2): Blizzard'ın veya başka addonların frame'lerine dokunmuyor, `NestieTooltip` kullanıyor, başka addon API'lerini varlık kontrolüyle ve `SafeCall` içinde çağırıyor.
+- [ ] Uyumluluk kurallarına uyuyor (`12-COMPATIBILITY.md` §2): Blizzard'ın veya başka addonların frame'lerine dokunmuyor, `CraftBuddyTooltip` kullanıyor, başka addon API'lerini varlık kontrolüyle ve `SafeCall` içinde çağırıyor.
 - [ ] Renk, font, boşluk sadece `Theme` token'larından.
 - [ ] Yeni widget gerekiyorsa `UI/Widgets/` altına genel amaçlı olarak eklendi ve galeriye kondu.
 - [ ] `OnDisable` ile her şey temizleniyor (ModuleManager olayları otomatik siler; frame'leri gizle, hızlı menü anahtarlarını `RemoveSwitches` ile sil).

@@ -33,7 +33,7 @@ Sidebar'a yeni sayfa: **Bilgi çubuğu** (`ARAÇLAR`, `bars` glifi).
 | `hearth` (P14-4) | kapalı | `Hazır` (yeşil) veya kalan süre | 1 sn ticker (`C_Container.GetItemCooldown(6948)`) | Eşyanın adı, `Bağlı yer: …` (`GetBindLocation`) | — |
 
 - **Sıra:** varsayılan tablodaki gibi. Kullanıcı ▲▼ ile değiştirir (`SortableList`, P12-7).
-- **İkonlar:** Nestie glifleri, `text.secondary` ile boyanır:
+- **İkonlar:** CraftBuddy glifleri, `text.secondary` ile boyanır:
   - Mevcut: `compass`.
   - Yeni (P12-6): `coin`, `armor`, `bag`, `signal`, `gauge`, `clock`.
 - **Renkler:**
@@ -59,13 +59,13 @@ Sidebar'a yeni sayfa: **Bilgi çubuğu** (`ARAÇLAR`, `bars` glifi).
 - Varsayılan yer: ekranın üstü ortası (`TOP`, y = −4). `modules.InfoBar.place` içinde saklanır (Movable). Her öğe de sürükleme tutamağıdır (`Movable:AddDragHandle`).
 - **Movable:**
   - Kilitli değilken sol tıkla sürüklenir.
-  - Sağ tık menüsü: Kilitle / Kilidi aç, Ayarlar (Nestie'yi Bilgi çubuğu sayfasında açar), Çubuğu gizle (özelliği kapatır).
+  - Sağ tık menüsü: Kilitle / Kilidi aç, Ayarlar (CraftBuddy'yi Bilgi çubuğu sayfasında açar), Çubuğu gizle (özelliği kapatır).
 - **Görünürlük:** özellik açık, modül açık, güvenli mod kapalı; ayarla savaşta gizli (varsayılan kapalı). Gizliyken olay aboneliği yok, ticker yok, `Position` bırakılır.
 - **Performans:**
   - Olay güdümlü. 1 sn'lik tek ticker sadece `latency`, `fps` veya `clock` açıkken.
   - Değer değişmedikçe `SetText` çağrılmaz. Genişlik sadece metin değişince yeniden hesaplanır.
   - Hedef: 02 §Performans bütçesi (P10-2'de ölçülür).
-- Tooltip `NestieTooltip`'te (`UI.Tooltip:Attach`), öğe başına.
+- Tooltip `CraftBuddyTooltip`'te (`UI.Tooltip:Attach`), öğe başına.
 
 ## Modül (`Module.lua`)
 
@@ -85,7 +85,7 @@ local M = ns.ModuleManager:Register("InfoBar", {
 
 - Ayarlar hesap genelinde.
 - Yeni bir öğe sonradan eklenirse `order`'da yoksa sona eklenir. DB birleştirme bunu yapmaz; `Logic.NormalizeOrder` yapar ve bilinmeyen id'leri atar.
-- Debug: `/nestie debug infobar` → her öğenin ham değeri ve V51 API'lerinin durumu.
+- Debug: `/craftbuddy debug infobar` → her öğenin ham değeri ve V51 API'lerinin durumu.
 
 ## Sayfa (`Page.lua`)
 
@@ -118,7 +118,7 @@ local M = ns.ModuleManager:Register("InfoBar", {
 
 ## Uyumluluk (12)
 
-- Titan Panel, ChocolateBar ve ElvUI veri metinleri ayrı çubuklardır; Nestie onlara dokunmaz. Aynı bilgiyi iki yerde görmek kullanıcının seçimidir.
+- Titan Panel, ChocolateBar ve ElvUI veri metinleri ayrı çubuklardır; CraftBuddy onlara dokunmaz. Aynı bilgiyi iki yerde görmek kullanıcının seçimidir.
 - Tıklamalar sadece Blizzard'ın genel fonksiyonlarını çağırır: `ToggleCharacter("PaperDollFrame")`, `ToggleAllBags()`. Savaşta karakter paneli çağrılmaz (korumalı panel açma hatası olmasın).
 - Güvenli modda çubuk gizli.
 
@@ -144,6 +144,6 @@ local M = ns.ModuleManager:Register("InfoBar", {
 - [ ] Öğeleri gizle ve sırala → çubuk anında değişir, `/reload` sonrası aynı.
 - [ ] Sürükle, kilitle, `/reload` → aynı yer; Yeri sıfırla → üst orta.
 - [ ] Savaşta gizle açıkken savaşta yok, sonra geri gelir; güvenli modda yok.
-- [ ] Gizliyken ticker ve `Position` kullanımı yok (`/nestie debug pos` → `InfoBar` listede değil).
+- [ ] Gizliyken ticker ve `Position` kullanımı yok (`/craftbuddy debug pos` → `InfoBar` listede değil).
 - [ ] Tüm metinler TR/EN, dil değişimi reload'suz.
 - [ ] `tests/infobar_spec.lua`: `Durability` (boş, tek parça, kırık parça), biçimlendiriciler (TR/EN), `NormalizeOrder`; sahte istemciyle çubuk: öğe aç/kapa, sıra, olaylar, ticker'ın sadece gerekince çalışması.

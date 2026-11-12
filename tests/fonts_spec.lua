@@ -8,7 +8,7 @@ local FONTS = {
 local LICENSES = {
   { "Inter-OFL.txt", "The Inter Project Authors" },
 }
-local DIR = T.root .. "Nestie/Media/Fonts/"
+local DIR = T.root .. "CraftBuddy/Media/Fonts/"
 
 local function readFile(path)
   local fh = io.open(path, "rb")

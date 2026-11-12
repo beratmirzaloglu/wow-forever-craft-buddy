@@ -1,6 +1,6 @@
 -- Modules/Conveniences P22-4 (docs/13-FEATURE-CONVENIENCES.md §Sosyal, §Karakter başına ayar, §Hızlı menü):
 -- the social answers (duel, group invite, resurrection, bind-on-pickup loot), this character's own settings
--- and the automation switches in the quick menu. A fake client records what Nestie answers.
+-- and the automation switches in the quick menu. A fake client records what CraftBuddy answers.
 
 local function fakeDesc(kind, text)
   local d = { kind = kind, text = text, items = {} }
@@ -18,7 +18,7 @@ local function fakeDesc(kind, text)
   return d
 end
 
--- opts: saved (NestieDB), char (NestieCharDB)
+-- opts: saved (CraftBuddyDB), char (CraftBuddyCharDB)
 local function start(opts)
   opts = opts or {}
   local s = { calls = {}, popups = {}, friends = {}, guild = {}, bnet = {}, combat = {}, group = false }
@@ -35,10 +35,10 @@ local function start(opts)
     IsInGroup = function() return s.group end,
     UnitAffectingCombat = function(unit) return s.combat[unit] == true end,
   } })
-  env.NestieDB = opts.saved
-  env.NestieCharDB = opts.char
+  env.CraftBuddyDB = opts.saved
+  env.CraftBuddyCharDB = opts.char
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local t = { ns = ns, ctl = ctl, env = env, s = s, M = ns.ModuleManager:Get("Conveniences") }
@@ -145,7 +145,7 @@ describe("This character's own settings", function()
     expect({ t.M:IsOwn(), t.M:Settings().repair.enabled, t.M:Settings().enabled }).toEqual({ true, true, nil })
     t.set("repair.enabled", false)
     t.set("duel.enabled", true)
-    expect({ t.M.db.repair.enabled, t.env.NestieCharDB.modules.Conveniences.settings.repair.enabled }).toEqual({ true, false })
+    expect({ t.M.db.repair.enabled, t.env.CraftBuddyCharDB.modules.Conveniences.settings.repair.enabled }).toEqual({ true, false })
     expect(t.ns.Events:Has("DUEL_REQUESTED")).toBe(true)
     t.M:SetOwn(false)
     expect({ t.M:Settings().repair.enabled, t.ns.Events:Has("DUEL_REQUESTED") }).toEqual({ true, false })
@@ -157,7 +157,7 @@ describe("This character's own settings", function()
     local t = start()
     t.M:SetOwn(true)
     t.set("bop.enabled", true)
-    local again = start({ saved = t.env.NestieDB, char = t.env.NestieCharDB })
+    local again = start({ saved = t.env.CraftBuddyDB, char = t.env.CraftBuddyCharDB })
     expect({ again.M:IsOwn(), again.M:Settings().bop.enabled, again.M.db.bop.enabled }).toEqual({ true, true, false })
     expect(again.ns.Events:Has("LOOT_BIND_CONFIRM")).toBe(true)
   end)

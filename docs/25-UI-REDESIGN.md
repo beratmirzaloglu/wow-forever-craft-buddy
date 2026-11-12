@@ -53,9 +53,9 @@ footer:  ⌖ aktif hedef … │ ♥ Destek · v3.0.0
   - `Screen` · **Ekran** (`monitor` glifi): `hub = "Screen"` diyen modüller sekme olur: Bilgi çubuğu, Tehdit, Hasar sayıları, Oyun çubukları.
   - `Reminders` · **Hatırlatıcılar** (`bell`): çekirdek `Bildirimler` sekmesi + `hub = "Reminders"` diyen Skills modülü (`Bufflar`).
   - Hub, en az bir sekmesi varken kenar çubuğunda görünür. Kapatılan modülün sekmesi kaybolur.
-- **Sayfa kimlikleri değişmez:** `Nestie:Open("InfoBar")`, `/nestie` komutları ve eski kayıtlı sayfa çalışır; hub'daki bir modülün kimliği hub'ı o sekmeyle açar.
+- **Sayfa kimlikleri değişmez:** `CraftBuddy:Open("InfoBar")`, `/craftbuddy` komutları ve eski kayıtlı sayfa çalışır; hub'daki bir modülün kimliği hub'ı o sekmeyle açar.
 - **Açılış (S3-C):** oturumdaki (giriş veya `/reload`) ilk açılış Genel bakış; sonrakiler son sayfa. `Open(id)` ile açılan sayfa her zaman o sayfadır.
-- **Destek** kenar çubuğundan footer'a iner; `settings.showSupport` artık footer bağlantısını yönetir. `/nestie support` aynen çalışır.
+- **Destek** kenar çubuğundan footer'a iner; `settings.showSupport` artık footer bağlantısını yönetir. `/craftbuddy support` aynen çalışır.
 
 ## 3. Kabuk
 
@@ -63,17 +63,17 @@ footer:  ⌖ aktif hedef … │ ♥ Destek · v3.0.0
 
 - Üstte Genel bakış, altında gruplar. Modül listesi bir ScrollFrame'dedir; fare tekerleğiyle kayar, sağda List'teki ince kaydırma göstergesi. Altta ayırıcı ve **Ayarlar** sabit.
 - `MainFrame:FitSidebar` ve "pencere en az kenar çubuğu kadar uzun" kuralı kalkar: pencerenin en küçük yüksekliği tekrar 380.
-- **Rozet:** modül `navBadge()` ile kısa bir metin döndürebilir (örneğin bir sayı). Sağda `font.overline`, `text.secondary`, `bg` %6 beyaz zeminli küçük kapsül. `NESTIE_PLAYER_CHANGED` ve pencere açılışında yenilenir.
+- **Rozet:** modül `navBadge()` ile kısa bir metin döndürebilir (örneğin bir sayı). Sağda `font.overline`, `text.secondary`, `bg` %6 beyaz zeminli küçük kapsül. `CRAFTBUDDY_PLAYER_CHANGED` ve pencere açılışında yenilenir.
 
 ### 3.2 Başlık
 
-`◆ Nestie   [⌕ Ara…]          ● Goldshire · 42.1, 65.8   ✕`
+`◆ CraftBuddy   [⌕ Ara…]          ● Goldshire · 42.1, 65.8   ✕`
 
 - Arama kutusu (`SearchBox`, `size.search` 220 px) wordmark'tan sonra. Pencere daralınca önce konum çipi yer verir (metni `…` ile kesilir, en az 96 px), sonra kutu `size.searchMin` 140 px'e kadar küçülür (`MainFrame.Pure.HeaderWidths`).
 
 ### 3.3 Footer (C3)
 
-- Sol: aktif waypoint varsa `⌖ Sığ sular · 1,2k yd ↗ Stormwind City ✕` (yön oku ile aynı satırlar; ✕ waypoint'i kaldırır). Yoksa konum canlı değilse sarı noktalı durum metni (`Zindandasın · son bilinen konum`), o da yoksa bir ipucu (`İpucu: yol tarifi için dünya haritasında Shift + sağ tık`). `NESTIE_WAYPOINT_CHANGED` ile yenilenir.
+- Sol: aktif waypoint varsa `⌖ Sığ sular · 1,2k yd ↗ Stormwind City ✕` (yön oku ile aynı satırlar; ✕ waypoint'i kaldırır). Yoksa konum canlı değilse sarı noktalı durum metni (`Zindandasın · son bilinen konum`), o da yoksa bir ipucu (`İpucu: yol tarifi için dünya haritasında Shift + sağ tık`). `CRAFTBUDDY_WAYPOINT_CHANGED` ile yenilenir.
 - Sağ: `♥ Destek` (tıklanır, `settings.showSupport` kapalıyken yok) ve sürüm. "Veri · 1.234 NPC" kalkar (Ayarlar → Veri'de var).
 
 ### 3.4 Sayfa ayarı çekmecesi (A4)
@@ -88,7 +88,7 @@ footer:  ⌖ aktif hedef … │ ♥ Destek · v3.0.0
 
 ### 3.5 Ayarlar (A5)
 
-Sekmeler: **Genel** (Genel) · **Harita ve yol** (Harita, Waypoint) · **Modüller** · **Uyumluluk** · **Veri ve hakkında** (Veri, Hakkında). Son sekme `NestieDB.window.tabs.Settings`'te hatırlanır. Modül kartları buradan kalkar (A4).
+Sekmeler: **Genel** (Genel) · **Harita ve yol** (Harita, Waypoint) · **Modüller** · **Uyumluluk** · **Veri ve hakkında** (Veri, Hakkında). Son sekme `CraftBuddyDB.window.tabs.Settings`'te hatırlanır. Modül kartları buradan kalkar (A4).
 
 ## 4. Kart sayfaları
 
@@ -122,7 +122,7 @@ Sekmeler: **Genel** (Genel) · **Harita ve yol** (Harita, Waypoint) · **Modüll
 ### 4.4 Uyarı bandı (B4)
 
 - Yeni satır tipi `notice`: `warning.soft` zeminli, `warning` kenarlı, ⚠ ikonlu, iki satıra kadar metin, isteğe bağlı sağda düğme. Kartın başında durur.
-- `CONV_OTHER_ADDON` kullanan bütün satırlar (Kolaylıklar, Görevler, Oyun çubukları, Tehdit, Bilgi çubuğu, Hasar sayıları) `notice` olur. Düğme: `Nestie'de kapat` (o özelliğin anahtarını kapatır).
+- `CONV_OTHER_ADDON` kullanan bütün satırlar (Kolaylıklar, Görevler, Oyun çubukları, Tehdit, Bilgi çubuğu, Hasar sayıları) `notice` olur. Düğme: `CraftBuddy'de kapat` (o özelliğin anahtarını kapatır).
 
 ### 4.5 Bağlantı satırı (S1-B)
 
@@ -200,7 +200,7 @@ ns.Services.Overview:RegisterSuggestion({ id, owner, order, get = fn() -> { icon
 
 ## 8. Yerleşim modu (B6)
 
-- Açılış: Ekran sayfasının başlığındaki `Yerleşim modu` düğmesi, minimap butonunun sağ tık menüsünün (hızlı menü, `/nestie menu`) son satırı, `/nestie move`. Savaşta açılmaz (sohbete not); savaş başlayınca kapanır. Oyunun Düzen Modu'na dokunulmaz.
+- Açılış: Ekran sayfasının başlığındaki `Yerleşim modu` düğmesi, minimap butonunun sağ tık menüsünün (hızlı menü, `/craftbuddy menu`) son satırı, `/craftbuddy move`. Savaşta açılmaz (sohbete not); savaş başlayınca kapanır. Oyunun Düzen Modu'na dokunulmaz.
 - `Movable:Declare(key, { labelKey, icon, default, size })` ile bildirilen her yer için (dosya yüklenirken): çerçeve görünüyorsa düzenlenir (`SetEditing`), görünmüyorsa adı ve glifi yazılı, accent kenarlı bir yer tutucu sürüklenir; bırakınca yer DB'ye yazılır, çerçeve varsa oraya taşınır. Sağ tık yer tutucuyu varsayılan yerine koyar. Izgara açıkken bırakılan çerçeve, merkezi ekranın merkezine göre 32 px ızgaraya oturacak şekilde `CENTER` noktasına bağlanır (`settings.layoutGrid`).
 - Altta araç çubuğu: `Yerleşim modu · Sürükle: taşı · Sağ tık: sıfırla`, `Izgara` anahtarı (32 px ızgara, bırakınca oturur), `Hepsini sıfırla`, `Bitti` (accent). ESC de bitirir.
 - Bildirilenler: bilgi çubuğu, yön oku, eksik bufflar, tehdit sayacı, toplama oturumu, bildirim.
@@ -216,7 +216,7 @@ ns.Services.Overview:RegisterSuggestion({ id, owner, order, get = fn() -> { icon
 - Dizin her aramada o anki dilde kurulur: kenar çubuğu sayfaları (`Sidebar.Pages()`) ve hub sekmeleri, Ayarlar sekmeleri ve grupları, Hatırlatıcılar (`RemindersPage.Groups()`), kart sayfası grupları (`M:GetSearchGroups()`), aynı adla listelenmemiş Features kayıtları. Sıralama: adın tamamı eşit > başında > bir kelimenin başında > içinde > her kelime adda veya açıklamada (`Search.Pure.Score`).
 - Eşleşme büyük/küçük harfe ve Türkçe harflere duyarsız (`Search.Pure.Fold`: `ı = i`, `ş = s`, `ğ = g` …): `tamır`, `TAMİR`, `tamir` aynı sonucu verir.
 - Bir ayara gidince sayfa (gerekirse sekme) açılır, satır kaydırılarak görünür olur ve 1,2 sn accent ile parlar.
-- `/nestie search <metin>` (`/nestie ara`) pencereyi açıp kutuya yazar.
+- `/craftbuddy search <metin>` (`/craftbuddy ara`) pencereyi açıp kutuya yazar.
 
 ## 11. Ad değişiklikleri (C4)
 
@@ -233,7 +233,7 @@ Modül kimlikleri (`Skills`, `Interface`, `CombatText`) ve DB yolları değişme
 
 - Ayarların hiçbiri sıfırlanmaz. Tek göç: bildirim süresi (§6.2).
 - Kayıtlı `window.page` bir hub modülüyse hub o sekmeyle açılır.
-- Yeni global yok; yeni frame adı sadece `NestieLayoutBar` (ESC için `UISpecialFrames`).
+- Yeni global yok; yeni frame adı sadece `CraftBuddyLayoutBar` (ESC için `UISpecialFrames`).
 
 ## 13. Kabul kriterleri
 

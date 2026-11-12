@@ -1,6 +1,6 @@
 -- Modules/Conveniences vendor visit (P11-3, docs/13-FEATURE-CONVENIENCES.md "Akış"): repair with
 -- the guild bank or the player's gold, sell junk a few slots per step, one summary line, Shift /
--- combat / safe mode skips, the one-time hint and /nestie junk. A fake vendor stands in for the
+-- combat / safe mode skips, the one-time hint and /craftbuddy junk. A fake vendor stands in for the
 -- client: repairs and sales change its gold, cost and bags like the game would.
 
 local function junkItem(id, count)
@@ -79,9 +79,9 @@ local function shop(opts)
     },
   }
   env, ctl = T.WoW.NewEnv({ globals = globals })
-  env.NestieDB = { modules = { Conveniences = opts.conv or {} } }
+  env.CraftBuddyDB = { modules = { Conveniences = opts.conv or {} } }
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
 
@@ -98,13 +98,13 @@ local function shop(opts)
   -- Chat lines since the last call.
   function t.chat()
     local lines = {}
-    for i = mark + 1, #ctl.chat do lines[#lines + 1] = (ctl.chat[i]:gsub("^|cffe8a84aNestie|r: ", "")) end
+    for i = mark + 1, #ctl.chat do lines[#lines + 1] = (ctl.chat[i]:gsub("^|cffe8a84aCraftBuddy|r: ", "")) end
     mark = #ctl.chat
     return lines
   end
   function t.run(msg)
     t.chat()
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return t.chat()
   end
   return t
@@ -129,17 +129,17 @@ describe("Vendor visit: switched off", function()
     local t = shop({ cost = 500, bags = bags, prices = prices })
     t.open()
     expect({ t.s.repairCalls, t.s.sold }).toEqual({ {}, {} })
-    expect(t.chat()).toEqual({ "Nestie can repair your gear and sell junk at vendors for you: /nestie → Conveniences" })
+    expect(t.chat()).toEqual({ "CraftBuddy can repair your gear and sell junk at vendors for you: /craftbuddy → Conveniences" })
     t.close()
     t.open()
     t.close()
-    expect({ t.chat(), t.env.NestieDB.hints.conveniences }).toEqual({ {}, true })
+    expect({ t.chat(), t.env.CraftBuddyDB.hints.conveniences }).toEqual({ {}, true })
   end)
 
   it("gives no hint at a vendor that does not repair", function()
     local t = shop({ canRepair = false })
     t.open()
-    expect({ t.chat(), t.env.NestieDB.hints.conveniences }).toEqual({ {}, false })
+    expect({ t.chat(), t.env.CraftBuddyDB.hints.conveniences }).toEqual({ {}, false })
   end)
 end)
 
@@ -300,7 +300,7 @@ describe("Vendor visit: selling junk", function()
   end)
 end)
 
-describe("Vendor visit: when Nestie stays out of it", function()
+describe("Vendor visit: when CraftBuddy stays out of it", function()
   it("skips while Shift is held, in combat and in safe mode", function()
     local bags, prices = greys(3)
     local conv = { repair = { enabled = true, source = "own" }, junk = { enabled = true } }
@@ -363,13 +363,13 @@ describe("Vendor visit: when Nestie stays out of it", function()
   end)
 end)
 
-describe("/nestie junk", function()
+describe("/craftbuddy junk", function()
   local LINK = "|cff9d9d9d|Hitem:3001::|h[Item 3001]|h|r"
 
   it("lists, adds, moves and removes items", function()
     local t = shop({ prices = { [3001] = 5, [3002] = 7 } })
     local changed = {}
-    t.ns.Bus:Listen("NESTIE_SETTINGS_CHANGED", function(path) changed[#changed + 1] = path end, "test")
+    t.ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path) changed[#changed + 1] = path end, "test")
     expect(t.run("junk")).toEqual({ "Never sell (0): none", "Always sell (0): none" })
     expect(t.run("junk never " .. LINK)).toEqual({ "Never sold from now on: " .. LINK })
     expect(t.M:GetListed(3001)).toBe("never")
@@ -392,7 +392,7 @@ describe("/nestie junk", function()
 
   it("explains the syntax for anything else", function()
     local t = shop()
-    local usage = { "Usage: /nestie junk [never | always | remove] <item link or ID>" }
+    local usage = { "Usage: /craftbuddy junk [never | always | remove] <item link or ID>" }
     expect(t.run("junk sell 3001")).toEqual(usage)
     expect(t.run("junk never")).toEqual(usage)
     expect(t.run("junk never Hearthstone")).toEqual(usage)

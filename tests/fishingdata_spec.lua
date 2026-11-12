@@ -1,5 +1,5 @@
 -- The "where to fish" data (P21-3, docs/24-FEATURE-PROFESSIONS.md §Nerede tutulur, ADR-042): the extract from
--- CMaNGOS (tools/build-data/cmangos/fishing.lua) and the generated Nestie/Data/Fishing/Generated.lua.
+-- CMaNGOS (tools/build-data/cmangos/fishing.lua) and the generated CraftBuddy/Data/Fishing/Generated.lua.
 
 local function has(loot, item)
   for i = 1, #loot, 2 do
@@ -21,13 +21,13 @@ describe("tools/build-data/cmangos/fishing.lua", function()
   end)
 end)
 
-describe("Nestie/Data/Fishing/Generated.lua", function()
+describe("CraftBuddy/Data/Fishing/Generated.lua", function()
   local ns = { Data = {} }
-  assert(loadfile(T.root .. "Nestie/Data/Fishing/Generated.lua"))("Nestie", ns)
+  assert(loadfile(T.root .. "CraftBuddy/Data/Fishing/Generated.lua"))("CraftBuddy", ns)
   local data = ns.Data.LoadFishing()
 
   it("stays under its budget and builds fresh tables", function()
-    local fh = assert(io.open(T.root .. "Nestie/Data/Fishing/Generated.lua", "rb"))
+    local fh = assert(io.open(T.root .. "CraftBuddy/Data/Fishing/Generated.lua", "rb"))
     local size = #fh:read("*a")
     fh:close()
     expect(size <= 48 * 1024).toBe(true)

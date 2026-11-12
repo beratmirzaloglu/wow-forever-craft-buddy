@@ -32,20 +32,20 @@
 ## Klasör yapısı
 
 ```
-Nestie/
-├─ Nestie.toc
+CraftBuddy/
+├─ CraftBuddy.toc
 ├─ Bindings.xml                    -- kısayol tuşları (aç/kapat, tek tuşla balık, toplama oturumu)
 ├─ Core/
-│  ├─ Init.lua                     -- ns tablosu, sürüm, public `Nestie` global'i
+│  ├─ Init.lua                     -- ns tablosu, sürüm, public `CraftBuddy` global'i
 │  ├─ Util.lua                     -- tablo, string, sayı, para formatlama yardımcıları
 │  ├─ Compat.lua                   -- API yoklamaları ve sarmalayıcılar (TEK API giriş noktası)
 │  ├─ Events.lua                   -- WoW olay dağıtıcısı (tek frame)
-│  ├─ Bus.lua                      -- dahili mesaj veri yolu (NESTIE_* mesajları)
+│  ├─ Bus.lua                      -- dahili mesaj veri yolu (CRAFTBUDDY_* mesajları)
 │  ├─ DB.lua                       -- SavedVariables, varsayılanlar, şema migration
 │  ├─ Locale.lua                   -- L tablosu, dil seçimi, fallback
 │  ├─ ModuleManager.lua            -- modül kaydı ve yaşam döngüsü
 │  ├─ Integrations.lua             -- diğer addonlarla yumuşak entegrasyon kaydı (bkz. 12-COMPATIBILITY)
-│  └─ Slash.lua                    -- /nestie komutları
+│  └─ Slash.lua                    -- /craftbuddy komutları
 ├─ Locales/
 │  ├─ enUS.lua                     -- temel dil (her anahtar burada olmalı)
 │  └─ trTR.lua                     -- tam çeviri; anahtar kümesi enUS ile birebir (bkz. 11-LOCALIZATION)
@@ -65,9 +65,9 @@ Nestie/
 │  ├─ Player.lua                   -- class, seviye, fraksiyon, para, bilinen spell'ler, meslekler
 │  ├─ Position.lua                 -- canlı oyuncu konumu (throttled), son bilinen konum
 │  ├─ Geo.lua                      -- map→dünya dönüşümü, mesafe, yön (saf matematik ayrı)
-│  ├─ Waypoints.lua                -- waypoint sağlayıcıları (TomTom → Blizzard → Nestie → sohbet, 07 §5)
+│  ├─ Waypoints.lua                -- waypoint sağlayıcıları (TomTom → Blizzard → CraftBuddy → sohbet, 07 §5)
 │  ├─ Display.lua                  -- mesafe, yön ve yer metinlerini dile göre üretir
-│  ├─ Perf.lua                     -- /nestie debug perf
+│  ├─ Perf.lua                     -- /craftbuddy debug perf
 │  ├─ QuestLog.lua                 -- görev günlüğü (Görevler modülü)
 │  ├─ Routing.lua · Routes.lua     -- adım adım yol tarifi (22)
 │  ├─ CVarGuard.lua                -- geçici oyun seçenekleri, geri alınır (ADR-041, P20)
@@ -78,7 +78,7 @@ Nestie/
 ├─ UI/
 │  ├─ Theme.lua                    -- tasarım token'ları (renk, font, boşluk, yarıçap)
 │  ├─ Text.lua                     -- UI.Text.Set(fs, key, args): dil değişince metni kendiliğinden yeniler
-│  ├─ Tooltip.lua                  -- NestieTooltip
+│  ├─ Tooltip.lua                  -- CraftBuddyTooltip
 │  ├─ Widgets/                     -- tekrar kullanılabilir bileşenler (bkz. 04-UI-UX)
 │  │  ├─ Base.lua  Panel.lua  Button.lua  IconButton.lua  Toggle.lua  Badge.lua  SectionHeader.lua
 │  │  ├─ DirectionArrow.lua  Card.lua  EmptyState.lua  Flyout.lua  Segmented.lua  Dropdown.lua  Slider.lua
@@ -101,16 +101,16 @@ Nestie/
 │  │  └─ GamepadNav.lua            -- oyun kumandasıyla gezinme (P22-7)
 │  ├─ Dev/
 │  │  ├─ Gallery.lua               -- sadece debug: tüm widget'ların vitrini
-│  │  └─ Diagnostics.lua           -- /nestie debug selftest, perf
+│  │  └─ Diagnostics.lua           -- /craftbuddy debug selftest, perf
 │  ├─ Integrations/
 │  │  ├─ QuickMenu.lua             -- başlatıcıların sağ tık menüsü: pencere, otomasyon anahtarları, yerleşim modu
 │  │  ├─ Launcher.lua              -- başlatıcıların ortak tık ve tooltip davranışı
 │  │  ├─ DataBroker.lua            -- LibDataBroker varsa başlatıcı (Titan Panel, ElvUI datatext…)
 │  │  ├─ MinimapButton.lua         -- LibDBIcon başka addonla yüklüyse onu, yoksa kendi butonunu kullanır
 │  │  ├─ Compartment.lua           -- Addon Compartment girişi (TOC AddonCompartmentFunc*)
-│  │  └─ GameOptions.lua           -- oyunun Seçenekler → AddOns listesinde Nestie girişi
+│  │  └─ GameOptions.lua           -- oyunun Seçenekler → AddOns listesinde CraftBuddy girişi
 │  ├─ Pins/
-│  │  └─ MinimapPins.lua           -- Nestie waypoint'inin minimap pin'i ve kenar oku (07 §3)
+│  │  └─ MinimapPins.lua           -- CraftBuddy waypoint'inin minimap pin'i ve kenar oku (07 §3)
 │  ├─ Nav/
 │  │  ├─ NavPill.lua               -- ekrandaki yön oku: ok + ad + mesafe (14, P11-8)
 │  │  ├─ RouteCard.lua             -- yol tarifinin adımları (22)
@@ -130,7 +130,7 @@ Nestie/
 
 ## TOC
 
-Dosya sırası `Nestie/Nestie.toc`'tadır (TOC joker desteklemez; her dosya ayrı satırda): Core → Locales → DB/ModuleManager/Integrations/Slash → Data → Services → UI (Theme, Text, Tooltip, Widgets, Shell, Dev, Pins, Nav, Nameplates, Integrations) → Modules → `Core/Bootstrap.lua`. Testler TOC'u okuyup aynı sırayla yükler (`tests/stubs/wow.lua`).
+Dosya sırası `CraftBuddy/CraftBuddy.toc`'tadır (TOC joker desteklemez; her dosya ayrı satırda): Core → Locales → DB/ModuleManager/Integrations/Slash → Data → Services → UI (Theme, Text, Tooltip, Widgets, Shell, Dev, Pins, Nav, Nameplates, Integrations) → Modules → `Core/Bootstrap.lua`. Testler TOC'u okuyup aynı sırayla yükler (`tests/stubs/wow.lua`).
 
 ## Namespace ve dosya şablonu
 
@@ -144,15 +144,15 @@ ns.Services.Prices = Prices
 ```
 
 - `Core/Init.lua` şu alt tabloları oluşturur: `ns.Core`, `ns.Data`, `ns.Services`, `ns.UI`, `ns.Modules`.
-- `_G.Nestie` yalnızca **public API** içerir (makrolar ve diğer addonlar için):
-  - `Nestie:Toggle()`, `Nestie:Open(pageId)`
-  - `Nestie:FishingKey()`, `Nestie:ToggleSession()` (kısayollar, 24)
-  - `Nestie.version`
+- `_G.CraftBuddy` yalnızca **public API** içerir (makrolar ve diğer addonlar için):
+  - `CraftBuddy:Toggle()`, `CraftBuddy:Open(pageId)`
+  - `CraftBuddy:FishingKey()`, `CraftBuddy:ToggleSession()` (kısayollar, 24)
+  - `CraftBuddy.version`
 
 ## Başlatma sırası
 
 1. **Dosya yükleme:** Her dosya sadece tablo ve fonksiyon tanımlar, yan etki üretmez. (Modüller `ns.ModuleManager:Register(...)` çağırabilir; bu sadece kayıttır.)
-2. **`ADDON_LOADED` (Nestie):** `DB:Init()` SavedVariables'ı varsayılanlarla birleştirir ve migration çalıştırır. `Locale:Set(settings.language or "enUS")` dili uygular, kısayol isimlerini doldurur. Modüllerin `OnInitialize()` çağrılır.
+2. **`ADDON_LOADED` (CraftBuddy):** `DB:Init()` SavedVariables'ı varsayılanlarla birleştirir ve migration çalıştırır. `Locale:Set(settings.language or "enUS")` dili uygular, kısayol isimlerini doldurur. Modüllerin `OnInitialize()` çağrılır.
 3. **`PLAYER_LOGIN`:** `Compat:Probe()` sonuçları hazır olur. Servisler başlar (`CVarGuard`, `Player`, `Position`, `Routes`). Entegrasyonlar kurulur (minimap butonu, waypoint pin'i, harita tıklaması); Nav Pill waypoint mesajlarını dinlemeye başlar (frame'i ilk gösterimde kurulur). Etkin modüllerin `OnEnable()` çağrılır. `settings.language == nil` ise iki dilli **WelcomeDialog** gösterilir (bkz. 11 §2).
 4. **`PLAYER_ENTERING_WORLD`:** Konum yenilenir.
 
@@ -169,10 +169,10 @@ local M = ns.ModuleManager:Register("Conveniences", {
   navIcon  = "coin",                    -- (opsiyonel) sidebar'daki Theme glifi (renklenir); yoksa icon
   group    = "utility",                 -- sidebar grubu: "explore" | "character" | "utility" | "social" (GROUP_ORDER)
   hub      = nil,                       -- (opsiyonel) "Screen" | "Reminders": sayfası o hub'ın sekmesi olur (P23-8)
-  defaults = {                          -- NestieDB.modules.Conveniences altına birleşir
+  defaults = {                          -- CraftBuddyDB.modules.Conveniences altına birleşir
     repair = { enabled = false },
   },
-  charDefaults = {},                    -- NestieCharDB.modules.Conveniences
+  charDefaults = {},                    -- CraftBuddyCharDB.modules.Conveniences
 })
 
 function M:OnInitialize() end            -- DB hazır, oyun verisi henüz hazır değil
@@ -191,8 +191,8 @@ function M:GetSearchGroups() end         -- (opsiyonel) kart sayfasının Settin
 
 | Kayıt | Ne için | Mesaj |
 |---|---|---|
-| `Services.Reminders` | her hatırlatıcının anahtarı, bölümü, alt satırları; Hatırlatıcılar sayfası, modül sayfasındaki bağlantı satırı, toast'ın sağ tık menüsü | `NESTIE_REMINDERS_CHANGED` |
-| `Services.Features` | her özelliğin anahtarı (`get`/`set`, modülün kendi DB yolunda); Genel bakış, ilk kurulum hazır ayarı, arama | `NESTIE_FEATURES_CHANGED` |
+| `Services.Reminders` | her hatırlatıcının anahtarı, bölümü, alt satırları; Hatırlatıcılar sayfası, modül sayfasındaki bağlantı satırı, toast'ın sağ tık menüsü | `CRAFTBUDDY_REMINDERS_CHANGED` |
+| `Services.Features` | her özelliğin anahtarı (`get`/`set`, modülün kendi DB yolunda); Genel bakış, ilk kurulum hazır ayarı, arama | `CRAFTBUDDY_FEATURES_CHANGED` |
 
 Ekrana bir şey koyan modül yerini dosya yüklenirken bildirir: `ns.UI.Movable:Declare(key, { labelKey, icon, default, size })`; yerleşim modu (P23-15) çerçeve henüz yokken de yer tutucuyla taşır.
 
@@ -206,7 +206,7 @@ Modüllerden yazılan hiçbir kod başka bir modülün dosyasına referans verme
 
 ## Ayarlar modülün sayfasında
 
-Her modül ayarlarını kendi kart sayfasında çizer (`UI/Shell/CardPage.lua`, satır biçimleri `UI/Shell/SettingRows.lua`). Değer `NestieDB.modules.<Modül>.<key>` içinde durur, sayfa `DB:Set` ile yazar, modül `self:Listen("NESTIE_SETTINGS_CHANGED", fn)` ile uygular. Arama kart sayfalarını `M:GetSearchGroups()` ile okur. (2.x'teki `GetSettingsSchema` ve ⚙ çekmecesi onu kullanan son sayfalarla 3.0'da kalktı, ADR-060.)
+Her modül ayarlarını kendi kart sayfasında çizer (`UI/Shell/CardPage.lua`, satır biçimleri `UI/Shell/SettingRows.lua`). Değer `CraftBuddyDB.modules.<Modül>.<key>` içinde durur, sayfa `DB:Set` ile yazar, modül `self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", fn)` ile uygular. Arama kart sayfalarını `M:GetSearchGroups()` ile okur. (2.x'teki `GetSettingsSchema` ve ⚙ çekmecesi onu kullanan son sayfalarla 3.0'da kalktı, ADR-060.)
 
 ## Olaylar ve mesajlar
 
@@ -216,18 +216,18 @@ Her modül ayarlarını kendi kart sayfasında çizer (`UI/Shell/CardPage.lua`, 
 
 | Mesaj | Yük | Yayınlayan |
 |---|---|---|
-| `NESTIE_POSITION_CHANGED` | `pos` (bkz. Position) | Position |
-| `NESTIE_WAYPOINT_CHANGED` | `active` (veya `nil`), `reason` (`"set"`, `"cleared"`, `"arrived"`, `"replaced"`), `previous` (giden waypoint) | Waypoints (07 §5, 14) |
-| `NESTIE_ZONE_CHANGED` | `uiMapID` | Position |
-| `NESTIE_PLAYER_CHANGED` | `field` (`"level"`, `"faction"`, `"spells"`, `"money"`, `"professions"`); aynı karedeki olaylar alan başına tek mesaja birleşir | Player |
-| `NESTIE_SETTINGS_CHANGED` | `path, value` | DB |
-| `NESTIE_LANGUAGE_CHANGED` | `lang, gameTerms` | Locale (dil veya oyun terimi modu değişti; tüm metinler yenilenir) |
-| `NESTIE_LOCATION_UNAVAILABLE` | `reason` (`"instance"`, `"unknown"`) | Position |
-| `NESTIE_SAFE_MODE_CHANGED` | `on` | Integrations (`/nestie safe`; kancalar gizlenir, bkz. ADR-013) |
-| `NESTIE_PAGE_CHANGED` | `id` (sayfa yoksa `nil`) | MainFrame (sidebar seçili öğeyi günceller) |
-| `NESTIE_MODULE_CHANGED` | `name, enabled` | ModuleManager (modül açıldı/kapandı, durum uygulandıktan sonra; sidebar listeyi yeniler) |
-| `NESTIE_REMINDERS_CHANGED` | — | Reminders (kayıt veya anahtar değişti; Hatırlatıcılar sayfası) |
-| `NESTIE_FEATURES_CHANGED` | — | Features (kayıt değişti; Genel bakış) |
+| `CRAFTBUDDY_POSITION_CHANGED` | `pos` (bkz. Position) | Position |
+| `CRAFTBUDDY_WAYPOINT_CHANGED` | `active` (veya `nil`), `reason` (`"set"`, `"cleared"`, `"arrived"`, `"replaced"`), `previous` (giden waypoint) | Waypoints (07 §5, 14) |
+| `CRAFTBUDDY_ZONE_CHANGED` | `uiMapID` | Position |
+| `CRAFTBUDDY_PLAYER_CHANGED` | `field` (`"level"`, `"faction"`, `"spells"`, `"money"`, `"professions"`); aynı karedeki olaylar alan başına tek mesaja birleşir | Player |
+| `CRAFTBUDDY_SETTINGS_CHANGED` | `path, value` | DB |
+| `CRAFTBUDDY_LANGUAGE_CHANGED` | `lang, gameTerms` | Locale (dil veya oyun terimi modu değişti; tüm metinler yenilenir) |
+| `CRAFTBUDDY_LOCATION_UNAVAILABLE` | `reason` (`"instance"`, `"unknown"`) | Position |
+| `CRAFTBUDDY_SAFE_MODE_CHANGED` | `on` | Integrations (`/craftbuddy safe`; kancalar gizlenir, bkz. ADR-013) |
+| `CRAFTBUDDY_PAGE_CHANGED` | `id` (sayfa yoksa `nil`) | MainFrame (sidebar seçili öğeyi günceller) |
+| `CRAFTBUDDY_MODULE_CHANGED` | `name, enabled` | ModuleManager (modül açıldı/kapandı, durum uygulandıktan sonra; sidebar listeyi yeniler) |
+| `CRAFTBUDDY_REMINDERS_CHANGED` | — | Reminders (kayıt veya anahtar değişti; Hatırlatıcılar sayfası) |
+| `CRAFTBUDDY_FEATURES_CHANGED` | — | Features (kayıt değişti; Genel bakış) |
 
 ## Servisler (özet sözleşmeler)
 
@@ -263,9 +263,9 @@ Geo.Pure.ClampToEdge(x, y, halfWidth, shape)       --> x, y, onEdge (ROUND daire
 Geo.Pure.EdgeRotation(x, y)                        --> kenar oku açısı
 
 -- Waypoints
-Waypoints:Set(spawn, title)   --> "TomTom" | "Blizzard" | "Nestie" | "None" (sohbete yazıldı) | nil (konumsuz spawn)
+Waypoints:Set(spawn, title)   --> "TomTom" | "Blizzard" | "CraftBuddy" | "None" (sohbete yazıldı) | nil (konumsuz spawn)
                               --  TomTom varsa TomTom, yoksa C_Map.SetUserWaypoint, o da olmazsa sohbet (07 §5)
-Waypoints:Clear()             --> true (Nestie'nin waypoint'i vardı) | false
+Waypoints:Clear()             --> true (CraftBuddy'nin waypoint'i vardı) | false
 Waypoints:GetActive()         --> { m, x, y, title, provider } | nil
 Waypoints:GetProviderName()   --> "TomTom" | "Blizzard" | "None"   (sıradaki Set'in ilk deneyeceği)
 Waypoints:UseProvider(name)   -- TomTom entegrasyonu çağırır: "TomTom" açar, "Blizzard" kapatır
@@ -283,7 +283,7 @@ Prices:HasAuction()           --> Auctionator yüklü ve entegrasyonu açık
 ## SavedVariables
 
 ```lua
-NestieDB = {                 -- hesap geneli
+CraftBuddyDB = {                 -- hesap geneli
   schema = 3,
   settings = {
     language = nil,          -- nil (henüz seçilmedi) | "trTR" | "enUS"
@@ -291,11 +291,11 @@ NestieDB = {                 -- hesap geneli
     uiScale = 1.0,
     reduceMotion = false,    -- animasyonlar anında (Theme.motion.enabled)
     hideInCombat = false,    -- ana pencere savaşta gizlenir, bitince döner
-    waypointProvider = "auto",  -- "auto" | "tomtom" | "blizzard" | "nestie" | "none"
+    waypointProvider = "auto",  -- "auto" | "tomtom" | "blizzard" | "craftbuddy" | "none"
     navPill = "auto",           -- yön oku: "auto" (waypoint TomTom'da değilse) | "always" | "off" (14)
     routes = { auto = true, flights = "known", mapClick = true, chat = false },  -- yol tarifi (22)
     minimapButton = { hide = false, minimapPos = 215 },  -- derece; LibDBIcon'un biçimi, iki buton da okur
-    pins = { minimap = true },  -- Nestie waypoint'inin minimap pin'i (07 §3)
+    pins = { minimap = true },  -- CraftBuddy waypoint'inin minimap pin'i (07 §3)
     sounds = true,
     toast = { duration = 12 },  -- bütün bildirimlerin süresi, sn; yazılana kadar yok, Reminders:Duration() 12 der (P23-9, ADR-049)
     toastPlace = { point = "TOP", relPoint = "TOP", x = 0, y = -140, locked = false },
@@ -309,10 +309,10 @@ NestieDB = {                 -- hesap geneli
   modules = { Conveniences = { enabled = true, repair = { enabled = false } }, Skills = { … } },
   hints = { languagePrompt = 0, welcome = false, conveniences = false, routes = false, preset = nil },
                              -- preset: ilk kurulumda seçilen ("simple" | "recommended" | "custom", P23-14)
-  safeMode = false,          -- /nestie safe; kapatılana kadar açık kalır (ADR-013)
+  safeMode = false,          -- /craftbuddy safe; kapatılana kadar açık kalır (ADR-013)
 }
 
-NestieCharDB = {             -- karakter bazlı
+CraftBuddyCharDB = {             -- karakter bazlı
   schema = 3,
   lastPosition = { uiMapID = 1453, x = 0.57, y = 0.57 },
   routes = { known = { [2] = true } },  -- bu karakterin bildiği uçuş noktaları (Services/Routes)
@@ -364,7 +364,7 @@ Compat.SellBagItem(bag, slot)      -- savaşta ve satıcı kapalıyken reddeder 
 Compat.GetCursorItem()             -- itemID, link | nil; Compat.ClearCursor() (V45)
 ```
 
-`/nestie debug compat` komutu bu tablonun durumunu sohbete yazar.
+`/craftbuddy debug compat` komutu bu tablonun durumunu sohbete yazar.
 
 ## Performans bütçesi
 
@@ -372,10 +372,10 @@ Compat.GetCursorItem()             -- itemID, link | nil; Compat.ClearCursor() (
 - **Minimap pin'i:** Pozisyon güncellemesi `OnUpdate` ile, ama sadece waypoint varsa ve en fazla 30 Hz.
 - **Olaylar:** bir özellik sadece açıkken dinler (ör. büyü atışı sadece eksik buff hatırlatıcısı savaşta da gösterilirken, toplama oturumu sadece çalışırken).
 - **Bellek:** büyük üretilen veri (görev hedefleri, balık, yol, tarif) ilk ihtiyaçta kurulur (`ns.Data.Load*`). Hedef: < 1 MB toplam addon belleği.
-- **Ölçüm:** `/nestie debug perf` (`Services/Perf.lua`). Ölçüm sürerken `Util.SafeCall`/`SafeCallAs` en dıştaki her korumalı çağrının süresini `debugprofilestop` ile kaydeder; bu yüzden her olay işleyici, OnUpdate ve zamanlayıcı bu sarmalayıcılardan geçmelidir, yoksa ölçümde görünmez. Bütçe: pencere açıkken ortalama < 0.1 ms/frame.
+- **Ölçüm:** `/craftbuddy debug perf` (`Services/Perf.lua`). Ölçüm sürerken `Util.SafeCall`/`SafeCallAs` en dıştaki her korumalı çağrının süresini `debugprofilestop` ile kaydeder; bu yüzden her olay işleyici, OnUpdate ve zamanlayıcı bu sarmalayıcılardan geçmelidir, yoksa ölçümde görünmez. Bütçe: pencere açıkken ortalama < 0.1 ms/frame.
 
 ## Hata yönetimi
 
-- Dış dünyaya açılan her callback (olay işleyici, menü tıklaması, OnUpdate) `ns.Util.SafeCall(fn, ...)` ile sarılır. Hata olursa bir kez `|cffe8a84aNestie|r: ...` mesajı basılır, sonra o kaynak sessizce devre dışı kalır ve `/nestie debug errors` ile görülebilir.
+- Dış dünyaya açılan her callback (olay işleyici, menü tıklaması, OnUpdate) `ns.Util.SafeCall(fn, ...)` ile sarılır. Hata olursa bir kez `|cffe8a84aCraftBuddy|r: ...` mesajı basılır, sonra o kaynak sessizce devre dışı kalır ve `/craftbuddy debug errors` ile görülebilir.
 - `Compat` bir API'yi bulamazsa ilgili özellik gizlenir, Lua hatası fırlatılmaz.
-- Diğer addonlarla etkileşim kuralları, yumuşak entegrasyonlar (TomTom, LibDBIcon, LibDataBroker) ve güvenli mod (`/nestie safe`): **`12-COMPATIBILITY.md`**.
+- Diğer addonlarla etkileşim kuralları, yumuşak entegrasyonlar (TomTom, LibDBIcon, LibDataBroker) ve güvenli mod (`/craftbuddy safe`): **`12-COMPATIBILITY.md`**.

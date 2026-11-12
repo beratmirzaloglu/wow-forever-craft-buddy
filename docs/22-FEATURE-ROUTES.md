@@ -8,7 +8,7 @@ Kullanıcının isteği (2026-10-24):
 
 > Yürüyerek gidemeyeceğimiz yerler için step-by-step nasıl gidileceği anlatılsın: şuradan bota bin, sonra zepline bin, gryphona bin, biraz yürü; en kısa sürede gidilecek yolu hesaplasın. Haritada bir yere Shift + sağ tık (ya da önerdiğin başka bir kısayol) yapınca oraya nasıl gideceğimi anlatsın.
 
-Bugün Nestie'nin waypoint'i kuş uçuşudur (ADR-009): hedef başka bir kıtadaysa Nav Pill sadece `Diğer kıta` der. Bu özellik her Nestie waypoint'ini (haritada Shift + sağ tıkla seçilen yer, Meslekler'de seçilen balık suyu) **adım adım bir rotaya** çevirir: yürüme, uçuş, gemi, zeplin; toplam süresi en kısa olanı seçer.
+Bugün CraftBuddy'nin waypoint'i kuş uçuşudur (ADR-009): hedef başka bir kıtadaysa Nav Pill sadece `Diğer kıta` der. Bu özellik her CraftBuddy waypoint'ini (haritada Shift + sağ tıkla seçilen yer, Meslekler'de seçilen balık suyu) **adım adım bir rotaya** çevirir: yürüme, uçuş, gemi, zeplin; toplam süresi en kısa olanı seçer.
 
 ## Kullanıcı hikayeleri
 
@@ -16,7 +16,7 @@ Bugün Nestie'nin waypoint'i kuş uçuşudur (ADR-009): hedef başka bir kıtada
 - **S81.** Rotanın bütün adımlarını tek bakışta göreyim (yürü → uç → gemi → yürü), her birinin yaklaşık süresiyle.
 - **S82.** Bir adımı bitirince (iskeleye vardım, uçuş bitti, gemiden indim) Nav Pill kendiliğinden sıradakine geçsin.
 - **S83.** Uçuş ustası varsa ve yürümekten hızlıysa rota uçuşu kullansın; sadece bildiğim uçuş noktalarını hesaba katsın.
-- **S84.** Haritada bir yere **Shift + sağ tık** yapınca Nestie oraya rota kursun.
+- **S84.** Haritada bir yere **Shift + sağ tık** yapınca CraftBuddy oraya rota kursun.
 - **S85.** Kendi fraksiyonumun kullanamadığı zeplini, uçuş noktasını önermesin.
 
 ## Kapsam
@@ -66,17 +66,17 @@ Dijkstra, en çok ~150 düğüm (O(N²), < 1 ms). Sonuç: bacaklar `{ kind = "wa
 
 Fraksiyon: uçuş noktası `f` oyuncunun fraksiyonunu içermeli; seferde `f` varsa aynı olmalı. Nötr Skyborne (fraksiyon seçmemiş): sadece nötr noktalar ve seferler.
 
-Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapID)` (V74) ile gelen, ulaşılabilir durumdaki noktalar karakter başına saklanır (`NestieCharDB.routes.known`). Ayar `Uçuş noktaları: Bildiklerim / Fraksiyonumun hepsi` (varsayılan bildiklerim). Hiç uçuş haritası açılmadıysa rota uçuşsuz kurulur; rota kartı ve pill'in tooltip'i `Henüz uçuş yok: uçuş noktalarını öğrenmek için bir uçuş ustasıyla konuş.` der (`route.noFlights`).
+Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapID)` (V74) ile gelen, ulaşılabilir durumdaki noktalar karakter başına saklanır (`CraftBuddyCharDB.routes.known`). Ayar `Uçuş noktaları: Bildiklerim / Fraksiyonumun hepsi` (varsayılan bildiklerim). Hiç uçuş haritası açılmadıysa rota uçuşsuz kurulur; rota kartı ve pill'in tooltip'i `Henüz uçuş yok: uçuş noktalarını öğrenmek için bir uçuş ustasıyla konuş.` der (`route.noFlights`).
 
 ## Oyunda (`Services/Routes.lua`, P17-4)
 
 - **Devralma:** `Waypoints:Set(spawn, title)` çağrısını, ayar açıksa (`settings.routes.auto`, varsayılan açık) Routes yakalar (`Waypoints:SetRouter`, `SafeCallAs`: bir hatada Waypoints düz waypoint'e döner): rota düz yürümekten açıkça hızlıysa sıradaki bacağın hedefine waypoint kurar ve son hedefi kendisi tutar; değilse `nil` döner ve Waypoints bugünkü gibi düz waypoint koyar. Routes'un kendi kurduğu bacak waypoint'leri tekrar yakalanmaz (`Waypoints:Set(spawn, title, { leg = true, arrival = yd })`).
 - **Bacak hedefi:** yürüme → bir sonraki noktanın kendisi (uçuş ustası, iskele, son hedef); uçuş ve sefer → varış noktası (ok inilecek yeri gösterir). Waypoint başlığı `{adım} · {yer}`: `Uçuş ustasına git · Ironforge`, `Uç · Menethil Harbor`, `Gemiye git · Menethil Harbor`, `Gemiye bin · Theramore`; son bacakta hedefin kendi adı. Varış yarıçapı: iskeleye yürürken 40 yd (gemi iskelenin açığında durur), uçuş ustasına 20 yd, son hedefe 10 yd.
 - **Bacağın bitişi** (`Routes.Pure.Reached`): bacağın varış noktasına yürürken 40, uçuşta 300, seferde 200 yd; son bacak sadece waypoint'in kendi varışıyla biter.
-- **İlerleme (sadece olaylarla):** `NESTIE_WAYPOINT_CHANGED("arrived")` (bacağın waypoint'i), `ZONE_CHANGED_NEW_AREA`, `PLAYER_CONTROL_GAINED` (uçuş bitti, V75), kıta değişimi ve sefer bacağında iskeleye yanaşma (Waypoints'in zaten açık olan konum güncellemesinden, `NESTIE_POSITION_CHANGED`). Bacak bittiyse geride kalanlara eklenir; rota oyuncunun şimdiki yerinden **yeniden hesaplanır** ve ilk bacak gösterilir; böylece kaçırılan uçuş, değişen yol kendiliğinden düzelir. Uçarken (`UnitOnTaxi`) hesap yok, inişi `PLAYER_CONTROL_GAINED` söyler. Sefer bacağında (iskelede beklerken ve gemideyken) bölge değişimi hesap yaptırmaz; bacak öbür iskelede biter ya da `Yeniden hesapla` (rota kartı) çağrılır. Bölge ve iniş olayları sadece rota varken kayıtlıdır.
-- **Bilinen uçuş noktaları:** `TAXIMAP_OPENED`'da `GetTaxiMapID()` + `C_TaxiMap.GetAllTaxiNodes` (yoksa oyuncunun kıta haritası); `state` ulaşılamaz olmayanlar `NestieCharDB.routes.known`'a eklenir, hiç silinmez. Yeni nokta öğrenildiyse açık rota yeniden hesaplanır.
-- **Bitiş:** son hedefe varınca normal varış (`Vardın`); ✕ ya da yeni bir Nestie waypoint'i rotayı bitirir; `settings.routes.auto` kapanınca açık rota hedefe düz waypoint'e döner.
-- **Mesaj:** `NESTIE_ROUTE_CHANGED(route | nil, reason)`: `start`, `step` (bir bacak bitti), `replan`, ve bitişte `arrived`, `cleared`, `replaced`, `off`, `failed`. `route = { goal, legs (kalan, legs[1] gösterilen), done (geride kalan), seconds, noFlights }`.
+- **İlerleme (sadece olaylarla):** `CRAFTBUDDY_WAYPOINT_CHANGED("arrived")` (bacağın waypoint'i), `ZONE_CHANGED_NEW_AREA`, `PLAYER_CONTROL_GAINED` (uçuş bitti, V75), kıta değişimi ve sefer bacağında iskeleye yanaşma (Waypoints'in zaten açık olan konum güncellemesinden, `CRAFTBUDDY_POSITION_CHANGED`). Bacak bittiyse geride kalanlara eklenir; rota oyuncunun şimdiki yerinden **yeniden hesaplanır** ve ilk bacak gösterilir; böylece kaçırılan uçuş, değişen yol kendiliğinden düzelir. Uçarken (`UnitOnTaxi`) hesap yok, inişi `PLAYER_CONTROL_GAINED` söyler. Sefer bacağında (iskelede beklerken ve gemideyken) bölge değişimi hesap yaptırmaz; bacak öbür iskelede biter ya da `Yeniden hesapla` (rota kartı) çağrılır. Bölge ve iniş olayları sadece rota varken kayıtlıdır.
+- **Bilinen uçuş noktaları:** `TAXIMAP_OPENED`'da `GetTaxiMapID()` + `C_TaxiMap.GetAllTaxiNodes` (yoksa oyuncunun kıta haritası); `state` ulaşılamaz olmayanlar `CraftBuddyCharDB.routes.known`'a eklenir, hiç silinmez. Yeni nokta öğrenildiyse açık rota yeniden hesaplanır.
+- **Bitiş:** son hedefe varınca normal varış (`Vardın`); ✕ ya da yeni bir CraftBuddy waypoint'i rotayı bitirir; `settings.routes.auto` kapanınca açık rota hedefe düz waypoint'e döner.
+- **Mesaj:** `CRAFTBUDDY_ROUTE_CHANGED(route | nil, reason)`: `start`, `step` (bir bacak bitti), `replan`, ve bitişte `arrived`, `cleared`, `replaced`, `off`, `failed`. `route = { goal, legs (kalan, legs[1] gösterilen), done (geride kalan), seconds, noFlights }`.
 - **Sohbet özeti** (`settings.routes.chat`, varsayılan kapalı): rota kurulunca adımlar tek satırda (`Rota, yaklaşık 45 dk: Yürü → Uçuş → Gemi → Yürü`).
 
 ### Nav Pill (P17-5)
@@ -97,16 +97,16 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - **Adım** (`Routes.Pure.Steps`): bir uçuş ustasına ya da iskeleye yürüyüş ve oradan uçuş ya da sefer **tek adımdır**; son yürüyüş kendi adımıdır. Böylece adım sayısı "kaç kez bir şeye bineceğim + son yürüyüş"tür.
 - Pill'in solunda adımın glifi (`walk`, `flight`, `boat`, `zeppelin`; hava gemisi zeplin glifini kullanır; 18 px, `text.primary`) ve köşesinde küçük dönen ok (12 px, `accent`, sadece yürürken). Birinci satır `{i}/{n} · Uçuş: Menethil Harbor` / `Gemi: Theramore` / son adımda hedefin adı. İkinci satır şimdi ne yapılacağı: binişe yürürken `Uçuş ustası: Ironforge · 120 yd` / `İskele: …` / `Zeplin kulesi: …`; uçuş ustasının yanında `Uçuş ustasıyla konuş`, uçarken `Uçuşta · ~2 dk`; iskelede (100 yd içinde) `Gemi yanaşınca bin`, açılınca `Yolda · ~2 dk`; son adımda bugünkü mesafe · bölge satırı.
 - Bacağın varışında `Vardın` gösterilmez, pill sıradaki bacağa geçer; sadece son hedefte `Vardın`.
-- Rota kartı (`UI/Nav/RouteCard.lua`): pill'in çocuğu (onunla taşınır, ölçeklenir, gizlenir), altında 8 px, 300 px, `Panel(window)`; başlık `ROTA · ~9 DK`, adımlar bir zincir olarak (geçen adım yeşil zeminde ✓; şimdiki adım accent zeminde glifle, satırı `accent.soft`; sıradaki gri zeminde glifle; aralarında 1 px ray), sağda tahmini süre (seferde `~`); uçuş noktası bilinmiyorsa altında `Henüz uçuş yok: …` notu; altta ghost `Yeniden hesapla` (`Routes:Recalculate`). Kart açıkken sadece `NESTIE_ROUTE_CHANGED` ve dil değişimini dinler; rota bitince kapanır. Sürüklemenin sonundaki bırakış kartı açmaz.
+- Rota kartı (`UI/Nav/RouteCard.lua`): pill'in çocuğu (onunla taşınır, ölçeklenir, gizlenir), altında 8 px, 300 px, `Panel(window)`; başlık `ROTA · ~9 DK`, adımlar bir zincir olarak (geçen adım yeşil zeminde ✓; şimdiki adım accent zeminde glifle, satırı `accent.soft`; sıradaki gri zeminde glifle; aralarında 1 px ray), sağda tahmini süre (seferde `~`); uçuş noktası bilinmiyorsa altında `Henüz uçuş yok: …` notu; altta ghost `Yeniden hesapla` (`Routes:Recalculate`). Kart açıkken sadece `CRAFTBUDDY_ROUTE_CHANGED` ve dil değişimini dinler; rota bitince kapanır. Sürüklemenin sonundaki bırakış kartı açmaz.
 - Hover: hedefin adı, `Rota · ~9 dk`, uçuşsuz rotada not, `Tık: bütün adımlar` ve bugünkü fare ipuçları.
 
 ### Haritada kısayol (P17-6)
 
-- **Shift + sağ tık** dünya haritasında: tıklanan yere bir Nestie waypoint'i (`UI/Nav/MapClick.lua`); Routes onu rotaya çevirir. Başlık: `Harita · Westfall 42.5, 71.7`.
-- **Nasıl (taint yok):** haritanın tablolarına ve metotlarına dokunulmaz. `WorldMapFrame:AddCanvasClickHandler` kullanılmaz: Blizzard'ın tıklama işleyici tablosuna eklemek taint üretir (Forever'daki TomTom aynı gerekçeyle bu yolu bırakıp bir katmana geçti). Bunun yerine `WorldMapFrame.ScrollContainer` üstünde Nestie'nin kendi görünmez çerçevesi: sadece harita açıkken ve **sadece Shift** basılıyken görünür (`MODIFIER_STATE_CHANGED`, yalnızca harita açıkken kayıtlı; `WorldMapFrame`'e sadece `HookScript("OnShow"/"OnHide")`); sağ tık dışındaki bütün düğmeler geçer (`SetPassThroughButtons`, bir kez, savaş dışında); fare hareketi geçer, altındaki pin'lerin tooltip'i çalışır (`SetMouseMotionEnabled(false)`); sağ tıkı yakaladığı için harita üst haritaya geçmez. Konum `WorldMapFrame:GetNormalizedCursorPosition()` ve `GetMapID()` (V77). OnUpdate yok.
+- **Shift + sağ tık** dünya haritasında: tıklanan yere bir CraftBuddy waypoint'i (`UI/Nav/MapClick.lua`); Routes onu rotaya çevirir. Başlık: `Harita · Westfall 42.5, 71.7`.
+- **Nasıl (taint yok):** haritanın tablolarına ve metotlarına dokunulmaz. `WorldMapFrame:AddCanvasClickHandler` kullanılmaz: Blizzard'ın tıklama işleyici tablosuna eklemek taint üretir (Forever'daki TomTom aynı gerekçeyle bu yolu bırakıp bir katmana geçti). Bunun yerine `WorldMapFrame.ScrollContainer` üstünde CraftBuddy'nin kendi görünmez çerçevesi: sadece harita açıkken ve **sadece Shift** basılıyken görünür (`MODIFIER_STATE_CHANGED`, yalnızca harita açıkken kayıtlı; `WorldMapFrame`'e sadece `HookScript("OnShow"/"OnHide")`); sağ tık dışındaki bütün düğmeler geçer (`SetPassThroughButtons`, bir kez, savaş dışında); fare hareketi geçer, altındaki pin'lerin tooltip'i çalışır (`SetMouseMotionEnabled(false)`); sağ tıkı yakaladığı için harita üst haritaya geçmez. Konum `WorldMapFrame:GetNormalizedCursorPosition()` ve `GetMapID()` (V77). OnUpdate yok.
 - Neden Shift + sağ tık: tek başına sağ tık haritayı bir üst haritaya götürür, Ctrl + tık Blizzard'ın kendi işaretidir, Shift + sol tık sohbete link ve takip için kullanılır; Shift + sağ tık boştur.
 - Ayar `settings.routes.mapClick` (varsayılan açık) ve güvenli mod kapatır; Blizzard_WorldMap girişten sonra yüklenirse `ADDON_LOADED` ile bağlanır.
-- **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. Nestie'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
+- **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. CraftBuddy'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
 - Haritanın altında bir kez ipucu yok: ipucu Ayarlar'da ve ilk rota kurulduğunda sohbette bir kez (`hints.routes`).
 
 ## Uçuş süreleri (`UI/Nav/FlightTimes.lua`, P32, ADR-066)
@@ -114,19 +114,19 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakikada gidildiği görünsün.
 
 ```
-┌ Nestie · Uçuş süreleri ─────────────┐   uçuş haritasının (FlightMapFrame / TaxiFrame) sağında
+┌ CraftBuddy · Uçuş süreleri ─────────────┐   uçuş haritasının (FlightMapFrame / TaxiFrame) sağında
 │ Buradan: Stormwind                   │
 │ Sentinel Hill            1 dk 13 sn  │   daha önce uçulmuş: ölçülen süre, düz
 │ Lakeshire               ~1 dk 30 sn  │   tahmin: "~", 5 sn'ye yuvarlı
 │ Darkshire · 1 aktarma   ~2 dk 40 sn  │   oyunun kendi rotası (aktarmalarıyla)
-│ ~ tahmin · Nestie her uçuşunun süresini ölçer │
+│ ~ tahmin · CraftBuddy her uçuşunun süresini ölçer │
 └──────────────────────────────────────┘
 ```
 
 - Uçuş haritası açılınca (`TAXIMAP_OPENED`) ulaşılabilir her nokta (`C_TaxiMap.GetAllTaxiNodes`, V133) ve oyunun oraya uçacağı rota (`GetNumRoutes`, `TaxiGetNodeSlot`: Blizzard'ın haritası da rotayı böyle çizer) okunur; harita kapanınca (`TAXIMAP_CLOSED`) pencere gider. Blizzard'ın haritasına dokunulmaz, pencere sadece yanına konur; harita bulunamazsa ekranın orta sağında.
-- **Süre** (`FlightTimes.Pure.Trip`): o uçuşun bütünü daha önce ölçüldüyse o (`NestieDB.routes.measured`, P25-4: her uçuş kalkıştan inişe ölçülür); yoksa aktarmaların toplamı (her bacak: ölçülen süresi ya da istemcinin uçuş yolunun uzunluğu, 32 yd/sn); veride olmayan bir bacak kuş uçuşu × 1,15'ten (kaba tahmin, tooltip'te sarı). Farklı kıta veya bilinmeyen nokta `?`.
+- **Süre** (`FlightTimes.Pure.Trip`): o uçuşun bütünü daha önce ölçüldüyse o (`CraftBuddyDB.routes.measured`, P25-4: her uçuş kalkıştan inişe ölçülür); yoksa aktarmaların toplamı (her bacak: ölçülen süresi ya da istemcinin uçuş yolunun uzunluğu, 32 yd/sn); veride olmayan bir bacak kuş uçuşu × 1,15'ten (kaba tahmin, tooltip'te sarı). Farklı kıta veya bilinmeyen nokta `?`.
 - Sıra: en kısa önce, süresi bilinmeyenler sonda. En fazla 15 satır (`flightRows`), fazlası `n yer daha`.
-- Satırın tooltip'i (`NestieTooltip`): tam ad, aktarmalı rotada duraklar ve her bacağın süresi, ücret (`TaxiNodeCost`), sürenin kaynağı (ölçüldü / uçuş yolundan / kaba).
+- Satırın tooltip'i (`CraftBuddyTooltip`): tam ad, aktarmalı rotada duraklar ve her bacağın süresi, ücret (`TaxiNodeCost`), sürenin kaynağı (ölçüldü / uçuş yolundan / kaba).
 - Ayar: Ayarlar → Waypoint → `Uçuş ustasında süreler` (`settings.routes.flightTimes`, varsayılan **kapalı**, ADR-044). Kapalıyken ve güvenli modda harita dinlenmez. **ForeverFlightPath** veya **InFlight** yüklüyse ayarın altında sarı bant (onlar da süre gösteriyor).
 
 ## Ayarlar (Ayarlar → Waypoint)
@@ -138,7 +138,7 @@ Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakika
 | `settings.routes.mapClick` | açık | Haritada Shift + sağ tık |
 | `settings.routes.chat` | kapalı | Rota kurulunca sohbete özet |
 | `settings.routes.flightTimes` | kapalı | Uçuş haritasının yanında uçuş süreleri (§Uçuş süreleri) |
-| `NestieCharDB.routes.known` | `{}` | Karakterin bildiği uçuş noktaları (`TaxiNodes.ID → true`) |
+| `CraftBuddyCharDB.routes.known` | `{}` | Karakterin bildiği uçuş noktaları (`TaxiNodes.ID → true`) |
 
 ## Performans
 

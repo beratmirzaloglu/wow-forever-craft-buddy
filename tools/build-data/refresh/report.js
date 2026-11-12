@@ -41,7 +41,7 @@ function unstamped(text) {
 
 // 1. Settle.
 const modified = git("diff", "--name-only").split("\n").filter(Boolean);
-const added = git("ls-files", "--others", "--exclude-standard", "--", "Nestie", "tools/build-data").split("\n").filter(Boolean);
+const added = git("ls-files", "--others", "--exclude-standard", "--", "CraftBuddy", "tools/build-data").split("\n").filter(Boolean);
 const reverted = [];
 for (const file of modified) {
   if (file === SOURCES || RECORDS.includes(file) || BINARY.test(file)) continue;

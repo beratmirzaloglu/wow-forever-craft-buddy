@@ -21,20 +21,20 @@ local function start(state, charDB)
       GetMapInfo = function(mapID) return { name = mapID == 1454 and "Orgrimmar" or "Durotar" } end,
     },
   } })
-  env.NestieCharDB = charDB
+  env.CraftBuddyCharDB = charDB
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
 
   local sent = {}
-  for _, message in ipairs({ "NESTIE_POSITION_CHANGED", "NESTIE_ZONE_CHANGED", "NESTIE_LOCATION_UNAVAILABLE" }) do
+  for _, message in ipairs({ "CRAFTBUDDY_POSITION_CHANGED", "CRAFTBUDDY_ZONE_CHANGED", "CRAFTBUDDY_LOCATION_UNAVAILABLE" }) do
     sent[message] = {}
     ns.Bus:Listen(message, function(payload) table.insert(sent[message], payload) end, "test")
   end
 
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   local function run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   return ns.Services.Position, sent, env, ctl, run
@@ -47,9 +47,9 @@ describe("Position at login", function()
     local pos = Position:Get()
     expect({ pos.uiMapID, pos.x, pos.y, pos.continentID, pos.wx, pos.wy, pos.facing, pos.live })
       .toEqual({ 1411, 0.5, 0.75, 1, 500, 750, 1, true })
-    expect(sent.NESTIE_ZONE_CHANGED).toEqual({ 1411 })
-    expect(#sent.NESTIE_POSITION_CHANGED).toBe(1)
-    expect(env.NestieCharDB.lastPosition).toEqual({ uiMapID = 1411, x = 0.5, y = 0.75 })
+    expect(sent.CRAFTBUDDY_ZONE_CHANGED).toEqual({ 1411 })
+    expect(#sent.CRAFTBUDDY_POSITION_CHANGED).toBe(1)
+    expect(env.CraftBuddyCharDB.lastPosition).toEqual({ uiMapID = 1411, x = 0.5, y = 0.75 })
     expect(Position:GetUnavailableReason()).toBeNil()
   end)
 
@@ -58,8 +58,8 @@ describe("Position at login", function()
     local Position, sent = start(state, { schema = 1, lastPosition = { uiMapID = 1454, x = 0.52, y = 0.81 } })
     local pos = Position:Get()
     expect({ pos.uiMapID, pos.x, pos.y, pos.wx, pos.live }).toEqual({ 1454, 0.52, 0.81, 520, false })
-    expect(sent.NESTIE_LOCATION_UNAVAILABLE).toEqual({ "unknown" })
-    expect(sent.NESTIE_ZONE_CHANGED).toEqual({})
+    expect(sent.CRAFTBUDDY_LOCATION_UNAVAILABLE).toEqual({ "unknown" })
+    expect(sent.CRAFTBUDDY_ZONE_CHANGED).toEqual({})
   end)
 end)
 
@@ -72,9 +72,9 @@ describe("Position in instances", function()
     ctl.Fire("ZONE_CHANGED")
     local pos = Position:Get()
     expect({ pos.uiMapID, pos.x, pos.live }).toEqual({ 1411, 0.5, false })
-    expect(sent.NESTIE_LOCATION_UNAVAILABLE).toEqual({ "instance" })
-    expect(#sent.NESTIE_POSITION_CHANGED).toBe(2) -- login, then the switch to not live
-    expect(env.NestieCharDB.lastPosition.uiMapID).toBe(1411)
+    expect(sent.CRAFTBUDDY_LOCATION_UNAVAILABLE).toEqual({ "instance" })
+    expect(#sent.CRAFTBUDDY_POSITION_CHANGED).toBe(2) -- login, then the switch to not live
+    expect(env.CraftBuddyCharDB.lastPosition.uiMapID).toBe(1411)
   end)
 
   it("goes live again on leaving and re-announces the zone", function()
@@ -86,7 +86,7 @@ describe("Position in instances", function()
     ctl.Fire("PLAYER_ENTERING_WORLD")
     expect(Position:Get().live).toBe(true)
     expect(Position:GetUnavailableReason()).toBeNil()
-    expect(sent.NESTIE_ZONE_CHANGED).toEqual({ 1411, 1411 })
+    expect(sent.CRAFTBUDDY_ZONE_CHANGED).toEqual({ 1411, 1411 })
   end)
 end)
 
@@ -98,8 +98,8 @@ describe("Position updates", function()
     ctl.Fire("ZONE_CHANGED")
     state.map, state.x = 1454, 0.2
     ctl.Fire("ZONE_CHANGED_NEW_AREA")
-    expect(sent.NESTIE_ZONE_CHANGED).toEqual({ 1411, 1454 })
-    expect(#sent.NESTIE_POSITION_CHANGED).toBe(3)
+    expect(sent.CRAFTBUDDY_ZONE_CHANGED).toEqual({ 1411, 1454 })
+    expect(#sent.CRAFTBUDDY_POSITION_CHANGED).toBe(3)
   end)
 
   it("does not tick without users", function()
@@ -117,12 +117,12 @@ describe("Position updates", function()
     Position:Acquire("pins")
     Position:Acquire("window")
     ctl.Fire("PLAYER_STARTED_MOVING")
-    local changes = #sent.NESTIE_POSITION_CHANGED
+    local changes = #sent.CRAFTBUDDY_POSITION_CHANGED
     for _ = 1, 4 do
       state.x = state.x + 0.001
       ctl.Advance(0.25)
     end
-    expect(#sent.NESTIE_POSITION_CHANGED - changes).toBe(4)
+    expect(#sent.CRAFTBUDDY_POSITION_CHANGED - changes).toBe(4)
 
     Position:Release("pins")
     expect(Position:IsLive()).toBe(true)
@@ -142,13 +142,13 @@ describe("Position updates", function()
     expect(reads).toBe(1) -- only the login read
     ctl.Advance(0.25) -- 8th tick is forced
     expect(state.reads).toBe(2)
-    local changes = #sent.NESTIE_POSITION_CHANGED
+    local changes = #sent.CRAFTBUDDY_POSITION_CHANGED
     expect(changes).toBe(1) -- the forced read found nothing new
 
     state.facing = 1.5
     ctl.Advance(0.25)
     expect(state.reads).toBe(3)
-    expect(#sent.NESTIE_POSITION_CHANGED).toBe(2)
+    expect(#sent.CRAFTBUDDY_POSITION_CHANGED).toBe(2)
     expect(Position:Get().facing).toBe(1.5)
   end)
 
@@ -165,7 +165,7 @@ describe("Position updates", function()
   end)
 end)
 
-describe("/nestie debug pos", function()
+describe("/craftbuddy debug pos", function()
   it("prints the live position, world position and who needs updates", function()
     local state = { map = 1454, x = 0.5228, y = 0.814, facing = math.pi }
     local Position, _, _, _, run = start(state)

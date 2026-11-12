@@ -77,7 +77,7 @@ local function travel()
   }
 end
 
--- state: faction, saved (NestieDB), savedChar (NestieCharDB); the player on state.map at state.x, state.y.
+-- state: faction, saved (CraftBuddyDB), savedChar (CraftBuddyCharDB); the player on state.map at state.x, state.y.
 local function start(state)
   state.map, state.x, state.y = state.map or 100, state.x or 0.1, state.y or 0.12
   state.routes = {}
@@ -98,14 +98,14 @@ local function start(state)
       GetMapInfo = function(mapID) return ({ [100] = { name = "West", mapType = 3 }, [200] = { name = "East", mapType = 3 } })[mapID] end,
     },
   } })
-  env.NestieDB = state.saved
-  env.NestieCharDB = state.savedChar
+  env.CraftBuddyDB = state.saved
+  env.CraftBuddyCharDB = state.savedChar
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   ns.Data.LoadTravel = travel
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
-  ns.Bus:Listen("NESTIE_ROUTE_CHANGED", function(route, reason) state.routes[#state.routes + 1] = reason end, "test")
+  ns.Bus:Listen("CRAFTBUDDY_ROUTE_CHANGED", function(route, reason) state.routes[#state.routes + 1] = reason end, "test")
   local t = { state = state, env = env, ctl = ctl, ns = ns, Routes = ns.Services.Routes, Waypoints = ns.Services.Waypoints }
   function t.move(map, x, y)
     state.map, state.x, state.y = map, x, y
@@ -132,7 +132,7 @@ end
 describe("Routes", function()
   it("turns a waypoint on another continent into a route, without flights before a flight map was open", function()
     local t = start({})
-    expect(t.Waypoints:Set(GOAL, "Thrall")).toBe("Nestie")
+    expect(t.Waypoints:Set(GOAL, "Thrall")).toBe("CraftBuddy")
     local route = t.Routes:Get()
     expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
     expect(route.noFlights).toBe(true)
@@ -147,7 +147,7 @@ describe("Routes", function()
     local t = start({})
     t.Waypoints:Set(GOAL, "Thrall")
     t.learn({ 1, 2 })
-    expect(t.env.NestieCharDB.routes.known).toEqual({ [1] = true, [2] = true })
+    expect(t.env.CraftBuddyCharDB.routes.known).toEqual({ [1] = true, [2] = true })
     expect(t.kinds()).toEqual({ "walk", "fly", "walk", "boat", "walk" })
     expect(t.title()).toBe("Go to the flight master · Alpha")
     expect(t.Routes:Get().noFlights).toBe(false)
@@ -396,7 +396,7 @@ describe("Measured flight times (P25-4)", function()
     ctl.Fire("PLAYER_CONTROL_LOST")
     s.taxi, s.now = false, 160
     ctl.Fire("PLAYER_CONTROL_GAINED")
-    expect(env.NestieDB.routes.measured["2:4"]).toBe(60)
+    expect(env.CraftBuddyDB.routes.measured["2:4"]).toBe(60)
     expect(ns.Services.Routing:Data().links[2][4]).toBe(60) -- the client said 72
   end)
 end)

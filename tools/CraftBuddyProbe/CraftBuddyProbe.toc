@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: CraftBuddyProbe
+## Notes: Dev-only API probe for CraftBuddy on WoW Forever. Type /nprobe
+## Author: CraftBuddy
+## Version: 0.1.0
+## SavedVariables: CraftBuddyProbeDB
+
+CraftBuddyProbe.lua

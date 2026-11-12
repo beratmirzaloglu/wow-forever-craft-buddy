@@ -1,4 +1,4 @@
--- Offline test runner for Nestie. Lua 5.1, no dependencies.
+-- Offline test runner for CraftBuddy. Lua 5.1, no dependencies.
 --
 -- Usage (from the repo root):
 --   lua5.1 tests/run.lua              run every tests/*_spec.lua

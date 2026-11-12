@@ -1,0 +1,373 @@
+-- Skinnable corpse mark (docs/24-FEATURE-PROFESSIONS.md §Deri yüzülebilir ceset, ADR-065, V130–V132): a
+-- corpse the player can skin glows, with a hide over it (UI.NameplateBeacons); one their skill is too low
+-- for gets a grey, still hide (setting). Only for a character who knows Skinning, out of combat, while
+-- the switch is on (default off, ADR-044).
+--
+-- Where: a corpse has no nameplate of its own, so the mark hangs on the ones the game gives interact targets:
+-- out of combat, while the mark runs, CVarGuard holds SoftTargetNameplateInteract = 1 (GATE_OWNER), so the
+-- corpse in front of the player gets one, and every corpse that keeps one gets the mark: several at once
+-- when the client leaves them up (V130, P31-7: Forever Loot Sparkles saw every lootable corpse keep one). It
+-- is let go when combat starts (the client locks the option in combat; left on, every corpse would keep a
+-- nameplate through the fight) and held again after. The soft targeting itself (SoftTargetInteract, the
+-- game's "Enable Interact Key") is held at 3 while the mark runs (REACH_OWNER), unless the player's own
+-- value already does it.
+--
+-- What: the unit is dead, not a player, and its tooltip says Skinnable (UNIT_SKINNABLE_LEATHER) or, without
+-- such a line, the game's cursor over it is the skinning one (V131, V132). The skill it needs comes from
+-- its level, the classic rule (Logic.SkinningRequired); a boss's level is unknown, so the greyed cursor
+-- tells. A corpse turns skinnable once its loot is gone: the loot window closing, and a slow look
+-- (Skinning.TICK, only while a corpse is in reach or has a nameplate) catch it.
+--
+-- The player wins: an option the player (or another addon) changes while CraftBuddy holds it is let go and not
+-- written again until the switch is turned off and on (CVarGuard). While the switch is off nothing listens.
+local ADDON_NAME, ns = ...
+
+local Compat, Util, Events, Bus = ns.Compat, ns.Util, ns.Events, ns.Bus
+local L = ns.L
+local pairs, ipairs, type, tostring, table_concat, table_sort = pairs, ipairs, type, tostring, table.concat, table.sort
+
+local Professions = ns.Modules.Professions
+local Logic = Professions.Logic
+
+local Skinning = {}
+Professions.Skinning = Skinning
+
+local OWNER = "Professions.Skinning"
+local LISTEN_OWNER = "Professions.Skinning.listen"
+Skinning.REACH_OWNER = "Professions.skinning"
+Skinning.GATE_OWNER = "Professions.skinning.plate"
+Skinning.SOFT = "softinteract"
+Skinning.TICK = 0.4 -- seconds between two looks while a corpse is in reach or has a nameplate
+Skinning.LOOT_DELAY = 0.2 -- seconds from the loot window closing to the look (the corpse's flags follow it)
+Skinning.SKILL_LINE = 393 -- Skinning (Data.Professions)
+
+-- How each verdict looks (Theme tokens, UI.NameplateBeacons).
+Skinning.LOOK = {
+  ready = { icon = "pelt", token = "skin.ready", glow = "skin.glow" },
+  low = { icon = "pelt", token = "skin.low", glow = "skin.low", calm = true },
+}
+
+-- Addons that change the same soft targeting options (Skinning:OtherAddons; only their being loaded is read).
+Skinning.OTHER_ADDONS = {
+  { name = "Forever Loot Sparkles", folder = "ForeverLootSparkles" },
+  { name = "Lueur", folder = "Lueur" },
+}
+
+local listening = false -- the switch is on: the player's professions are followed
+local running = false -- and Skinning is known: the corpses are looked at
+local fighting = false
+local skill -- the player's Skinning, nil when not learned
+local plates = {} -- nameplate units shown now -> true
+local plateHold -- nil, "held" (the nameplate option is CraftBuddy's now), "combat" (let go for a fight) or "lost" (the
+                -- player changed it: not written again until the switch is turned off and on)
+local reach -- nil, "held" (CraftBuddy switched the interact key's soft targeting on) or "pending" (refused: after combat)
+local ticker
+local lootTimer
+
+local function M() return Professions.Module end
+local function db() return Professions.Module.db.skinning end
+
+local function wanted()
+  return M():IsEnabled() and db().enabled == true and not ns.Integrations:IsSafeMode()
+end
+
+local function showLow() return db().low ~= false end
+
+local function readSkill()
+  local rank = ns.Services.Player:GetSkillRank(Skinning.SKILL_LINE)
+  return type(rank) == "number" and rank > 0 and rank or nil
+end
+
+---------------------------------------------------------------------------
+-- Reading a corpse
+---------------------------------------------------------------------------
+
+-- What the client says about a unit, as Logic.SkinVerdict reads it; nil when it is not a dead unit. The
+-- cursor is only read when the tooltip or the level leaves the answer open.
+function Skinning:Read(unit)
+  if Compat.UnitIsDead(unit) ~= true then return nil end
+  local corpse = { dead = true, player = Compat.UnitIsPlayer(unit), level = Compat.UnitLevel(unit),
+    line = Compat.UnitSkinnable(unit) }
+  if corpse.line == nil or (corpse.line == "leather" and not Logic.SkinningRequired(corpse.level, skill)) then
+    corpse.cursor = Logic.CursorKind(Compat.UnitCursorTexture(unit))
+  end
+  return corpse
+end
+
+-- "ready", "low" or nil for a unit now.
+function Skinning:VerdictOf(unit)
+  if not skill then return nil end
+  return Logic.SkinVerdict(self:Read(unit), skill)
+end
+
+local function shown(verdict)
+  return verdict == "ready" or (verdict == "low" and showLow())
+end
+
+---------------------------------------------------------------------------
+-- Game options: the interact key's reach and the corpse's nameplate
+---------------------------------------------------------------------------
+
+local function holdReach()
+  local value = Logic.InteractReach(Compat.GetCVar("SoftTargetInteract"))
+  if not value then
+    reach = nil
+    return
+  end
+  if Compat.InCombat() then
+    reach = "pending"
+    return
+  end
+  reach = ns.Services.CVarGuard:Apply(Skinning.REACH_OWNER, { SoftTargetInteract = value }) > 0 and "held" or "pending"
+end
+
+local function releaseReach()
+  ns.Services.CVarGuard:Release(Skinning.REACH_OWNER)
+  reach = nil
+end
+
+-- Holds the nameplate option (out of combat), unless the player took it back.
+local function holdPlates()
+  if plateHold == "lost" or plateHold == "held" then return end
+  if Compat.InCombat() then
+    plateHold = "combat"
+    return
+  end
+  local held = ns.Services.CVarGuard:Apply(Skinning.GATE_OWNER, { SoftTargetNameplateInteract = "1" }) > 0
+  plateHold = held and "held" or "combat"
+end
+
+-- Lets the nameplate option go; why: "combat" (held again after the fight) or nil (the mark stops).
+local function releasePlates(why)
+  if plateHold == "held" then ns.Services.CVarGuard:Release(Skinning.GATE_OWNER) end
+  if why == "combat" then
+    if plateHold ~= "lost" then plateHold = "combat" end
+  else
+    plateHold = nil
+  end
+end
+
+-- A held option the player changed is theirs now (CVarGuard let it go).
+local function checkPlates()
+  if plateHold == "held" and not ns.Services.CVarGuard:IsHeld(Skinning.GATE_OWNER) then plateHold = "lost" end
+end
+
+---------------------------------------------------------------------------
+-- Looking
+---------------------------------------------------------------------------
+
+local tick
+
+local function setTicking(on)
+  if on and not ticker then
+    ticker = C_Timer.NewTicker(Skinning.TICK, function() Util.SafeCallAs("professions:skinning", tick) end)
+  elseif not on and ticker then
+    ticker:Cancel()
+    ticker = nil
+  end
+end
+
+local function markPlate(unit)
+  local verdict = Skinning:VerdictOf(unit)
+  if shown(verdict) then
+    ns.UI.NameplateBeacons:Set(unit, Skinning.LOOK[verdict])
+    return true
+  end
+  ns.UI.NameplateBeacons:Clear(unit)
+  return Compat.UnitIsDead(unit) == true -- a corpse not ready yet is watched
+end
+
+-- Whether one of the nameplates heard of (NAME_PLATE_UNIT_ADDED) is this frame.
+local function known(plate)
+  for unit in pairs(plates) do
+    if Compat.GetNamePlate(unit) == plate then return true end
+  end
+  return false
+end
+
+-- One look: every nameplate shown, and the corpse in reach.
+function Skinning:Evaluate()
+  if not running or fighting then return end
+  checkPlates()
+  local watch, softVerdict = false, nil
+  if Compat.GetSoftInteractGUID() and Compat.UnitIsDead(Skinning.SOFT) == true then
+    watch = true
+    softVerdict = self:VerdictOf(Skinning.SOFT)
+  end
+  for unit in pairs(plates) do
+    if markPlate(unit) then watch = true end
+  end
+  -- The corpse in reach's nameplate, should no NAME_PLATE_UNIT_ADDED have named it (V130).
+  local softPlate = shown(softVerdict) and Compat.GetNamePlate(Skinning.SOFT)
+  if softPlate and not known(softPlate) then
+    ns.UI.NameplateBeacons:Set(Skinning.SOFT, Skinning.LOOK[softVerdict])
+  else
+    ns.UI.NameplateBeacons:Clear(Skinning.SOFT)
+  end
+  setTicking(watch)
+end
+
+tick = function() Skinning:Evaluate() end
+
+local function evaluate() Util.SafeCallAs("professions:skinning", Skinning.Evaluate, Skinning) end
+
+local function onAdded(unit)
+  if type(unit) ~= "string" then return end
+  plates[unit] = true
+  evaluate()
+end
+
+local function onRemoved(unit)
+  if type(unit) ~= "string" then return end
+  plates[unit] = nil
+  ns.UI.NameplateBeacons:Clear(unit)
+end
+
+local function onLootClosed()
+  if lootTimer then lootTimer:Cancel() end
+  lootTimer = C_Timer.NewTimer(Skinning.LOOT_DELAY, function()
+    lootTimer = nil
+    evaluate()
+  end)
+end
+
+-- Combat starts (before the lockdown): the nameplate option goes back now, the marks go away.
+local function onCombat()
+  fighting = true
+  checkPlates()
+  releasePlates("combat")
+  setTicking(false)
+  ns.UI.NameplateBeacons:ClearAll()
+end
+
+local function onPeace()
+  fighting = false
+  if reach == "pending" then holdReach() end
+  if plateHold == "combat" then holdPlates() end
+  evaluate()
+end
+
+local function startRunning()
+  if running then return end
+  running = true
+  fighting = Compat.InCombat()
+  plates = {}
+  for _, unit in ipairs(Compat.GetNamePlateUnits()) do plates[unit] = true end
+  Events:On("PLAYER_SOFT_INTERACT_CHANGED", evaluate, OWNER)
+  Events:On("NAME_PLATE_UNIT_ADDED", onAdded, OWNER)
+  Events:On("NAME_PLATE_UNIT_REMOVED", onRemoved, OWNER)
+  Events:On("LOOT_CLOSED", onLootClosed, OWNER)
+  Events:On("PLAYER_REGEN_DISABLED", onCombat, OWNER)
+  Events:On("PLAYER_REGEN_ENABLED", onPeace, OWNER)
+  holdReach()
+  holdPlates()
+end
+
+local function stopRunning()
+  if not running then return end
+  running = false
+  Events:OffAll(OWNER)
+  setTicking(false)
+  if lootTimer then
+    lootTimer:Cancel()
+    lootTimer = nil
+  end
+  releasePlates()
+  releaseReach()
+  plates = {}
+  ns.UI.NameplateBeacons:ClearAll()
+end
+
+-- Starts, refreshes or stops the mark to match the settings and the player's professions.
+function Skinning:Refresh()
+  if not wanted() then return self:Stop() end
+  if not listening then
+    listening = true
+    Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", function(field)
+      if field == "professions" then Skinning:Refresh() end
+    end, LISTEN_OWNER)
+  end
+  skill = readSkill()
+  if not skill then return stopRunning() end
+  startRunning()
+  evaluate() -- repaints what changed (the "too low" setting, reduced motion) without a flicker
+end
+
+function Skinning:Stop()
+  stopRunning()
+  if listening then
+    listening = false
+    Bus:UnlistenAll(LISTEN_OWNER)
+  end
+  skill = nil
+end
+
+---------------------------------------------------------------------------
+-- The page and /craftbuddy debug skinning
+---------------------------------------------------------------------------
+
+function Skinning:IsRunning()
+  return running
+end
+
+-- Whether the character knows Skinning (read now: the page asks while the mark may be off).
+function Skinning:Knows()
+  return readSkill() ~= nil
+end
+
+-- Whether the interact key's soft targeting is off while the mark is on: then the game finds no corpse.
+function Skinning:ReachOff()
+  if not running or reach == "pending" or ns.Services.CVarGuard:IsHeld(Skinning.REACH_OWNER) then return false end
+  return Logic.InteractReach(Compat.GetCVar("SoftTargetInteract")) ~= nil
+end
+
+-- Whether the player turned the nameplate option off while the mark held it: then no corpse gets one.
+function Skinning:PlatesOff()
+  return running and plateHold == "lost"
+end
+
+-- Names of the loaded addons that change the same soft targeting options, each once.
+function Skinning:OtherAddons()
+  local names, seen = {}, {}
+  for _, addon in ipairs(Skinning.OTHER_ADDONS) do
+    if not seen[addon.name] and Compat.IsAddOnLoaded(addon.folder) then
+      names[#names + 1] = addon.name
+      seen[addon.name] = true
+    end
+  end
+  return names
+end
+
+local function yes(v) return v and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO end
+
+ns.Slash:RegisterDebug("skinning", function()
+  Util.Print(L:F("DEBUG_SKINNING_STATE", {
+    on = yes(running), skill = skill or readSkill() or L.DEBUG_VALUE_NONE, fighting = yes(fighting),
+    reach = reach or L.DEBUG_VALUE_NONE, interact = tostring(Compat.GetCVar("SoftTargetInteract")),
+    plate = tostring(Compat.GetCVar("SoftTargetNameplateInteract")), marks = ns.UI.NameplateBeacons:Count(),
+  }))
+  local guid = Compat.GetSoftInteractGUID()
+  if not guid then
+    Util.Print(L:F("DEBUG_FISHING_SOFT", { guid = L.DEBUG_VALUE_NONE }))
+    return
+  end
+  local corpse = Skinning:Read(Skinning.SOFT)
+  local current = skill or readSkill()
+  local verdict = current and Logic.SkinVerdict(corpse, current)
+  local cursor = Compat.UnitCursorTexture(Skinning.SOFT)
+  Util.Print(L:F("DEBUG_SKINNING_TARGET", {
+    guid = guid, dead = yes(corpse ~= nil), line = corpse and corpse.line or L.DEBUG_VALUE_NONE,
+    cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE, level = corpse and corpse.level or "?",
+    need = corpse and Logic.SkinningRequired(corpse.level, current) or "?",
+    verdict = verdict or L.DEBUG_VALUE_NONE, plate = yes(Compat.GetNamePlate(Skinning.SOFT) ~= nil),
+  }))
+end)
+
+-- Tests: what is held and watched.
+function Skinning:State()
+  local list = {}
+  for unit in pairs(plates) do list[#list + 1] = unit end
+  table_sort(list)
+  return { running = running, fighting = fighting, plates = plateHold, reach = reach, ticking = ticker ~= nil,
+    units = table_concat(list, ",") }
+end

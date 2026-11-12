@@ -1,4 +1,4 @@
--- /nestie debug perf: the pure per-frame aggregation, the Util profiling hook and the command.
+-- /craftbuddy debug perf: the pure per-frame aggregation, the Util profiling hook and the command.
 
 local function load()
   local env, ctl = T.WoW.NewEnv()
@@ -13,7 +13,7 @@ describe("Perf sampler", function()
     s:Add("minimappins:update", 0.04)
     s:Add("position.tick", 0.02)
     s:EndFrame()
-    s:EndFrame() -- a frame without Nestie work
+    s:EndFrame() -- a frame without CraftBuddy work
     s:Add("minimappins:update", 0.09)
     s:EndFrame()
     local r = s:Result()
@@ -101,20 +101,20 @@ describe("Util profiling hook", function()
   end)
 end)
 
-describe("/nestie debug perf", function()
+describe("/craftbuddy debug perf", function()
   local function start()
     local env, ctl = T.WoW.NewEnv()
     local ns = T.WoW.Load(env, T.WoW.ReadToc())
-    ctl.Fire("ADDON_LOADED", "Nestie")
+    ctl.Fire("ADDON_LOADED", "CraftBuddy")
     ctl.Fire("PLAYER_LOGIN")
     local driver -- the frame the first measurement creates
     local function run(msg)
       local before, frames = #ctl.chat, #ctl.frames
-      env.SlashCmdList.NESTIE(msg)
+      env.SlashCmdList.CRAFTBUDDY(msg)
       if not driver and ns.Services.Perf:IsRunning() then driver = ctl.frames[frames + 1] end
       return table.concat(ctl.chat, "\n", before + 1)
     end
-    -- One game frame: optional Nestie work, then the driver's OnUpdate.
+    -- One game frame: optional CraftBuddy work, then the driver's OnUpdate.
     local function frame(elapsed, workMs)
       if workMs then ns.Util.SafeCallAs("test:work", function() ctl.now = ctl.now + workMs / 1000 end) end
       local before = #ctl.chat
@@ -127,7 +127,7 @@ describe("/nestie debug perf", function()
   it("measures for the given time and reports average, worst, budget and busiest sources", function()
     local run, frame, ns = start()
     local out = run("debug perf 1")
-    expect(out).toContain("Measuring Nestie's work per frame for 1 s.")
+    expect(out).toContain("Measuring CraftBuddy's work per frame for 1 s.")
     expect(out).toContain("Window closed")
     expect(ns.Services.Perf:IsRunning()).toBe(true)
     expect(run("debug perf")).toContain("A measurement is running, 1 s left.")
@@ -157,6 +157,6 @@ describe("/nestie debug perf", function()
     local run = start()
     run("debug perf")
     expect(run("debug perf stop")).toContain("Measurement too short: no frames counted.")
-    expect(run("debug perf soon")).toContain("Usage: /nestie debug perf [seconds | stop]")
+    expect(run("debug perf soon")).toContain("Usage: /craftbuddy debug perf [seconds | stop]")
   end)
 end)

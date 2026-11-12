@@ -65,37 +65,37 @@ describe("MainFrame", function()
     local db = ns.DB:Get("window")
     db.w, db.h, db.point, db.relPoint, db.x, db.y = 800, 700, "TOPLEFT", "TOPLEFT", 100, -50
     fakePos = { uiMapID = 1429, x = 0.412, y = 0.658, live = true }
-    expect(env.Nestie:Toggle()).toBe(true)
+    expect(env.CraftBuddy:Toggle()).toBe(true)
     local window = MF:GetWindow()
     local point, rel, relPoint, x, y = window:GetPoint(1)
     expect({ window:GetWidth(), window:GetHeight(), point, rel == env.UIParent, relPoint, x, y })
       .toEqual({ 800, 700, "TOPLEFT", true, "TOPLEFT", 100, -50 })
-    expect({ env.NestieMainFrame == window, contains(env.UISpecialFrames, "NestieMainFrame"), sounds })
+    expect({ env.CraftBuddyMainFrame == window, contains(env.UISpecialFrames, "CraftBuddyMainFrame"), sounds })
       .toEqual({ true, true, { 850 } })
   end)
 
   it("shows the live location in the chip and the footer while open", function()
     local window = MF:GetWindow()
-    expect({ window.chip.label:GetText(), window.chip.dot.nestieToken }).toEqual({ "Elwynn Forest · 41.2, 65.8", "success" })
+    expect({ window.chip.label:GetText(), window.chip.dot.craftbuddyToken }).toEqual({ "Elwynn Forest · 41.2, 65.8", "success" })
     local footer = window.footer
     expect({ footer.kind, footer.status:GetText(), footer.dot:IsShown(), footer.pin:IsShown(), footer.version:GetText(), footer.support.label:GetText() })
       .toEqual({ "hint", "Tip: Shift + right-click the world map for directions", false, false, "v" .. ns.version, "Support" })
     expect(contains(Position:GetUsers(), "UI.MainFrame")).toBe(true)
     fakePos, fakeReason = { uiMapID = 1429, x = 0.412, y = 0.658, live = false }, "instance"
-    ns.Bus:Send("NESTIE_LOCATION_UNAVAILABLE", "instance")
-    expect({ window.footer.status:GetText(), window.footer.dot.nestieToken, window.footer.dot:IsShown() })
+    ns.Bus:Send("CRAFTBUDDY_LOCATION_UNAVAILABLE", "instance")
+    expect({ window.footer.status:GetText(), window.footer.dot.craftbuddyToken, window.footer.dot:IsShown() })
       .toEqual({ "In a dungeon · last known position", "warning", true })
     fakePos, fakeReason = nil, "unknown"
-    ns.Bus:Send("NESTIE_POSITION_CHANGED")
+    ns.Bus:Send("CRAFTBUDDY_POSITION_CHANGED")
     expect({ window.chip.label:GetText(), window.footer.status:GetText() }).toEqual({ "Location unknown", "Your location isn't known yet" })
     fakePos, fakeReason = { uiMapID = 1429, x = 0.412, y = 0.658, live = true }, nil
-    ns.Bus:Send("NESTIE_POSITION_CHANGED")
+    ns.Bus:Send("CRAFTBUDDY_POSITION_CHANGED")
   end)
 
   it("shows the active waypoint in the footer, with a button that takes it away", function()
     local footer = MF:GetWindow().footer
     fakeWaypoint = { title = "Woo Ping", m = 1429, x = 0.5, y = 0.5 } -- no world position: where it is
-    ns.Bus:Send("NESTIE_WAYPOINT_CHANGED", fakeWaypoint, "set")
+    ns.Bus:Send("CRAFTBUDDY_WAYPOINT_CHANGED", fakeWaypoint, "set")
     expect({ footer.kind, footer.status:GetText(), footer.pin:IsShown(), footer.clear:IsShown(), footer.dot:IsShown() })
       .toEqual({ "waypoint", "Woo Ping · Elwynn Forest", true, true, false })
     fire(footer.clear, "OnClick", "LeftButton")
@@ -139,12 +139,12 @@ describe("MainFrame", function()
     expect({ MF:GetPage(), window.placeholder:IsShown(), ns.Modules.Professions.Page:GetFrame():IsShown() })
       .toEqual({ "Professions", false, true })
     local made, shown, hidden, changes = 0, 0, 0, {}
-    ns.Bus:Listen("NESTIE_PAGE_CHANGED", function(id) changes[#changes + 1] = tostring(id) end, "test")
+    ns.Bus:Listen("CRAFTBUDDY_PAGE_CHANGED", function(id) changes[#changes + 1] = tostring(id) end, "test")
     MF:RegisterPage("Test", {
       create = function(parent) made = made + 1; return env.CreateFrame("Frame", nil, parent) end,
       onShow = function() shown = shown + 1 end, onHide = function() hidden = hidden + 1 end,
     })
-    env.Nestie:Open("Test")
+    env.CraftBuddy:Open("Test")
     expect({ made, shown, hidden, MF:GetPage(), ns.DB:Get("window.page"), window.placeholder:IsShown() })
       .toEqual({ 1, 1, 0, "Test", "Test", false })
     MF:Open("Missing")

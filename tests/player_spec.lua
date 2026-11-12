@@ -25,13 +25,13 @@ local function start(p, extraGlobals)
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   local sent = {}
-  ns.Bus:Listen("NESTIE_PLAYER_CHANGED", function(field) sent[#sent + 1] = field end, "test")
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ns.Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", function(field) sent[#sent + 1] = field end, "test")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local function run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   return ns.Services.Player, sent, ctl, run
@@ -161,7 +161,7 @@ describe("Player change messages", function()
   end)
 end)
 
-describe("/nestie debug player", function()
+describe("/craftbuddy debug player", function()
   it("prints class, level, faction, money and professions", function()
     local _, _, _, run = start(warlock(), { GetCoinTextureString = function(c) return c .. " copper" end })
     local out = run("debug player")
@@ -170,7 +170,7 @@ describe("/nestie debug player", function()
     expect(out).toContain("Professions: Alchemy 1/75, Herbalism 18/75, First Aid 50/75")
   end)
 
-  it("prints in Turkish with translated terms, and Nestie's own coins without a client helper", function()
+  it("prints in Turkish with translated terms, and CraftBuddy's own coins without a client helper", function()
     local p = warlock()
     p.faction = "Neutral"
     local _, _, _, run = start(p)

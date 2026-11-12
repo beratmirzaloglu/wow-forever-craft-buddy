@@ -1,7 +1,7 @@
 -- Skinnable corpse mark (P31, docs/24-FEATURE-PROFESSIONS.md §Deri yüzülebilir ceset, ADR-065): the skill a
 -- corpse needs, the game's skinning cursors, the verdict, and the mark against a fake client: the nameplate
 -- option and the interact key's soft targeting held while the mark runs (out of combat); the corpse in reach
--- and every corpse the game leaves a nameplate on get Nestie's beacon; loot, a skill too low, combat,
+-- and every corpse the game leaves a nameplate on get CraftBuddy's beacon; loot, a skill too low, combat,
 -- learning Skinning, the switch, the module, safe mode, the player's own options and one-key fishing holding
 -- the same option.
 
@@ -147,9 +147,9 @@ local function start(opts)
       return true
     end,
   } })
-  env.NestieDB = { modules = { Professions = opts.saved } }
+  env.CraftBuddyDB = { modules = { Professions = opts.saved } }
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local t = { s = s, ns = ns, ctl = ctl, env = env, Beacons = ns.UI.NameplateBeacons,
@@ -195,7 +195,7 @@ describe("Skinnable corpse mark", function()
     t.corpse("wolf")
     t.face("wolf")
     local b = t.mark()
-    expect({ b ~= nil, b and b.icon, b and b.calm, b and b.glyph.nestieToken, b and b.glow.nestieToken })
+    expect({ b ~= nil, b and b.icon, b and b.calm, b and b.glyph.craftbuddyToken, b and b.glow.craftbuddyToken })
       .toEqual({ true, "pelt", false, "skin.ready", "skin.glow" })
     t.face(nil)
     expect({ t.s.cvars.SoftTargetNameplateInteract, t.Beacons:Count() }).toEqual({ "1", 0 })
@@ -247,7 +247,7 @@ describe("Skinnable corpse mark", function()
     t.corpse("wolf", { level = 15 }) -- needs 50
     t.face("wolf")
     local b = t.mark()
-    expect({ b ~= nil, b and b.calm, b and b.glyph.nestieToken }).toEqual({ true, true, "skin.low" })
+    expect({ b ~= nil, b and b.calm, b and b.glyph.craftbuddyToken }).toEqual({ true, true, "skin.low" })
     t.ns.DB:Set("modules.Professions.skinning.low", false)
     t.ctl.Advance(0)
     expect(t.mark()).toBeNil()
@@ -392,12 +392,12 @@ describe("Skinnable corpse mark", function()
     expect(t.s.cvars.SoftTargetInteract).toBe("0")
   end)
 
-  it("tells /nestie debug skinning what it sees", function()
+  it("tells /craftbuddy debug skinning what it sees", function()
     local t = start({ skill = 50 })
     t.on()
     t.corpse("wolf")
     t.face("wolf")
-    t.env.SlashCmdList.NESTIE("debug skinning")
+    t.env.SlashCmdList.CRAFTBUDDY("debug skinning")
     local text = t.ctl.ChatText()
     expect(text).toContain("Skinning mark: running yes · skill 50")
     expect(text).toContain("tooltip leather")

@@ -7,7 +7,7 @@ local CORE = {
 
 local function setup(saved)
   local env, ctl = T.WoW.NewEnv()
-  env.NestieDB = saved
+  env.CraftBuddyDB = saved
   local ns = T.WoW.Load(env, CORE)
   ns.DB:Init()
   ns.Locale:Init()
@@ -149,13 +149,13 @@ describe("Locale API", function()
     ns.Locale:Set("trTR")
     expect(L.NAV_SETTINGS).toBe("Ayarlar")
     expect(ns.DB:Get("settings.language")).toBe("trTR")
-    expect(env.BINDING_NAME_NESTIE_TOGGLE).toBe("Nestie'yi aç veya kapat")
+    expect(env.BINDING_NAME_CRAFTBUDDY_TOGGLE).toBe("CraftBuddy'yi aç veya kapat")
   end)
 
   it("announces a language change on the bus and in chat", function()
     local ns, _, ctl = setup()
     local got
-    ns.Bus:Listen("NESTIE_LANGUAGE_CHANGED", function(lang, terms) got = lang .. "/" .. terms end)
+    ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function(lang, terms) got = lang .. "/" .. terms end)
     expect(ns.Locale:Set("trTR")).toBe(true)
     expect(got).toBe("trTR/translated")
     expect(ctl.ChatText()).toContain("Dil Türkçe olarak ayarlandı.")
@@ -208,7 +208,7 @@ describe("Hard-coded text scan", function()
   local function isWording(literal)
     if literal:match("^[%u%d_]+$") then return false end -- an L key such as "LOCK_LEVEL"
     local stripped = literal:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-      :gsub("{[%w_]+}", ""):gsub("Nestie", "")
+      :gsub("{[%w_]+}", ""):gsub("CraftBuddy", "")
     return stripped:match("%a") ~= nil
   end
 
@@ -222,11 +222,11 @@ describe("Hard-coded text scan", function()
   end
 
   it("finds no user-facing literals outside Locales/", function()
-    local files = T.ListFiles("Nestie", "%.lua$")
+    local files = T.ListFiles("CraftBuddy", "%.lua$")
     expect(#files).toBeGreaterThan(0)
     local offenders = {}
     for _, rel in ipairs(files) do
-      if not rel:match("^Nestie/Locales/") then
+      if not rel:match("^CraftBuddy/Locales/") then
         local fh = assert(io.open(T.root .. rel, "r"))
         local lineNo = 0
         for line in fh:lines() do
@@ -295,16 +295,16 @@ describe("Pseudo-localization", function()
   it("switches on and off instantly through the language change event, without saving", function()
     local ns, env = setup()
     local events = {}
-    ns.Bus:Listen("NESTIE_LANGUAGE_CHANGED", function(lang, terms) events[#events + 1] = lang .. "/" .. terms end)
+    ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function(lang, terms) events[#events + 1] = lang .. "/" .. terms end)
     ns.Locale:SetPseudo(true)
     expect(events).toEqual({ "enUS/translated" })
-    expect(env.BINDING_NAME_NESTIE_TOGGLE).toContain("[!! ")
+    expect(env.BINDING_NAME_CRAFTBUDDY_TOGGLE).toContain("[!! ")
     expect(ns.Locale:SetPseudo(true)).toBe(false)
     expect(#events).toBe(1)
     ns.Locale:SetPseudo(false)
     expect(#events).toBe(2)
     expect(ns.L.ACTION_CLOSE).toBe("Close")
-    expect(env.BINDING_NAME_NESTIE_TOGGLE).toBe("Open or close Nestie")
+    expect(env.BINDING_NAME_CRAFTBUDDY_TOGGLE).toBe("Open or close CraftBuddy")
     expect(ns.DB:Get("settings.pseudo")).toBeNil()
   end)
 end)

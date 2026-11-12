@@ -1,15 +1,15 @@
--- /nestie commands, driven through SlashCmdList like the client does.
+-- /craftbuddy commands, driven through SlashCmdList like the client does.
 
 local function start(prepare, saved)
   local env, ctl = T.WoW.NewEnv()
-  env.NestieDB = saved
+  env.CraftBuddyDB = saved
   if prepare then prepare(env, ctl) end
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   local function run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     local out = {}
     for i = before + 1, #ctl.chat do out[#out + 1] = ctl.chat[i] end
     return table.concat(out, "\n")
@@ -18,26 +18,26 @@ local function start(prepare, saved)
 end
 
 describe("Slash registration", function()
-  it("registers /nestie and the free /nst alias", function()
+  it("registers /craftbuddy and the free /cbuddy alias", function()
     local _, _, env = start()
-    expect(env.SLASH_NESTIE1).toBe("/nestie")
-    expect(env.SLASH_NESTIE2).toBe("/nst")
-    expect(type(env.SlashCmdList.NESTIE)).toBe("function")
+    expect(env.SLASH_CRAFTBUDDY1).toBe("/craftbuddy")
+    expect(env.SLASH_CRAFTBUDDY2).toBe("/cbuddy")
+    expect(type(env.SlashCmdList.CRAFTBUDDY)).toBe("function")
   end)
 
-  it("leaves /nst alone when another addon owns it", function()
+  it("leaves /cbuddy alone when another addon owns it", function()
     local _, _, env = start(function(env)
       env.SlashCmdList.OTHERADDON = function() end
       env.SLASH_OTHERADDON1 = "/other"
-      env.SLASH_OTHERADDON2 = "/NST"
+      env.SLASH_OTHERADDON2 = "/CBUDDY"
     end)
-    expect(env.SLASH_NESTIE2).toBeNil()
-    expect(env.SLASH_OTHERADDON2).toBe("/NST")
+    expect(env.SLASH_CRAFTBUDDY2).toBeNil()
+    expect(env.SLASH_OTHERADDON2).toBe("/CBUDDY")
   end)
 
   it("also respects aliases already hashed by the chat frame", function()
-    local _, _, env = start(function(env) env.hash_SlashCmdList["/NST"] = function() end end)
-    expect(env.SLASH_NESTIE2).toBeNil()
+    local _, _, env = start(function(env) env.hash_SlashCmdList["/CBUDDY"] = function() end end)
+    expect(env.SLASH_CRAFTBUDDY2).toBeNil()
   end)
 end)
 
@@ -46,22 +46,22 @@ describe("Slash commands", function()
     local run = start()
     local help = run("help")
     expect(help).toContain("Commands:")
-    expect(help).toContain("/nestie lang <tr|en> - Change the language")
-    expect(help).toContain("/nestie safe [off]")
-    expect(help).toContain("/nestie reset [confirm]")
+    expect(help).toContain("/craftbuddy lang <tr|en> - Change the language")
+    expect(help).toContain("/craftbuddy safe [off]")
+    expect(help).toContain("/craftbuddy reset [confirm]")
     run("lang tr")
     local yardim = run("help")
     expect(yardim).toContain("Komutlar:")
-    expect(yardim).toContain("/nestie lang <tr|en> - Dili değiştir")
+    expect(yardim).toContain("/craftbuddy lang <tr|en> - Dili değiştir")
   end)
 
-  it("opens and closes the main window with a bare /nestie, and lists it in the help", function()
+  it("opens and closes the main window with a bare /craftbuddy, and lists it in the help", function()
     local run, ns = start()
     expect(run("")).toBe("")
     expect(ns.UI.MainFrame:IsShown()).toBe(true)
     run("")
     expect(ns.UI.MainFrame:IsShown()).toBe(false)
-    expect(run("help")).toContain("/nestie - Open or close the Nestie window")
+    expect(run("help")).toContain("/craftbuddy - Open or close the CraftBuddy window")
   end)
 
   it("switches the language", function()
@@ -90,7 +90,7 @@ describe("Slash commands", function()
 
   it("asks for confirmation before resetting", function()
     local run, ns, _, ctl = start(nil, { settings = { language = "enUS", sounds = false } })
-    expect(run("reset")).toContain("/nestie reset confirm")
+    expect(run("reset")).toContain("/craftbuddy reset confirm")
     expect(ns.DB:Get("settings.sounds")).toBe(false)
     expect(ctl.reloaded).toBe(false)
     run("reset confirm")
@@ -105,7 +105,7 @@ describe("Slash commands", function()
     ns.Slash:Register("track", function(arg) got = arg end, "HELP_HELP")
     run("track now")
     expect(got).toBe("now")
-    expect(run("help")).toContain("/nestie track")
+    expect(run("help")).toContain("/craftbuddy track")
   end)
 
   it("keeps working after a command fails", function()
@@ -163,7 +163,7 @@ describe("Slash debug commands", function()
     local out = run("debug locale")
     expect(out).toContain("Language: enUS, game terms: translated")
     expect(out).toContain("trTR: no missing texts")
-    expect(out).toContain("/nestie debug on")
+    expect(out).toContain("/craftbuddy debug on")
   end)
 
   it("toggles the long text test, refreshing shown texts without a reload", function()

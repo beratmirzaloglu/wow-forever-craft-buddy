@@ -7,7 +7,7 @@
 --
 --   local env, ctl = T.WoW.NewEnv()
 --   local ns = T.WoW.Load(env, { "Core/Init.lua", "Core/Util.lua" })
---   ctl.Fire("ADDON_LOADED", "Nestie")
+--   ctl.Fire("ADDON_LOADED", "CraftBuddy")
 --   ctl.Advance(1.0)            -- runs due C_Timer callbacks
 --   ctl.chat                    -- every line printed to chat
 
@@ -287,8 +287,8 @@ function WoW.NewEnv(opts)
     eventFrames = {},
     timers = {},
     unknownEvents = {},
-    loadedAddons = { Nestie = true },
-    metadata = { Nestie = { Version = "@project-version@", Title = "Nestie" } },
+    loadedAddons = { CraftBuddy = true },
+    metadata = { CraftBuddy = { Version = "@project-version@", Title = "CraftBuddy" } },
     reloaded = false,
   }
 
@@ -439,10 +439,10 @@ function WoW.NewEnv(opts)
   return env, ctl
 end
 
--- Modules that ship with Nestie (each has a page in the sidebar or a hub tab).
+-- Modules that ship with CraftBuddy (each has a page in the sidebar or a hub tab).
 WoW.SHIPPED_MODULES = { "Conveniences", "Quests", "InfoBar", "Skills", "Threat", "Gear", "Interface", "Professions", "CombatText" }
 
--- NestieDB contents (saved, or a new table) with every shipped module switched off, for tests
+-- CraftBuddyDB contents (saved, or a new table) with every shipped module switched off, for tests
 -- that need empty registries.
 function WoW.WithoutModules(saved)
   saved = saved or {}
@@ -451,26 +451,26 @@ function WoW.WithoutModules(saved)
   return saved
 end
 
--- Loads addon files (paths relative to Nestie/) into env, sharing one namespace table. XML files
+-- Loads addon files (paths relative to CraftBuddy/) into env, sharing one namespace table. XML files
 -- in the list (frame templates) are skipped: only the client can load them.
 function WoW.Load(env, files, ns)
   ns = ns or {}
   for _, rel in ipairs(files) do
     if rel:match("%.lua$") then
-      local path = ROOT .. "Nestie/" .. rel:gsub("\\", "/")
+      local path = ROOT .. "CraftBuddy/" .. rel:gsub("\\", "/")
       local chunk, err = loadfile(path)
       if not chunk then error("could not load " .. path .. ": " .. tostring(err), 2) end
       setfenv(chunk, env)
-      chunk("Nestie", ns)
+      chunk("CraftBuddy", ns)
     end
   end
   return ns
 end
 
--- Returns the file list of Nestie/Nestie.toc in load order.
+-- Returns the file list of CraftBuddy/CraftBuddy.toc in load order.
 function WoW.ReadToc()
   local files = {}
-  local fh = assert(io.open(ROOT .. "Nestie/Nestie.toc", "r"))
+  local fh = assert(io.open(ROOT .. "CraftBuddy/CraftBuddy.toc", "r"))
   for line in fh:lines() do
     line = line:gsub("\r$", ""):gsub("^%s+", ""):gsub("%s+$", "")
     if line ~= "" and not line:match("^#") then files[#files + 1] = line end
@@ -480,13 +480,13 @@ function WoW.ReadToc()
 end
 
 -- Loads the whole addon in TOC order and runs the login sequence.
--- opts.savedVariables = { NestieDB = {...}, NestieCharDB = {...} } simulates an existing install.
+-- opts.savedVariables = { CraftBuddyDB = {...}, CraftBuddyCharDB = {...} } simulates an existing install.
 function WoW.Boot(opts)
   opts = opts or {}
   local env, ctl = WoW.NewEnv(opts)
   for k, v in pairs(opts.savedVariables or {}) do env[k] = v end
   local ns = WoW.Load(env, WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   if opts.stopAfterLoad then return env, ctl, ns end
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)

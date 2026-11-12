@@ -1,9 +1,9 @@
 # BigWigs packager config (https://github.com/BigWigsMods/packager).
-# Only the Nestie/ folder ships; the repo root holds docs, tools and tests.
-package-as: Nestie
+# Only the CraftBuddy/ folder ships; the repo root holds docs, tools and tests.
+package-as: CraftBuddy
 
 move-folders:
-  Nestie/Nestie: Nestie
+  CraftBuddy/CraftBuddy: CraftBuddy
 
 ignore:
   - docs

@@ -1,6 +1,6 @@
 -- UI/Shell/Search (P23-17, 25 §10): matching that ignores case and Turkish letters, the index (settings of
 -- every page, reminders, pages and tabs), the header box and its list (↑ ↓, Enter, ESC), going to a setting
--- (its page or tab, the row lit), /nestie search and /nestie ara, and both languages.
+-- (its page or tab, the row lit), /craftbuddy search and /craftbuddy ara, and both languages.
 
 local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
 local MF, Search = ns.UI.MainFrame, ns.UI.Search
@@ -26,7 +26,7 @@ end
 
 local function run(msg)
   local before = #ctl.chat
-  env.SlashCmdList.NESTIE(msg)
+  env.SlashCmdList.CRAFTBUDDY(msg)
   return table.concat(ctl.chat, "\n", before + 1)
 end
 
@@ -125,8 +125,8 @@ describe("Search", function()
     expect(Search:GetFlyout():IsOpen()).toBe(false)
   end)
 
-  it("opens from /nestie search and /nestie ara", function()
-    expect(run("help")).toContain("Search settings and pages (/nestie search repair)")
+  it("opens from /craftbuddy search and /craftbuddy ara", function()
+    expect(run("help")).toContain("Search settings and pages (/craftbuddy search repair)")
     MF:Close()
     run("search threat")
     expect({ MF:IsShown(), Search:GetBox():GetText(), Search:GetFlyout():IsOpen() }).toEqual({ true, "threat", true })

@@ -80,14 +80,14 @@ local function start(opts)
     TaxiGetNodeSlot = function(slot, i, source) local h = HOPS[slot][i] return source and h[1] or h[2] end,
     TaxiNodeCost = function(slot) return slot == 4 and 1250 or 0 end,
   } })
-  env.NestieDB = opts.saved
+  env.CraftBuddyDB = opts.saved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   ns.Data.LoadTravel = function()
     local links = {}
     for a, to in pairs(LINKS) do links[a] = {} for b, s in pairs(to) do links[a][b] = s end end
     return { flights = FLIGHTS, links = links, transports = {} }
   end
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local map = env.CreateFrame("Frame", "FlightMapFrame", env.UIParent)
@@ -119,7 +119,7 @@ describe("Flight times window", function()
   it("lists every flight from here beside the flight map, the fastest first, with the game's stops", function()
     local t = start({ saved = ON })
     local f = t.open()
-    expect({ f:IsShown(), f.title:GetText(), f.from:GetText() }).toEqual({ true, "Nestie · Flight times", "From Stormwind" })
+    expect({ f:IsShown(), f.title:GetText(), f.from:GetText() }).toEqual({ true, "CraftBuddy · Flight times", "From Stormwind" })
     expect(t.texts()).toEqual({
       "Sentinel Hill | ~1 min 15 s",
       "Lakeshire | ~1 min 30 s",
@@ -127,7 +127,7 @@ describe("Flight times window", function()
     })
     local point, rel, relPoint = f:GetPoint(1)
     expect({ point, rel == t.map, relPoint }).toEqual({ "TOPLEFT", true, "TOPRIGHT" })
-    expect(f.note:GetText()).toBe("~ estimate · Nestie times every flight you take")
+    expect(f.note:GetText()).toBe("~ estimate · CraftBuddy times every flight you take")
     expect(t.ctl.errors).toEqual({})
   end)
 
@@ -151,7 +151,7 @@ describe("Flight times window", function()
     t.ns.Locale:Set("trTR")
     local f = t.open()
     expect({ f.title:GetText(), f.from:GetText(), t.texts()[3] })
-      .toEqual({ "Nestie · Uçuş süreleri", "Buradan: Stormwind", "Darkshire|cff6b7280 · 1 aktarma|r | ~2 dk 40 sn" })
+      .toEqual({ "CraftBuddy · Uçuş süreleri", "Buradan: Stormwind", "Darkshire|cff6b7280 · 1 aktarma|r | ~2 dk 40 sn" })
     t.ctl.Fire("TAXIMAP_CLOSED")
     expect(f:IsShown()).toBe(false)
     t.ns.Integrations:SetSafeMode(true)

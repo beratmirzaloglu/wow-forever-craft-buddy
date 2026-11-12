@@ -27,7 +27,7 @@ Sidebar'a üçüncü bir sayfa eklenir: **Kolaylıklar** (`ARAÇLAR` grubu altı
 | Otomatik tamir: lonca önce / sadece lonca / kendi param | ~~Karakter başına farklı ayar~~ (P22-4) |
 | Lonca yetmezse kendi parasıyla tamamlama | ~~"En az X altın bırak" eşiği~~ (2026-10-26'da eklendi: `repair.keep`) |
 | Gri eşyaları satma, satış değeri olmayanları atlama | Kullanılamayan beyaz/yeşil ekipmanı otomatik tanıma |
-| "Asla satma" ve "Her zaman sat" listeleri (sürükle-bırak) | Eşya tooltip'ine "Nestie satacak" satırı (12 §2: ortak `GameTooltip`'e satır eklenmez) |
+| "Asla satma" ve "Her zaman sat" listeleri (sürükle-bırak) | Eşya tooltip'ine "CraftBuddy satacak" satırı (12 §2: ortak `GameTooltip`'e satır eklenmez) |
 | Geri alınabilir sınır (12 eşya) | Çanta addonlarının (Bagnon, Baganator) butonlarına Alt-tık kancası |
 | Sohbete özet, Shift ile atlama | ~~Minimap butonu hızlı menüsünde anahtarlar~~ (P22-4) |
 | Aynı işi yapan addon için uyarı satırı | O addonun ayarını okumak veya değiştirmek |
@@ -76,7 +76,7 @@ Girdi: `{ cost, canRepair, source, playerMoney, keep, guild = { inGuild, canRepa
 - `source = "own"`: oyuncunun parası yetiyorsa `"own"`, değilse `nil, "no_funds"`.
 - Bilinmeyen `source` → `"guildFirst"` (`Logic.DEFAULT_SOURCE`).
 - **En az bırak (`keep`):** oyuncunun kendi parası ancak tamirden sonra en az `keep` bakır kalıyorsa öder (`playerMoney - cost >= keep`). Para tamire yetiyor ama eşiğin altına düşürecekse `nil, "reserve"` (`Tamir edilmedi (1g): ayırdığın altının altına düşerdin`); hiç yetmiyorsa yine `"no_funds"`. Lonca bankası eşikten etkilenmez. Çöp satışı para getirirse `"reserve"` da `"no_funds"` gibi bir kez daha denenir. 0 veya negatif = eşik yok.
-- Kısmi tamir yok: Nestie "hepsini tamir et" der ya da hiç etmez (Blizzard'ın `RepairAllItems` davranışı).
+- Kısmi tamir yok: CraftBuddy "hepsini tamir et" der ya da hiç etmez (Blizzard'ın `RepairAllItems` davranışı).
 
 ### `Logic.JunkPlan(items, opts)`
 
@@ -95,7 +95,7 @@ Girdi: `result = { repairs = { { source = "guild" | "own", cost }, ... }, skippe
 
 Tamir tutarı ve kaynağı (lonca + kendi parası ayrı ayrı), tamir edilmediyse sebebi, satılan eşya sayısı (`L:P`) ve kazanç, sınırda kalanlar → `SUMMARY_JOIN` (` · `) ile tek satır. Hiçbir şey yapılmadıysa (`skipped.reason == "nothing"` dahil) `nil`: sohbete boş satır düşmez. Örnek: `Repaired for 1g 20s from the guild bank · Sold 12 junk items for 43s · 3 more wait for your next visit` / `Tamir: 1g 20s, lonca bankasından · 12 çöp eşya satıldı: 43s · 3 eşya sonraki ziyarete kaldı`.
 
-`/nestie debug merchant` aynı kuralları kullanır: kayıtlı kaynakla şu an ne yapılacağını (`Auto-repair (Guild first) would now: …`) ve listeler uygulanmış çöp sayısını yazar.
+`/craftbuddy debug merchant` aynı kuralları kullanır: kayıtlı kaynakla şu an ne yapılacağını (`Auto-repair (Guild first) would now: …`) ve listeler uygulanmış çöp sayısını yazar.
 
 ## Modül (`Module.lua`)
 
@@ -117,19 +117,19 @@ local M = ns.ModuleManager:Register("Conveniences", {
 ```
 
 - Modülün kendisi varsayılan **açık** (sayfa görünür), özellikler varsayılan **kapalı** (ADR-020). Kullanıcı açmadan hiçbir şey satılmaz, para harcanmaz.
-- Ayarlar hesap genelidir (`NestieDB.modules.Conveniences`). Listeler eşya ID'siyle tutulur: `never = { [6948] = true }`.
+- Ayarlar hesap genelidir (`CraftBuddyDB.modules.Conveniences`). Listeler eşya ID'siyle tutulur: `never = { [6948] = true }`.
 - `GetSettingsSchema` yok: ayarların tek yeri Kolaylıklar sayfası. Ayarlar → Modüller kartı sadece modülü açıp kapatır; kapatınca sayfa sidebar'dan kalkar ve hiçbir otomasyon çalışmaz.
 - Olaylar `self:On(...)` ile (`MERCHANT_SHOW`, `MERCHANT_CLOSED`, `UPDATE_INVENTORY_DURABILITY`); ticker `OnDisable`'da durur.
-- **Tek seferlik ipucu:** İki özellik de kapalıyken tamir yapabilen bir satıcıya ilk kez gidilince sohbete bir kez `Nestie satıcıda senin yerine tamir edip çöpleri satabilir: /nestie → Kolaylıklar` (`hints.conveniences`, hesap geneli). Bir daha gösterilmez.
-- **Listeler:** `M:GetListed(itemID)` → `"never" | "always" | nil`, `M:SetListed(itemID, "never" | "always" | nil)`; bir eşya en fazla bir listededir. Her değişiklik `NESTIE_SETTINGS_CHANGED("modules.Conveniences.junk")` yayınlar (sayfa P11-6'da dinler).
-- Slash: `/nestie junk` (iki listeyi linkleriyle yazar), `/nestie junk never|always|remove <eşya linki veya ID>`. Sürükle-bırak yapamayanlar için; linki önbellekte olmayan eşya `eşya 6948` diye yazılır.
-- Debug: `/nestie debug merchant` → V40–V45'teki API'lerin durumu, kayıtlı kaynakla şu anki tamir planı ve listeler uygulanmış çöp sayısı.
+- **Tek seferlik ipucu:** İki özellik de kapalıyken tamir yapabilen bir satıcıya ilk kez gidilince sohbete bir kez `CraftBuddy satıcıda senin yerine tamir edip çöpleri satabilir: /craftbuddy → Kolaylıklar` (`hints.conveniences`, hesap geneli). Bir daha gösterilmez.
+- **Listeler:** `M:GetListed(itemID)` → `"never" | "always" | nil`, `M:SetListed(itemID, "never" | "always" | nil)`; bir eşya en fazla bir listededir. Her değişiklik `CRAFTBUDDY_SETTINGS_CHANGED("modules.Conveniences.junk")` yayınlar (sayfa P11-6'da dinler).
+- Slash: `/craftbuddy junk` (iki listeyi linkleriyle yazar), `/craftbuddy junk never|always|remove <eşya linki veya ID>`. Sürükle-bırak yapamayanlar için; linki önbellekte olmayan eşya `eşya 6948` diye yazılır.
+- Debug: `/craftbuddy debug merchant` → V40–V45'teki API'lerin durumu, kayıtlı kaynakla şu anki tamir planı ve listeler uygulanmış çöp sayısı.
 
 ## Sayfa (`Page.lua`)
 
 ```
 │  Kolaylıklar                                                                 │
-│  Satıcıyla konuşunca Nestie senin yerine halleder                            │
+│  Satıcıyla konuşunca CraftBuddy senin yerine halleder                            │
 │                                                                              │
 │  ┌ OTOMATİK TAMİR ──────────────────────────────────────────────── [  ●] ┐  │
 │  │ Para kaynağı        [ Önce lonca │ Sadece lonca │ Kendi param ]         │  │
@@ -152,9 +152,9 @@ local M = ns.ModuleManager:Register("Conveniences", {
 
 - **Kartlar:** her özellik bir kart; başlıkta ana anahtar (`Toggle`, grubun `switch`'i). Kapalıyken kartın satırları soluk ve kilitli (Ayarlar sayfasındaki bağlı satırlar gibi). Satır görünümü Ayarlar sayfasıyla aynıdır: iki sayfa da `UI/Shell/SettingRows.lua`'yı kullanır (P11-4). Genel kartının başlığı Ayarlar'ınkiyle aynı anahtar (`SETTINGS_GENERAL`). Eşya listeleri SettingRows'un `custom` satırıdır: `SectionHeader` (`ASLA SATMA · 2`) + `ItemDropList`; liste ID sırasıyla.
 - **Para kaynağı:** `Segmented`. Loncada değilken veya lonca tamir izni yokken iki lonca seçeneği soluk, tooltip sebebi söyler (`Bir loncada değilsin.`, `Loncan sana lonca bankasından tamir izni vermiyor.`). Seçili değer korunur; açıklama ne olacağını söyler: `guildFirst` → `… Kendi paran kullanılır.`, `guildOnly` → `… Hiçbir şey tamir edilmez.`; lonca kullanılabilirken `Önce lonca: lonca bankası ödeyemezse kendi paran kullanılır.` Lonca durumu sayfa görünürken `PLAYER_GUILD_UPDATE` / `GUILD_ROSTER_UPDATE` ile yenilenir.
-- **Eşya listeleri:** yeni genel widget `ItemDropList` (P11-5): bir bırakma kutusu (çantadan eşya sürükle → `GetCursorInfo()` `"item"` → listeye ekle, `ClearCursor()`), altında eşya satırları (ikon, kaliteye göre renkli ad, ✕). Bir eşya bir listeye eklenince diğerinden çıkar. Liste boşken tek satır yardım metni. Eşya adı önbellekte yoksa `ITEM_DATA_LOAD_RESULT` gelince satır güncellenir. Widget veri tutmaz: sayfa `onDrop` içinde `M:SetListed(itemID, "never" | "always")`, `onRemove` içinde `M:SetListed(itemID, nil)` çağırır ve `NESTIE_SETTINGS_CHANGED` ile iki listeyi yeniden `SetItems` eder (API: 04 §3.0f).
+- **Eşya listeleri:** yeni genel widget `ItemDropList` (P11-5): bir bırakma kutusu (çantadan eşya sürükle → `GetCursorInfo()` `"item"` → listeye ekle, `ClearCursor()`), altında eşya satırları (ikon, kaliteye göre renkli ad, ✕). Bir eşya bir listeye eklenince diğerinden çıkar. Liste boşken tek satır yardım metni. Eşya adı önbellekte yoksa `ITEM_DATA_LOAD_RESULT` gelince satır güncellenir. Widget veri tutmaz: sayfa `onDrop` içinde `M:SetListed(itemID, "never" | "always")`, `onRemove` içinde `M:SetListed(itemID, nil)` çağırır ve `CRAFTBUDDY_SETTINGS_CHANGED` ile iki listeyi yeniden `SetItems` eder (API: 04 §3.0f).
 - **Uyarı satırı (`info`):** aynı işi yapabilen bilinen bir addon yüklüyse ilgili kartta tek satır, başlık `Başka bir addon da bunu yapıyor`, açıklama `Çöp satabilen bir addon daha yüklü: Scrap. İkisi birlikte hata vermez ama sohbete iki mesaj düşebilir; birinde kapat.` (Türkçe cümle addon adına ek getirmez). Liste `Conveniences.OTHER_ADDONS`: `Scrap`, `Leatrix_Plus`, `ElvUI`, `AutoVendor` (klasör adları P10-3b'de doğrulanır); `M:OtherAddons("repair" | "junk")`. Sadece `C_AddOns.IsAddOnLoaded` okunur; diğer addonun ayarlarına bakılmaz. Sonradan yüklenen addon `ADDON_LOADED` ile görünür.
-- **Güvenli mod:** açıkken Genel kartında `Güvenli mod açık` satırı (`Kapatana kadar Nestie hiçbir şey tamir etmez ve satmaz`).
+- **Güvenli mod:** açıkken Genel kartında `Güvenli mod açık` satırı (`Kapatana kadar CraftBuddy hiçbir şey tamir etmez ve satmaz`).
 - **Sayfa başlığının sağı:** birincil eylem yok (diğer sayfalardaki "Minimap'te göster" toggle'ının karşılığı yok).
 - Mockup: `docs/ui-mockup.html` §3b "Ana pencere: Kolaylıklar", Türkçe ve İngilizce (sidebar'da `ARAÇLAR` → şimşek glifiyle `Kolaylıklar`).
 
@@ -188,7 +188,7 @@ LOOT_READY
   - Blizzard'ın yağma penceresi gizlenmez, taşınmaz. Hepsi alınınca oyun kendisi kapatır.
 - **Oyunun ayarı:** `autoLootDefault` CVar'ı sadece okunur. Kapalıysa kartta satır: `Oyunun Otomatik Yağma ayarı kapalı: hızlı yağma sadece Shift ile yağmalarken çalışır. Ayar: Esc → Seçenekler → Kontroller.`
 - **Ayar:** `modules.Conveniences.loot = { enabled = false }`. Kart: `HIZLI YAĞMA` (başlıkta anahtar), oyun ayarı satırı, diğer addon satırı (`Leatrix_Plus`, `SpeedyAutoLoot`, `AutoLootPlus`; `OTHER_ADDONS`'a `loot = true`).
-- **Debug:** `/nestie debug loot` yağma penceresi açıkken slotları (`kind`, `locked`), boş çanta yerini ve planı yazar.
+- **Debug:** `/craftbuddy debug loot` yağma penceresi açıkken slotları (`kind`, `locked`), boş çanta yerini ve planı yazar.
 
 **Kabul:**
 
@@ -202,7 +202,7 @@ LOOT_READY
 
 ## Posta: Hepsini al (kaldırıldı, ADR-062)
 
-1.x–3.0.0'da gelen kutusunda Nestie'nin `Take all` düğmesi vardı (P14-7). 3.0.0'dan sonra kaldırıldı: oyunun gelen kutusunda kendi `Open All` düğmesi var ve posta addonları (Postal vb.) bu işi daha kapsamlı yapıyor. Kayıtlı ayarı (`mail`) şema 3 göçüyle silinir.
+1.x–3.0.0'da gelen kutusunda CraftBuddy'nin `Take all` düğmesi vardı (P14-7). 3.0.0'dan sonra kaldırıldı: oyunun gelen kutusunda kendi `Open All` düğmesi var ve posta addonları (Postal vb.) bu işi daha kapsamlı yapıyor. Kayıtlı ayarı (`mail`) şema 3 göçüyle silinir.
 
 ## Yiyecek: satıcıda en iyi yiyecek/içecek (P22-5, `Food.lua`)
 
@@ -218,11 +218,11 @@ LOOT_READY
 - Satıcının eşyaları `Compat.GetMerchantItems()` (V92; `C_MerchantFrame.GetItemInfo` ya da `GetMerchantItemInfo`; altın dışında bir bedel isteyenler hariç). Yiyecek/içecek: `Consumable` (0) / `Food & Drink` (5) alt sınıfı ve kullanınca yaptığı büyünün adı istemcinin dilindeki `Food` (433) / `Drink` (430) adını içeriyorsa (`Logic.FoodKind`; ikisi birden `both`). Başka büyü (sadece buff) → sayılmaz.
 - `Logic.BestFood(items, level)`: gereken seviyesi oyuncununkini geçmeyenlerden en yükseği; eşitse eşya seviyesi yüksek olan, o da eşitse ucuz olan.
 - İçecek satırı sadece mana kullananlara (`UnitPowerType == 0`). Uygun bir şey yoksa toast yok.
-- Aynı satıcı için oturumda bir kez (NPC ID'si). Savaşta ve güvenli modda yok. **Satın alma yok**: Nestie sadece söyler.
+- Aynı satıcı için oturumda bir kez (NPC ID'si). Savaşta ve güvenli modda yok. **Satın alma yok**: CraftBuddy sadece söyler.
 
 ## Sosyal (P22-4, `Social.lua`)
 
-Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-044). Nestie isteği, isteğin kendi açılır penceresindeki düğme gibi cevaplar ve o pencereyi kapatır (`Compat`, V91); `Sohbete özet yaz` açıksa tek satır yazar. Sadece açık olanların olayı dinlenir; güvenli modda hiçbiri.
+Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-044). CraftBuddy isteği, isteğin kendi açılır penceresindeki düğme gibi cevaplar ve o pencereyi kapatır (`Compat`, V91); `Sohbete özet yaz` açıksa tek satır yazar. Sadece açık olanların olayı dinlenir; güvenli modda hiçbiri.
 
 | Kart | Olay | Ne olur | Satır |
 |---|---|---|---|
@@ -237,15 +237,15 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 
 ## Karakter başına ayar (P22-4)
 
-- Genel kartında `Bu karakter için ayrı ayarlar` (karakterde `NestieCharDB.modules.Conveniences.own`, varsayılan kapalı).
+- Genel kartında `Bu karakter için ayrı ayarlar` (karakterde `CraftBuddyCharDB.modules.Conveniences.own`, varsayılan kapalı).
 - Açınca karakter hesabın o anki ayarlarının bir **kopyasıyla** başlar (`charDb.settings`); sayfadaki her değişiklik o kopyaya yazılır, hesabınkine dokunulmaz. Kapatınca hesabın ayarlarına döner; kopya saklanır, tekrar açınca geri gelir.
 - Modülün açık/kapalı anahtarı (Ayarlar → Modüller) hesap genelinde kalır.
-- Kodda tek giriş: okuma `M:Settings()`, yazma `M:Write(key, value)`; ikisi de `NESTIE_SETTINGS_CHANGED("modules.Conveniences.<key>")` yayınlar, sayfa ve dinleyiciler değişmeden çalışır.
+- Kodda tek giriş: okuma `M:Settings()`, yazma `M:Write(key, value)`; ikisi de `CRAFTBUDDY_SETTINGS_CHANGED("modules.Conveniences.<key>")` yayınlar, sayfa ve dinleyiciler değişmeden çalışır.
 
 ## Hızlı menü anahtarları (P22-4)
 
 - Genel kartında `Minimap butonu menüsünde anahtarlar` (`quickMenu`, varsayılan kapalı).
-- Açıkken Nestie'nin minimap butonuna (ve LibDBIcon/LDB/Compartment başlatıcılarına) sağ tıklayınca açılan hızlı menünün (`/nestie menu` aynı menü) sonunda `Otomasyon` başlığı ve onay kutuları: Otomatik tamir, Çöpleri otomatik sat, Hızlı yağma, Satıcıda en iyi yiyecek, Düelloları reddet, Grup davetlerini kabul et, Diriltmeyi kabul et, Alınca bağlanan ganimeti onayla. Tıklayınca menü açık kalır.
+- Açıkken CraftBuddy'nin minimap butonuna (ve LibDBIcon/LDB/Compartment başlatıcılarına) sağ tıklayınca açılan hızlı menünün (`/craftbuddy menu` aynı menü) sonunda `Otomasyon` başlığı ve onay kutuları: Otomatik tamir, Çöpleri otomatik sat, Hızlı yağma, Satıcıda en iyi yiyecek, Düelloları reddet, Grup davetlerini kabul et, Diriltmeyi kabul et, Alınca bağlanan ganimeti onayla. Tıklayınca menü açık kalır.
 - Blizzard'ın menülerine hiçbir şey eklenmez (12 §2).
 - Genel API: `UI.QuickMenu:AddSwitch({ id, owner, order, labelKey, get, set, isVisible })`, `RemoveSwitches(owner)`; modül kapanınca kalkar, güvenli modda gösterilmez.
 
@@ -255,7 +255,7 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - `MerchantFrame`'e, çanta frame'lerine, çanta addonlarının butonlarına kanca yok. Listeler sürükle-bırak ve slash ile dolar.
 - Ortak `GameTooltip`'e satır eklenmez.
 - Başka bir otomatik tamir/satış addonuyla birlikte: tamir `GetRepairAllCost()` sıfırsa hiçbir şey yapmaz (ilk davranan addon kazanır); satış kilitli veya boşalmış slotları atlar. Lua hatası veya çift satış olmaz. Uyarı satırı kullanıcıyı bilgilendirir.
-- Güvenli modda (`/nestie safe`) otomasyonlar çalışmaz (Nestie para harcamaz, eşya satmaz); sayfa açıklamasında bu yazar.
+- Güvenli modda (`/craftbuddy safe`) otomasyonlar çalışmaz (CraftBuddy para harcamaz, eşya satmaz); sayfa açıklamasında bu yazar.
 
 ## Dil anahtarları (öneri, 11 §4.4'e eklenecek)
 
@@ -264,7 +264,7 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 | `MODULE_CONVENIENCES_TITLE` | Kolaylıklar | Conveniences |
 | `MODULE_CONVENIENCES_NAV` | Kolaylıklar | Helpers |
 | `MODULE_CONVENIENCES_DESC` | Satıcıda otomatik tamir ve çöp satışı | Auto-repair and junk selling at vendors |
-| `CONV_SUBTITLE` | Satıcıyla konuşunca Nestie senin yerine halleder | Nestie handles it when you talk to a vendor |
+| `CONV_SUBTITLE` | Satıcıyla konuşunca CraftBuddy senin yerine halleder | CraftBuddy handles it when you talk to a vendor |
 | `CONV_REPAIR_TITLE` | Otomatik tamir | Auto-repair |
 | `CONV_REPAIR_SOURCE` | Para kaynağı | Pay with |
 | `CONV_SOURCE_GUILD_FIRST` | Önce lonca | Guild first |

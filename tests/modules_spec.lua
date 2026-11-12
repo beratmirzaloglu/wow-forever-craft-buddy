@@ -3,15 +3,15 @@
 
 local function start(register, saved)
   local env, ctl = T.WoW.NewEnv()
-  env.NestieDB = saved
+  env.CraftBuddyDB = saved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   if register then register(ns) end
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   return ns, ctl, env
 end
 
--- Names of the test's own modules (Nestie's shipped modules are registered too).
+-- Names of the test's own modules (CraftBuddy's shipped modules are registered too).
 local function own(modules)
   local names = {}
   for _, m in ipairs(modules) do
@@ -30,7 +30,7 @@ local function testModule(ns, name, def, log)
   function M:OnEnable()
     log[#log + 1] = name .. ":enable"
     self:On("PLAYER_MONEY", function() log[#log + 1] = name .. ":money" end)
-    self:Listen("NESTIE_DATA_UPDATED", function() log[#log + 1] = name .. ":data" end)
+    self:Listen("CRAFTBUDDY_DATA_UPDATED", function() log[#log + 1] = name .. ":data" end)
   end
   function M:OnDisable() log[#log + 1] = name .. ":disable" end
   return M
@@ -44,8 +44,8 @@ describe("ModuleManager", function()
     expect(M:IsEnabled()).toBe(true)
     expect(M.db.enabled).toBe(true)
     expect(M.db.showKnown).toBe(false)
-    expect(env.NestieDB.modules.Empty).toBe(M.db)
-    expect(env.NestieCharDB.modules.Empty).toBe(M.charDb)
+    expect(env.CraftBuddyDB.modules.Empty).toBe(M.db)
+    expect(env.CraftBuddyCharDB.modules.Empty).toBe(M.charDb)
   end)
 
   it("can be switched off and on; while off it receives nothing", function()
@@ -54,7 +54,7 @@ describe("ModuleManager", function()
     ctl.Fire("PLAYER_MONEY")
     ns.ModuleManager:SetEnabled("Empty", false)
     ctl.Fire("PLAYER_MONEY")
-    ns.Bus:Send("NESTIE_DATA_UPDATED")
+    ns.Bus:Send("CRAFTBUDDY_DATA_UPDATED")
     expect(log).toEqual({ "Empty:init", "Empty:enable", "Empty:money", "Empty:disable" })
     expect(ns.DB:Get("modules.Empty.enabled")).toBe(false)
 
@@ -67,7 +67,7 @@ describe("ModuleManager", function()
   it("broadcasts the switch so the sidebar and menus can follow", function()
     local ns = start(function(ns) testModule(ns, "Empty", nil, {}) end)
     local seen
-    ns.Bus:Listen("NESTIE_SETTINGS_CHANGED", function(path, value) seen = path .. "=" .. tostring(value) end)
+    ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path, value) seen = path .. "=" .. tostring(value) end)
     ns.ModuleManager:SetEnabled("Empty", false)
     expect(seen).toBe("modules.Empty.enabled=false")
   end)

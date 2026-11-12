@@ -1,9 +1,9 @@
 -- "Where to fish" data (P21-3, docs/24-FEATURE-PROFESSIONS.md §Nerede tutulur, ADR-042):
 -- tools/build-data/cmangos/fishing.lua (build-cmangos-fishing.lua) + QuestieDB's Forever zone tables (area -> map)
 -- + the Forever client's map boxes (tools/build-data/forever/UiMapAssignment.csv: world -> map positions)
--- -> Nestie/Data/Fishing/Generated.lua.
+-- -> CraftBuddy/Data/Fishing/Generated.lua.
 --
---   lua tools/build-data/build-fishing.lua --questiedb <AddOns>/QuestieDB [--out Nestie/Data/Fishing/Generated.lua]
+--   lua tools/build-data/build-fishing.lua --questiedb <AddOns>/QuestieDB [--out CraftBuddy/Data/Fishing/Generated.lua]
 --       [--report tools/out] [--force]
 --
 -- A plain QuestieDB checkout will do (only support/Forever/Zones is read). Writes tools/out/fishing-report.md every
@@ -19,7 +19,7 @@ local fishing = assert(loadfile(here .. "cmangos/fishing.lua"))()
 
 local MAX_BYTES = 48 * 1024
 
-local opts = { out = root .. "Nestie/Data/Fishing/Generated.lua", report = root .. "tools/out" }
+local opts = { out = root .. "CraftBuddy/Data/Fishing/Generated.lua", report = root .. "tools/out" }
 do
   local i = 1
   while i <= #arg do

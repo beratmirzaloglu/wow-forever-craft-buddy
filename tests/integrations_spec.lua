@@ -14,10 +14,10 @@ end
 -- Loads the addon, lets `register` add integrations at file-load time, then logs in.
 local function start(register, saved)
   local env, ctl = T.WoW.NewEnv()
-  env.NestieDB = saved
+  env.CraftBuddyDB = saved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   if register then register(ns, ctl) end
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   return ns, ctl
 end
@@ -80,7 +80,7 @@ describe("Integrations", function()
   it("lists integrations with their states", function()
     local ns = start(function(ns) ns.Integrations:Register(fakeIntegration({})) end)
     local list = ns.Integrations:List()
-    -- Nestie's own integrations (TomTom, tracking menu, ...) come first, in load order.
+    -- CraftBuddy's own integrations (TomTom, tracking menu, ...) come first, in load order.
     expect(list[1]).toEqual({ id = "tomtom", labelKey = "COMPAT_TOMTOM", state = "not_detected" })
     expect(list[#list]).toEqual({ id = "fake", labelKey = "COMPAT_FAKE", state = "active" })
   end)
@@ -106,7 +106,7 @@ describe("Safe mode", function()
     local log = {}
     local ns, ctl = start(function(ns) ns.Integrations:Register(fakeIntegration(log)) end)
     local messages = {}
-    ns.Bus:Listen("NESTIE_SAFE_MODE_CHANGED", function(on) messages[#messages + 1] = on end)
+    ns.Bus:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function(on) messages[#messages + 1] = on end)
     expect(ns.Integrations:SetSafeMode(true)).toBe(true)
     expect(ns.Integrations:GetState("fake")).toBe("safe_mode")
     expect(ns.DB:Get("safeMode")).toBe(true)

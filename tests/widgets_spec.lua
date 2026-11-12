@@ -1,6 +1,6 @@
 -- UI/Widgets set 1 against stub frames (docs/04-UI-UX.md §3): Panel, Button, IconButton, Toggle,
 -- Badge, SectionHeader — variants, states, measured widths and language changes. Colors are
--- checked through the token each region was painted with (nestieToken). Stub strings are 6 px
+-- checked through the token each region was painted with (craftbuddyToken). Stub strings are 6 px
 -- per byte.
 
 local function font()
@@ -33,11 +33,11 @@ end
 describe("Panel", function()
   it("paints each variant from its tokens", function()
     local window = UI.Panel:Create(parent, { variant = "window" })
-    expect({ window.fill.nestieToken, window.border.nestieToken }).toEqual({ "bg.window", "border.strong" })
+    expect({ window.fill.craftbuddyToken, window.border.craftbuddyToken }).toEqual({ "bg.window", "border.strong" })
     local raised = UI.Panel:Create(parent)
-    expect({ raised.variant, raised.fill.nestieToken, raised.border.nestieToken }).toEqual({ "raised", "bg.raised", "border.subtle" })
+    expect({ raised.variant, raised.fill.craftbuddyToken, raised.border.craftbuddyToken }).toEqual({ "raised", "bg.raised", "border.subtle" })
     local flat = UI.Panel:Create(parent, { variant = "flat" })
-    expect({ flat.fill:IsShown(), flat.border.nestieToken }).toEqual({ false, "border.subtle" })
+    expect({ flat.fill:IsShown(), flat.border.craftbuddyToken }).toEqual({ false, "border.subtle" })
   end)
 end)
 
@@ -54,24 +54,24 @@ describe("Button", function()
 
   it("shows hover and pressed on filled variants with overlays", function()
     local b = UI.Button:Create(parent, { variant = "primary", textKey = "ACTION_CLOSE" })
-    expect({ b.fill.nestieToken, b.label.nestieToken, b.overlay:IsShown() }).toEqual({ "accent", "text.onAccent", false })
+    expect({ b.fill.craftbuddyToken, b.label.craftbuddyToken, b.overlay:IsShown() }).toEqual({ "accent", "text.onAccent", false })
     b:GetScript("OnEnter")(b)
-    expect(b.overlay.nestieToken).toBe("state.hover")
+    expect(b.overlay.craftbuddyToken).toBe("state.hover")
     b:GetScript("OnMouseDown")(b)
-    expect(b.overlay.nestieToken).toBe("state.pressed")
+    expect(b.overlay.craftbuddyToken).toBe("state.pressed")
     b:GetScript("OnMouseUp")(b) -- the stub mouse is never over the button
     expect({ b.state, b.overlay:IsShown() }).toEqual({ "normal", false })
   end)
 
   it("paints secondary with a rim and ghost only on hover", function()
     local s = UI.Button:Create(parent, { textKey = "ACTION_CLOSE" })
-    expect({ s.variant, s.fill.nestieToken, s.border.nestieToken }).toEqual({ "secondary", "bg.selected", "border.strong" })
+    expect({ s.variant, s.fill.craftbuddyToken, s.border.craftbuddyToken }).toEqual({ "secondary", "bg.selected", "border.strong" })
     local g = UI.Button:Create(parent, { variant = "ghost", textKey = "ACTION_CLOSE" })
-    expect({ g.fill:IsShown(), g.label.nestieToken }).toEqual({ false, "text.secondary" })
+    expect({ g.fill:IsShown(), g.label.craftbuddyToken }).toEqual({ false, "text.secondary" })
     g:GetScript("OnEnter")(g)
-    expect({ g.fill.nestieToken, g.label.nestieToken }).toEqual({ "bg.hover", "text.primary" })
+    expect({ g.fill.craftbuddyToken, g.label.craftbuddyToken }).toEqual({ "bg.hover", "text.primary" })
     g:GetScript("OnMouseDown")(g)
-    expect(g.fill.nestieToken).toBe("bg.selected")
+    expect(g.fill.craftbuddyToken).toBe("bg.selected")
   end)
 
   it("clicks only while enabled and dims when disabled", function()
@@ -103,14 +103,14 @@ describe("IconButton", function()
 
   it("is 24 px, tints its icon by state and shows a fill only when hovered", function()
     local b = UI.IconButton:Create(parent, { icon = "close", tooltipKey = "ACTION_WAYPOINT" })
-    expect({ b:GetWidth(), b.icon:GetWidth(), b.icon.nestieToken, b.fill:IsShown() })
+    expect({ b:GetWidth(), b.icon:GetWidth(), b.icon.craftbuddyToken, b.fill:IsShown() })
       .toEqual({ 24, 16, "text.secondary", false })
     b:GetScript("OnEnter")(b)
-    expect({ b.icon.nestieToken, b.fill.nestieToken }).toEqual({ "text.primary", "bg.hover" })
+    expect({ b.icon.craftbuddyToken, b.fill.craftbuddyToken }).toEqual({ "text.primary", "bg.hover" })
     b:GetScript("OnLeave")(b)
     expect(b.fill:IsShown()).toBe(false)
     local game = UI.IconButton:Create(parent, { icon = 135321, tooltipKey = "ACTION_WAYPOINT" })
-    expect(game.icon.nestieToken).toBeNil() -- game icons keep their colors
+    expect(game.icon.craftbuddyToken).toBeNil() -- game icons keep their colors
   end)
 end)
 
@@ -118,9 +118,9 @@ describe("Toggle", function()
   it("shows and changes the caller's state", function()
     local on = false
     local t = UI.Toggle:Create(parent, { labelKey = "ACTION_CLOSE", get = function() return on end, set = function(v) on = v end })
-    expect({ t.thumbOffset, t.track.fill.nestieToken, t.thumb.nestieToken }).toEqual({ 2, "bg.selected", "text.muted" })
+    expect({ t.thumbOffset, t.track.fill.craftbuddyToken, t.thumb.craftbuddyToken }).toEqual({ 2, "bg.selected", "text.muted" })
     t:GetScript("OnClick")(t)
-    expect({ on, t.thumbOffset, t.track.fill.nestieToken, t.thumb.nestieToken }).toEqual({ true, 16, "accent", "text.onAccent" })
+    expect({ on, t.thumbOffset, t.track.fill.craftbuddyToken, t.thumb.craftbuddyToken }).toEqual({ true, 16, "accent", "text.onAccent" })
     on = false -- changed elsewhere (the quick menu)
     t:Refresh()
     expect(t.thumbOffset).toBe(2)
@@ -143,7 +143,7 @@ describe("Badge", function()
     }
     for variant, tokens in pairs(expected) do
       local b = UI.Badge:Create(parent, { variant = variant, text = "10s" })
-      expect({ b.fill.nestieToken, b.label.nestieToken }).toEqual(tokens)
+      expect({ b.fill.craftbuddyToken, b.label.craftbuddyToken }).toEqual(tokens)
       expect({ b:GetHeight(), b:GetWidth() }).toEqual({ 16, 3 * 6 + 12 })
     end
   end)
@@ -168,7 +168,7 @@ describe("SectionHeader", function()
     en()
     local plain = UI.SectionHeader:Create(parent, { textKey = "SECTION_YOUR_PROFESSIONS" })
     expect(plain.label:GetText()).toBe("YOUR PROFESSIONS")
-    expect(plain.line.nestieToken).toBe("border.subtle")
+    expect(plain.line.craftbuddyToken).toBe("border.subtle")
   end)
 
   it("collapses and opens on click when collapsible", function()

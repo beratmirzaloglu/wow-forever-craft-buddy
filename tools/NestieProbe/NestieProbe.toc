@@ -1,8 +1,0 @@
-## Interface: 16001
-## Title: NestieProbe
-## Notes: Dev-only API probe for Nestie on WoW Forever. Type /nprobe
-## Author: Nestie
-## Version: 0.1.0
-## SavedVariables: NestieProbeDB
-
-NestieProbe.lua

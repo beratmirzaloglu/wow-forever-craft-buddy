@@ -60,14 +60,14 @@ describe("Conveniences page", function()
     MF:Open("Conveniences")
     page = Conveniences.Page:GetFrame()
     repair, junk, general = page:GetCard("repair"), page:GetCard("junk"), page:GetCard("general")
-    expect({ page.title:GetText(), page.subtitle:GetText() }).toEqual({ "Conveniences", "Nestie handles it at vendors, when you loot and when someone asks" })
+    expect({ page.title:GetText(), page.subtitle:GetText() }).toEqual({ "Conveniences", "CraftBuddy handles it at vendors, when you loot and when someone asks" })
     expect({ repair.headTitle:GetText(), repair.headDesc:GetText(), junk.headTitle:GetText(), repair.headIcon.icon })
       .toEqual({ "Auto-repair", "Repairs your gear when you open a vendor.", "Auto-sell junk", "hammer" })
     expect({ general.overline:IsShown(), general.headTitle }).toEqual({ false, nil }) -- the section names it
     expect({ repair.switch:GetChecked(), junk.switch:GetChecked(), general.switch }).toEqual({ false, false, nil })
     expect({ repair.folded, texts(repair), repair.divider:IsShown() }).toEqual({ true, {}, false })
     local source = row(repair, "CONV_REPAIR_SOURCE")
-    expect({ disabled(source), source.label.nestieToken }).toEqual({ { true, true, true }, "text.muted" })
+    expect({ disabled(source), source.label.craftbuddyToken }).toEqual({ { true, true, true }, "text.muted" })
     expect(page:GetItemList("never"):IsEnabled()).toBe(false)
   end)
 
@@ -181,7 +181,7 @@ describe("Conveniences page", function()
       .toBe("At most 12 items per visit, the most valuable first, so you can buy them back.")
   end)
 
-  it("names another addon that does the same in a band, whose button turns Nestie's side off", function()
+  it("names another addon that does the same in a band, whose button turns CraftBuddy's side off", function()
     expect(texts(junk)).never.toContain("Another addon does this too")
     ctl.loadedAddons.Scrap = true
     ctl.Fire("ADDON_LOADED", "Scrap")
@@ -189,7 +189,7 @@ describe("Conveniences page", function()
     expect(texts(junk)[1]).toBe("Another addon does this too") -- the band leads the card
     local band = row(junk, "CONV_OTHER_ADDON")
     expect({ band.desc:GetText(), band.control.label:GetText(), band.band ~= nil })
-      .toEqual({ "Scrap can sell junk as well. Both together cause no errors, but you may see two messages: turn it off in one.", "Turn off in Nestie", true })
+      .toEqual({ "Scrap can sell junk as well. Both together cause no errors, but you may see two messages: turn it off in one.", "Turn off in CraftBuddy", true })
     expect(texts(repair)).toContain("Another addon does this too")
     fire(band.control, "OnClick", "LeftButton")
     settle()
@@ -220,7 +220,7 @@ describe("Conveniences page", function()
     settle()
   end)
 
-  it("tells when safe mode keeps Nestie out of vendors", function()
+  it("tells when safe mode keeps CraftBuddy out of vendors", function()
     local before = { "Separate settings for this character", "Switches in the minimap button menu", "Print a summary in chat",
       "Hold Shift to skip" }
     expect(texts(general)).toEqual(before)

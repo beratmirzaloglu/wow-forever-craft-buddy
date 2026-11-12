@@ -1,6 +1,6 @@
--- Services/Waypoints.lua: provider order (TomTom → Blizzard → Nestie → chat), replacing and
--- removing only Nestie's own waypoint, arrival, NESTIE_WAYPOINT_CHANGED, the TomTom integration
--- and /nestie debug waypoint (docs/14-FEATURE-NAVIGATION.md, docs/12-COMPATIBILITY.md §3).
+-- Services/Waypoints.lua: provider order (TomTom → Blizzard → CraftBuddy → chat), replacing and
+-- removing only CraftBuddy's own waypoint, arrival, CRAFTBUDDY_WAYPOINT_CHANGED, the TomTom integration
+-- and /craftbuddy debug waypoint (docs/14-FEATURE-NAVIGATION.md, docs/12-COMPATIBILITY.md §3).
 
 local function vector(x, y)
   return { GetXY = function() return x, y end }
@@ -13,26 +13,26 @@ do
 end
 
 describe("Waypoints.Pure.Order", function()
-  it("prefers TomTom, then the Blizzard waypoint, then Nestie's own, then chat", function()
-    expect(Pure.Order("auto", true, true, true)).toEqual({ "TomTom", "Blizzard", "Nestie", "None" })
-    expect(Pure.Order("auto", false, true, true)).toEqual({ "Blizzard", "Nestie", "None" })
-    expect(Pure.Order("auto", false, false, true)).toEqual({ "Nestie", "None" })
+  it("prefers TomTom, then the Blizzard waypoint, then CraftBuddy's own, then chat", function()
+    expect(Pure.Order("auto", true, true, true)).toEqual({ "TomTom", "Blizzard", "CraftBuddy", "None" })
+    expect(Pure.Order("auto", false, true, true)).toEqual({ "Blizzard", "CraftBuddy", "None" })
+    expect(Pure.Order("auto", false, false, true)).toEqual({ "CraftBuddy", "None" })
     expect(Pure.Order("auto", false, false, false)).toEqual({ "None" })
   end)
 
-  it("offers Nestie's own only on a client with world positions", function()
+  it("offers CraftBuddy's own only on a client with world positions", function()
     expect(Pure.Order("auto", true, true, false)).toEqual({ "TomTom", "Blizzard", "None" })
-    expect(Pure.Order("nestie", true, true, false)).toEqual({ "None" })
+    expect(Pure.Order("craftbuddy", true, true, false)).toEqual({ "None" })
   end)
 
   it("follows the provider setting", function()
-    expect(Pure.Order("tomtom", true, true, true)).toEqual({ "TomTom", "Blizzard", "Nestie", "None" })
-    expect(Pure.Order("tomtom", false, true, true)).toEqual({ "Blizzard", "Nestie", "None" })
-    expect(Pure.Order("blizzard", true, true, true)).toEqual({ "Blizzard", "Nestie", "None" })
-    expect(Pure.Order("nestie", true, true, true)).toEqual({ "Nestie", "None" })
+    expect(Pure.Order("tomtom", true, true, true)).toEqual({ "TomTom", "Blizzard", "CraftBuddy", "None" })
+    expect(Pure.Order("tomtom", false, true, true)).toEqual({ "Blizzard", "CraftBuddy", "None" })
+    expect(Pure.Order("blizzard", true, true, true)).toEqual({ "Blizzard", "CraftBuddy", "None" })
+    expect(Pure.Order("craftbuddy", true, true, true)).toEqual({ "CraftBuddy", "None" })
     expect(Pure.Order("none", true, true, true)).toEqual({ "None" })
-    expect(Pure.Order(nil, true, false, true)).toEqual({ "TomTom", "Nestie", "None" })
-    expect(Pure.Order("bogus", true, true, true)).toEqual({ "TomTom", "Blizzard", "Nestie", "None" })
+    expect(Pure.Order(nil, true, false, true)).toEqual({ "TomTom", "CraftBuddy", "None" })
+    expect(Pure.Order("bogus", true, true, true)).toEqual({ "TomTom", "Blizzard", "CraftBuddy", "None" })
   end)
 end)
 
@@ -106,10 +106,10 @@ local function fakeTomTom(log)
 end
 
 -- state: player x, y on 1453; tomtom = fake or nil; blocked[m] = true for maps without user
--- waypoints; faction; saved NestieDB. Only 1453 has a world position, and the continent 1415
+-- waypoints; faction; saved CraftBuddyDB. Only 1453 has a world position, and the continent 1415
 -- (10 000 yards, 1453 in its corner) with state.continent. state.store(point) -> the point the
 -- client keeps for a SetUserWaypoint.
--- state.msgs records NESTIE_WAYPOINT_CHANGED as { reason, active title, previous title } (false: none).
+-- state.msgs records CRAFTBUDDY_WAYPOINT_CHANGED as { reason, active title, previous title } (false: none).
 local function start(state)
   state.sounds = 0
   state.msgs = {}
@@ -136,18 +136,18 @@ local function start(state)
       ClearUserWaypoint = function() state.user = nil end,
     },
   } })
-  env.NestieDB = state.saved
+  env.CraftBuddyDB = state.saved
   if state.tomtom then ctl.loadedAddons.TomTom = true end
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
-  ns.Bus:Listen("NESTIE_WAYPOINT_CHANGED", function(active, reason, previous)
+  ns.Bus:Listen("CRAFTBUDDY_WAYPOINT_CHANGED", function(active, reason, previous)
     state.msgs[#state.msgs + 1] = { reason, active and active.title or false, previous and previous.title or false }
   end, "test")
   local function run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   -- Moves the player and lets Position read it.
@@ -176,7 +176,7 @@ describe("Waypoints with TomTom", function()
     local uid, opts = next(state.tomtom.points)
     expect({ uid[1], uid[2], uid[3] }).toEqual({ 1453, 0.5, 0.5 })
     expect({ opts.title, opts.from, opts.persistent, opts.minimap, opts.world, opts.crazy })
-      .toEqual({ "Woo Ping", "Nestie", false, true, true, true })
+      .toEqual({ "Woo Ping", "CraftBuddy", false, true, true, true })
     expect(state.user).toBeNil()
     expect(state.sounds).toBe(1)
     expect(run("debug addons")).toContain("TomTom: active")
@@ -264,7 +264,7 @@ describe("Waypoints without TomTom", function()
   end)
 
   -- In game the waypoint and the Nav Pill went away at the first step while the Blizzard pin
-  -- stayed on the minimap: the client hands the point back unlike Nestie set it.
+  -- stayed on the minimap: the client hands the point back unlike CraftBuddy set it.
   it("keeps its waypoint when the client hands it back on another map", function()
     local state = { x = 0.6, y = 0.5, continent = true, store = function(point)
       local x, y = point.position:GetXY()
@@ -312,7 +312,7 @@ describe("Waypoints without TomTom", function()
     expect(Waypoints:GetActive() ~= nil).toBe(true) -- the same answer as right after it was set
     ns.UI.NavPill:GetFrame().close:GetScript("OnClick")(ns.UI.NavPill:GetFrame().close, "LeftButton")
     expect({ Waypoints:GetActive(), state.user }).toEqual({ nil, nil })
-    -- The user's own pin there is still not Nestie's.
+    -- The user's own pin there is still not CraftBuddy's.
     Waypoints:Set(SPAWN, "Woo Ping")
     state.user = { uiMapID = 1415, position = vector(0.02, 0.02) }
     ctl.Fire("USER_WAYPOINT_UPDATED")
@@ -340,13 +340,13 @@ describe("Waypoints without TomTom", function()
     expect(userWaypoint(state)).toEqual({ 1415, 0.2, 0.2 })
   end)
 
-  it("falls back to Nestie's own waypoint on a map without user waypoints", function()
+  it("falls back to CraftBuddy's own waypoint on a map without user waypoints", function()
     local state = { blocked = { [1453] = true } }
     local Waypoints, ns, ctl = start(state)
-    expect(Waypoints:Set({ m = 1453, x = 0.6388, y = 0.6909 }, "Woo Ping")).toBe("Nestie")
+    expect(Waypoints:Set({ m = 1453, x = 0.6388, y = 0.6909 }, "Woo Ping")).toBe("CraftBuddy")
     expect(state.user).toBeNil()
     expect(ctl.ChatText()).never.toContain("Can't set")
-    expect({ Waypoints:GetActive().provider, Waypoints:GetActive().c }).toEqual({ "Nestie", 0 })
+    expect({ Waypoints:GetActive().provider, Waypoints:GetActive().c }).toEqual({ "CraftBuddy", 0 })
     expect(ns.Services.Position:GetUsers()).toEqual({ "UI.NavPill", "Waypoints" }) -- the Nav Pill shows it too
     expect(state.sounds).toBe(1)
   end)
@@ -355,7 +355,7 @@ describe("Waypoints without TomTom", function()
     local state = { blocked = { [1454] = true } }
     local Waypoints, _, ctl = start(state)
     expect(Waypoints:Set({ m = 1454, x = 0.6388, y = 0.6909 }, "Woo Ping")).toBe("None")
-    expect(ctl.ChatText()).toContain("Nestie|r: Can't set a waypoint on this map. Woo Ping — 1454 63.9, 69.1")
+    expect(ctl.ChatText()).toContain("CraftBuddy|r: Can't set a waypoint on this map. Woo Ping — 1454 63.9, 69.1")
     expect(Waypoints:GetActive()).toBeNil()
     expect(state.sounds).toBe(0)
   end)
@@ -381,21 +381,21 @@ describe("Waypoints without TomTom", function()
   end)
 end)
 
-describe("Waypoints with the Nestie provider", function()
-  it("keeps the waypoint in Nestie only: no TomTom, no Blizzard map pin", function()
-    local state = { tomtom = fakeTomTom({}), saved = { settings = { waypointProvider = "nestie" } } }
+describe("Waypoints with the CraftBuddy provider", function()
+  it("keeps the waypoint in CraftBuddy only: no TomTom, no Blizzard map pin", function()
+    local state = { tomtom = fakeTomTom({}), saved = { settings = { waypointProvider = "craftbuddy" } } }
     local Waypoints, _, _, run = start(state)
-    expect(Waypoints:GetProviderName()).toBe("Nestie")
-    expect(run("debug waypoint")).toContain("Waypoints go to: Nestie (setting: nestie)")
-    expect(Waypoints:Set(SPAWN, "Woo Ping")).toBe("Nestie")
+    expect(Waypoints:GetProviderName()).toBe("CraftBuddy")
+    expect(run("debug waypoint")).toContain("Waypoints go to: CraftBuddy (setting: craftbuddy)")
+    expect(Waypoints:Set(SPAWN, "Woo Ping")).toBe("CraftBuddy")
     expect({ state.tomtom.Count(), state.user, state.sounds }).toEqual({ 0, nil, 1 })
-    expect(run("debug waypoint")).toContain("Nestie waypoint: Woo Ping — Stormwind City 50.0, 50.0 (Nestie)")
+    expect(run("debug waypoint")).toContain("CraftBuddy waypoint: Woo Ping — Stormwind City 50.0, 50.0 (CraftBuddy)")
     expect(Waypoints:Clear()).toBe(true)
     expect(Waypoints:Clear()).toBe(false)
   end)
 
   it("arrives like the others", function()
-    local state = { x = 0.6, y = 0.5, saved = { settings = { waypointProvider = "nestie" } } }
+    local state = { x = 0.6, y = 0.5, saved = { settings = { waypointProvider = "craftbuddy" } } }
     local Waypoints, ns, _, _, move = start(state)
     Waypoints:Set(SPAWN, "Woo Ping")
     move(0.509, 0.5)
@@ -404,7 +404,7 @@ describe("Waypoints with the Nestie provider", function()
   end)
 
   it("writes to chat for a map without a world position", function()
-    local state = { saved = { settings = { waypointProvider = "nestie" } } }
+    local state = { saved = { settings = { waypointProvider = "craftbuddy" } } }
     local Waypoints, _, ctl = start(state)
     expect(Waypoints:Set({ m = 1454, x = 0.5, y = 0.5 }, "Somewhere")).toBe("None")
     expect(ctl.ChatText()).toContain("Can't set a waypoint on this map. Somewhere")
@@ -412,7 +412,7 @@ describe("Waypoints with the Nestie provider", function()
   end)
 end)
 
-describe("NESTIE_WAYPOINT_CHANGED", function()
+describe("CRAFTBUDDY_WAYPOINT_CHANGED", function()
   it("tells set, replaced by a new Set (one message) and cleared", function()
     local state = {}
     local Waypoints = start(state)
@@ -496,24 +496,24 @@ describe("Waypoints arrival", function()
   end)
 end)
 
-describe("/nestie debug waypoint", function()
+describe("/craftbuddy debug waypoint", function()
   it("shows the provider and the waypoint, and clears it", function()
     local state = { x = 0.6, y = 0.69 }
     local Waypoints, _, _, run = start(state)
     local out = run("debug waypoint")
     expect(out).toContain("Waypoints go to: Blizzard map pin (setting: auto)")
-    expect(out).toContain("No Nestie waypoint.")
+    expect(out).toContain("No CraftBuddy waypoint.")
     Waypoints:Set({ m = 1453, x = 0.6388, y = 0.6909 }, "Woo Ping")
-    expect(run("debug waypoint")).toContain("Nestie waypoint: Woo Ping — Stormwind City 63.9, 69.1 (Blizzard map pin)")
-    expect(run("debug waypoint clear")).toContain("Nestie waypoint removed.")
-    expect(run("debug waypoint clear")).toContain("No Nestie waypoint.")
+    expect(run("debug waypoint")).toContain("CraftBuddy waypoint: Woo Ping — Stormwind City 63.9, 69.1 (Blizzard map pin)")
+    expect(run("debug waypoint clear")).toContain("CraftBuddy waypoint removed.")
+    expect(run("debug waypoint clear")).toContain("No CraftBuddy waypoint.")
   end)
 
   it("explains its usage and speaks Turkish", function()
     local _, _, _, run = start({})
-    expect(run("debug waypoint nonsense")).toContain("Usage: /nestie debug waypoint [clear]")
+    expect(run("debug waypoint nonsense")).toContain("Usage: /craftbuddy debug waypoint [clear]")
     run("lang tr")
     expect(run("debug waypoint")).toContain("Waypoint hedefi: Blizzard harita işareti (ayar: auto)")
-    expect(run("debug waypoint nonsense")).toContain("Kullanım: /nestie debug waypoint [clear]")
+    expect(run("debug waypoint nonsense")).toContain("Kullanım: /craftbuddy debug waypoint [clear]")
   end)
 end)

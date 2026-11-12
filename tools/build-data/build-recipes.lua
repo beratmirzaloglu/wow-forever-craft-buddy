@@ -1,8 +1,8 @@
 -- The skill-up route planner's data (P21-4b, docs/24-FEATURE-PROFESSIONS.md §Yol planı, ADR-053):
 -- the Forever client's recipe tables (tools/build-data/forever/recipes/, forever-art.js --recipes) and where each
--- recipe is learned (tools/build-data/cmangos/recipes.lua, cmangos-recipes.js) -> Nestie/Data/Recipes/Generated.lua.
+-- recipe is learned (tools/build-data/cmangos/recipes.lua, cmangos-recipes.js) -> CraftBuddy/Data/Recipes/Generated.lua.
 --
---   lua tools/build-data/build-recipes.lua [--out Nestie/Data/Recipes/Generated.lua] [--report tools/out] [--force]
+--   lua tools/build-data/build-recipes.lua [--out CraftBuddy/Data/Recipes/Generated.lua] [--report tools/out] [--force]
 --
 -- Writes tools/out/recipes-report.md every run. Generated.lua is written only when the acceptance checks pass (or
 -- with --force).
@@ -23,7 +23,7 @@ local MAX_BYTES = 200 * 1024
 local MIN_RECIPES = 1500 -- per the checks: most of the classic recipes
 local MIN_SOURCED = 1000
 
-local opts = { out = root .. "Nestie/Data/Recipes/Generated.lua", report = root .. "tools/out" }
+local opts = { out = root .. "CraftBuddy/Data/Recipes/Generated.lua", report = root .. "tools/out" }
 do
   local i = 1
   while i <= #arg do

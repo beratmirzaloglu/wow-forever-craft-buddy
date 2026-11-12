@@ -1,6 +1,6 @@
 -- tools/build-data/travel.lua (P17-2, docs/22-FEATURE-ROUTES.md §Veri, ADR-033): map positions from world
 -- positions, flight points and their factions, direct flights, the boats' and zeppelins' stops and times, and the
--- generated Nestie/Data/Travel/Generated.lua.
+-- generated CraftBuddy/Data/Travel/Generated.lua.
 
 local HERE = T.root .. "tools/build-data/"
 local Travel = dofile(HERE .. "travel.lua")
@@ -149,9 +149,9 @@ describe("tools/build-data/travel_manual.lua", function()
   end)
 end)
 
-describe("Nestie/Data/Travel/Generated.lua", function()
+describe("CraftBuddy/Data/Travel/Generated.lua", function()
   local ns = { Data = {} }
-  assert(loadfile(T.root .. "Nestie/Data/Travel/Generated.lua"))("Nestie", ns)
+  assert(loadfile(T.root .. "CraftBuddy/Data/Travel/Generated.lua"))("CraftBuddy", ns)
   local data = ns.Data.LoadTravel()
   local function named(prefix)
     for id, f in pairs(data.flights) do
@@ -160,7 +160,7 @@ describe("Nestie/Data/Travel/Generated.lua", function()
   end
 
   it("stays under its budget and builds fresh tables", function()
-    local fh = assert(io.open(T.root .. "Nestie/Data/Travel/Generated.lua", "rb"))
+    local fh = assert(io.open(T.root .. "CraftBuddy/Data/Travel/Generated.lua", "rb"))
     local size = #fh:read("*a")
     fh:close()
     expect(size <= 40 * 1024).toBe(true)

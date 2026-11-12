@@ -15,7 +15,7 @@ const tls = require("tls");
 const DELAYS = [2000, 4000, 8000, 16000]; // before retry 1, 2, 3, 4
 const TIMEOUT = 120000; // per attempt: a listfile search on wago.tools alone can take 30 to 40 s
 const MAX_WAIT = 60000; // the longest Retry-After honoured
-const HEADERS = { "User-Agent": "nestie-build-data" };
+const HEADERS = { "User-Agent": "craftbuddy-build-data" };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

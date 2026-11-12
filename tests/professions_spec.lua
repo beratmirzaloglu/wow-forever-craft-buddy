@@ -3,8 +3,8 @@
 -- clock, history), one-key fishing against a fake client (overrides, the line out, combat, safe mode,
 -- choosing the key with the keyboard or the mouse, putting a lure on with the key), the
 -- sound enhancer (held options, linger, the player's change), gathering sessions (fishing, mining,
--- all; pause, stop, history, /reload, start on the first cast), the session window, /nestie session,
--- /nestie debug fishing and the page.
+-- all; pause, stop, history, /reload, start on the first cast), the session window, /craftbuddy session,
+-- /craftbuddy debug fishing and the page.
 
 local Logic
 do
@@ -21,7 +21,7 @@ describe("Professions.Logic", function()
       Logic.KeyMode(with({ safeMode = true })), Logic.KeyMode(with({ pole = false })),
       Logic.KeyMode(with({ pole = false, channeling = true })), Logic.KeyMode(with({ pole = false, lure = 6530 })) })
       .toEqual({ "cast", "reel", "off", "off", "off", "off", "off", "off", "reel", "off" })
-    -- the keys that fish: Nestie's own first, then the game's Key Bindings for it, each once (ADR-070)
+    -- the keys that fish: CraftBuddy's own first, then the game's Key Bindings for it, each once (ADR-070)
     expect({ Logic.FishingKeys("F", { "G", "F" }), Logic.FishingKeys(nil, { "G" }), Logic.FishingKeys("", {}) })
       .toEqual({ { "F", "G" }, { "G" }, {} })
     expect({ Logic.KeyMode(with({ lure = 6530 })), Logic.KeyMode(with({ lure = 6530, channeling = true })),
@@ -375,10 +375,10 @@ local function start(opts)
   for _, name in ipairs(opts.addons or {}) do ctl.loadedAddons[name] = true end
   -- the Auctions module hears profession windows too (its cost strip, docs/27): off here, so these tests see
   -- only the Professions module's listeners
-  env.NestieDB = { modules = { Professions = opts.saved, Auction = { enabled = false }, Gear = opts.gear } }
-  env.NestieCharDB = opts.charSaved
+  env.CraftBuddyDB = { modules = { Professions = opts.saved, Auction = { enabled = false }, Gear = opts.gear } }
+  env.CraftBuddyCharDB = opts.charSaved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
   ctl.Advance(0)
@@ -420,7 +420,7 @@ local function start(opts)
   end
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   function t.lastChat() return ctl.chat[#ctl.chat] end
@@ -467,16 +467,16 @@ describe("One-key fishing", function()
     expect(t.s.overrides.F).toBe("SPELL Fishing")
     hand(t, nil) -- the pole off, the hand empty
     expect({ t.s.overrides.F, t.Fishing:GetMode() }).toEqual({ nil, "off" })
-    t.env.SetBinding("F", "ACTIONBUTTON1") -- the player binds a skill to F: Nestie's key stays
+    t.env.SetBinding("F", "ACTIONBUTTON1") -- the player binds a skill to F: CraftBuddy's key stays
     hand(t, POLE)
     expect({ t.s.overrides.F, t.s.bindings.F, t.Fishing:GetKeys() }).toEqual({ "SPELL Fishing", "ACTIONBUTTON1", { "F" } })
     expect(t.s.saved).toBeNil() -- the player's key bindings were never written
   end)
 
-  it("keeps the key an older Nestie bound, says once how to get the skill back, and never writes the bindings", function()
-    local t = start({ mainHand = POLE, bindings = { F = "NESTIE_FISHING" } })
+  it("keeps the key an older CraftBuddy bound, says once how to get the skill back, and never writes the bindings", function()
+    local t = start({ mainHand = POLE, bindings = { F = "CRAFTBUDDY_FISHING" } })
     expect({ t.M.db.oneKey.key, t.M.db.oneKey.adopted, t.s.overrides.F }).toEqual({ "F", true, "SPELL Fishing" })
-    expect(table.concat(t.ctl.chat, "\n")).toContain("An older Nestie put fishing on F in your key bindings")
+    expect(table.concat(t.ctl.chat, "\n")).toContain("An older CraftBuddy put fishing on F in your key bindings")
     local said = #t.ctl.chat
     t.env.SetBinding("F", "ACTIONBUTTON1") -- the skill goes back on F
     t.set("oneKey.enabled", false)
@@ -486,15 +486,15 @@ describe("One-key fishing", function()
     expect(t.s.overrides.F).toBeNil() -- F is the skill again
   end)
 
-  it("says to put a pole on when Nestie's own key binding is pressed without one", function()
-    local t = start({ bindings = { G = "NESTIE_FISHING" } })
+  it("says to put a pole on when CraftBuddy's own key binding is pressed without one", function()
+    local t = start({ bindings = { G = "CRAFTBUDDY_FISHING" } })
     expect({ t.Fishing:GetMode(), next(t.s.overrides) }).toEqual({ "off", nil })
-    t.env.Nestie:FishingKey()
+    t.env.CraftBuddy:FishingKey()
     expect(t.lastChat()).toContain("Put a fishing pole in your main hand")
   end)
 
   it("turns the key into the interact key while the line is out, with the bobber in reach", function()
-    local t = start({ mainHand = POLE, bindings = { F = "NESTIE_FISHING" } })
+    local t = start({ mainHand = POLE, bindings = { F = "CRAFTBUDDY_FISHING" } })
     expect(t.s.overrides.F).toBe("SPELL Fishing")
     t.cast()
     expect({ t.s.overrides.F, t.Fishing:GetMode() }).toEqual({ "INTERACTTARGET", "reel" })
@@ -507,7 +507,7 @@ describe("One-key fishing", function()
   end)
 
   it("lets the key go in combat and puts it back after, even when the lockdown came first", function()
-    local t = start({ mainHand = POLE, bindings = { F = "NESTIE_FISHING" } })
+    local t = start({ mainHand = POLE, bindings = { F = "CRAFTBUDDY_FISHING" } })
     t.fight(true)
     expect({ next(t.s.overrides), t.Fishing:GetMode() }).toEqual({ nil, "off" })
     t.fight(false)
@@ -520,7 +520,7 @@ describe("One-key fishing", function()
   end)
 
   it("takes the key back after combat when the module goes off in a fight", function()
-    local t = start({ mainHand = POLE, bindings = { F = "NESTIE_FISHING" } })
+    local t = start({ mainHand = POLE, bindings = { F = "CRAFTBUDDY_FISHING" } })
     t.s.lockdown = true
     t.ns.ModuleManager:SetEnabled("Professions", false)
     expect(t.s.overrides.F).toBe("SPELL Fishing") -- the client allows no change now
@@ -529,26 +529,26 @@ describe("One-key fishing", function()
   end)
 
   it("follows key binding changes, the switch and safe mode", function()
-    local t = start({ mainHand = POLE, bindings = { F = "NESTIE_FISHING" } })
-    t.env.SetBinding("G", "NESTIE_FISHING")
+    local t = start({ mainHand = POLE, bindings = { F = "CRAFTBUDDY_FISHING" } })
+    t.env.SetBinding("G", "CRAFTBUDDY_FISHING")
     expect({ t.s.overrides.F, t.s.overrides.G }).toEqual({ "SPELL Fishing", "SPELL Fishing" })
     t.set("oneKey.enabled", false)
     expect({ next(t.s.overrides), t.ns.Events:Has("UPDATE_BINDINGS") }).toEqual({ nil, false })
     t.set("oneKey.enabled", true)
     expect(t.s.overrides.F).toBe("SPELL Fishing")
-    t.Fishing:ClearKeys() -- Nestie lets its key go; the game's Key Bindings still give F and G to fishing
-    expect({ t.M.db.oneKey.key, t.s.overrides.G, t.s.bindings.F, t.s.bindings.G }).toEqual({ nil, "SPELL Fishing", "NESTIE_FISHING", "NESTIE_FISHING" })
+    t.Fishing:ClearKeys() -- CraftBuddy lets its key go; the game's Key Bindings still give F and G to fishing
+    expect({ t.M.db.oneKey.key, t.s.overrides.G, t.s.bindings.F, t.s.bindings.G }).toEqual({ nil, "SPELL Fishing", "CRAFTBUDDY_FISHING", "CRAFTBUDDY_FISHING" })
     expect(t.lastChat()).toContain("Still bound to one-key fishing in the game's Key Bindings: F, G.")
     t.ns.Integrations:SetSafeMode(true)
     expect(next(t.s.overrides)).toBeNil()
-    t.env.Nestie:FishingKey()
+    t.env.CraftBuddy:FishingKey()
     expect(t.lastChat()).toContain("Safe mode is on")
   end)
 
   it("says to learn Fishing first when the character does not know it", function()
-    local t = start({ mainHand = POLE, knowsFishing = false, bindings = { F = "NESTIE_FISHING" } })
+    local t = start({ mainHand = POLE, knowsFishing = false, bindings = { F = "CRAFTBUDDY_FISHING" } })
     expect(next(t.s.overrides)).toBeNil()
-    t.env.Nestie:FishingKey()
+    t.env.CraftBuddy:FishingKey()
     expect(t.lastChat()).toContain("Learn Fishing first")
     t.s.known[7620] = true
     t.ctl.Fire("SPELLS_CHANGED")
@@ -572,10 +572,10 @@ describe("One-key fishing", function()
       .toEqual({ "G", false, "G", nil, "SPELL Fishing" })
     t.Fishing:CaptureKey(function(key) got = key end)
     capture:GetScript("OnKeyDown")(capture, "ESCAPE")
-    expect({ got, t.M.db.oneKey.key, t.lastChat() }).toEqual({ nil, "G", "|cffe8a84aNestie|r: No key set; the old one stays." })
+    expect({ got, t.M.db.oneKey.key, t.lastChat() }).toEqual({ nil, "G", "|cffe8a84aCraftBuddy|r: No key set; the old one stays." })
     t.Fishing:ClearKeys()
     expect({ t.M.db.oneKey.key, next(t.s.overrides), t.lastChat() })
-      .toEqual({ nil, nil, "|cffe8a84aNestie|r: One-key fishing has no key now." })
+      .toEqual({ nil, nil, "|cffe8a84aCraftBuddy|r: One-key fishing has no key now." })
   end)
 
   it("takes a mouse button for the key, with its modifiers, and a left or right click cancels", function()
@@ -601,7 +601,7 @@ describe("One-key fishing", function()
       expect({ got, t.Fishing:IsCapturing(), t.M.db.oneKey.key, t.s.bindings.BUTTON1, t.s.bindings.BUTTON2 })
         .toEqual({ nil, false, "SHIFT-BUTTON3", nil, nil })
     end
-    expect(t.lastChat()).toBe("|cffe8a84aNestie|r: No key set; the old one stays.")
+    expect(t.lastChat()).toBe("|cffe8a84aCraftBuddy|r: No key set; the old one stays.")
   end)
 
   it("takes no key press in combat; a key set then fishes after the fight", function()
@@ -665,14 +665,14 @@ end)
 describe("Lure on the key", function()
   local function lureStart(opts)
     opts = opts or {}
-    return start({ bindings = { F = "NESTIE_FISHING" }, mainHand = opts.mainHand or 6256, bags = opts.bags,
+    return start({ bindings = { F = "CRAFTBUDDY_FISHING" }, mainHand = opts.mainHand or 6256, bags = opts.bags,
       saved = { oneKey = { lure = opts.lure ~= false } } })
   end
 
   it("puts the strongest lure the character can use on with the key, then casts", function()
     local t = lureStart({ bags = { [6533] = 1, [6530] = 2 } })
-    expect({ t.Fishing:GetMode(), t.s.overrides.F }).toEqual({ "lure", "CLICK NestieLureButton:LeftButton" })
-    local button = t.env.NestieLureButton
+    expect({ t.Fishing:GetMode(), t.s.overrides.F }).toEqual({ "lure", "CLICK CraftBuddyLureButton:LeftButton" })
+    local button = t.env.CraftBuddyLureButton
     expect({ button:GetAttribute("type"), button:GetAttribute("item"), button:GetAttribute("target-slot") })
       .toEqual({ "item", "item:6533", 16 })
     t.s.unusable[6533] = true -- the skill is too low for it
@@ -692,7 +692,7 @@ describe("Lure on the key", function()
     t.fight(true)
     expect(next(t.s.overrides)).toBeNil()
     t.fight(false)
-    expect(t.s.overrides.F).toBe("CLICK NestieLureButton:LeftButton")
+    expect(t.s.overrides.F).toBe("CLICK CraftBuddyLureButton:LeftButton")
   end)
 
   it("tries a lure that did not go on once more, then passes it over and keeps fishing", function()
@@ -701,11 +701,11 @@ describe("Lure on the key", function()
     t.ctl.Advance(9)
     expect(t.Fishing:GetMode()).toBe("cast") -- still on its way
     t.ctl.Advance(1)
-    expect({ t.Fishing:GetMode(), t.env.NestieLureButton:GetAttribute("item") }).toEqual({ "lure", "item:6530" })
+    expect({ t.Fishing:GetMode(), t.env.CraftBuddyLureButton:GetAttribute("item") }).toEqual({ "lure", "item:6530" })
     t.press()
     t.ctl.Advance(10)
     expect(t.lastChat()).toContain("Nightcrawlers did not go on your pole")
-    expect({ t.Fishing:GetMode(), t.env.NestieLureButton:GetAttribute("item") }).toEqual({ "lure", "item:6529" })
+    expect({ t.Fishing:GetMode(), t.env.CraftBuddyLureButton:GetAttribute("item") }).toEqual({ "lure", "item:6529" })
     t.press()
     t.ctl.Advance(10)
     t.press()
@@ -713,13 +713,13 @@ describe("Lure on the key", function()
     expect({ t.Fishing:GetMode(), t.s.overrides.F, t.Fishing:GetLureState().skipped }).toEqual({ "cast", "SPELL Fishing", { 6530, 6529 } })
     t.set("oneKey.lure", false)
     t.set("oneKey.lure", true) -- switched on again: every lure gets its tries back
-    expect({ t.Fishing:GetMode(), t.env.NestieLureButton:GetAttribute("item") }).toEqual({ "lure", "item:6530" })
+    expect({ t.Fishing:GetMode(), t.env.CraftBuddyLureButton:GetAttribute("item") }).toEqual({ "lure", "item:6530" })
   end)
 
   it("counts the press on the edge the client acts on", function()
     local t = lureStart({ bags = { [6530] = 2 } })
     t.s.cvars.ActionButtonUseKeyDown = "0"
-    local button = t.env.NestieLureButton
+    local button = t.env.CraftBuddyLureButton
     button:GetScript("PostClick")(button, "LeftButton", true)
     expect(t.Fishing:GetMode()).toBe("lure") -- the press: the client acts on the release
     button:GetScript("PostClick")(button, "LeftButton", false)
@@ -728,7 +728,7 @@ describe("Lure on the key", function()
 
   it("only casts while off, with a lure on or none in the bags; lets the key go without a pole or in safe mode", function()
     local t = lureStart({ bags = { [6530] = 2 }, lure = false })
-    expect({ t.Fishing:GetMode(), t.env.NestieLureButton, t.ns.Events:Has("BAG_UPDATE_DELAYED") }).toEqual({ "cast", nil, false })
+    expect({ t.Fishing:GetMode(), t.env.CraftBuddyLureButton, t.ns.Events:Has("BAG_UPDATE_DELAYED") }).toEqual({ "cast", nil, false })
     t.set("oneKey.lure", true)
     expect(t.Fishing:GetMode()).toBe("lure")
     t.s.mainHand = 2132 -- a staff: the key is the player's own again (ADR-070)
@@ -759,7 +759,7 @@ describe("Lure on the key", function()
     expect(t.run("debug fishing")).toContain("Lure on the key: no lure button")
   end)
 
-  it("reports the lure on the key with /nestie debug fishing", function()
+  it("reports the lure on the key with /craftbuddy debug fishing", function()
     local t = lureStart({ bags = { [6530] = 2 } })
     expect(t.run("debug fishing")).toContain("Lure on the key: yes · next: Nightcrawlers · lure on the pole: no · passed over: none")
     t.press()
@@ -878,7 +878,7 @@ describe("Gathering sessions", function()
     expect(t.lastChat()).toContain("Fishing session over: 0:00, 4 items, worth")
     t.Sessions:Start("mining")
     t.Sessions:Stop()
-    expect({ #t.M.charDb.history, t.lastChat() }).toEqual({ 1, "|cffe8a84aNestie|r: Session over. Nothing was gathered, so it is not in the history." })
+    expect({ #t.M.charDb.history, t.lastChat() }).toEqual({ 1, "|cffe8a84aCraftBuddy|r: Session over. Nothing was gathered, so it is not in the history." })
     t.Sessions:ClearHistory()
     expect(#t.M.charDb.history).toBe(0)
   end)
@@ -887,7 +887,7 @@ describe("Gathering sessions", function()
     local t = start()
     t.Sessions:Start("fishing")
     t.loot({ { id = 6303, count = 2 } }, true)
-    local t2 = start({ charSaved = t.env.NestieCharDB })
+    local t2 = start({ charSaved = t.env.CraftBuddyCharDB })
     expect({ t2.Sessions:Get().items, t2.Hud:IsShown(), t2.Hud:IsTicking() }).toEqual({ { [6303] = 2 }, true, true })
     t2.loot({ { id = 6303, count = 1 } }, true)
     expect(t2.Sessions:Get().items).toEqual({ [6303] = 3 })
@@ -904,17 +904,17 @@ describe("Gathering sessions", function()
     expect({ t.Sessions:Get().kind, t.Sessions:Get().casts }).toEqual({ "fishing", 1 })
   end)
 
-  it("answers /nestie session and the key binding", function()
+  it("answers /craftbuddy session and the key binding", function()
     local t = start()
     expect(t.run("session")).toContain("No gathering session runs")
     expect(t.run("session start rocks")).toContain("Unknown kind: rocks")
     expect(t.run("session start mining")).toContain("Mining session started.")
-    expect({ t.M.db.sessions.kind, t.run("session") }).toEqual({ "mining", "|cffe8a84aNestie|r: Mining session: 0:00, 0 items, worth 0|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t." })
+    expect({ t.M.db.sessions.kind, t.run("session") }).toEqual({ "mining", "|cffe8a84aCraftBuddy|r: Mining session: 0:00, 0 items, worth 0|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t." })
     expect(t.run("session pause")).toContain("Session paused.")
     t.run("session stop")
-    t.env.Nestie:ToggleSession()
+    t.env.CraftBuddy:ToggleSession()
     expect(t.Sessions:Get().kind).toBe("mining")
-    t.env.Nestie:ToggleSession()
+    t.env.CraftBuddy:ToggleSession()
     expect(t.Sessions:Get()).toBeNil()
   end)
 end)
@@ -1075,7 +1075,7 @@ describe("Skill-up guide", function()
     local frame = t.P.Guide:GetFrame()
     local names = {}
     for i, e in ipairs(t.P.Guide:GetPlan()) do names[i] = e.recipe.name end
-    expect({ frame:IsShown(), names, frame.skill:GetText(), frame.rows[1].name.nestieToken })
+    expect({ frame:IsShown(), names, frame.skill:GetText(), frame.rows[1].name.craftbuddyToken })
       .toEqual({ true, { "Rough Blasting Powder", "Handful of Copper Bolts" }, "60/75", "skill.optimal" })
     expect(frame.rows[1].cost:GetText()).toBe("13|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t / point")
     t.ctl.Fire("TRADE_SKILL_CLOSE")
@@ -1212,8 +1212,8 @@ describe("Skill-up guide", function()
     t.ctl.Advance(0.3)
     local frame = t.P.Guide:GetFrame()
     expect(tabs(frame)).toEqual({ "All", "1", "0", "1", "" }) -- no upgrade source here: the Upgrades tab has no count
-    expect({ frame.filters.segments[2].mark ~= nil, frame.filters.segments[2].mark.texture.nestieToken,
-      frame.filters.segments[5].mark.texture.nestieToken }).toEqual({ true, "skill.optimal", "gear.up" })
+    expect({ frame.filters.segments[2].mark ~= nil, frame.filters.segments[2].mark.texture.craftbuddyToken,
+      frame.filters.segments[5].mark.texture.craftbuddyToken }).toEqual({ true, "skill.optimal", "gear.up" })
     click(frame, "easy")
     expect({ names(frame.rows), t.M.db.guide.filter, frame.filters.segments[4].active }).toEqual({ { "Handful of Copper Bolts" }, "easy", true })
     click(frame, "medium")
@@ -1293,7 +1293,7 @@ end)
 
 describe("Professions module", function()
   it("is off with nothing held or listening when switched off", function()
-    local t = start({ bindings = { F = "NESTIE_FISHING" }, saved = { sound = { enabled = true } } })
+    local t = start({ bindings = { F = "CRAFTBUDDY_FISHING" }, saved = { sound = { enabled = true } } })
     t.cast()
     t.Sessions:Start("fishing")
     t.ns.ModuleManager:SetEnabled("Professions", false)
@@ -1303,8 +1303,8 @@ describe("Professions module", function()
     expect(t.run("session")).toContain("The Professions module is off")
   end)
 
-  it("reports its state with /nestie debug fishing", function()
-    local t = start({ mainHand = 6256, bindings = { F = "NESTIE_FISHING" } })
+  it("reports its state with /craftbuddy debug fishing", function()
+    local t = start({ mainHand = 6256, bindings = { F = "CRAFTBUDDY_FISHING" } })
     local out = t.run("debug fishing")
     expect(out).toContain("Fishing spell: Fishing (7620) · keys: F · pole in hand: yes · mode: cast")
     expect(out).toContain("F → SPELL Fishing")
@@ -1312,7 +1312,7 @@ describe("Professions module", function()
 end)
 
 describe("Professions page", function()
-  local t = start({ bindings = { F = "NESTIE_FISHING" }, addons = { "Angleur" } })
+  local t = start({ bindings = { F = "CRAFTBUDDY_FISHING" }, addons = { "Angleur" } })
   local MF = t.ns.UI.MainFrame
   local Page = t.P.Page
   local function row(card, labelKey, nth)

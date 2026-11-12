@@ -1,6 +1,6 @@
--- P7-4 launchers (docs/04-UI-UX.md §4.4, 12 §3): Nestie's own minimap button, LibDBIcon and
+-- P7-4 launchers (docs/04-UI-UX.md §4.4, 12 §3): CraftBuddy's own minimap button, LibDBIcon and
 -- LibDataBroker when another addon loaded them, the Addon Compartment entry and the key bindings.
--- Fake LibStub libraries record what Nestie asks of them; MenuUtil records quick menus.
+-- Fake LibStub libraries record what CraftBuddy asks of them; MenuUtil records quick menus.
 
 local function fakeLibraries()
   local ldb = { objects = {} }
@@ -83,11 +83,11 @@ describe("MinimapButton.Pure", function()
   end)
 end)
 
-describe("Nestie's own minimap button (no LibDBIcon)", function()
+describe("CraftBuddy's own minimap button (no LibDBIcon)", function()
   local c = start()
   local ns, env = c.ns, c.env
   local MB = ns.UI.MinimapButton
-  local button = env.NestieMinimapButton
+  local button = env.CraftBuddyMinimapButton
 
   it("sits on the minimap's rim where it was left", function()
     expect({ MB:GetKind(), button ~= nil, button:GetParent() == env.Minimap, button:GetWidth() }).toEqual({ "own", true, true, 31 })
@@ -106,9 +106,9 @@ describe("Nestie's own minimap button (no LibDBIcon)", function()
     expect({ #c.menus, c.menus[1] == button }).toEqual({ 1, true })
   end)
 
-  it("explains both clicks and the drag in NestieTooltip", function()
+  it("explains both clicks and the drag in CraftBuddyTooltip", function()
     fire(button, "OnEnter")
-    expect(tooltipLines(ns)).toEqual({ "Nestie", "Left-click: open or close", "Right-click: quick menu",
+    expect(tooltipLines(ns)).toEqual({ "CraftBuddy", "Left-click: open or close", "Right-click: quick menu",
       "Drag: move it around the minimap" })
     fire(button, "OnLeave")
     expect(ns.UI.Tooltip:IsOwnedBy(button)).toBe(false)
@@ -142,26 +142,26 @@ describe("Addon Compartment", function()
 
   it("toggles the window and opens the quick menu at the cursor", function()
     expect(ns.Integrations:GetState("compartment")).toBe("active")
-    env.Nestie_OnAddonCompartmentClick("Nestie", "LeftButton", nil)
+    env.CraftBuddy_OnAddonCompartmentClick("CraftBuddy", "LeftButton", nil)
     expect(ns.UI.MainFrame:IsShown()).toBe(true)
-    env.Nestie_OnAddonCompartmentClick("Nestie", "RightButton", nil)
+    env.CraftBuddy_OnAddonCompartmentClick("CraftBuddy", "RightButton", nil)
     expect({ #c.menus, c.menus[1] == env.UIParent }).toEqual({ 1, true })
     local entry = c.ctl.CreateFrame("Button")
-    env.Nestie_OnAddonCompartmentEnter("Nestie", entry)
+    env.CraftBuddy_OnAddonCompartmentEnter("CraftBuddy", entry)
     expect(tooltipLines(ns)[2]).toBe("Left-click: open or close")
-    env.Nestie_OnAddonCompartmentLeave("Nestie", entry)
+    env.CraftBuddy_OnAddonCompartmentLeave("CraftBuddy", entry)
     expect(ns.UI.Tooltip:IsOwnedBy(entry)).toBe(false)
   end)
 
   it("does nothing while switched off, and points at safe mode when that is why", function()
     ns.UI.MainFrame:Close()
     ns.Integrations:SetEnabled("compartment", false)
-    env.Nestie_OnAddonCompartmentClick("Nestie", "LeftButton", nil)
+    env.CraftBuddy_OnAddonCompartmentClick("CraftBuddy", "LeftButton", nil)
     expect(ns.UI.MainFrame:IsShown()).toBe(false)
     ns.Integrations:SetEnabled("compartment", true)
     ns.Integrations:SetSafeMode(true)
     local before = #c.ctl.chat
-    env.Nestie_OnAddonCompartmentClick("Nestie", "LeftButton", nil)
+    env.CraftBuddy_OnAddonCompartmentClick("CraftBuddy", "LeftButton", nil)
     expect({ ns.UI.MainFrame:IsShown(), table.concat(c.ctl.chat, "\n", before + 1) })
       .toEqual({ false, ns.CHAT_PREFIX .. ns.L.SAFE_MODE_ACTIVE })
     ns.Integrations:SetSafeMode(false)
@@ -172,17 +172,17 @@ describe("LibDBIcon and LibDataBroker", function()
   local c = start({ libraries = true })
   local ns, env = c.ns, c.env
   local MB = ns.UI.MinimapButton
-  local object = c.ldb.objects.Nestie
+  local object = c.ldb.objects.CraftBuddy
 
   it("make the launcher and the minimap button through the libraries", function()
     expect({ ns.Integrations:GetState("libdbicon"), ns.Integrations:GetState("databroker") }).toEqual({ "active", "active" })
-    expect({ object.type, object.label, object.icon }).toEqual({ "launcher", "Nestie", ns.UI.Theme.texture("logo-icon") })
-    local reg = c.icon.registered.Nestie
-    expect({ reg.object == object, reg.db == ns.DB:Get("settings.minimapButton"), c.icon.hidden.Nestie }).toEqual({ true, true, false })
-    expect({ MB:GetKind(), env.NestieMinimapButton }).toEqual({ "library", nil })
+    expect({ object.type, object.label, object.icon }).toEqual({ "launcher", "CraftBuddy", ns.UI.Theme.texture("logo-icon") })
+    local reg = c.icon.registered.CraftBuddy
+    expect({ reg.object == object, reg.db == ns.DB:Get("settings.minimapButton"), c.icon.hidden.CraftBuddy }).toEqual({ true, true, false })
+    expect({ MB:GetKind(), env.CraftBuddyMinimapButton }).toEqual({ "library", nil })
   end)
 
-  it("act like the button: clicks and NestieTooltip", function()
+  it("act like the button: clicks and CraftBuddyTooltip", function()
     local panel = c.ctl.CreateFrame("Button")
     object.OnClick(panel, "LeftButton")
     expect(ns.UI.MainFrame:IsShown()).toBe(true)
@@ -190,28 +190,28 @@ describe("LibDBIcon and LibDataBroker", function()
     object.OnClick(panel, "RightButton")
     expect(c.menus[1] == panel).toBe(true)
     object.OnEnter(panel)
-    expect(tooltipLines(ns)).toEqual({ "Nestie", "Left-click: open or close", "Right-click: quick menu" })
+    expect(tooltipLines(ns)).toEqual({ "CraftBuddy", "Left-click: open or close", "Right-click: quick menu" })
     object.OnLeave(panel)
   end)
 
   it("follow the hide setting", function()
     ns.DB:Set("settings.minimapButton.hide", true)
-    expect(c.icon.hidden.Nestie).toBe(true)
+    expect(c.icon.hidden.CraftBuddy).toBe(true)
     ns.DB:Set("settings.minimapButton.hide", false)
-    expect(c.icon.hidden.Nestie).toBe(false)
+    expect(c.icon.hidden.CraftBuddy).toBe(false)
   end)
 
-  it("give way to Nestie's own button when LibDBIcon is switched off", function()
+  it("give way to CraftBuddy's own button when LibDBIcon is switched off", function()
     ns.Integrations:SetEnabled("libdbicon", false)
-    expect({ c.icon.hidden.Nestie, MB:GetKind(), env.NestieMinimapButton ~= nil }).toEqual({ true, "own", true })
+    expect({ c.icon.hidden.CraftBuddy, MB:GetKind(), env.CraftBuddyMinimapButton ~= nil }).toEqual({ true, "own", true })
     ns.Integrations:SetEnabled("databroker", false)
     object.OnClick(c.ctl.CreateFrame("Button"), "LeftButton") -- nobody uses the launcher now
     expect(ns.UI.MainFrame:IsShown()).toBe(false)
     ns.Integrations:SetEnabled("databroker", true)
     ns.Integrations:SetEnabled("libdbicon", true)
-    expect({ c.icon.hidden.Nestie, MB:GetKind(), env.NestieMinimapButton:IsShown() }).toEqual({ false, "library", false })
+    expect({ c.icon.hidden.CraftBuddy, MB:GetKind(), env.CraftBuddyMinimapButton:IsShown() }).toEqual({ false, "library", false })
     ns.Integrations:SetSafeMode(true)
-    expect({ c.icon.hidden.Nestie, MB:GetKind() }).toEqual({ true, nil })
+    expect({ c.icon.hidden.CraftBuddy, MB:GetKind() }).toEqual({ true, nil })
     ns.Integrations:SetSafeMode(false)
     expect(MB:GetKind()).toBe("library")
     expect(#c.ctl.errors).toBe(0)
@@ -229,19 +229,19 @@ describe("Key bindings", function()
   end
 
   it("declare three bindings without a default key", function()
-    local xml = read("Nestie/Bindings.xml")
+    local xml = read("CraftBuddy/Bindings.xml")
     local names = {}
     for name in xml:gmatch('<Binding name="([%w_]+)"') do names[#names + 1] = name end
-    expect(names).toEqual({ "NESTIE_TOGGLE", "NESTIE_FISHING", "NESTIE_SESSION" })
+    expect(names).toEqual({ "CRAFTBUDDY_TOGGLE", "CRAFTBUDDY_FISHING", "CRAFTBUDDY_SESSION" })
     expect(xml:find("default=", 1, true)).toBeNil()
-    expect(xml).toContain('header="NESTIE"')
+    expect(xml).toContain('header="CRAFTBUDDY"')
   end)
 
   it("name them in the chosen language, Turkish without letters the Key Bindings font lacks", function()
-    expect({ env.BINDING_HEADER_NESTIE, env.BINDING_NAME_NESTIE_TOGGLE }).toEqual({ "Nestie", "Open or close Nestie" })
+    expect({ env.BINDING_HEADER_CRAFTBUDDY, env.BINDING_NAME_CRAFTBUDDY_TOGGLE }).toEqual({ "CraftBuddy", "Open or close CraftBuddy" })
     ns.Locale:Set("trTR")
-    expect(env.BINDING_NAME_NESTIE_TOGGLE).toBe("Nestie'yi aç veya kapat")
-    for _, global in ipairs({ "BINDING_NAME_NESTIE_TOGGLE", "BINDING_NAME_NESTIE_FISHING", "BINDING_NAME_NESTIE_SESSION" }) do
+    expect(env.BINDING_NAME_CRAFTBUDDY_TOGGLE).toBe("CraftBuddy'yi aç veya kapat")
+    for _, global in ipairs({ "BINDING_NAME_CRAFTBUDDY_TOGGLE", "BINDING_NAME_CRAFTBUDDY_FISHING", "BINDING_NAME_CRAFTBUDDY_SESSION" }) do
       for _, letter in ipairs({ "ğ", "Ğ", "ş", "Ş", "İ" }) do
         expect(env[global]:find(letter, 1, true)).toBeNil()
       end

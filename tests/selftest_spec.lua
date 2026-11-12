@@ -1,11 +1,11 @@
--- /nestie debug selftest (docs/09-TESTING.md §2), booted with the whole addon against a fake
+-- /craftbuddy debug selftest (docs/09-TESTING.md §2), booted with the whole addon against a fake
 -- client that has (or lacks) map positions and user waypoints.
 
 local function vector(x, y)
   return { GetXY = function() return x, y end }
 end
 
--- opts.bare: a client without C_Map; opts.globals: extra globals; opts.saved: NestieDB.
+-- opts.bare: a client without C_Map; opts.globals: extra globals; opts.saved: CraftBuddyDB.
 local function start(opts)
   opts = opts or {}
   local globals = opts.globals or {}
@@ -19,13 +19,13 @@ local function start(opts)
     }
   end
   local env, ctl = T.WoW.NewEnv({ globals = globals })
-  env.NestieDB = opts.saved
+  env.CraftBuddyDB = opts.saved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   local function run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   return run, ns, ctl
@@ -34,14 +34,14 @@ end
 -- Chat output with the icon markup turned into ✓ / ✗ and the chat prefix dropped.
 local function plain(out)
   return (out:gsub("|T[^|]-\\check:[^|]*|t", "✓"):gsub("|T[^|]-\\close:[^|]*|t", "✗")
-    :gsub("|cffe8a84aNestie|r: ", ""))
+    :gsub("|cffe8a84aCraftBuddy|r: ", ""))
 end
 
-describe("/nestie debug selftest", function()
+describe("/craftbuddy debug selftest", function()
   it("passes every check on a complete client", function()
     local run, ns = start()
     local out = plain(run("debug selftest"))
-    expect(out).toContain("Nestie self-test\n")
+    expect(out).toContain("CraftBuddy self-test\n")
     expect(out).toContain("  ✓ Interface 16001")
     expect(out).toMatch("  ✓ Compat: %d+/%d+ APIs available")
     expect(out).toContain("  ✓ Position: live (1453, 57.2, 57.6)")
@@ -67,7 +67,7 @@ describe("/nestie debug selftest", function()
   it("flags another interface version", function()
     local run = start({ globals = { GetBuildInfo = function() return "1.70.0", "71000", "", 16002 end } })
     local out = plain(run("debug selftest"))
-    expect(out).toContain("  ✗ Interface 16002, Nestie is made for 16001")
+    expect(out).toContain("  ✗ Interface 16002, CraftBuddy is made for 16001")
   end)
 
   it("keeps going when a check fails", function()
@@ -82,7 +82,7 @@ describe("/nestie debug selftest", function()
     local run = start()
     run("lang tr")
     local out = plain(run("debug selftest"))
-    expect(out).toContain("Nestie kendi kendine test")
+    expect(out).toContain("CraftBuddy kendi kendine test")
     expect(out).toContain("  ✓ Arayüz 16001")
     expect(out).toContain("  ✓ Konum: canlı (1453, 57.2, 57.6)")
     expect(out).toContain("  ✓ Waypoint: Blizzard harita işareti")
@@ -90,17 +90,17 @@ describe("/nestie debug selftest", function()
 
   it("runs by itself after login in debug mode only", function()
     local _, _, ctl = start({ saved = { settings = { debug = true } } })
-    expect(ctl.ChatText()).never.toContain("Nestie self-test")
+    expect(ctl.ChatText()).never.toContain("CraftBuddy self-test")
     ctl.Advance(2)
-    expect(ctl.ChatText()).toContain("Nestie self-test")
+    expect(ctl.ChatText()).toContain("CraftBuddy self-test")
     local _, _, quiet = start()
     quiet.Advance(5)
-    expect(quiet.ChatText()).never.toContain("Nestie self-test")
+    expect(quiet.ChatText()).never.toContain("CraftBuddy self-test")
   end)
 
   it("expects the interface the TOC declares", function()
     local _, ns = start()
-    local fh = assert(io.open(T.root .. "Nestie/Nestie.toc", "r"))
+    local fh = assert(io.open(T.root .. "CraftBuddy/CraftBuddy.toc", "r"))
     local toc = fh:read("*a")
     fh:close()
     expect(tonumber(toc:match("## Interface:%s*(%d+)"))).toBe(ns.UI.Diagnostics.INTERFACE)

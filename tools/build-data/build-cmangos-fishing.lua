@@ -1,5 +1,5 @@
 -- "Where to fish" from a CMaNGOS classic-db database (P21-3, docs/24-FEATURE-PROFESSIONS.md §Nerede tutulur, ADR-042):
--- tools/build-data/cmangos/fishing.lua, which build-fishing.lua turns into Nestie/Data/Fishing/Generated.lua.
+-- tools/build-data/cmangos/fishing.lua, which build-fishing.lua turns into CraftBuddy/Data/Fishing/Generated.lua.
 --
 --   lua tools/build-data/build-cmangos-fishing.lua [--db classicmangos] [--mysql "mysql -uroot"]
 --       [--source "CMaNGOS classic-db <commit>"] [--out tools/build-data/cmangos/fishing.lua]

@@ -1,5 +1,5 @@
 -- Modules/Conveniences (P11-1, docs/13-FEATURE-CONVENIENCES.md): the module is registered under
--- UTILITY with every feature off, and /nestie debug merchant reports what the client tells about
+-- UTILITY with every feature off, and /craftbuddy debug merchant reports what the client tells about
 -- repairs, guild repairs, bags and selling (docs/01-TARGET-CLIENT.md V40–V45) in both languages.
 
 local function start(opts)
@@ -37,15 +37,15 @@ local function start(opts)
     GetCursorInfo = function() end,
   }
   local env, ctl = T.WoW.NewEnv({ globals = globals })
-  env.NestieDB = opts.saved
+  env.CraftBuddyDB = opts.saved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local t = { ns = ns, ctl = ctl, env = env, state = state, M = ns.ModuleManager:Get("Conveniences") }
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   return t
@@ -55,7 +55,7 @@ describe("Conveniences module", function()
   it("is a UTILITY module that starts with every feature off", function()
     local t = start()
     expect({ t.M:IsEnabled(), t.M.group, t.M.navKey }).toEqual({ true, "utility", "MODULE_CONVENIENCES_NAV" })
-    expect(t.env.NestieDB.modules.Conveniences).toEqual({
+    expect(t.env.CraftBuddyDB.modules.Conveniences).toEqual({
       enabled = true,
       repair = { enabled = false, source = "guildFirst", keep = 0 },
       junk = { enabled = false, buybackSafe = true, never = {}, always = {} },
@@ -81,7 +81,7 @@ describe("Conveniences module", function()
   end)
 end)
 
-describe("/nestie debug merchant", function()
+describe("/craftbuddy debug merchant", function()
   it("reports a repair merchant, the guild, the bags and the settings", function()
     local t = start({
       open = true, canRepair = true, cost = 1234,
@@ -301,7 +301,7 @@ describe("Logic.JunkPlan", function()
 end)
 
 describe("Logic.Summary", function()
-  it("says nothing when Nestie did nothing", function()
+  it("says nothing when CraftBuddy did nothing", function()
     expect(Logic.Summary({}, L, coins)).toBeNil()
     expect(Logic.Summary({ skipped = { reason = "nothing", cost = 0 }, sold = 0, held = 0 }, L, coins)).toBeNil()
   end)
@@ -390,9 +390,9 @@ local function looting(opts)
     C_Container = { GetContainerNumFreeSlots = function(bag) if bag == 0 then return s.free, 0 end return 0, 0 end },
   }
   local env, ctl = T.WoW.NewEnv({ globals = globals })
-  env.NestieDB = { modules = { Conveniences = opts.conv or { loot = { enabled = true } } } }
+  env.CraftBuddyDB = { modules = { Conveniences = opts.conv or { loot = { enabled = true } } } }
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local t = { s = s, ns = ns, ctl = ctl, env = env, M = ns.ModuleManager:Get("Conveniences") }
@@ -403,7 +403,7 @@ local function looting(opts)
   end
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   return t
@@ -458,7 +458,7 @@ describe("Fast loot", function()
     expect(t.loot()).toEqual({})
   end)
 
-  it("reports the window in /nestie debug loot, in both languages", function()
+  it("reports the window in /craftbuddy debug loot, in both languages", function()
     local t = looting({ slots = { { kind = "item" }, { kind = "money", locked = true } }, conv = {} })
     local out = t.run("debug loot")
     expect(out).toContain("Auto Loot option: on · loots by itself now: yes · fast loot: off · free bag slots: 16")

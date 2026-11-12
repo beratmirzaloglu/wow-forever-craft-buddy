@@ -28,7 +28,7 @@ end
 local function boot(opts)
   local created = {}
   local env, ctl, ns = T.WoW.Boot({ globals = { CreateFont = fontFactory(created, opts) },
-    savedVariables = { NestieDB = { settings = { language = "enUS" } } } })
+    savedVariables = { CraftBuddyDB = { settings = { language = "enUS" } } } })
   return ns, created, ctl
 end
 
@@ -71,7 +71,7 @@ describe("Theme fonts", function()
     local ns, created = boot()
     local Theme = ns.UI.Theme
     local heading = Theme.font("heading")
-    expect(created.NestieFontHeading).toBe(heading)
+    expect(created.CraftBuddyFontHeading).toBe(heading)
     expect({ heading.file, heading.size }).toEqual({ Theme.FONT_FILES.semibold, 13 })
     expect(heading.shadow).toEqual({ 0, -1 })
     expect(heading.shadowColor).toEqual({ 0, 0, 0, 0.5 })

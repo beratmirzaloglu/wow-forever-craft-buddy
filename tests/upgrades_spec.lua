@@ -31,9 +31,9 @@ local function start(opts)
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   if opts.pawn then ctl.loadedAddons.Pawn = true end
   if opts.forevergear then ctl.loadedAddons.ForeverGear = true end
-  env.NestieDB = {}
+  env.CraftBuddyDB = {}
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   local t = { s = s, ns = ns, env = env, ctl = ctl, U = ns.Services.Upgrades, changes = 0 }
   ns.Bus:Listen(t.U.MESSAGE, function() t.changes = t.changes + 1 end, "test")
@@ -85,10 +85,10 @@ describe("Upgrades from ForeverGear", function()
     expect(t.U:Ask("forevergear", link(10))).toBeNil()
     t.s.fgReady = true
     local before = t.changes
-    t.s.fgCallbacks.Nestie("profile")
+    t.s.fgCallbacks.CraftBuddy("profile")
     expect(t.changes).toBe(before + 1)
     t.ns.Integrations:SetEnabled("forevergear", false)
-    expect({ t.U:Resolve("auto"), t.s.fgCallbacks.Nestie, t.s.fgUnregistered }).toEqual({ "pawn", nil, 1 })
+    expect({ t.U:Resolve("auto"), t.s.fgCallbacks.CraftBuddy, t.s.fgUnregistered }).toEqual({ "pawn", nil, 1 })
   end)
 
   it("has nothing in safe mode, and nothing without any source", function()

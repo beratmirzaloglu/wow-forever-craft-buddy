@@ -1,5 +1,5 @@
 -- UI/Pins/MinimapPins.lua: pure placement (offsets, edge arrows, rotation, square minimaps), the
--- Nestie waypoint's pin and its tooltip against stub frames (docs/14-FEATURE-NAVIGATION.md).
+-- CraftBuddy waypoint's pin and its tooltip against stub frames (docs/14-FEATURE-NAVIGATION.md).
 
 local PI = math.pi
 local EPS = 1e-9
@@ -75,8 +75,8 @@ describe("MinimapPins.Pure.Place", function()
 end)
 
 describe("MinimapPins.Pure.DrawsWaypoint", function()
-  it("draws Nestie's waypoints, Blizzard's only per V44, never TomTom's or chat", function()
-    expect({ Pure.DrawsWaypoint("Nestie"), Pure.DrawsWaypoint("Nestie", true) }).toEqual({ true, true })
+  it("draws CraftBuddy's waypoints, Blizzard's only per V44, never TomTom's or chat", function()
+    expect({ Pure.DrawsWaypoint("CraftBuddy"), Pure.DrawsWaypoint("CraftBuddy", true) }).toEqual({ true, true })
     expect({ Pure.DrawsWaypoint("Blizzard", false), Pure.DrawsWaypoint("Blizzard", true) }).toEqual({ false, true })
     expect({ Pure.DrawsWaypoint("TomTom", true), Pure.DrawsWaypoint("None", true), Pure.DrawsWaypoint(nil, true) })
       .toEqual({ false, false, false })
@@ -112,16 +112,16 @@ local function start(opts)
   } })
   env.Minimap = ctl.CreateFrame("Frame", "Minimap")
   env.Minimap.GetWidth = function() return 140 end
-  env.NestieDB = T.WoW.WithoutModules(opts.saved)
+  env.CraftBuddyDB = T.WoW.WithoutModules(opts.saved)
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
 
   local t = { state = state, env = env, ctl = ctl, ns = ns, Pins = ns.UI.MinimapPins }
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   function t.move(x, y)
@@ -135,17 +135,17 @@ end
 describe("MinimapPins waypoint pin", function()
   local WOO_PING = { m = 1453, x = 0.6388, y = 0.6909 } -- 39 yd north of the player
 
-  local function nestie(saved)
+  local function craftbuddy(saved)
     saved = saved or {}
     saved.settings = saved.settings or {}
-    saved.settings.waypointProvider = "nestie"
+    saved.settings.waypointProvider = "craftbuddy"
     return start({ saved = saved })
   end
 
-  it("draws the Nestie provider's waypoint until it is cleared", function()
-    local t = nestie()
+  it("draws the CraftBuddy provider's waypoint until it is cleared", function()
+    local t = craftbuddy()
     expect(t.Pins:GetWaypointFrame()).toBeNil()
-    expect(t.ns.Services.Waypoints:Set(WOO_PING, "Woo Ping")).toBe("Nestie")
+    expect(t.ns.Services.Waypoints:Set(WOO_PING, "Woo Ping")).toBe("CraftBuddy")
     local f = t.Pins:GetWaypointFrame()
     expect({ f:IsShown(), f.onEdge, f:GetParent():GetParent() }).toEqual({ true, false, t.env.Minimap })
     local _, _, _, x, y = f:GetPoint(1)
@@ -158,7 +158,7 @@ describe("MinimapPins waypoint pin", function()
   end)
 
   it("is always an edge arrow out of range, and hides in instances", function()
-    local t = nestie()
+    local t = craftbuddy()
     t.ns.Services.Waypoints:Set(WOO_PING, "Woo Ping")
     local f = t.Pins:GetWaypointFrame()
     local layer = f:GetParent()
@@ -184,7 +184,7 @@ describe("MinimapPins waypoint pin", function()
   end)
 
   it("goes away with minimap pins off and in safe mode", function()
-    local t = nestie()
+    local t = craftbuddy()
     t.ns.Services.Waypoints:Set(WOO_PING, "Woo Ping")
     t.ns.DB:Set("settings.pins.minimap", false)
     expect(t.Pins:GetWaypointFrame()).toBeNil()
@@ -195,13 +195,13 @@ describe("MinimapPins waypoint pin", function()
   end)
 
   it("explains itself on hover and removes the waypoint on right-click", function()
-    local t = nestie()
+    local t = craftbuddy()
     t.ns.Services.Waypoints:Set(WOO_PING, "Woo Ping")
     local f = t.Pins:GetWaypointFrame()
     local texts = {}
     for i, line in ipairs(t.Pins.WaypointTooltipLines(f.waypoint)) do texts[i] = line[1] end
     expect(texts).toEqual({
-      "Woo Ping", "Nestie waypoint", "Stormwind City · 63.9, 69.1", "39 yd · north (straight line)",
+      "Woo Ping", "CraftBuddy waypoint", "Stormwind City · 63.9, 69.1", "39 yd · north (straight line)",
       "Right-click: remove waypoint",
     })
     t.run("lang tr")

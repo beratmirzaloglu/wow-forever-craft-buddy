@@ -1,5 +1,5 @@
 # Pushing a version tag (e.g. 1.0.0-beta.1) runs the offline tests, then the BigWigs packager:
-# it builds Nestie-<tag>.zip from .pkgmeta, attaches it to a GitHub release and, once the
+# it builds CraftBuddy-<tag>.zip from .pkgmeta, attaches it to a GitHub release and, once the
 # CF_API_TOKEN secret and the TOC's X-Curse-Project-ID are set, uploads it to CurseForge.
 # A tag with "beta" or "alpha" in it becomes a Beta or Alpha file there.
 #
@@ -50,9 +50,9 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then echo "::error::Tag $VERSION exists"; exit 1; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$VERSION" -m "Nestie $VERSION"
+          git tag -a "$VERSION" -m "CraftBuddy $VERSION"
           git push origin "refs/tags/$VERSION"
-      # Zip "Nestie-<tag>.zip", CurseForge label "Nestie <tag>" (the default adds "-forever").
+      # Zip "CraftBuddy-<tag>.zip", CurseForge label "CraftBuddy <tag>" (the default adds "-forever").
       - uses: BigWigsMods/packager@v2
         with:
           args: -n "{package-name}-{project-version}:{package-name} {project-version}"

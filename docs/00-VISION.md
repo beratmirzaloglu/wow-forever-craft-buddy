@@ -2,17 +2,17 @@
 
 ## Tek cümle
 
-**Nestie**, WoW Forever oyuncusunun günlük küçük işlerini (tamir, çöp satışı, görev, buff, balık, tehdit, ekipman) sessizce halleden, sade, şık ve **hafif** bir yardımcı addon'dur.
+**CraftBuddy**, WoW Forever oyuncusunun günlük küçük işlerini (tamir, çöp satışı, görev, buff, balık, tehdit, ekipman) sessizce halleden, sade, şık ve **hafif** bir yardımcı addon'dur.
 
 İsim, *nest* (yuva) kelimesinden gelir: işe yarayan küçük araçların toplandığı tek bir yuva.
 
 ## İlkeler
 
 1. **Az ama mükemmel.** Her özellik, var olan Blizzard UI'ı ile çatışmadan ve göze batmadan çalışır.
-2. **Başkası daha iyi yapıyorsa yapma (3.0, ADR-060).** Bir işi iyi yapan yaygın bir addon varsa Nestie onu tekrar yazmaz: NPC'lerin yeri için Questie, haritalar için OpenMap, müzayede için Auctionator, zindanlar için oyunun Dungeon Journal'ı. Nestie onlarla yan yana sorunsuz çalışır.
+2. **Başkası daha iyi yapıyorsa yapma (3.0, ADR-060).** Bir işi iyi yapan yaygın bir addon varsa CraftBuddy onu tekrar yazmaz: NPC'lerin yeri için Questie, haritalar için OpenMap, müzayede için Auctionator, zindanlar için oyunun Dungeon Journal'ı. CraftBuddy onlarla yan yana sorunsuz çalışır.
 3. **Bağlama duyarlı.** Karakterin class'ı, seviyesi, fraksiyonu, bildiği yetenekler ve meslekleri dikkate alınır. Alakasız hiçbir şey gösterilmez.
 4. **Modüler.** Her özellik bağımsız bir modüldür; kullanıcı istemediğini kapatır, geliştirici yenisini ekler.
-5. **Dayanıklı ve hafif.** Forever yeni bir istemci; API'ler değişebilir. Nestie özellik algılama ile çalışır, bir şey eksikse sessizce geri çekilir, asla Lua hatası fırlatmaz. Bir özellik sadece açıkken çalışır; büyük veri ilk ihtiyaçta yüklenir.
+5. **Dayanıklı ve hafif.** Forever yeni bir istemci; API'ler değişebilir. CraftBuddy özellik algılama ile çalışır, bir şey eksikse sessizce geri çekilir, asla Lua hatası fırlatmaz. Bir özellik sadece açıkken çalışır; büyük veri ilk ihtiyaçta yüklenir.
 
 ## Kaldırılanlar (3.0, ADR-060)
 
@@ -21,7 +21,7 @@
 - **Silah Eğitmenleri** ve **Hizmet Bulucu** (en yakın class trainer, tamirci, yiyecek, meslek eğitmeni), dürbün (tracking) menüsündeki bölüm, minimap ve dünya haritasındaki NPC pin'leri, Collector (öğrenme modu). Yerine: Questie.
 - **Zindan Rehberi.** Yerine: oyunun Dungeon Journal'ı.
 - **Dikişsiz dünya haritası**, harita katmanları ve araçları. Yerine: OpenMap. (Haritada Shift + sağ tıkla yol tarifi kaldı.)
-- **Müzayede** penceresi, taramalar, fiyat defteri, meslekte maliyet ve kâr. Yerine: Auctionator (Nestie onun fiyatlarını okur).
+- **Müzayede** penceresi, taramalar, fiyat defteri, meslekte maliyet ve kâr. Yerine: Auctionator (CraftBuddy onun fiyatlarını okur).
 - **Eğitim listesi** (What's Training?).
 - **Posta kutusunda Hepsini al** (3.0.0'dan sonra, ADR-062). Yerine: oyunun kendi `Open All` düğmesi veya bir posta addonu.
 
@@ -40,11 +40,11 @@
 - **Hızlı yağma** (`13-FEATURE-CONVENIENCES.md` §Hızlı yağma, S40): Kolaylıklar'da.
 
 ### Genel
-- **S15.** Ana pencereyi `/nestie`, minimap butonu veya kısayol tuşu ile açabilmeliyim.
+- **S15.** Ana pencereyi `/craftbuddy`, minimap butonu veya kısayol tuşu ile açabilmeliyim.
 - **S16.** Addon **baştan sona Türkçe ve İngilizce** olmalı: pencere, menüler, tooltip'ler, ayarlar, sohbet mesajları, kısayol isimleri. İlk girişte dilimi seçebilmeli, sonra ayarlardan `/reload` olmadan değiştirebilmeliyim.
 - **S16b.** Türkçe arayüzde oyun terimlerini (silah, meslek, sınıf, rütbe) ister Türkçe ister oyundaki orijinal İngilizce adlarıyla görebilmeliyim.
 - **S17.** Zindandayken (konum alınamıyorsa) addon hata vermemeli; durumu nazikçe belirtmeli.
-- **S18.** Nestie, kullandığım popüler addonlarla (Questie, TomTom, ElvUI, minimap ve buton addonları…) birlikte **hatasız** çalışmalı; ne kendisi hata vermeli ne de diğerlerini bozmalı. Sorun olursa tek bir entegrasyonu kapatabilmeliyim (bkz. `12-COMPATIBILITY.md`).
+- **S18.** CraftBuddy, kullandığım popüler addonlarla (Questie, TomTom, ElvUI, minimap ve buton addonları…) birlikte **hatasız** çalışmalı; ne kendisi hata vermeli ne de diğerlerini bozmalı. Sorun olursa tek bir entegrasyonu kapatabilmeliyim (bkz. `12-COMPATIBILITY.md`).
 
 ## Kapsam (3.0)
 
@@ -55,7 +55,7 @@
 | Meslekler: tek tuşla balık, ses güçlendirici, toplama oturumu, nerede tutulur, beceri rehberi *(P20, P21)* | Dikişsiz harita ve katmanlar *(OpenMap)* |
 | Ekipman danışmanı *(P15)*, eksik buff ve takip yeteneği hatırlatıcısı *(P12, P30)* | Müzayede *(Auctionator)* |
 | Ekran: Bilgi çubuğu, Tehdit sayacı, Savaş Yazısı, Arayüz *(P12–P19)* | Eğitim listesi |
-| Waypoint: TomTom → Blizzard → **Nestie yön oku (Nav Pill)** ve adım adım yol tarifi *(P11, P17)* | Tıklayınca buff atma (secure buton, ADR-010) |
+| Waypoint: TomTom → Blizzard → **CraftBuddy yön oku (Nav Pill)** ve adım adım yol tarifi *(P11, P17)* | Tıklayınca buff atma (secure buton, ADR-010) |
 | Tam TR/EN desteği: ilk açılışta dil seçimi, anında dil değişimi, oyun terimleri seçeneği | Diğer diller (mimari hazır: yeni bir `Locales/xxXX.lua` yeterli) |
 
 ## Başarı ölçütleri
@@ -65,7 +65,7 @@
 - İki dilde de hiçbir ekranda çevrilmemiş metin, ham anahtar veya taşan metin yok.
 - Popüler addon setleriyle (12 §6) birlikte sıfır Lua hatası ve sıfır taint kaydı.
 - Ana pencere açıkken bile FPS etkisi ölçülemez düzeyde (< 0.1 ms/frame ortalama).
-- Kullanıcı, Nestie'nin ekran görüntüsüne baktığında "bu Blizzard'ın kendi UI'ı gibi duruyor ama daha şık" der.
+- Kullanıcı, CraftBuddy'nin ekran görüntüsüne baktığında "bu Blizzard'ın kendi UI'ı gibi duruyor ama daha şık" der.
 
 ## Gelecek modül fikirleri (mimariyi bunlar için hazırla)
 

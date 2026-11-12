@@ -1,0 +1,18 @@
+<!--
+  Key bindings (docs/04-UI-UX.md §4.4). The client loads this file from the addon folder by itself.
+  No key is assigned by default. The names are BINDING_HEADER_CRAFTBUDDY and BINDING_NAME_*, filled in
+  the chosen language by Core/Locale.lua.
+-->
+<Bindings>
+  <Binding name="CRAFTBUDDY_TOGGLE" header="CRAFTBUDDY" category="ADDONS">
+    CraftBuddy:Toggle()
+  </Binding>
+  <!-- One-key fishing (docs/24-FEATURE-PROFESSIONS.md, ADR-041): CraftBuddy puts an override binding on
+       this key (cast, then interact); the body only runs without one and says why. -->
+  <Binding name="CRAFTBUDDY_FISHING" category="ADDONS">
+    CraftBuddy:FishingKey()
+  </Binding>
+  <Binding name="CRAFTBUDDY_SESSION" category="ADDONS">
+    CraftBuddy:ToggleSession()
+  </Binding>
+</Bindings>

@@ -1,7 +1,7 @@
 # 04 · UI/UX Tasarım Sistemi
 
 > Görsel hedef: [ui-mockup.html](ui-mockup.html). Bir ekran yazmadan önce mockup'ı aç; boşluk, renk ve hiyerarşi oradaki gibi olmalı.
-> Kod tarafı kuralları için `nestie-ui` skill'ini yükle.
+> Kod tarafı kuralları için `craftbuddy-ui` skill'ini yükle.
 
 ## 1. Tasarım ilkeleri
 
@@ -61,7 +61,7 @@
 
 ### 2.2 Tipografi
 
-Paketlenen font: **Inter** (SIL OFL 1.1). Tüm Türkçe karakterleri destekler. Yüklenemezse `Fonts\ARIALN.TTF` (V28). **`FRIZQT__` ve `GameFont*` objeleri Türkçe `ğ ş İ` çizmez (V27), Nestie metninde kullanılmaz** (ADR-014).
+Paketlenen font: **Inter** (SIL OFL 1.1). Tüm Türkçe karakterleri destekler. Yüklenemezse `Fonts\ARIALN.TTF` (V28). **`FRIZQT__` ve `GameFont*` objeleri Türkçe `ğ ş İ` çizmez (V27), CraftBuddy metninde kullanılmaz** (ADR-014).
 
 | Token | Ağırlık | Boyut | Kullanım |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Paketlenen font: **Inter** (SIL OFL 1.1). Tüm Türkçe karakterleri destekler. 
 | `font.caption` | Regular | 11 | Footer, ipucu, koordinat |
 | `font.overline` | SemiBold | 10 | BÜYÜK HARF bölüm başlıkları (`text.muted`) |
 | `font.numeric` | Medium | 12 | Mesafe, maliyet |
-| `font.wordmark` | SemiBold | 14 | Header'daki "Nestie" |
+| `font.wordmark` | SemiBold | 14 | Header'daki "CraftBuddy" |
 | `font.button` | SemiBold | 12 | Buton metni |
 | `font.label` | Medium | 12 | Segmented seçenekleri |
 | `font.strong` | SemiBold | 12 | Ayar satırı başlığı |
@@ -140,9 +140,9 @@ Animasyonlar `AnimationGroup` ile yapılır, `OnUpdate` ile değil. Ayarlarda "A
 ### 2.4b Kodda (`UI/Theme.lua`, P6-2)
 
 - `Theme.color(token)` → r, g, b, a · `Theme.colorHex` · `Theme.wrap(token, metin)` · `Theme.classColor(class)` · `Theme.categoryColor(kategori)`.
-- `Theme.font("heading")` (veya `"font.heading"`) → `NestieFontHeading` vb.; bir kez oluşturulur, gölge `(0, -1)` siyah %50, renk `text.primary`. Inter yüklenemezse (V28) aynı obje ARIALN ile bir punto büyük kurulur; `Theme.UsesFallbackFont()` bunu söyler.
+- `Theme.font("heading")` (veya `"font.heading"`) → `CraftBuddyFontHeading` vb.; bir kez oluşturulur, gölge `(0, -1)` siyah %50, renk `text.primary`. Inter yüklenemezse (V28) aynı obje ARIALN ile bir punto büyük kurulur; `Theme.UsesFallbackFont()` bunu söyler.
 - `Theme.space[n]`, `Theme.radius.*`, `Theme.icon.inline|category|row|card`, `Theme.size.*` (pencere, header, footer, sidebar, satır, iç boşluk), `Theme.motion.*` süreleri; `Theme.motion.enabled` "Animasyonları azalt" (`settings.reduceMotion`) **açıkken** `false` olur ve animasyonlar anında olur.
-- Blizzard'ın çizdiği yüzeylerdeki Nestie satırları (hızlı menü ve diğer bağlam menüleri, `NestieTooltip`) `Theme.turkishFontFor(fs)` ile kaynak font objesinin Inter kopyasını alır (aynı boyut); Inter yoksa ARIALN bir punto büyük.
+- Blizzard'ın çizdiği yüzeylerdeki CraftBuddy satırları (hızlı menü ve diğer bağlam menüleri, `CraftBuddyTooltip`) `Theme.turkishFontFor(fs)` ile kaynak font objesinin Inter kopyasını alır (aynı boyut); Inter yoksa ARIALN bir punto büyük.
 
 ### 2.5 Ses
 
@@ -165,7 +165,7 @@ Her bileşen bir **mixin** + fabrika fonksiyonudur: `ns.UI.Button:Create(parent,
 | `SectionHeader` | sayaçlı, katlanabilir | `ÖZELLİKLER · 3/19 AÇIK` |
 | `Card` | default, highlight (accent.soft); başlıkta isteğe bağlı kontrol (`SetHeaderControl`, P11-4); özellik başlığı (`{ titleKey, icon }`: 20 px ikon, `font.heading` ad, iki satıra kadar açıklama, çizgi; `SetDescription`, `SetHeaderIcon`, P23-2) | Akıllı öneri kartı; ayar kartı (`SettingRows`); özellik kartı |
 | `Flyout` | sağa açılır panel | Dışına tıklanınca ve ESC ile kapanır. Öğe `selected = true` ise hover gibi yanar (aramanın ↑ ↓ seçimi, P23-17) |
-| `Dropdown` | Nestie stili seçici | Ayarlar sayfasında |
+| `Dropdown` | CraftBuddy stili seçici | Ayarlar sayfasında |
 | `Slider` | ölçek ayarı | |
 | `TextArea` | salt okunur / düzenlenebilir | Kaydırmalı çok satırlı metin kutusu. Dışa aktarma penceresinde |
 | `ItemDropList` | boş, dolu, eşya yükleniyor; kutu imleçte eşyayla üzerindeyken vurgulu | Çantadan sürüklenen eşyaların listesi: bırakma kutusu + satır başına ikon, kalite renginde ad, ✕ (P11-5). Kolaylıklar sayfasında |
@@ -174,12 +174,12 @@ Her bileşen bir **mixin** + fabrika fonksiyonudur: `ns.UI.Button:Create(parent,
 | `DirectionArrow` | 12 / 16 px | Oyuncu yönüne göre döner (`SetRotation`) |
 | `Tabs` | normal / hover / seçili; sayaç pill'i | Metin + sayaç, seçilinin altında 2 px accent çizgi, sekmeler arası 24 px, yükseklik 36 (`size.tabs`). Hub sayfalarında ve Ayarlar'da. Galeride Kontroller |
 | `SearchBox` | boş (soluk ipucu), yazılı (✕ temizle), odakta (accent kenar) | Büyüteç + tek satır EditBox, 28 yükseklik, 220 genişlik (`size.search`); yazınca 0,15 sn sonra `onChange`, Enter klavyeyi bırakır, ESC önce temizler. Kancalar (P23-17): `onArrow(key)`, `onEnter() -> true`, `onEscape() -> true`, `onFocus()`. Zindan Rehberi'nde (P16-5) ve pencere başlığında. Galeride Kontroller |
-| `Tooltip` | Nestie'nin kendi `NestieTooltip`'i (`GameTooltipTemplate`) | Ortak `GameTooltip` kullanılmaz; tooltip addonlarıyla karışmaz (12 §2). Satır formatı: bkz. 6 |
+| `Tooltip` | CraftBuddy'nin kendi `CraftBuddyTooltip`'i (`GameTooltipTemplate`) | Ortak `GameTooltip` kullanılmaz; tooltip addonlarıyla karışmaz (12 §2). Satır formatı: bkz. 6 |
 
 ### 3.0 Kodda (P6-3)
 
-- `UI/Widgets/Base.lua`: `Widgets.Surface` (zemin + 1 px kenar), `RoundedTexture`, `Paint` / `TextColor` (token'la boyar ve bölgede `nestieToken` olarak saklar), `Line` (piksel kesin 1 px), `FollowLanguage` (dil değişince metne göre genişliği yeniden ölçer).
-- `Panel:Create(parent, { variant })` · `Button:Create(parent, { variant, textKey | text, onClick, width, icon, disabled })` + `SetEnabled`, `SetTextKey`, `SetLabel` · `IconButton:Create(parent, { icon, tooltipKey, onClick })` (tooltip zorunlu, `NestieTooltip`) · `Toggle:Create(parent, { get, set, labelKey })` + `Refresh` · `Badge:Create(parent, { variant, textKey | text })` + `SetTextKey`, `SetLabel` · `SectionHeader:Create(parent, { textKey, count, collapsible, collapsed, onToggle })` + `SetCount`, `SetCollapsed`.
+- `UI/Widgets/Base.lua`: `Widgets.Surface` (zemin + 1 px kenar), `RoundedTexture`, `Paint` / `TextColor` (token'la boyar ve bölgede `craftbuddyToken` olarak saklar), `Line` (piksel kesin 1 px), `FollowLanguage` (dil değişince metne göre genişliği yeniden ölçer).
+- `Panel:Create(parent, { variant })` · `Button:Create(parent, { variant, textKey | text, onClick, width, icon, disabled })` + `SetEnabled`, `SetTextKey`, `SetLabel` · `IconButton:Create(parent, { icon, tooltipKey, onClick })` (tooltip zorunlu, `CraftBuddyTooltip`) · `Toggle:Create(parent, { get, set, labelKey })` + `Refresh` · `Badge:Create(parent, { variant, textKey | text })` + `SetTextKey`, `SetLabel` · `SectionHeader:Create(parent, { textKey, count, collapsible, collapsed, onToggle })` + `SetCount`, `SetCollapsed`.
 - Buton, rozet ve toggle genişliği metinden ölçülür (Türkçe daha uzun); dil değişince yeniden ölçülür. Sabit genişlik yerine `width` en az genişliktir.
 
 ### 3.0b Kodda (P6-4)
@@ -213,18 +213,18 @@ Her bileşen bir **mixin** + fabrika fonksiyonudur: `ns.UI.Button:Create(parent,
 
 ### 3.0d Galeri (P6-6)
 
-`/nestie debug gallery [controls|lists|cards|media]` (`UI/Dev/Gallery.lua`, sadece debug): ana pencere boyunda bir vitrin. Kontroller her durumda (hover ve pressed donmuş), listeler (sıralanabilir liste, eşya bırakma listesi), kartlar ve beş boş durum, medya (renkler, fontlar, dokular). Başlıktaki dil seçimi ve "Reduce motion" anahtarı canlı. Yeni bir widget veya varyant eklenince galeriye de eklenir; oyun içi karşılaştırma 09 §0 9k.
+`/craftbuddy debug gallery [controls|lists|cards|media]` (`UI/Dev/Gallery.lua`, sadece debug): ana pencere boyunda bir vitrin. Kontroller her durumda (hover ve pressed donmuş), listeler (sıralanabilir liste, eşya bırakma listesi), kartlar ve beş boş durum, medya (renkler, fontlar, dokular). Başlıktaki dil seçimi ve "Reduce motion" anahtarı canlı. Yeni bir widget veya varyant eklenince galeriye de eklenir; oyun içi karşılaştırma 09 §0 9k.
 
 ## 4. Yüzeyler
 
 ### 4.1 Hızlı menü (minimap butonuna sağ tık)
 
-Minimap butonuna, LibDBIcon / LibDataBroker başlatıcısına veya Addon Compartment girdisine sağ tık Nestie'nin kendi bağlam menüsünü açar (`MenuUtil.CreateContextMenu`, `UI/Integrations/QuickMenu.lua`). 3.0'dan beri (ADR-060) Blizzard'ın minimap dürbün menüsüne hiçbir şey eklenmez.
+Minimap butonuna, LibDBIcon / LibDataBroker başlatıcısına veya Addon Compartment girdisine sağ tık CraftBuddy'nin kendi bağlam menüsünü açar (`MenuUtil.CreateContextMenu`, `UI/Integrations/QuickMenu.lua`). 3.0'dan beri (ADR-060) Blizzard'ın minimap dürbün menüsüne hiçbir şey eklenmez.
 
 ```
   ┌───────────────────────────────┐
-  │  Nestie                       │  ← başlık
-  │  Nestie'yi aç                 │
+  │  CraftBuddy                       │  ← başlık
+  │  CraftBuddy'yi aç                 │
   │  ───────────────────────────  │
   │  OTOMASYON                    │
   │  ☑ Otomatik tamir             │  ← modüllerin eklediği anahtarlar
@@ -237,18 +237,18 @@ Minimap butonuna, LibDBIcon / LibDataBroker başlatıcısına veya Addon Compart
 
 - Anahtarlar `QuickMenu:AddSwitch({ id, owner, order, labelKey, get, set, isVisible })` ile eklenir; sahibine (`owner`) ve sırasına göre dizilir. Güvenli modda anahtar bölümü gösterilmez.
 - Checkbox'a tıklamak menüyü **kapatmaz** (birden fazla anahtar hızlıca değiştirilebilir).
-- Menünün satırları `QuickMenu.Styled(desc)` ile Nestie'nin Türkçe karakterli fontunu alır (ADR-014); Nestie'nin bütün bağlam menüleri (tehdit sayacı, bilgi çubuğu, yön oku, oturum penceresi, toast) aynısını kullanır.
-- Menü sistemi olmayan istemcide sohbete `QUICK_MENU_UNAVAILABLE` yazılır. `/nestie menu` menüyü imleçte açar.
+- Menünün satırları `QuickMenu.Styled(desc)` ile CraftBuddy'nin Türkçe karakterli fontunu alır (ADR-014); CraftBuddy'nin bütün bağlam menüleri (tehdit sayacı, bilgi çubuğu, yön oku, oturum penceresi, toast) aynısını kullanır.
+- Menü sistemi olmayan istemcide sohbete `QUICK_MENU_UNAVAILABLE` yazılır. `/craftbuddy menu` menüyü imleçte açar.
 
 ### 4.2 Minimap pin'i (waypoint)
 
-Sağlayıcı Nestie olduğunda (07 §2) aktif waypoint minimap'te tek bir pin'dir; NPC pin'leri 3.0'da kaldırıldı (ADR-060).
+Sağlayıcı CraftBuddy olduğunda (07 §2) aktif waypoint minimap'te tek bir pin'dir; NPC pin'leri 3.0'da kaldırıldı (ADR-060).
 
 | Öğe | Görünüm |
 |---|---|
 | Pin (menzil içinde) | 18 px daire: koyu zemin (`bg.raised` @ 90%), 1.5 px `accent` halka, içinde 12 px waypoint ikonu |
 | Kenar oku (menzil dışında) | Minimap kenarında 14 px chevron, `accent`, hedefe doğru döner. Yanında 10 px waypoint ikonu |
-| Hover | Pin 1.15× büyür, `NestieTooltip` açılır (ortak `GameTooltip` değil; §6 formatı) |
+| Hover | Pin 1.15× büyür, `CraftBuddyTooltip` açılır (ortak `GameTooltip` değil; §6 formatı) |
 | Sağ tık | Waypoint'i kaldırır |
 
 Texture'lar (`Media/Textures/`, P4-3): `pin` (disk), `pin-ring` (18 px'de 1.5 px halka), `edge-arrow` (yukarıyı gösteren, ortalanmış chevron). 64×64, 32-bit TGA, **beyaz + alfa**: renk `SetVertexColor` ile token'dan verilir (disk `bg.raised` @ 90%, halka ve ok kategori rengi). Yol: `Theme.texture("pin")`. Üretici `tools/textures/gen.lua` (saf Lua 5.1, 4×4 süper örnekleme); şekil değişince yeniden çalıştırılır, `tests/textures_spec.lua` repodaki dosyaların üreticiyle bayt bayt aynı olduğunu kontrol eder.
@@ -276,19 +276,19 @@ Bir birimin üstünde parlayan, sade bir işaret: deri yüzülebilir ceset (24 �
 
 ### 4.4 Minimap butonu ve Addon Compartment
 
-- Standart 31 px yuvarlak minimap butonu, Nestie logosu. Minimap çevresinde sürüklenerek taşınır.
+- Standart 31 px yuvarlak minimap butonu, CraftBuddy logosu. Minimap çevresinde sürüklenerek taşınır.
 - Başka bir addon LibDBIcon'u yüklemişse buton LibDBIcon ile oluşturulur; böylece buton toplayıcılar ve minimap addonları onu tanır. LibDataBroker varsa panellerde (Titan Panel, ElvUI datatext) aynı başlatıcı görünür (bkz. 12 §3).
 - **Sol tık:** ana pencereyi aç/kapat. **Sağ tık:** hızlı menü (§4.1).
-- Tooltip: `Nestie` + `Sol tık: Aç/kapat` + `Sağ tık: Hızlı menü`.
+- Tooltip: `CraftBuddy` + `Sol tık: Aç/kapat` + `Sağ tık: Hızlı menü`.
 - Addon Compartment (V20) varsa aynı davranış orada da sunulur. Kullanıcı minimap butonunu gizleyebilir.
 
 **Kodda (P7-4, `UI/Integrations/`):**
 
-- `Launcher.lua`: dört başlatıcının ortak davranışı. Sol tık `MainFrame:Toggle()`, sağ tık `QuickMenu:Open(owner)` (§4.1). Tooltip `NestieTooltip`: `Nestie`, `Left-click: open or close`, `Right-click: quick menu`; kendi butonda ayrıca `Drag: move it around the minimap`. İkon `logo-icon` (accent rengi dokuda).
-- `MinimapButton.lua`: LibDBIcon (+ LDB) başka bir addonla yüklüyse buton LibDBIcon'dan; yoksa Nestie'nin kendi 31 px butonu `NestieMinimapButton` (LibDBIcon'un standart çerçeve, zemin ve vurgu dokularıyla), minimap kenarında sürüklenir, yuvarlak ve kare minimap'e uyar. İkisi de `settings.minimapButton` (`hide`, `minimapPos` derece) okur; biri kapanınca diğeri aynı yerde açılır. Gizle ayarı ve güvenli mod kendi butonu gizler.
-- `DataBroker.lua`: tek LDB nesnesi (`type = "launcher"`), hem paneller hem LibDBIcon kullanır. Tooltip `OnEnter`/`OnLeave` ile `NestieTooltip` (paylaşılan `GameTooltip`'e satır eklenmez). LDB nesnesi silinemez; ikisi de kapalıyken tıklama bir şey yapmaz.
-- `Compartment.lua`: TOC'taki `AddonCompartmentFunc*` alanları `Nestie_OnAddonCompartment{Click,Enter,Leave}` global'lerini çağırır. Entegrasyon kapalıyken tıklama bir şey yapmaz; güvenli moddaysa sohbete hatırlatma.
-- `Bindings.xml`: `Nestie'yi aç/kapat`, tek tuşla balık (24), toplama oturumunu başlat/bitir (24); varsayılan tuş yok.
+- `Launcher.lua`: dört başlatıcının ortak davranışı. Sol tık `MainFrame:Toggle()`, sağ tık `QuickMenu:Open(owner)` (§4.1). Tooltip `CraftBuddyTooltip`: `CraftBuddy`, `Left-click: open or close`, `Right-click: quick menu`; kendi butonda ayrıca `Drag: move it around the minimap`. İkon `logo-icon` (accent rengi dokuda).
+- `MinimapButton.lua`: LibDBIcon (+ LDB) başka bir addonla yüklüyse buton LibDBIcon'dan; yoksa CraftBuddy'nin kendi 31 px butonu `CraftBuddyMinimapButton` (LibDBIcon'un standart çerçeve, zemin ve vurgu dokularıyla), minimap kenarında sürüklenir, yuvarlak ve kare minimap'e uyar. İkisi de `settings.minimapButton` (`hide`, `minimapPos` derece) okur; biri kapanınca diğeri aynı yerde açılır. Gizle ayarı ve güvenli mod kendi butonu gizler.
+- `DataBroker.lua`: tek LDB nesnesi (`type = "launcher"`), hem paneller hem LibDBIcon kullanır. Tooltip `OnEnter`/`OnLeave` ile `CraftBuddyTooltip` (paylaşılan `GameTooltip`'e satır eklenmez). LDB nesnesi silinemez; ikisi de kapalıyken tıklama bir şey yapmaz.
+- `Compartment.lua`: TOC'taki `AddonCompartmentFunc*` alanları `CraftBuddy_OnAddonCompartment{Click,Enter,Leave}` global'lerini çağırır. Entegrasyon kapalıyken tıklama bir şey yapmaz; güvenli moddaysa sohbete hatırlatma.
+- `Bindings.xml`: `CraftBuddy'yi aç/kapat`, tek tuşla balık (24), toplama oturumunu başlat/bitir (24); varsayılan tuş yok.
 
 ### 4.5 Ana pencere
 
@@ -296,7 +296,7 @@ Bir birimin üstünde parlayan, sade bir işaret: deri yüzülebilir ceset (24 �
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ ◆ Nestie  [⌕ Ayar, sayfa ara]               ● Goldshire · 42.1, 65.8     ✕  │ 40
+│ ◆ CraftBuddy  [⌕ Ayar, sayfa ara]               ● Goldshire · 42.1, 65.8     ✕  │ 40
 ├───────────────┬──────────────────────────────────────────────────────────────┤
 │ ⌂ Genel bakış │  Kolaylıklar                                                 │
 │ KARAKTER      │  …                                                           │
@@ -323,18 +323,18 @@ Bir birimin üstünde parlayan, sade bir işaret: deri yüzülebilir ceset (24 �
 
 **Kodda (P7-1, `UI/Shell/MainFrame.lua`):**
 
-- İlk açılışta kurulur (`NestieMainFrame`, `HIGH` katmanı). Çıplak `/nestie`, `Nestie:Toggle()` ve (P7-4) kısayol `MainFrame:Toggle()`; `Nestie:Open(pageId)` → `MainFrame:Open(pageId)` (boşsa son sayfa).
-- Header'dan sürüklenir; sağ alttaki tutamaktan (`grip` dokusu, tooltip'li) 560 × 380 … 960 × 720 arasında boyutlanır. Bırakınca yer (`point`, `relPoint`, `x`, `y`) ve boyut `NestieDB.window`'a yazılır; istemcinin kendi yer kaydı kapalı (`SetDontSavePosition`). Ölçek `settings.uiScale` (0.8–1.3), değişince anında.
+- İlk açılışta kurulur (`CraftBuddyMainFrame`, `HIGH` katmanı). Çıplak `/craftbuddy`, `CraftBuddy:Toggle()` ve (P7-4) kısayol `MainFrame:Toggle()`; `CraftBuddy:Open(pageId)` → `MainFrame:Open(pageId)` (boşsa son sayfa).
+- Header'dan sürüklenir; sağ alttaki tutamaktan (`grip` dokusu, tooltip'li) 560 × 380 … 960 × 720 arasında boyutlanır. Bırakınca yer (`point`, `relPoint`, `x`, `y`) ve boyut `CraftBuddyDB.window`'a yazılır; istemcinin kendi yer kaydı kapalı (`SetDontSavePosition`). Ölçek `settings.uiScale` (0.8–1.3), değişince anında.
 - Konum çipi: yeşil nokta + `Elwynn Forest · 41.2, 65.8` (canlı) / sarı nokta (son bilinen) / `Location unknown`. Footer: aynı nokta + `Live location · straight-line distances`, `In a dungeon · last known position`, `No position here · last known position` veya `Your location isn't known yet`. Pencere açıkken `Position:Acquire` ile canlı konum alır, kapanınca bırakır.
-- Sayfa alanı: `CreatePage(parent)` olan etkin modül kendi adıyla bir sayfadır; çekirdek sayfalar `MainFrame:RegisterPage(id, { create, onShow, onHide })` ile kaydolur. Sayfa ilk gösterildiğinde yapılır, `OnPageShow` / `OnPageHide` her görünürlük değişiminde bir kez çağrılır, `NESTIE_PAGE_CHANGED (id)` sidebar'a haber verir. Olmayan ya da kapalı modülün sayfası yerine `EmptyState` (`Nothing here yet.`).
-- Sidebar (P7-2, `UI/Shell/Sidebar.lua`): etkin modüller grup başlıkları altında (`CHARACTER`, `UTILITY`), ModuleManager sırasıyla; altta ayırıcı, Destek (`heart`, §4.10; `settings.showSupport` kapalıyken yok), Ayarlar (`gear`) ve sürüm (`v0.0.1`). Etiket `navKey` (yoksa `titleKey`), ikon `navIcon` glifi (yoksa modülün oyun ikonu). Seçili öğe: `bg.selected`, `text.primary`, accent ikon ve sidebar kenarında 2 px accent çubuk; hover `bg.hover`. Seçim `NESTIE_PAGE_CHANGED`'i izler. Kapatılan modül listeden anında çıkar (`NESTIE_MODULE_CHANGED`); sayfası açıksa pencere ilk öğeye geçer. Ayarlar, P7-3 kendi sayfasını kaydedene kadar yer tutucu gösterir.
+- Sayfa alanı: `CreatePage(parent)` olan etkin modül kendi adıyla bir sayfadır; çekirdek sayfalar `MainFrame:RegisterPage(id, { create, onShow, onHide })` ile kaydolur. Sayfa ilk gösterildiğinde yapılır, `OnPageShow` / `OnPageHide` her görünürlük değişiminde bir kez çağrılır, `CRAFTBUDDY_PAGE_CHANGED (id)` sidebar'a haber verir. Olmayan ya da kapalı modülün sayfası yerine `EmptyState` (`Nothing here yet.`).
+- Sidebar (P7-2, `UI/Shell/Sidebar.lua`): etkin modüller grup başlıkları altında (`CHARACTER`, `UTILITY`), ModuleManager sırasıyla; altta ayırıcı, Destek (`heart`, §4.10; `settings.showSupport` kapalıyken yok), Ayarlar (`gear`) ve sürüm (`v0.0.1`). Etiket `navKey` (yoksa `titleKey`), ikon `navIcon` glifi (yoksa modülün oyun ikonu). Seçili öğe: `bg.selected`, `text.primary`, accent ikon ve sidebar kenarında 2 px accent çubuk; hover `bg.hover`. Seçim `CRAFTBUDDY_PAGE_CHANGED`'i izler. Kapatılan modül listeden anında çıkar (`CRAFTBUDDY_MODULE_CHANGED`); sayfası açıksa pencere ilk öğeye geçer. Ayarlar, P7-3 kendi sayfasını kaydedene kadar yer tutucu gösterir.
 - Etkin bir modül, `CreatePage`'i olmasa da sayfadır: seçilir, yer tutucu gösterir. Hatırlanan sayfa artık yoksa pencere ilk öğeyle açılır.
 - Açılış animasyonu `AnimationGroup` (Alpha + Scale, `OUT`); ses `IG_MAINMENU_OPEN` / `CLOSE` (`settings.sounds`). `settings.hideInCombat` açıksa savaş başında gizlenir (sessiz), bitince geri gelir.
 
 **Kodda (P23, `25-UI-REDESIGN.md`):**
 
-- **Kenar çubuğu** (P23-7): en üstte `Genel bakış` (`home`), altında `ModuleManager.GROUP_ORDER` sırasıyla `KEŞİF`, `KARAKTER`, `ARAÇLAR`, `SOSYAL` (boş grup çizilmez; 3.0'da KEŞİF ve SOSYAL'de modül yok), sonra hub'lar kendi gruplarında; liste bir ScrollFrame'de fare tekerleğiyle kayar, sağda ince gösterge; `Ayarlar` altta sabit. Seçili öğe listede görünür kalacak kadar kaydırılır. Rozet: modül `navBadge()` ile kısa metin döndürürse öğenin sağında küçük kapsül (Silahlar: öğrenilebilir silah sayısı), `NESTIE_PLAYER_CHANGED` ile yenilenir. Destek ve sürüm buradan footer'a indi.
-- **Hub sayfaları** (P23-8, `UI/Shell/Hubs.lua`): `Ekran` (`monitor`; Bilgi çubuğu, Tehdit, Hasar sayıları, Oyun çubukları) ve `Hatırlatıcılar` (`bell`; Bildirimler, Bufflar). Başlık + alt satır + `Tabs` (alt çizgili); bir modülün eski sayfa kimliği hub'ı o sekmeyle açar, son sekme `NestieDB.window.tabs` içinde hatırlanır. Hub içindeki kart sayfası kendi başlığını çizmez. Ekran'ın başlığının sağında `Yerleşim modu` düğmesi.
+- **Kenar çubuğu** (P23-7): en üstte `Genel bakış` (`home`), altında `ModuleManager.GROUP_ORDER` sırasıyla `KEŞİF`, `KARAKTER`, `ARAÇLAR`, `SOSYAL` (boş grup çizilmez; 3.0'da KEŞİF ve SOSYAL'de modül yok), sonra hub'lar kendi gruplarında; liste bir ScrollFrame'de fare tekerleğiyle kayar, sağda ince gösterge; `Ayarlar` altta sabit. Seçili öğe listede görünür kalacak kadar kaydırılır. Rozet: modül `navBadge()` ile kısa metin döndürürse öğenin sağında küçük kapsül (Silahlar: öğrenilebilir silah sayısı), `CRAFTBUDDY_PLAYER_CHANGED` ile yenilenir. Destek ve sürüm buradan footer'a indi.
+- **Hub sayfaları** (P23-8, `UI/Shell/Hubs.lua`): `Ekran` (`monitor`; Bilgi çubuğu, Tehdit, Hasar sayıları, Oyun çubukları) ve `Hatırlatıcılar` (`bell`; Bildirimler, Bufflar). Başlık + alt satır + `Tabs` (alt çizgili); bir modülün eski sayfa kimliği hub'ı o sekmeyle açar, son sekme `CraftBuddyDB.window.tabs` içinde hatırlanır. Hub içindeki kart sayfası kendi başlığını çizmez. Ekran'ın başlığının sağında `Yerleşim modu` düğmesi.
 - **Başlık** (P23-17): wordmark'tan sonra arama kutusu (§4.13); pencere daralınca önce konum çipi yer verir (metni `…`), sonra kutu 140 px'e kadar küçülür.
 - **Footer** (P23-12): solda aktif waypoint (`⌖ ad · mesafe ↗ bölge ✕`, yön okuyla aynı satırlar), yoksa canlı olmayan konumun durumu (sarı nokta), o da yoksa ipucu; sağda `♥ Destek` (`settings.showSupport`) ve sürüm.
 - **Açılış** (S3-C): oturumun ilk açılışı Genel bakış, sonrakiler son sayfa.
@@ -352,17 +352,17 @@ Bir birimin üstünde parlayan, sade bir işaret: deri yüzülebilir ceset (24 �
 | B (`PAD2`) | Pencereyi kapatır |
 | LB / RB | Kenar çubuğunda önceki / sonraki sayfa (başa sarar) |
 
-- **Kontrol:** görünen, tıklanabilen (`Button`/`CheckButton` ya da `EnableMouse` + `OnClick`) ve etkin her frame; Nestie kaydırıcısı (`UI.Slider`) tek kontrol. Sayfanın kaydırılıp görünmeyen kısmındakiler atlanır; son kontrolden sonra aşağı basınca sayfa 80 px kayar ve odak devam eder.
+- **Kontrol:** görünen, tıklanabilen (`Button`/`CheckButton` ya da `EnableMouse` + `OnClick`) ve etkin her frame; CraftBuddy kaydırıcısı (`UI.Slider`) tek kontrol. Sayfanın kaydırılıp görünmeyen kısmındakiler atlanır; son kontrolden sonra aşağı basınca sayfa 80 px kayar ve odak devam eder.
 - **Odak:** kontrolün üstünde `accent` renkli, %18 opak yuvarlak bir kat (`Theme.radius.control`), fareyi geçirir. Sayfa değişince odak sıfırlanır.
 - Blizzard'ın sanal imleci (gamepad cursor) ve başka hiçbir frame'e dokunulmaz; kol pencere kapalıyken oyundaki gibi çalışır.
 
 ### 4.6b Kolaylıklar sayfası ve Nav Pill (P11)
 
 - **Kolaylıklar** (`ARAÇLAR` grubu): her otomasyon bir kart, başlıkta ana anahtar; kart satırları Ayarlar sayfasıyla aynı kurucudan (`UI/Shell/SettingRows.lua`). Yerleşim ve kurallar: `13-FEATURE-CONVENIENCES.md` §Sayfa. Yeni widget: `ItemDropList`.
-- **Nav Pill** (`UI/Nav/NavPill.lua`, P11-8): ekranın üst ortasında 260 × 36 kapsül (`Panel` `window` varyantı + gölge, `MEDIUM`, ekrana kenetli, `settings.uiScale` ile ölçeklenir). Solda `DirectionArrow` `"hud"` (24 px, `accent`; varışta yerinde `check`, `success`), ortada ad (`font.strong`, `text.primary`, taşarsa `…`) ve ikinci satır (`font.caption`, `text.secondary`: `mesafe · bölge`, `Diğer kıta · …`, `Konum yok · …`), sağda ✕ (`IconButton`). Sol tıkla sürüklenir, sağ tık menüsü, hover'da `NestieTooltip`. Görünür olurken 200 ms alpha 0→1; `Vardın` 1,5 sn sonra 200 ms'de solar. Durumlar ve kurallar: `14-FEATURE-NAVIGATION.md` §Nav Pill ve §Uygulama notları (P11-8).
+- **Nav Pill** (`UI/Nav/NavPill.lua`, P11-8): ekranın üst ortasında 260 × 36 kapsül (`Panel` `window` varyantı + gölge, `MEDIUM`, ekrana kenetli, `settings.uiScale` ile ölçeklenir). Solda `DirectionArrow` `"hud"` (24 px, `accent`; varışta yerinde `check`, `success`), ortada ad (`font.strong`, `text.primary`, taşarsa `…`) ve ikinci satır (`font.caption`, `text.secondary`: `mesafe · bölge`, `Diğer kıta · …`, `Konum yok · …`), sağda ✕ (`IconButton`). Sol tıkla sürüklenir, sağ tık menüsü, hover'da `CraftBuddyTooltip`. Görünür olurken 200 ms alpha 0→1; `Vardın` 1,5 sn sonra 200 ms'de solar. Durumlar ve kurallar: `14-FEATURE-NAVIGATION.md` §Nav Pill ve §Uygulama notları (P11-8).
 - **Rota adımı ve rota kartı** (`UI/Nav/RouteCard.lua`, P17-5): bir rotanın bacağında Nav Pill'in okunun yerinde adımın glifi (`walk`, `flight`, `boat`, `zeppelin`; 18 px, `text.primary`) ve köşesinde 12 px `accent` küçük ok (yürürken); pill'e tıklayınca altında 300 px rota kartı (`Panel` `window` + gölge). Ayrıntılar: `22-FEATURE-ROUTES.md` §Nav Pill, mockup 3k.
 - İkisi de `docs/ui-mockup.html`'de (3b Kolaylıklar, 3c Nav Pill).
-- **Oturum penceresi** (`Modules/Professions/Hud.lua`, P20): `Panel` `window` varyantı, 248 px, `MEDIUM`; başlıkta mesleğin ikonu (`IconTile` 20), tür (`font.strong`), saat (`font.numeric`, duraklatılınca `text.muted`), ⏸/▶ ve ■ (`IconButton`, glifler `pause`, `play`, `stop`); altında iki satır (`font.body`, `text.secondary`: sayı · saatlik · isabet, değer · saatlik) ve en değerli altı eşya (22 px `IconTile`, sağ altta adet). Sürüklenir (`modules.Professions.hudPlace`), sağ tık menüsü, eşyada `NestieTooltip`. Ayrıntılar: `24-FEATURE-PROFESSIONS.md` §Oturum penceresi.
+- **Oturum penceresi** (`Modules/Professions/Hud.lua`, P20): `Panel` `window` varyantı, 248 px, `MEDIUM`; başlıkta mesleğin ikonu (`IconTile` 20), tür (`font.strong`), saat (`font.numeric`, duraklatılınca `text.muted`), ⏸/▶ ve ■ (`IconButton`, glifler `pause`, `play`, `stop`); altında iki satır (`font.body`, `text.secondary`: sayı · saatlik · isabet, değer · saatlik) ve en değerli altı eşya (22 px `IconTile`, sağ altta adet). Sürüklenir (`modules.Professions.hudPlace`), sağ tık menüsü, eşyada `CraftBuddyTooltip`. Ayrıntılar: `24-FEATURE-PROFESSIONS.md` §Oturum penceresi.
 
 ### 4.7 Ayarlar sayfası
 
@@ -372,10 +372,10 @@ Kart grupları halinde, her biri `SectionHeader` + satırlar:
 |---|---|
 | Genel | Dil: `Türkçe` / `English` (segmented, seçenek adları her zaman kendi dilinde, **anında uygulanır**) · Oyun terimleri: `Türkçe` / `Orijinal (İngilizce)` (sadece Türkçe arayüzde görünür) · Arayüz ölçeği (80–130%) · Sesler · Animasyonları azalt |
 | Harita | Minimap'te waypoint pin'i · Minimap butonu |
-| Waypoint | Sağlayıcı: Otomatik / TomTom / Blizzard / Sadece Nestie / Kapalı (dropdown: beş seçenek segmented'a sığmaz, P11-7). TomTom yoksa seçeneği disabled ve açıklamalı · Yön oku: `TomTom yoksa / Her zaman / Kapalı` (segmented, `settings.navPill`, P11-8; anında uygulanır) · Adım adım yol tarifi (toggle, `settings.routes.auto`) · Uçuş noktaları: `Bildiklerim / Fraksiyonumun hepsi` (segmented) · Haritada Shift + sağ tık (toggle) · Sohbette rota özeti (toggle) (P17-6, `22-FEATURE-ROUTES.md` §Ayarlar) |
+| Waypoint | Sağlayıcı: Otomatik / TomTom / Blizzard / Sadece CraftBuddy / Kapalı (dropdown: beş seçenek segmented'a sığmaz, P11-7). TomTom yoksa seçeneği disabled ve açıklamalı · Yön oku: `TomTom yoksa / Her zaman / Kapalı` (segmented, `settings.navPill`, P11-8; anında uygulanır) · Adım adım yol tarifi (toggle, `settings.routes.auto`) · Uçuş noktaları: `Bildiklerim / Fraksiyonumun hepsi` (segmented) · Haritada Shift + sağ tık (toggle) · Sohbette rota özeti (toggle) (P17-6, `22-FEATURE-ROUTES.md` §Ayarlar) |
 | Modüller | Her modül için toggle + tek satır açıklama (ModuleManager'dan otomatik) |
 | Veri | Sıfırla (danger, onaylı) |
-| Uyumluluk | Her entegrasyon için toggle + durum metni (`TomTom: aktif`, `LibDBIcon: bulunamadı, Nestie butonu kullanılıyor`) · "Güvenli mod" açıklaması (bkz. 12 §5) |
+| Uyumluluk | Her entegrasyon için toggle + durum metni (`TomTom: aktif`, `LibDBIcon: bulunamadı, CraftBuddy butonu kullanılıyor`) · "Güvenli mod" açıklaması (bkz. 12 §5) |
 | Hakkında | Sürüm, lisans, veri kaynaklarına teşekkür (Questie, CMaNGOS) · Kenar çubuğunda Destek sayfası (toggle, `settings.showSupport`, §4.10) |
 
 2.0'dan beri (P23-11) bu gruplar beş sekmede: **Genel** (Genel) · **Harita ve yol** (Harita, Waypoint) · **Modüller** · **Uyumluluk** · **Veri ve hakkında** (Veri, Hakkında). Son sekme hatırlanır. Modül ayarları modülün kendi sayfasındaki kartlardadır (§4.7b). Destek anahtarı footer'daki bağlantıyı yönetir.
@@ -385,7 +385,7 @@ Kart grupları halinde, her biri `SectionHeader` + satırlar:
 - Satırlar ve kartlar `UI/Shell/SettingRows.lua`'dan gelir (P11-4); ayarlardan oluşan modül sayfaları (Kolaylıklar) aynı kurucuyu kullanır. Bir grup `switch = { get, set }` taşırsa kartın başlığının sağında bir Toggle durur (başlık satırı Toggle kadar yükselir, overline ona ortalanır); anahtar kapalıyken kartın bütün satırları soluk ve kilitli, segmented seçenekleri tıklanmaz, "neden" tooltip'i gösterilmez. `custom` satır tipi (P11-6) satırın tamamını bir frame'e bırakır (`create(row)`, `layout(frame, locked) -> yükseklik`); Kolaylıklar'daki eşya listeleri böyle çizilir.
 
 - Sayfa başlığı `Settings` + `Changes apply at once.`; altında sırayla kartlar: Genel, Harita, Waypoint, Modüller, şeması olan her etkin modülün kartı, Veri, Uyumluluk, Hakkında. Her satır: solda başlık (`font.strong`) ve tek satır açıklama (`font.caption`, kesilirse hover'da tam hali), sağda kontrol; satırlar arasında 1 px çizgi. Açıklamasız satır 40, açıklamalı 44 px.
-- Her değişiklik anında DB'ye yazılır; servisler `NESTIE_SETTINGS_CHANGED` ile uygular (waypoint pin'i, pencere ölçeği). Sayfa görünürken ayar, modül ve güvenli mod mesajlarını izler ve aynı karedeki değişiklikleri tek yeniden düzenlemede toplar.
+- Her değişiklik anında DB'ye yazılır; servisler `CRAFTBUDDY_SETTINGS_CHANGED` ile uygular (waypoint pin'i, pencere ölçeği). Sayfa görünürken ayar, modül ve güvenli mod mesajlarını izler ve aynı karedeki değişiklikleri tek yeniden düzenlemede toplar.
 - Bağlı satırlar: Oyun terimleri sadece Türkçe arayüzde; TomTom seçeneği TomTom yokken soluk, tooltip'i `TomTom is not installed.`; entegrasyon anahtarları güvenli modda kilitli.
 - Uyumluluk: her entegrasyon için rozet (`ACTIVE` yeşil, `NOT FOUND` / `OFF` nötr, `SAFE MODE` sarı, `ERROR` kırmızı), açıklamada durum (+ entegrasyonun kendi detayı) ve anahtar; en altta Güvenli mod.
 - Veri: Sıfırla (danger): ilk tıklama `Click again to reset` (5 sn), ikinci tıklama sıfırlar ve arayüzü yeniden yükler.
@@ -395,7 +395,7 @@ Kart grupları halinde, her biri `SectionHeader` + satırlar:
 
 - **Özellik kartı:** `SettingRows` grubu `icon` ve/veya `descKey` | `desc()` alırsa başlığı ikon + ad (`font.heading`) + iki satıra kadar açıklama olur; anahtarı kapalıyken kart katlanır (sadece başlık). Anahtarsız gruplar overline kartı olarak kalır.
 - **Bölümler:** grup `section = "KEY"` alırsa `CardPage` bölümün ilk kartının üstüne overline başlık koyar; iki veya daha çok bölüm varsa başlıktaki `Segmented` çipleri o bölüme kaydırır. Başlık (ad, alt satır, çipler) kaydırma alanının dışında sabit; altında ince gölge, sağda kaydırma göstergesi.
-- **Satır tipleri:** `notice` (`warning.soft` zemin, `warning.rim` kenar, `alert` glifi, iki satır metin, isteğe bağlı `Nestie'de kapat` düğmesi; başka addon aynı işi yapınca, `SettingRows.OtherAddons`) ve `link` (glif, ad, durum; sağda accent `Hatırlatıcılar'da →`; tıklama Hatırlatıcılar'ı açar ve satırı parlatır).
+- **Satır tipleri:** `notice` (`warning.soft` zemin, `warning.rim` kenar, `alert` glifi, iki satır metin, isteğe bağlı `CraftBuddy'de kapat` düğmesi; başka addon aynı işi yapınca, `SettingRows.OtherAddons`) ve `link` (glif, ad, durum; sağda accent `Hatırlatıcılar'da →`; tıklama Hatırlatıcılar'ı açar ve satırı parlatır).
 
 ### 4.8 İlk açılış: dil seçimi (WelcomeDialog)
 
@@ -404,8 +404,8 @@ Kart grupları halinde, her biri `SectionHeader` + satırlar:
 ```
 ┌──────────────────────────────────────────┐
 │                 ◆                         │
-│        Nestie'ye hoş geldin               │  font.title
-│          Welcome to Nestie                │  font.body, text.secondary
+│        CraftBuddy'ye hoş geldin               │  font.title
+│          Welcome to CraftBuddy                │  font.body, text.secondary
 │                                           │
 │   ┌───────────────┐  ┌───────────────┐   │
 │   │    Türkçe     │  │    English    │   │  iki eşit secondary buton, 40 px
@@ -421,15 +421,15 @@ Kart grupları halinde, her biri `SectionHeader` + satırlar:
 
 **İkinci adım (P23-14, ADR-048):** dil seçilince pencere kapanmaz, seçilen dilde 420 px'e genişler: üç seçenek kartı **Sade** · **Önerilen** (seçili gelir, `ÖNERİLEN` rozeti) · **Kendim seçeceğim**, altında `Geri` ve `Başla`. Önerilen `Data/Presets.lua` listesindeki altı özelliği açar; Kendim seçeceğim ana pencereyi Genel bakış'ta açar; Sade hiçbir şeyi değiştirmez. Dil daha önce seçilmişse (güncelleyen oyuncu) pencere hiç görünmez.
 
-**Kodda (P7-5, `UI/Shell/WelcomeDialog.lua`):** `NestieWelcomeDialog`, `DIALOG` katmanı, `Panel(window)`. Metinler mevcut dilden değil, her biri kendi sözlüğünden (`Locale:GetDictionary`): başlık Türkçe `WELCOME_TITLE`, alt satır İngilizce; iki dipnot. Butonlar `font.heading`, 40 px (`size.buttonLarge`), eşit genişlik (150), hover'da accent kenar. `UISpecialFrames`'e eklenmez (ESC kapatmaz); ✕ `dismiss`. Açılış `Widgets.FadeIn`, kapanış Alpha animasyonu (azaltılmış harekette anında). `/nestie debug welcome` pencereyi sayaca dokunmadan gösterir.
+**Kodda (P7-5, `UI/Shell/WelcomeDialog.lua`):** `CraftBuddyWelcomeDialog`, `DIALOG` katmanı, `Panel(window)`. Metinler mevcut dilden değil, her biri kendi sözlüğünden (`Locale:GetDictionary`): başlık Türkçe `WELCOME_TITLE`, alt satır İngilizce; iki dipnot. Butonlar `font.heading`, 40 px (`size.buttonLarge`), eşit genişlik (150), hover'da accent kenar. `UISpecialFrames`'e eklenmez (ESC kapatmaz); ✕ `dismiss`. Açılış `Widgets.FadeIn`, kapanış Alpha animasyonu (azaltılmış harekette anında). `/craftbuddy debug welcome` pencereyi sayaca dokunmadan gösterir.
 
 ### 4.9 Kopyalama penceresi (ExportDialog)
 
-Oyun panoya yazamadığı için kopyalanacak metin seçili halde bir pencerede gösterilir. 3.0'dan beri tek kullanıcısı Destek sayfasıdır (§4.10, `compact`); öğrenilen NPC'lerin dışa aktarılması (`/nestie export`) NPC verisiyle birlikte kaldırıldı (ADR-060).
+Oyun panoya yazamadığı için kopyalanacak metin seçili halde bir pencerede gösterilir. 3.0'dan beri tek kullanıcısı Destek sayfasıdır (§4.10, `compact`); öğrenilen NPC'lerin dışa aktarılması (`/craftbuddy export`) NPC verisiyle birlikte kaldırıldı (ADR-060).
 
 - `Panel(window)`, `DIALOG` katmanı, ortada, sürüklenebilir, ekran içinde. Tam boy 560 × 400 (`size.exportWidth`, `size.exportHeight`), `compact` tek satır için 560 × 184 (`size.copyHeight`).
 - Açılınca metnin tamamı seçili ve klavye kutuda: Ctrl+C hemen kopyalar. Yazmak metni değiştirmez (geri konur ve yeniden seçilir). Kutuya tıklamak klavyeyi verir ve hepsini seçer.
-- ESC (kutu klavyedeyken de) ve ✕ kapatır. `NestieExportDialog`, `UISpecialFrames` içinde. Dil değişince başlık, açıklama ve buton reload'suz değişir.
+- ESC (kutu klavyedeyken de) ve ✕ kapatır. `CraftBuddyExportDialog`, `UISpecialFrames` içinde. Dil değişince başlık, açıklama ve buton reload'suz değişir.
 
 **Kodda (P9-3, `UI/Shell/ExportDialog.lua`):** `ExportDialog:Open(text, { titleKey, desc = function, compact })`, `Close`, `IsShown`.
 
@@ -438,8 +438,8 @@ Oyun panoya yazamadığı için kopyalanacak metin seçili halde bir pencerede g
 Bağış linkleri ve kripto adresleri. 2.0'dan beri footer'ın sağındaki `♥ Destek` bağlantısıyla açılır (P23-12; önce kenar çubuğunda Ayarlar'ın üstündeydi); kart sayfası (`CardPage`, Kolaylıklar gibi).
 
 ```
-Nestie'ye destek ol                                       font.title
-Nestie ücretsiz ve her özelliği herkese açık              font.body, text.secondary
+CraftBuddy'ye destek ol                                       font.title
+CraftBuddy ücretsiz ve her özelliği herkese açık              font.body, text.secondary
 
 ┌ DESTEK PLATFORMLARI ─────────────────────────────────────┐
 │ Buy Me a Coffee                          [ Linki kopyala ] │  primary (ekrandaki tek accent)
@@ -455,17 +455,17 @@ Nestie ücretsiz ve her özelliği herkese açık              font.body, text.s
 │ Bir arkadaşına anlat · Hata ve fikir bildir               │
 └──────────────────────────────────────────────────────────┘
 ┌ TEŞEKKÜRLER ─────────────────────────────────────────────┐  liste boşken kart gizli (ADR-040)
-│ Nestie'yi destekleyen herkese, alfabetik sırayla.         │  font.caption, text.muted
+│ CraftBuddy'yi destekleyen herkese, alfabetik sırayla.         │  font.caption, text.muted
 │ Ahmet · Ayşe · Çağrı · Zeynep …                           │  font.body, kartın genişliğinde sarar
 └──────────────────────────────────────────────────────────┘
 ```
 
 - Veri `Data/Support.lua` (`links`, `wallets`); linki veya adresi boş olan girdi çizilmez. Platform adları, ağlar ve adresler çevrilmez.
 - Oyun tarayıcı açamaz ve panoya yazamaz: "Kopyala" kısa kopyalama penceresini (§4.9, `compact`) metin seçili açar; açıklama `Ctrl+C`'yi ve kripto için ağı söyler.
-- **Nestie kendiliğinden hiçbir şey göstermez:** popup, sohbet satırı, toast veya hatırlatma yok; sayfayı oyuncu açar. Ayarlar → Hakkında → "Kenar çubuğunda Destek sayfası" kapatılınca öğe kenar çubuğundan çıkar ve pencerenin en küçük yüksekliği bir öğe kadar azalır; `/nestie support` sayfayı yine açar.
+- **CraftBuddy kendiliğinden hiçbir şey göstermez:** popup, sohbet satırı, toast veya hatırlatma yok; sayfayı oyuncu açar. Ayarlar → Hakkında → "Kenar çubuğunda Destek sayfası" kapatılınca öğe kenar çubuğundan çıkar ve pencerenin en küçük yüksekliği bir öğe kadar azalır; `/craftbuddy support` sayfayı yine açar.
 - Bağışçılara hiçbir özellik veya rozet yoktur (Blizzard kural 1, CurseForge kuralı). Teşekkürler kartı (ADR-040) bir teşekkür, sıralama değil: sadece listelenmeye izin veren destekçilerin adı, dilin alfabesiyle (`Util.Compare`), tutar ve sıra yok; liste boşken kart görünmez, böylece "ilk sen ol" gibi bir çağrı da olmaz. Adlardaki `|` olduğu gibi görünür (kaçış kodu çalışmaz).
 
-**Kodda (`UI/Shell/SupportPage.lua`):** `SupportPage.Groups()` kartları `Data/Support.lua`'dan kurar; `SupportPage:Copy(text, name, kind, network)`; sayfa `MainFrame:RegisterPage("Support")` ile kayıtlı, `/nestie support` komutunu bu dosya kaydeder. `Pure.Links`, `Pure.Wallets`, `Pure.ShortAddress` offline test edilir (`tests/support_spec.lua`, linklerin ve adreslerin `docs/curseforge/PROJECT.md` ve `.github/FUNDING.yml` ile aynı olduğunu da denetler).
+**Kodda (`UI/Shell/SupportPage.lua`):** `SupportPage.Groups()` kartları `Data/Support.lua`'dan kurar; `SupportPage:Copy(text, name, kind, network)`; sayfa `MainFrame:RegisterPage("Support")` ile kayıtlı, `/craftbuddy support` komutunu bu dosya kaydeder. `Pure.Links`, `Pure.Wallets`, `Pure.ShortAddress` offline test edilir (`tests/support_spec.lua`, linklerin ve adreslerin `docs/curseforge/PROJECT.md` ve `.github/FUNDING.yml` ile aynı olduğunu da denetler).
 
 ### 4.11 Genel bakış (P23-13, `UI/Shell/HomePage.lua`)
 
@@ -479,11 +479,11 @@ Kart sayfası görünümünde `ÖZELLİKLER · 3/19 AÇIK` bölümü: her özell
 
 ### 4.13 Arama (P23-17, `UI/Shell/Search.lua`)
 
-Başlıktaki kutuya en az iki harf yazınca altında 360 px Flyout: `AYARLAR` ve `SAYFALAR` başlıkları, her birinde en fazla beş satır (ikon, ad, sağda sayfa veya mesafe). ↑ ↓ seçer (seçili satır `bg.hover`), Enter gider, ESC önce listeyi kapatır. Bir ayara gidince sayfa (sekme veya çekmece) açılır, satır görünür olur ve 1,2 sn parlar. Eşleşme Türkçe harflere duyarsızdır. `/nestie search …` (`/nestie ara …`).
+Başlıktaki kutuya en az iki harf yazınca altında 360 px Flyout: `AYARLAR` ve `SAYFALAR` başlıkları, her birinde en fazla beş satır (ikon, ad, sağda sayfa veya mesafe). ↑ ↓ seçer (seçili satır `bg.hover`), Enter gider, ESC önce listeyi kapatır. Bir ayara gidince sayfa (sekme veya çekmece) açılır, satır görünür olur ve 1,2 sn parlar. Eşleşme Türkçe harflere duyarsızdır. `/craftbuddy search …` (`/craftbuddy ara …`).
 
 ### 4.14 Yerleşim modu (P23-15, `UI/Shell/LayoutMode.lua`)
 
-Nestie'nin ekrana koyduğu her şey aynı anda taşınır: görünen çerçeve düzenleme kenarıyla, görünmeyen adı ve glifi yazılı accent kenarlı yer tutucuyla. Altta `NestieLayoutBar`: `Yerleşim modu · Sürükle: taşı · Sağ tık: sıfırla`, `Izgara` (32 px), `Hepsini sıfırla`, `Bitti`. ESC, Bitti ve savaş bitirir; savaşta açılmaz.
+CraftBuddy'nin ekrana koyduğu her şey aynı anda taşınır: görünen çerçeve düzenleme kenarıyla, görünmeyen adı ve glifi yazılı accent kenarlı yer tutucuyla. Altta `CraftBuddyLayoutBar`: `Yerleşim modu · Sürükle: taşı · Sağ tık: sıfırla`, `Izgara` (32 px), `Hepsini sıfırla`, `Bitti`. ESC, Bitti ve savaş bitirir; savaşta açılmaz.
 
 ## 5. Boş ve hata durumları
 
@@ -493,7 +493,7 @@ Her mesajın İngilizce karşılığı dil dosyasında zorunludur. Tablo iki dil
 |---|---|---|---|
 | Konum yok (zindan) | `Zindandasın · son bilinen konum` | `In a dungeon · last known position` | footer'da sarı nokta; waypoint pin'i gizlenir |
 | Hiç konum yok (ilk giriş + zindan) | `Konumun henüz bilinmiyor` | `Your location isn't known yet` | footer |
-| Waypoint kurulamadı | `Nestie: Bu harita için waypoint kurulamıyor. Stormwind City 63.9, 69.1` | `Nestie: Can't set a waypoint on this map. Stormwind City 63.9, 69.1` | sohbete tek satır, koordinatla (07 §5) |
+| Waypoint kurulamadı | `CraftBuddy: Bu harita için waypoint kurulamıyor. Stormwind City 63.9, 69.1` | `CraftBuddy: Can't set a waypoint on this map. Stormwind City 63.9, 69.1` | sohbete tek satır, koordinatla (07 §5) |
 
 ## 6. Tooltip formatı
 
@@ -503,7 +503,7 @@ Waypoint pin'inin tooltip'i (`MinimapPins.WaypointTooltipLines`):
  Türkçe                                      English
  ─────────────────────────────────          ─────────────────────────────────
  Sığ sular                                   Shallow waters                  ← beyaz, büyük (waypoint'in adı)
- Nestie waypoint'i                           Nestie waypoint                 ← accent
+ CraftBuddy waypoint'i                           CraftBuddy waypoint                 ← accent
  Elwynn Forest · 41.2, 65.8                  Elwynn Forest · 41.2, 65.8      ← özel isim + koordinat: iki dilde aynı
  412 yd · kuzeydoğu (kuş uçuşu)              412 yd · northeast (straight line) ← font.numeric; sadece aynı kıtada
  Sağ tık: waypoint'i kaldır                  Right-click: remove waypoint    ← text.muted
@@ -517,7 +517,7 @@ Waypoint pin'inin tooltip'i (`MinimapPins.WaypointTooltipLines`):
 - Metin/zemin kontrastı en az 4.5:1 (`text.secondary` `bg.window` üzerinde ≈ 7.6:1).
 - Sadece ikonlu her buton tooltip taşır (iki dilde).
 - Arayüz ölçeği UIParent ölçeğinin üstüne uygulanır (`frame:SetScale`).
-- **Her ekran iki dilde tasarlanır.** Türkçe metinler İngilizce'den %20–35 uzun olabilir. Sabit genişlikli butonlardan kaçın; metne göre genişleyen butonlar kullan. Pseudo-loc modunda (`/nestie debug locale long`) taşma olmamalı.
+- **Her ekran iki dilde tasarlanır.** Türkçe metinler İngilizce'den %20–35 uzun olabilir. Sabit genişlikli butonlardan kaçın; metne göre genişleyen butonlar kullan. Pseudo-loc modunda (`/craftbuddy debug locale long`) taşma olmamalı.
 - NPC, bölge, şehir ve kıta adları oyun istemcisinden gelir ve bilerek çevrilmez.
 - Tüm yerelleştirme kuralları, sözlük ve biçimlendirme: **`11-LOCALIZATION.md`**. Mockup'ta sağ üstteki dil ve terim düğmeleriyle iki dili karşılaştırabilirsin.
 

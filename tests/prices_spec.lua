@@ -24,9 +24,9 @@ local function start(opts)
   end
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   if opts.auctionator then ctl.loadedAddons.Auctionator = true end
-  env.NestieDB = opts.saved
+  env.CraftBuddyDB = opts.saved
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   return ns.Services.Prices, ns, calls
 end
@@ -47,13 +47,13 @@ describe("Prices", function()
     expect({ Prices:Value(2770, "auction") }).toEqual({ 5, "vendor" })
   end)
 
-  it("asks Auctionator as Nestie, and falls back per item", function()
+  it("asks Auctionator as CraftBuddy, and falls back per item", function()
     local Prices, ns, calls = start({ auctionator = { [2770] = 95 } })
     expect({ Prices:HasAuction(), ns.Integrations:GetState("auctionator") }).toEqual({ true, "active" })
     expect({ Prices:Value(2770, "auction") }).toEqual({ 95, "auction" })
     expect({ Prices:Value(2589, "auction") }).toEqual({ 13, "vendor" })
     expect({ Prices:Value(2770, "vendor") }).toEqual({ 5, "vendor" })
-    expect(calls[1]).toBe("Nestie")
+    expect(calls[1]).toBe("CraftBuddy")
   end)
 
   it("leaves Auctionator alone when the player switches the integration off", function()

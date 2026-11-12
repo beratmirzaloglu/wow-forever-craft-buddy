@@ -34,7 +34,7 @@ describe("Util casing", function()
     local coin = "|Tinterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t"
     expect(Util.Upper("route to 75 · ≈ 39" .. coin, "enUS")).toBe("ROUTE TO 75 · ≈ 39" .. coin)
     expect(Util.Upper("75 için yol · ≈ 39" .. coin, "trTR")).toBe("75 İÇİN YOL · ≈ 39" .. coin)
-    expect(Util.Upper("|cffe8a84anestie|r and |Hitem:6256|h[pole]|h", "enUS")).toBe("|cffe8a84aNESTIE|r AND |Hitem:6256|h[POLE]|h")
+    expect(Util.Upper("|cffe8a84acraftbuddy|r and |Hitem:6256|h[pole]|h", "enUS")).toBe("|cffe8a84aCRAFTBUDDY|r AND |Hitem:6256|h[POLE]|h")
     expect(Util.Lower("|TInterface\\Icons\\X:0|t FISH", "enUS")).toBe("|TInterface\\Icons\\X:0|t fish")
     expect({ Util.Upper("a || b", "enUS"), Util.Upper("end|", "enUS") }).toEqual({ "A || B", "END|" })
   end)

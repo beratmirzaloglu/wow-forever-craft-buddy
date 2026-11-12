@@ -2,9 +2,9 @@
 
 -- Globals the addon may own (docs/12-COMPATIBILITY.md §2).
 local ALLOWED_GLOBALS = {
-  "^Nestie$", "^NestieDB$", "^NestieCharDB$", "^SLASH_NESTIE%d+$",
-  "^BINDING_HEADER_NESTIE", "^BINDING_NAME_NESTIE", "^Nestie_OnAddonCompartment",
-  "^Nestie%u", -- Nestie-prefixed frame and font object names (NestieTooltip, NestieFontBody ...)
+  "^CraftBuddy$", "^CraftBuddyDB$", "^CraftBuddyCharDB$", "^SLASH_CRAFTBUDDY%d+$",
+  "^BINDING_HEADER_CRAFTBUDDY", "^BINDING_NAME_CRAFTBUDDY", "^CraftBuddy_OnAddonCompartment",
+  "^CraftBuddy%u", -- CraftBuddy-prefixed frame and font object names (CraftBuddyTooltip, CraftBuddyFontBody ...)
 }
 
 local function isAllowed(name)
@@ -21,7 +21,7 @@ describe("Addon boot", function()
     expect(files[1]).toBe("Core\\Init.lua")
     expect(files[#files]).toBe("Core\\Bootstrap.lua")
     for _, rel in ipairs(files) do
-      local fh = io.open(T.root .. "Nestie/" .. rel:gsub("\\", "/"), "r")
+      local fh = io.open(T.root .. "CraftBuddy/" .. rel:gsub("\\", "/"), "r")
       expect(fh ~= nil and rel or nil).toBe(rel)
       if fh then fh:close() end
     end
@@ -35,12 +35,12 @@ describe("Addon boot", function()
       if line:find("v0.0.1", 1, true) then loaded = loaded + 1 end
     end
     expect(loaded).toBe(1)
-    expect(type(env.Nestie)).toBe("table")
-    expect(env.Nestie.version).toBe("0.0.1")
+    expect(type(env.CraftBuddy)).toBe("table")
+    expect(env.CraftBuddy.version).toBe("0.0.1")
   end)
 
   it("greets in the saved language", function()
-    local _, ctl = T.WoW.Boot({ savedVariables = { NestieDB = { settings = { language = "trTR" } } } })
+    local _, ctl = T.WoW.Boot({ savedVariables = { CraftBuddyDB = { settings = { language = "trTR" } } } })
     expect(ctl.ChatText()).toContain("v0.0.1 yüklendi.")
   end)
 
@@ -62,10 +62,10 @@ describe("Addon boot", function()
   it("public API calls are safe no-ops before features register", function()
     local env, ctl = T.WoW.Boot()
     expect(function()
-      env.Nestie:Toggle()
-      env.Nestie:Open("Conveniences")
-      env.Nestie:FishingKey()
-      env.Nestie:ToggleSession()
+      env.CraftBuddy:Toggle()
+      env.CraftBuddy:Open("Conveniences")
+      env.CraftBuddy:FishingKey()
+      env.CraftBuddy:ToggleSession()
     end).never.toThrow()
     expect(ctl.errors).toEqual({})
   end)
@@ -89,7 +89,7 @@ describe("Addon startup isolation", function()
     local M = ns.ModuleManager:Register("Probe", {})
     function M:OnEnable() enabled = true end
     ns.Integrations.Init = function() error("integrations exploded") end
-    ctl.Fire("ADDON_LOADED", "Nestie")
+    ctl.Fire("ADDON_LOADED", "CraftBuddy")
     ctl.Fire("PLAYER_LOGIN")
     expect(enabled).toBe(true)
     expect(ns.Util.IsDisabled("startup:integrations")).toBe(true)

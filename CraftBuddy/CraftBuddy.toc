@@ -1,0 +1,126 @@
+## Interface: 16001
+## Title: |cfff2b45cCraftBuddy|r
+## Notes: Your profession companion: skill-up guides, fishing, gathering, recipes, routes and more.
+## Notes-trTR: Meslek yol arkadaşın: beceri rehberi, balıkçılık, toplama, tarifler, yol tarifi ve daha fazlası.
+## Author: Berat
+## Version: @project-version@
+## SavedVariables: CraftBuddyDB
+## SavedVariablesPerCharacter: CraftBuddyCharDB
+## OptionalDeps: TomTom, LibStub, LibDataBroker-1.1, LibDBIcon-1.0
+## X-License: GPL-3.0
+## IconTexture: Interface\AddOns\CraftBuddy\Media\Textures\logo-icon
+## AddonCompartmentFunc: CraftBuddy_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: CraftBuddy_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: CraftBuddy_OnAddonCompartmentLeave
+
+Core\Init.lua
+Core\Util.lua
+Core\Compat.lua
+Core\Events.lua
+Core\Bus.lua
+Core\Locale.lua
+Locales\enUS.lua
+Locales\trTR.lua
+Core\DB.lua
+Core\ModuleManager.lua
+Core\Integrations.lua
+Core\Slash.lua
+
+Data\Enums.lua
+Data\Professions.lua
+Data\Support.lua
+Data\Presets.lua
+Data\Travel\Generated.lua
+Data\Fishing\Generated.lua
+Data\Recipes\Generated.lua
+
+Services\Player.lua
+Services\Geo.lua
+Services\Position.lua
+Services\Waypoints.lua
+Services\Display.lua
+Services\Perf.lua
+Services\Routing.lua
+Services\Routes.lua
+Services\CVarGuard.lua
+Services\Prices.lua
+Services\Upgrades.lua
+Services\Reminders.lua
+Services\Features.lua
+Services\Recipes.lua
+
+UI\Theme.lua
+UI\Text.lua
+UI\Tooltip.lua
+UI\Widgets\Base.lua
+UI\Widgets\Panel.lua
+UI\Widgets\Button.lua
+UI\Widgets\IconButton.lua
+UI\Widgets\Toggle.lua
+UI\Widgets\Badge.lua
+UI\Widgets\SectionHeader.lua
+UI\Widgets\DirectionArrow.lua
+UI\Widgets\Card.lua
+UI\Widgets\EmptyState.lua
+UI\Widgets\Flyout.lua
+UI\Widgets\Segmented.lua
+UI\Widgets\Dropdown.lua
+UI\Widgets\Slider.lua
+UI\Widgets\TextArea.lua
+UI\Widgets\ItemDropList.lua
+UI\Widgets\SortableList.lua
+UI\Widgets\Toast.lua
+UI\Widgets\Tabs.lua
+UI\Widgets\SearchBox.lua
+UI\Shell\MainFrame.lua
+UI\Shell\Movable.lua
+UI\Shell\Sidebar.lua
+UI\Shell\Hubs.lua
+UI\Shell\SettingRows.lua
+UI\Shell\CardPage.lua
+UI\Shell\RemindersPage.lua
+UI\Shell\HomePage.lua
+UI\Shell\LayoutMode.lua
+UI\Shell\Search.lua
+UI\Shell\SettingsPage.lua
+UI\Shell\SupportPage.lua
+UI\Shell\WelcomeDialog.lua
+UI\Shell\ExportDialog.lua
+UI\Shell\GamepadNav.lua
+UI\Dev\Gallery.lua
+UI\Dev\Diagnostics.lua
+UI\Pins\MinimapPins.lua
+UI\Nav\NavPill.lua
+UI\Nav\RouteCard.lua
+UI\Nav\MapClick.lua
+UI\Nav\FlightTimes.lua
+UI\Nameplates\Beacons.lua
+UI\Integrations\QuickMenu.lua
+UI\Integrations\Launcher.lua
+UI\Integrations\DataBroker.lua
+UI\Integrations\MinimapButton.lua
+UI\Integrations\Compartment.lua
+UI\Integrations\GameOptions.lua
+
+Modules\Conveniences\Logic.lua
+Modules\Conveniences\Module.lua
+Modules\Conveniences\Social.lua
+Modules\Conveniences\Food.lua
+Modules\Conveniences\Page.lua
+Modules\Professions\Logic.lua
+Modules\Professions\Module.lua
+Modules\Professions\Fishing.lua
+Modules\Professions\Sessions.lua
+Modules\Professions\Hud.lua
+Modules\Professions\Where.lua
+Modules\Professions\Guide.lua
+Modules\Professions\Skinning.lua
+Modules\Professions\Tracking.lua
+Modules\Professions\Page.lua
+Modules\InfoBar\Logic.lua
+Modules\InfoBar\Module.lua
+Modules\InfoBar\Bar.lua
+Modules\InfoBar\Preview.lua
+Modules\InfoBar\Page.lua
+
+Core\Bootstrap.lua

@@ -1,7 +1,7 @@
 -- Modules/InfoBar (P12-6, docs/16-FEATURE-INFOBAR.md): the pure rules (order, durability, levels,
 -- visibility, clock), then the bar against a fake client: elements and their order, values and
 -- colours, events and the ticker only while shown, clicks, the menu, drag and lock, combat, safe
--- mode, both languages and /nestie debug infobar.
+-- mode, both languages and /craftbuddy debug infobar.
 
 local function vector(x, y)
   return { GetXY = function() return x, y end }
@@ -148,9 +148,9 @@ local function start(opts)
     ToggleCharacter = function(tab) s.calls[#s.calls + 1] = "character:" .. tab end,
     MenuUtil = { CreateContextMenu = function(owner, generator) s.menu = { owner = owner, generator = generator } end },
   } })
-  env.NestieDB = { modules = { InfoBar = opts.saved } }
+  env.CraftBuddyDB = { modules = { InfoBar = opts.saved } }
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
   ctl.Advance(0)
@@ -163,11 +163,11 @@ local function start(opts)
     for _, id in ipairs(t.M:ShownElements()) do out[#out + 1] = id .. "=" .. tostring(t.Bar:GetElement(id).value:GetText()) end
     return out
   end
-  function t.token(id) return t.Bar:GetElement(id).value.nestieToken end
+  function t.token(id) return t.Bar:GetElement(id).value.craftbuddyToken end
   function t.hover(id)
     local el = t.Bar:GetElement(id)
     local out = {}
-    for i, line in ipairs(el.nestieTooltip(el)) do out[i] = line.right and (line[1] .. " | " .. line.right) or line[1] end
+    for i, line in ipairs(el.craftbuddyTooltip(el)) do out[i] = line.right and (line[1] .. " | " .. line.right) or line[1] end
     return out
   end
   function t.menu()
@@ -185,7 +185,7 @@ local function start(opts)
   end
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   return t
@@ -194,7 +194,7 @@ end
 describe("Info Bar", function()
   it("starts off: no bar, nothing listening", function()
     local t = start()
-    expect(t.env.NestieDB.modules.InfoBar.bar.enabled).toBe(false)
+    expect(t.env.CraftBuddyDB.modules.InfoBar.bar.enabled).toBe(false)
     expect({ t.Bar:IsShown(), t.Bar:GetFrame() }).toEqual({ false, nil })
     expect({ t.Bar:IsLive() }).toEqual({ false, false })
     expect(t.ns.Services.Position:GetUsers()).toEqual({})
@@ -282,7 +282,7 @@ describe("Info Bar", function()
     local el = t.Bar:GetElement("fps")
     fire(el, "OnDragStart")
     fire(el, "OnDragStop")
-    local place = t.env.NestieDB.modules.InfoBar.place
+    local place = t.env.CraftBuddyDB.modules.InfoBar.place
     expect({ place.point, place.relPoint, place.x, place.y }).toEqual({ "TOPLEFT", "BOTTOMLEFT", 300, 901 })
     fire(el, "OnClick", "RightButton")
     local texts, items = t.menu()
@@ -327,7 +327,7 @@ describe("Info Bar", function()
   end)
 end)
 
-describe("/nestie debug infobar", function()
+describe("/craftbuddy debug infobar", function()
   it("reports the raw values, the bar and the APIs", function()
     local t = start()
     local out = t.run("debug infobar")
@@ -408,7 +408,7 @@ describe("Info Bar experience, supplies and hearthstone (P14-4)", function()
     expect(t.hover("hearth")[2]).toBe("Bound to Goldshire")
     t.ctl.Advance(1800)
     expect(t.values()[7]).toBe("hearth=Ready")
-    t.env.SlashCmdList.NESTIE("lang tr")
+    t.env.SlashCmdList.CRAFTBUDDY("lang tr")
     expect(t.values()[7]).toBe("hearth=Hazır")
   end)
 end)

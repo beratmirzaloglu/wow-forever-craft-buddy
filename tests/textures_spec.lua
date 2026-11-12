@@ -1,5 +1,5 @@
 -- tools/textures: shapes, the TGA writer, the committed Media/Textures files, Theme.texture paths
--- and /nestie debug textures, now the gallery's media section (docs/04-UI-UX.md §4.2, roadmap P4-3, P6-6).
+-- and /craftbuddy debug textures, now the gallery's media section (docs/04-UI-UX.md §4.2, roadmap P4-3, P6-6).
 
 local Textures = dofile(T.root .. "tools/textures/textures.lua")
 
@@ -134,7 +134,7 @@ end)
 describe("Committed textures", function()
   it("match the generator byte for byte (rerun tools/textures/gen.lua after a change)", function()
     for _, t in ipairs(Textures.list) do
-      local committed = readFile(T.root .. "Nestie/Media/Textures/" .. t.name .. ".tga")
+      local committed = readFile(T.root .. "CraftBuddy/Media/Textures/" .. t.name .. ".tga")
       expect(committed ~= nil).toBe(true)
       expect(committed == Textures.Build(t.name)).toBe(true)
     end
@@ -146,21 +146,21 @@ describe("Theme textures", function()
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
 
   it("builds addon texture paths and lists only files that exist", function()
-    expect(ns.UI.Theme.texture("pin")).toBe("Interface\\AddOns\\Nestie\\Media\\Textures\\pin")
+    expect(ns.UI.Theme.texture("pin")).toBe("Interface\\AddOns\\CraftBuddy\\Media\\Textures\\pin")
     for _, name in ipairs(ns.UI.Theme.TEXTURES) do
-      expect(readFile(T.root .. "Nestie/Media/Textures/" .. name .. ".tga") ~= nil).toBe(true)
+      expect(readFile(T.root .. "CraftBuddy/Media/Textures/" .. name .. ".tga") ~= nil).toBe(true)
     end
   end)
 
-  it("opens the gallery's media section with /nestie debug textures, and closes it again", function()
-    ctl.Fire("ADDON_LOADED", "Nestie")
+  it("opens the gallery's media section with /craftbuddy debug textures, and closes it again", function()
+    ctl.Fire("ADDON_LOADED", "CraftBuddy")
     ctl.Fire("PLAYER_LOGIN")
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE("debug textures")
+    env.SlashCmdList.CRAFTBUDDY("debug textures")
     expect(table.concat(ctl.chat, "\n", before + 1)).toContain("no green squares")
     local media = ns.UI.Gallery:GetPage("media")
     expect({ ns.UI.Gallery:IsShown(), media:IsShown(), #media.textures }).toEqual({ true, true, #ns.UI.Theme.TEXTURES })
-    env.SlashCmdList.NESTIE("debug textures")
+    env.SlashCmdList.CRAFTBUDDY("debug textures")
     expect(ns.UI.Gallery:IsShown()).toBe(false)
     expect(#ctl.errors).toBe(0)
   end)

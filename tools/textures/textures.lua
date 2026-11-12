@@ -1,4 +1,4 @@
--- Texture shapes and a TGA writer for Nestie's own textures (docs/04-UI-UX.md §4.2). Pure Lua 5.1,
+-- Texture shapes and a TGA writer for CraftBuddy's own textures (docs/04-UI-UX.md §4.2). Pure Lua 5.1,
 -- no dependencies, so it runs on the dev machine and in tests/textures_spec.lua.
 --
 -- Every texture is white with the shape in the alpha channel; the game tints it with
@@ -162,7 +162,7 @@ local function polygon(x, y, points)
   return inside
 end
 
--- Conveniences: a lightning bolt (Nestie does it for you).
+-- Conveniences: a lightning bolt (CraftBuddy does it for you).
 local BOLT = { 12, 2, 5, 13.5, 11, 13.5, 9, 22, 19, 9.5, 13, 9.5, 16, 2 }
 Textures.shapes["bolt"] = icon(function(x, y)
   return polygon(x, y, BOLT)

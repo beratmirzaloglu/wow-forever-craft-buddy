@@ -1,5 +1,5 @@
 -- UI/Nav/MapClick.lua (P17-6, docs/22-FEATURE-ROUTES.md §Haritada kısayol, ADR-033): Shift + right-click on the
--- world map places a Nestie waypoint there, through a click catcher of Nestie's own that shows only while the map
+-- world map places a CraftBuddy waypoint there, through a click catcher of CraftBuddy's own that shows only while the map
 -- is open and Shift alone is held; the setting, safe mode and a map that loads after login.
 
 local function vector(x, y)
@@ -30,7 +30,7 @@ describe("MapClick.Pure", function()
 end)
 
 -- A world map on Westfall (1436, 10 000 yards); the player in it, far from the click (routes off: a plain waypoint).
--- opts: saved (NestieDB), late (the map loads after login)
+-- opts: saved (CraftBuddyDB), late (the map loads after login)
 local function start(opts)
   opts = opts or {}
   local state = { shift = false, ctrl = false, alt = false, cursor = { 0.425, 0.717 } }
@@ -53,7 +53,7 @@ local function start(opts)
   saved.settings = saved.settings or {}
   saved.settings.routes = saved.settings.routes or {}
   if saved.settings.routes.auto == nil then saved.settings.routes.auto = false end
-  env.NestieDB = saved
+  env.CraftBuddyDB = saved
   local function makeMap()
     local map = ctl.CreateFrame("Frame", "WorldMapFrame")
     map:Hide()
@@ -65,7 +65,7 @@ local function start(opts)
   end
   if not opts.late then makeMap() end
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
   local t = { state = state, env = env, ctl = ctl, ns = ns, MapClick = ns.UI.MapClick }

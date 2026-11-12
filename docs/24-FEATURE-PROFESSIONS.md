@@ -18,18 +18,18 @@ Sidebar'a yeni sayfa: **Meslekler** (`ARAÇLAR`, `fish` glifi).
 - **S66.** (P33, 2026-11-10) Balık tuşu oltada yem yoksa önce yemi taksın; yem bitince ya da süresi dolunca yine taksın.
 - **S67.** (P33) Balık tuşuna farenin yan tuşunu (ya da orta tuşu) atayabileyim.
 - **S68.** (P35, 2026-11-11) Beceri rehberinin üstündeki sekmelerden sadece turuncu, sarı ya da yeşil tarifleri, en ucuzu önce, göreyim.
-- **S69.** (P35) Pawn, ForeverGear (ya da Nestie'nin Ekipman modülü) hangi meslek eşyasını benim için yükseltme sayıyorsa rehberde bir sekmede ve ok işaretiyle göreyim; hangisinin sözüne bakılacağını ayarlardan seçeyim.
+- **S69.** (P35) Pawn, ForeverGear (ya da CraftBuddy'nin Ekipman modülü) hangi meslek eşyasını benim için yükseltme sayıyorsa rehberde bir sekmede ve ok işaretiyle göreyim; hangisinin sözüne bakılacağını ayarlardan seçeyim.
 
 ## Tek tuşla balık tutma (`Fishing.lua`)
 
-**Nasıl çalışır:** Oyun, addonların büyü yapmasına sadece gerçek bir tuş basışıyla izin verir. Nestie tuşu kendisi basmaz, bir şey otomatik yapmaz; her atış ve her çekiş oyuncunun tuşa basmasıdır. Isırmayı oyuncu dinler.
+**Nasıl çalışır:** Oyun, addonların büyü yapmasına sadece gerçek bir tuş basışıyla izin verir. CraftBuddy tuşu kendisi basmaz, bir şey otomatik yapmaz; her atış ve her çekiş oyuncunun tuşa basmasıdır. Isırmayı oyuncu dinler.
 
-1. Oyuncu tuşu seçer: Meslekler → `Tuş ata` → tuşa ya da fare tuşuna bas (Esc vazgeçer). Tuş **Nestie'nin ayarında** durur (`modules.Professions.oneKey.key`); **oyuncunun tuş atamalarına yazılmaz** (P38, ADR-070): tuşta bir yetenek varsa yerinde kalır. Ayrıca Key Bindings → AddOns → Nestie → `Tek tuşla balık tut` ile oyunun atamalarında Nestie'ye ayrılan tuşlar da balık tutar (`Logic.FishingKeys`: önce Nestie'nin tuşu, sonra `NESTIE_FISHING`'e bağlı tuşlar). Varsayılan tuş yok.
+1. Oyuncu tuşu seçer: Meslekler → `Tuş ata` → tuşa ya da fare tuşuna bas (Esc vazgeçer). Tuş **CraftBuddy'nin ayarında** durur (`modules.Professions.oneKey.key`); **oyuncunun tuş atamalarına yazılmaz** (P38, ADR-070): tuşta bir yetenek varsa yerinde kalır. Ayrıca Key Bindings → AddOns → CraftBuddy → `Tek tuşla balık tut` ile oyunun atamalarında CraftBuddy'ye ayrılan tuşlar da balık tutar (`Logic.FishingKeys`: önce CraftBuddy'nin tuşu, sonra `CRAFTBUDDY_FISHING`'e bağlı tuşlar). Varsayılan tuş yok.
    - **Sadece olta eldeyken (P38, kullanıcı raporu 2026-11-11: "atadığım tuş bir yeteneğe atalıysa o yeteneğin bindini siliyor"):** override'lar yalnızca ana elde olta varken konur (`Logic.KeyMode`, `pole`; `PLAYER_EQUIPMENT_CHANGED`, yuva 16). Olta yokken, savaşta ve kapalıyken override yok: tuş oyuncunun atadığı işi (aksiyon çubuğundaki yetenek) yapar. Olta takılınca tuş balık tutar, silah takılınca yeteneğe döner. Kanal sürerken (`reel`) olta okuması aranmaz.
-   - **Eski sürümden kalan tuş:** 3.7.0 ve öncesi `Tuş ata`'da `SetBinding` + `SaveBindings` ile tuşu `NESTIE_FISHING`'e bağlıyordu; tuştaki yetenek atamadan düşüyordu. İlk açılışta (`oneKey.adopted` yokken) `NESTIE_FISHING`'e bağlı ilk tuş Nestie'nin ayarına alınır ve sohbette bir kez yazılır: tuştaki yeteneği yeniden ata, tuş ikisini de yapar. Nestie eski yeteneği bilmediği için kendisi geri koyamaz.
-   - **Tuşu kaldır:** sadece Nestie'nin ayarını siler. Oyunun atamalarında `NESTIE_FISHING`'e bağlı tuşlar oyuncunundur, kalır (sohbet adlarını söyler). Nestie hiçbir tuş atamasını yazmaz ya da silmez (`Compat.BindKey` kaldırıldı).
+   - **Eski sürümden kalan tuş:** 3.7.0 ve öncesi `Tuş ata`'da `SetBinding` + `SaveBindings` ile tuşu `CRAFTBUDDY_FISHING`'e bağlıyordu; tuştaki yetenek atamadan düşüyordu. İlk açılışta (`oneKey.adopted` yokken) `CRAFTBUDDY_FISHING`'e bağlı ilk tuş CraftBuddy'nin ayarına alınır ve sohbette bir kez yazılır: tuştaki yeteneği yeniden ata, tuş ikisini de yapar. CraftBuddy eski yeteneği bilmediği için kendisi geri koyamaz.
+   - **Tuşu kaldır:** sadece CraftBuddy'nin ayarını siler. Oyunun atamalarında `CRAFTBUDDY_FISHING`'e bağlı tuşlar oyuncunundur, kalır (sohbet adlarını söyler). CraftBuddy hiçbir tuş atamasını yazmaz ya da silmez (`Compat.BindKey` kaldırıldı).
    - **Fare tuşu (P33):** yakalama penceresi ekranı kaplar (`FULLSCREEN_DIALOG`, görünmez) ve klavyeyle birlikte fare tıklamasını da dinler (`OnMouseDown`): orta tuş `BUTTON3`, yan tuşlar `BUTTON4` … `BUTTON31` (`Logic.MouseKey`), basılı Shift/Ctrl/Alt ile (`SHIFT-BUTTON4`). Sol ve sağ tık bağlanmaz, vazgeçer (kamera ve hedef seçimi onlarda kalır). Tekerlek dinlenmez, sayfa kaymaya devam eder. Fare tuşu bağlamaları oyunda sadece imleç dünyanın üstündeyken çalışır (oyunun kuralı).
-2. Tuş **olta atar:** Nestie o tuşa bir **override binding** koyar: `SetOverrideBindingSpell(sahip, false, tuş, "Fishing")` (istemcinin dilindeki ad). Secure template yok (ADR-010 geçerli).
+2. Tuş **olta atar:** CraftBuddy o tuşa bir **override binding** koyar: `SetOverrideBindingSpell(sahip, false, tuş, "Fishing")` (istemcinin dilindeki ad). Secure template yok (ADR-010 geçerli).
 3. Olta suya düşünce (`UNIT_SPELLCAST_CHANNEL_START`, balıkçılık kanalı) aynı tuş **`INTERACTTARGET`** olur (`SetOverrideBinding(sahip, true, tuş, "INTERACTTARGET")`): oyunun kendi etkileşim tuşu, şamandırayı yumuşak hedefle (soft target) bulur.
 4. Kanal bitince (balık çekildi, kaçtı, oyuncu hareket etti) tuş tekrar olta atar.
 
@@ -37,8 +37,8 @@ Sidebar'a yeni sayfa: **Meslekler** (`ARAÇLAR`, `fish` glifi).
 
 **Kurallar:**
 
-- Override binding'ler savaşta değiştirilemez. Savaş başlarken (`PLAYER_REGEN_DISABLED`, kilit daha başlamamışken) Nestie tuşu bırakır: savaşta tuş oyuncunun atadığı işi (yeteneği) yapar; `NESTIE_FISHING`'e bağlı bir tuşsa hiçbir şey yapmaz. Savaş bitince tuş geri gelir. Kilit erken başlarsa iş savaş sonuna bekler.
-- Nestie sadece kendi tuşuna (ayar) ve kendi bağlamasının (`NESTIE_FISHING`) tuşlarına override koyar, başka tuşa dokunmaz. Atamalar değişince (`UPDATE_BINDINGS`) yeniden okunur. Olta yokken `NESTIE_FISHING`'e bağlı tuşa basınca sohbet: "Ana eline bir olta tak".
+- Override binding'ler savaşta değiştirilemez. Savaş başlarken (`PLAYER_REGEN_DISABLED`, kilit daha başlamamışken) CraftBuddy tuşu bırakır: savaşta tuş oyuncunun atadığı işi (yeteneği) yapar; `CRAFTBUDDY_FISHING`'e bağlı bir tuşsa hiçbir şey yapmaz. Savaş bitince tuş geri gelir. Kilit erken başlarsa iş savaş sonuna bekler.
+- CraftBuddy sadece kendi tuşuna (ayar) ve kendi bağlamasının (`CRAFTBUDDY_FISHING`) tuşlarına override koyar, başka tuşa dokunmaz. Atamalar değişince (`UPDATE_BINDINGS`) yeniden okunur. Olta yokken `CRAFTBUDDY_FISHING`'e bağlı tuşa basınca sohbet: "Ana eline bir olta tak".
 - Balıkçılık bilinmiyorsa (`Compat.FindFishingSpell` boş) override yok; tuşa basınca sohbet satırı: "Önce balıkçılığı öğren".
 - Kapalıyken, güvenli modda, modül kapalıyken hiçbir override yok; `ClearOverrideBindings`.
 - Şamandıra uzağa düşüp bulunamazsa: oyuncu bir adım atar (kanal biter), tuş tekrar atar. İstemcinin soft target menzili sınırlı olabilir (V83).
@@ -49,18 +49,18 @@ Sidebar'a yeni sayfa: **Meslekler** (`ARAÇLAR`, `fish` glifi).
 Kullanıcının isteği (2026-11-10): balık tutarken yemi otomatik taksın. Addon kodu eşyayı oltaya kullanamaz (korumalı eylem); her takış yine oyuncunun tuş basışıdır, ama ayrı bir tıklama gerekmez: **balık tuşu** takar.
 
 - Ayar: Meslekler → Tek tuşla balık → `Önce yemi tak` (`oneKey.lure`, varsayılan **kapalı**, ADR-044). Sadece tek tuşla balığın tuşu bağlıyken çalışır.
-- Oltada yem yokken (ana elde olta, `GetWeaponEnchantInfo` ana elde büyü yok, V87) ve çantada kullanabildiğin bir yem varken tuşun modu `lure` olur: tuş, Nestie'nin **tek secure düğmesine** tıklar (`SetOverrideBindingClick(sahip, false, tuş, "NestieLureButton")`). Düğme oyunun kendi eylem düğmesi (`SecureActionButtonTemplate`, `type = item`, `item = item:<yem>`, `target-slot = 16`): yemi kullanır ve hedef isteyince ana eldeki oltaya takar. ADR-010'un tek istisnası (ADR-067): snippet ve secure handler yok, öznitelikler sadece savaş dışında yazılır.
+- Oltada yem yokken (ana elde olta, `GetWeaponEnchantInfo` ana elde büyü yok, V87) ve çantada kullanabildiğin bir yem varken tuşun modu `lure` olur: tuş, CraftBuddy'nin **tek secure düğmesine** tıklar (`SetOverrideBindingClick(sahip, false, tuş, "CraftBuddyLureButton")`). Düğme oyunun kendi eylem düğmesi (`SecureActionButtonTemplate`, `type = item`, `item = item:<yem>`, `target-slot = 16`): yemi kullanır ve hedef isteyince ana eldeki oltaya takar. ADR-010'un tek istisnası (ADR-067): snippet ve secure handler yok, öznitelikler sadece savaş dışında yazılır.
 - **Hangi yem (`Logic.LureToApply`):** en güçlüsü (`Logic.LURES` sırası), istemci kullanılabilir diyorsa (`C_Item.IsUsableItem`: becerin yetmiyorsa kırmızı) ve tuş onu atlamadıysa.
 - **Sonra:** basış oyuncunun basışı sayılır (oyunun `ActionButtonUseKeyDown` ayarının seçtiği kenar: basınca ya da bırakınca). Tuş hemen tekrar olta atar. Yem `Logic.LURE_WAIT` (10 sn, yemin kendi büyüsü dahil) içinde oltada görünürse tamam (`UNIT_INVENTORY_CHANGED`); görünmezse tuş onu bir kez daha dener, `Logic.LURE_TRIES` (2) basıştan sonra **atlar** ve sohbete yazar: `Nightcrawlers oltana takılmadı; “Önce yemi tak”ı kapatıp açana kadar balık tuşu onu atlıyor.` Sıradaki yeme geçer; hiçbiri kalmazsa tuş sadece atar. Böylece takılamayan bir yem tuşu hiçbir zaman kilitlemez.
 - **Ne zaman yeniden:** yemin süresi dolunca ya da çanta/el değişince (`UNIT_INVENTORY_CHANGED`, `BAG_UPDATE_DELAYED`, `PLAYER_EQUIPMENT_CHANGED`; sadece ayar açık ve tuş bağlıyken dinlenir) ve her kanal bitiminde (her yakalamadan sonra) bakılır. Olta sudayken yem biterse, kanal bitince tuş önce yemi takar.
 - Savaşta ve güvenli modda tuşun bütün override'ları gider (tek tuşla balığın kuralı); oltada yem bilgisi gizliyse (secret) yem takılmaz.
 - Düğme ilk takışta, savaş dışında kurulur. İstemci kuramazsa (şablon yok) tuş sadece atar ve kartta `Yemi takmak senin tıklaman` satırı.
-- `/nestie debug fishing`: `Tuşla yem: evet · sıradaki: Nightcrawlers · oltada yem: hayır · atlanan: yok · tuşa basınca çalışır: evet` (V134).
+- `/craftbuddy debug fishing`: `Tuşla yem: evet · sıradaki: Nightcrawlers · oltada yem: hayır · atlanan: yok · tuşa basınca çalışır: evet` (V134).
 - Benzer addonlar (One-Key Fishing, FishingForever) aynı yolu kullanıyor: secure eylem düğmesi, `type = item` ve `target-slot = 16` ya da `/use item:… /use 16` makrosu.
 
 ## Ses güçlendirici (`Fishing.lua`)
 
-Varsayılan **kapalı** (ADR-044; Meslekler → `Ses güçlendirici` kartının anahtarı). Açıksa balıkçılık kanalı başlayınca (Nestie tuşuyla ya da eylem çubuğundan, fark etmez) `CVarGuard` ile:
+Varsayılan **kapalı** (ADR-044; Meslekler → `Ses güçlendirici` kartının anahtarı). Açıksa balıkçılık kanalı başlayınca (CraftBuddy tuşuyla ya da eylem çubuğundan, fark etmez) `CVarGuard` ile:
 
 | CVar | Değer |
 |---|---|
@@ -96,14 +96,14 @@ Meslekler sayfasında **Nerede tutulur** kartı:
 - **Sonuç satırları:** açık su (alan) ve havuz (o haritadaki sürü). Sıra: becerinin yettiği önce, sonra yakın (aynı kıta, yard), sonra şans. Satırın tooltip'inde yer, beceri, tutuş başına şans, mesafe ya da "becerin yetmiyor".
 - **⌖ (waypoint):** havuz satırında o haritadaki en yakın havuz noktası; alan satırında o haritadaki en yakın havuz noktası (su), yoksa haritanın ortası. Uzak hedefte adım adım rota (P17).
 - Beceri kuralı (CMaNGOS): taban becerinin altında balık tutulmaz; şans `beceri − taban + 5`, `taban + 95`'te hiç kaçmaz. Yem bonusu beceriye eklenir.
-- Veri: `Nestie/Data/Fishing/Generated.lua` (`ns.Data.LoadFishing`, ilk kullanımda): 135 alan, 14 havuz türü, 1457 nokta, 128 eşya. Üretim: `build-cmangos-fishing.lua` → `cmangos/fishing.lua` → `build-fishing.lua --questiedb <QuestieDB>`.
+- Veri: `CraftBuddy/Data/Fishing/Generated.lua` (`ns.Data.LoadFishing`, ilk kullanımda): 135 alan, 14 havuz türü, 1457 nokta, 128 eşya. Üretim: `build-cmangos-fishing.lua` → `cmangos/fishing.lua` → `build-fishing.lua --questiedb <QuestieDB>`.
 
 ## Beceri rehberi (`Guide.lua`, P21-4a, ADR-043)
 
-Meslek penceresi açıkken (`TRADE_SKILL_SHOW` … `TRADE_SKILL_CLOSE`) yanında küçük bir Nestie penceresi:
+Meslek penceresi açıkken (`TRADE_SKILL_SHOW` … `TRADE_SKILL_CLOSE`) yanında küçük bir CraftBuddy penceresi:
 
 ```
-┌ Nestie · En ucuz beceri ───────── 60/75 ┐
+┌ CraftBuddy · En ucuz beceri ───────── 60/75 ┐
 │ [◆] Rough Blasting Powder    puanı 13c  │  ad tarifin renginde (turuncu, sarı, yeşil)
 │ [◆] Handful of Copper Bolts  puanı 40c  │
 └─────────────────────────────────────────┘
@@ -116,7 +116,7 @@ Meslek penceresi açıkken (`TRADE_SKILL_SHOW` … `TRADE_SKILL_CLOSE`) yanında
 - Pencere Blizzard'ın meslek penceresinin (`ProfessionsFrame` / `TradeSkillFrame`) sağına, **sağ kenarından taşan meslek sekmelerinin ötesine** konumlanır (`Guide.TabsOut`: `ProfessionsOverviewTab` ve `rightProfessionTabs`'ın sağ kenarı; P34). O pencereye dokunulmaz (sadece `SetPoint` ve `HookScript`). Bulunamazsa ekranın orta sağında.
 - **Forever'ın meslek penceresi (P34, Blizzard arayüz kaynağı, `forever` dalı, Camelot):** `ProfessionsFrame` (Blizzard_Professions, isteğe bağlı yüklenir), 673 × 594; sağ kenarında, üstten 60 px aşağıda başlayan meslek sekmeleri; bir **kitap sayfası** (`BookPage`, genel bakış) ve bir **zanaat sayfası** (`CraftingPage`). Kitap sayfası öndeyken meslek arkada açık kalabilir; meslek kapanınca pencere kapanmaz (`OnTradeSkillClosed`). Pencere kapanınca `C_TradeSkillUI.CloseTradeSkill()`.
 - **Pencereyi izler (P33–P34, kullanıcı raporları 2026-11-10: "kapanmıyor", "×'le kapattım, yeniden açınca gelmedi"):** `TRADE_SKILL_SHOW`/`TRADE_SKILL_CLOSE` her zaman gelmediği için rehber pencerenin kendi `OnShow`/`OnHide`'ını da dinler (`HookScript`, pencere yüklenince: `ADDON_LOADED`). Pencere kapanınca rehber kapanır.
-- **Asıl neden (P34-6, 3.4.3):** rehber açılırken dinlediği olaylardan `TRADE_SKILL_UPDATE` Forever'da yok. `ns.Events` olayı kaydetmeden önce korumasız `UnregisterEvent` çağırıyordu; Forever bilinmeyen olayın kaydını silerken de hata verdiği için rehberin açılış (`TRADE_SKILL_SHOW`, pencerenin `OnShow`) ve kapanış (`TRADE_SKILL_CLOSE`) işleri ilk seferde hata verip kapandı (`/nestie debug errors`: "Attempt to unregister unknown event"). 3.4.0'daki "kapanmıyor" ve "× sonrası gelmiyor" raporları da büyük olasılıkla buydu. Kayıt silme artık korunuyor (01 "Bilinmeyen olay").
+- **Asıl neden (P34-6, 3.4.3):** rehber açılırken dinlediği olaylardan `TRADE_SKILL_UPDATE` Forever'da yok. `ns.Events` olayı kaydetmeden önce korumasız `UnregisterEvent` çağırıyordu; Forever bilinmeyen olayın kaydını silerken de hata verdiği için rehberin açılış (`TRADE_SKILL_SHOW`, pencerenin `OnShow`) ve kapanış (`TRADE_SKILL_CLOSE`) işleri ilk seferde hata verip kapandı (`/craftbuddy debug errors`: "Attempt to unregister unknown event"). 3.4.0'daki "kapanmıyor" ve "× sonrası gelmiyor" raporları da büyük olasılıkla buydu. Kayıt silme artık korunuyor (01 "Bilinmeyen olay").
 - **Kitap sayfası öndeyken de görünür (P34-5, 3.4.2):** 3.4.1 rehberi kitap sayfası öndeyken (zanaat sayfası gizli) gizliyordu. Kullanıcıda o sayfa (ya da bir addonun sayfası, ör. What's Training?) meslek açıkken de önde kalabildiği için rehber hiç açılmadı ("ekran hiç açılmıyor"). Kural kaldırıldı: meslek açık ve pencere açıksa rehber görünür.
 - **×:** rehberi gizler; pencere yeniden görününce, `TRADE_SKILL_SHOW` gelince ya da meslek değişince (başka bir beceri hattı) geri gelir.
 - **Katman (P33, kullanıcı raporu: "üzeri kapanıyor"):** `HIGH` strata; sekmelerin ötesinde durduğu için hiçbir sekmeyi de örtmez.
@@ -124,7 +124,7 @@ Meslek penceresi açıkken (`TRADE_SKILL_SHOW` … `TRADE_SKILL_CLOSE`) yanında
 - Büyük harfli başlıklar (`75 İÇİN YOL · ≈ 39` ve bakır ikonu) para ikonunun kodunu bozmaz: `Util.Upper` istemcinin kaçış dizilerini (`|T…|t`, `|c…`, `|H…|h`) olduğu gibi bırakır (P33; önceden `|t` büyüyüp `|TINTERFACE\MONEYFRA…` yazıyordu).
 - Ayar: Meslekler → `Beceri rehberi` kartının anahtarı (varsayılan kapalı, ADR-044). Kapalıyken meslek penceresinin açılışı bile dinlenmez; açıkken sadece pencere açıkken liste ve çanta olayları (0,3 sn'de bir okuma).
 - Üstte sekmeler ve Yükseltmeler: §Sekmeler ve yükseltmeler (P35).
-- **Tıklayınca meslek penceresinde gösterir (P37, kullanıcı isteği 2026-11-11: "skill-up'taki bir iteme tıklayınca soldaki menüde otomatik o iteme gitsin"):** rehberdeki bir satıra (en ucuz beceri, yol adımı, yükseltme) sol tık, o tarifi meslek penceresinin soldaki listesinde seçer ve oraya kaydırır. Nestie pencereye dokunmaz: istemcinin kendi isteği `C_TradeSkillUI.OpenRecipe(tarif)` (`Compat.OpenRecipe`, V137); Blizzard_Professions `OPEN_RECIPE_RESPONSE`'ta tarifi listede bulur, `RecipeList:SelectRecipe(…, kaydır)` (Forever'ın `forever` dalı, Camelot de aynı işleyiciyi kullanır). Tarif kimliği satırın büyüsü (Mainline'da tarif kimliği = büyü kimliği). Satırdan sürüklemek rehberi taşır, tarif açmaz (sürükleme başlayınca bırakış sayılmaz); sağ tık bir şey yapmaz. Açabilen satır fareyle üstüne gelince `bg.hover` ile aydınlanır, tooltip'in son satırı `Tıkla: meslek penceresinde göster`. Listede olmayan tarif (bilinmeyen ve pencerenin filtresi öğrenilmemişleri gizliyorsa) seçilmez; pencerenin kendi kuralı. Eski API'de (`GetTradeSkillInfo`, tarif kimliği yok) ve `OpenRecipe` olmayan istemcide satırlar tıklanmaz. `/nestie debug guide` ikinci satırın sonunda `click shows a recipe yes/no`.
+- **Tıklayınca meslek penceresinde gösterir (P37, kullanıcı isteği 2026-11-11: "skill-up'taki bir iteme tıklayınca soldaki menüde otomatik o iteme gitsin"):** rehberdeki bir satıra (en ucuz beceri, yol adımı, yükseltme) sol tık, o tarifi meslek penceresinin soldaki listesinde seçer ve oraya kaydırır. CraftBuddy pencereye dokunmaz: istemcinin kendi isteği `C_TradeSkillUI.OpenRecipe(tarif)` (`Compat.OpenRecipe`, V137); Blizzard_Professions `OPEN_RECIPE_RESPONSE`'ta tarifi listede bulur, `RecipeList:SelectRecipe(…, kaydır)` (Forever'ın `forever` dalı, Camelot de aynı işleyiciyi kullanır). Tarif kimliği satırın büyüsü (Mainline'da tarif kimliği = büyü kimliği). Satırdan sürüklemek rehberi taşır, tarif açmaz (sürükleme başlayınca bırakış sayılmaz); sağ tık bir şey yapmaz. Açabilen satır fareyle üstüne gelince `bg.hover` ile aydınlanır, tooltip'in son satırı `Tıkla: meslek penceresinde göster`. Listede olmayan tarif (bilinmeyen ve pencerenin filtresi öğrenilmemişleri gizliyorsa) seçilmez; pencerenin kendi kuralı. Eski API'de (`GetTradeSkillInfo`, tarif kimliği yok) ve `OpenRecipe` olmayan istemcide satırlar tıklanmaz. `/craftbuddy debug guide` ikinci satırın sonunda `click shows a recipe yes/no`.
 
 ## Yol planı (`Guide.lua`, P21-4b, ADR-053)
 
@@ -151,7 +151,7 @@ Beceri rehberinin altında, becerinden rütbenin sınırına kadar bütün yol:
 Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sarı, kırmızı; tıklayınca sadece o renkteki en ucuz beceriler. Bir de yükseltmeleri ok işaretiyle gösterelim: Pawn, ForeverGear yüklüyse oradaki yükseltmeler; hangi addonun kullanılacağı ayarlardan seçilsin."
 
 ```
-┌ Nestie · En ucuz beceri ─────────── 91/150 [×] ┐
+┌ CraftBuddy · En ucuz beceri ─────────── 91/150 [×] ┐
 │ [Tümü] [● 2] [● 4] [● 3] [↑ 2]                 │   renk noktası + o renkte kaç tarif; ok + kaç yükseltme
 │ YÜKSELTMELER · FOREVERGEAR                      │   (Yükseltmeler sekmesi)
 │ [↑◆] Simple Kilt                       4s 36c   │   bildiğin tarif: bir yapımın malzemesi
@@ -163,13 +163,13 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - Sekme saklanır (`modules.Professions.guide.filter`, varsayılan `all`); tıklayınca pencere hemen yeniden boyanır (0,3 sn beklemeden).
 - **Yükseltmeler sekmesi:** mesleğin yaptığı **giyilen** eşyalar (`Compat.GetItemEquipInfo`; çanta, sadak, mühimmat değil: `Logic.NOT_GEAR`): bildiğin tarifler (pencereden) ve eğitmenin (ya da mesleğin) **şu anki becerinle** öğrettikleri (`Data/Recipes`, `learn ≤ beceri`), her eşya bir kez (`Logic.UpgradeCandidates`). Seçilen kaynak hangilerine yükseltme diyorsa onlar (`Logic.UpgradePlan`): bilinenler önce, sonra ucuz yapım önce (fiyatsız sona), en çok 8 satır, fazlası `n tane daha.` Sağda bilinen için bir yapımın malzemesi, öğrenilecek için `öğren · ücret`. Tooltip: tarif, `Senin için yükseltme · kaynak`, biliyorsun / eğitmenden öğren, yapım maliyeti, çantadaki malzeme kaç yapıma yeter, malzemeler. Yol planı bu sekmede yok.
 - **Ok:** herhangi bir sekmedeki satırın (en ucuz beceri, yol adımı, yükseltme) eşyası yükseltmeyse ikonun sol üstünde küçük yeşil ok (`upgrade` glifi, `gear.up`, 10 px); satırın tooltip'inde `Senin için yükseltme · kaynak` satırı. Yol planındaki, becerinin henüz öğretmediği tariflere sorulmaz (ok yok).
-- **Kaynak** (`Services/Upgrades`, ADR-068): `Otomatik` (varsayılan) sırayla ForeverGear → Pawn → Nestie (Ekipman modülü); ya da biri seçilir. Seçilen şu an yoksa (yüklü değil, Uyumluluk'ta kapalı, Ekipman modülü kapalı) otomatik sıraya düşer. Hiçbiri yoksa sekme `Yükseltme kaynağı yok: …` der, sayısı boş.
+- **Kaynak** (`Services/Upgrades`, ADR-068): `Otomatik` (varsayılan) sırayla ForeverGear → Pawn → CraftBuddy (Ekipman modülü); ya da biri seçilir. Seçilen şu an yoksa (yüklü değil, Uyumluluk'ta kapalı, Ekipman modülü kapalı) otomatik sıraya düşer. Hiçbiri yoksa sekme `Yükseltme kaynağı yok: …` der, sayısı boş.
   - **Pawn** (yumuşak entegrasyon `pawn`): `PawnShouldItemLinkHaveUpgradeArrow(link, true)` (Pawn'ın kendi kaynağında başka addonlar için yazılmış sözleşme: `true`, `false`, emin değilse `nil`; seviye kontrolüyle). `PawnIsInitialized` olmadan sorulmaz (Pawn sohbete hata yazar). Pawn'a **çanta addonu olarak kaydolunmaz** (`PawnRegisterThirdPartyBag` Pawn'ın kendi çanta oklarını kapatır).
-  - **ForeverGear** (yumuşak entegrasyon `forevergear`): `ForeverGearAPI` (apiVersion 2, "diğer addonlar için küçük, herkese açık yüzey"): `IsReady()`, `IsUpgrade(link)` (aktif profili ve en az yükseltme eşiğiyle), `RegisterCallback("Nestie", fn)` (ekipman, seviye, profil, ağırlık değişince). Entegrasyon kapanınca `UnregisterCallback`.
-  - **Nestie:** Ekipman modülünün `IsUpgrade`'i (aktif ölçek, `En az yükseltme`); modül kapalıyken yok.
-- **Ne zaman sorulur:** her eşya pencere açıkken bir kez (cevap saklanır). Ekipman ya da seviye değişince (`PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`), kaynağın kendisi değişince (`NESTIE_UPGRADES_CHANGED`: ForeverGear'ın geri çağrısı, Ekipman modülünün `NESTIE_GEAR_CHANGED`'i, entegrasyon açılıp kapanınca) hepsi yeniden. Önbellekte olmayan eşya istemciden bir kez istenir (`ITEM_DATA_LOAD_RESULT` zaten dinleniyor); kaynak `nil` derse (Pawn'ın süre bütçesi) 1 sn sonra, en çok 5 kez yeniden sorulur. Liste boşken bekleyen varsa `Eşyalara bakılıyor…`.
-- **Ayar:** Meslekler → Beceri rehberi kartında `Yükseltmelerin kaynağı` (`Otomatik`, ForeverGear, Pawn, Nestie (Ekipman)); şu an olmayan seçilemez, açıklama şu an hangisinin kullanıldığını söyler (`modules.Professions.guide.upgrades`). Pawn ve ForeverGear Ayarlar → Uyumluluk'ta kapatılabilir.
-- `/nestie debug guide` üçüncü satır: sekme, seçilen ve kullanılan kaynak, yükseltme sayısı, henüz bilinmeyen.
+  - **ForeverGear** (yumuşak entegrasyon `forevergear`): `ForeverGearAPI` (apiVersion 2, "diğer addonlar için küçük, herkese açık yüzey"): `IsReady()`, `IsUpgrade(link)` (aktif profili ve en az yükseltme eşiğiyle), `RegisterCallback("CraftBuddy", fn)` (ekipman, seviye, profil, ağırlık değişince). Entegrasyon kapanınca `UnregisterCallback`.
+  - **CraftBuddy:** Ekipman modülünün `IsUpgrade`'i (aktif ölçek, `En az yükseltme`); modül kapalıyken yok.
+- **Ne zaman sorulur:** her eşya pencere açıkken bir kez (cevap saklanır). Ekipman ya da seviye değişince (`PLAYER_EQUIPMENT_CHANGED`, `PLAYER_LEVEL_UP`), kaynağın kendisi değişince (`CRAFTBUDDY_UPGRADES_CHANGED`: ForeverGear'ın geri çağrısı, Ekipman modülünün `CRAFTBUDDY_GEAR_CHANGED`'i, entegrasyon açılıp kapanınca) hepsi yeniden. Önbellekte olmayan eşya istemciden bir kez istenir (`ITEM_DATA_LOAD_RESULT` zaten dinleniyor); kaynak `nil` derse (Pawn'ın süre bütçesi) 1 sn sonra, en çok 5 kez yeniden sorulur. Liste boşken bekleyen varsa `Eşyalara bakılıyor…`.
+- **Ayar:** Meslekler → Beceri rehberi kartında `Yükseltmelerin kaynağı` (`Otomatik`, ForeverGear, Pawn, CraftBuddy (Ekipman)); şu an olmayan seçilemez, açıklama şu an hangisinin kullanıldığını söyler (`modules.Professions.guide.upgrades`). Pawn ve ForeverGear Ayarlar → Uyumluluk'ta kapatılabilir.
+- `/craftbuddy debug guide` üçüncü satır: sekme, seçilen ve kullanılan kaynak, yükseltme sayısı, henüz bilinmeyen.
 
 ## Yem hatırlatıcısı (`Fishing.lua`, P21-1)
 
@@ -187,34 +187,34 @@ Kullanıcının isteği (2026-11-06): oyuncu Skinning biliyorsa yerdeki ceset de
 ```
         ✦                     Plainstrider          ← oyunun nameplate'i (ad, boş can barı)
       ░░▒▒░░                  [▁▁▁▁▁▁▁▁▁▁▁▁]
-   ✦ ░▒[post]▒░                   ░▒[post]▒░        ← Nestie'nin işareti, cesedin üstünde
+   ✦ ░▒[post]▒░                   ░▒[post]▒░        ← CraftBuddy'nin işareti, cesedin üstünde
       ░░▒▒░░  ✦
    yüzebilirsin: altın, parlar     becerin yetmiyor: gri, hareketsiz
 ```
 
 **Nerede:** Cesedin kendi nameplate'i yoktur. İşaret, oyunun etkileşim hedeflerine verdiği nameplate'lere asılır (04 §4.2b):
 
-- İşaret çalışırken, savaş dışında Nestie `SoftTargetNameplateInteract = 1`'i `CVarGuard` ile **sürekli** tutar (`Professions.skinning.plate`; P31-7, kullanıcı isteği 2026-11-06: aynı anda birden çok ceset parlasın). Önündeki ceset (`softinteract`) nameplate alır; oyun nameplate'ini açık bıraktığı **her** ceset de işaret alır, böylece birden çok ceset aynı anda parlar (Forever Loot Sparkles bu ayarla ganimeti kalan her cesette nameplate kaldığını gördü; Forever'da doğrulanacak, V130). Yan etki: önündeki bir NPC ya da nesne de oyunun nameplate'ini gösterebilir (kartta yazar).
-- Savaş başlarken bırakılır (istemci savaşta bu ayarı kilitler; açık kalsa savaş boyunca her cesette %0 canlı nameplate kalırdı), savaş bitince yine tutulur. Oyuncu ayarı kapatırsa Nestie, kart kapatılıp açılana kadar tekrar yazmaz; kartta `Ceset nameplate'leri kapalı`.
+- İşaret çalışırken, savaş dışında CraftBuddy `SoftTargetNameplateInteract = 1`'i `CVarGuard` ile **sürekli** tutar (`Professions.skinning.plate`; P31-7, kullanıcı isteği 2026-11-06: aynı anda birden çok ceset parlasın). Önündeki ceset (`softinteract`) nameplate alır; oyun nameplate'ini açık bıraktığı **her** ceset de işaret alır, böylece birden çok ceset aynı anda parlar (Forever Loot Sparkles bu ayarla ganimeti kalan her cesette nameplate kaldığını gördü; Forever'da doğrulanacak, V130). Yan etki: önündeki bir NPC ya da nesne de oyunun nameplate'ini gösterebilir (kartta yazar).
+- Savaş başlarken bırakılır (istemci savaşta bu ayarı kilitler; açık kalsa savaş boyunca her cesette %0 canlı nameplate kalırdı), savaş bitince yine tutulur. Oyuncu ayarı kapatırsa CraftBuddy, kart kapatılıp açılana kadar tekrar yazmaz; kartta `Ceset nameplate'leri kapalı`.
 - Etkileşim hedeflemesi (`SoftTargetInteract`, oyunun "Enable Interact Key" ayarı) işaret açıkken `3`'te tutulur (`Professions.skinning`), oyuncununki zaten `2` veya `3` değilse. Kapatınca, modül kapanınca, güvenli modda ve çıkışta oyuncunun değeri geri gelir. Menzil ve yay (arc) ayarlarına dokunulmaz: önündeki yakın ceset.
 - Tek tuşla balık da `SoftTargetInteract`'ı tutar; `CVarGuard` artık bir ayarı birden çok sahibin tutmasına izin verir: ayar, hepsi bırakınca geri döner (P31).
 - Başka bir nedenle nameplate'i olan cesetler (oyuncunun ayarları, bir addon) de işaret alır. Oyun yumuşak hedefin nameplate'ini bir `nameplateN` olarak bildirmezse işaret doğrudan `softinteract`'ın nameplate'ine asılır.
 
 **Ne zaman (`Logic.SkinVerdict`):**
 
-- Birim ölü (`UnitIsDead`), oyuncu değil ve tooltip'i **Skinnable** diyor (`UNIT_SKINNABLE_LEATHER`, istemcinin kendi metni: her dil, V131). `Requires Herbalism`, `Requires Mining`, `Requires Engineering` diyen cesetler (bitki, taş, mekanik) bu işaretin değil. Tooltip satırı yoksa oyunun o cesedin üstündeki imleci karar verir (`SetUnitCursorTexture` Nestie'nin gizli dokusuna: `Interface\Cursor\Skin` → yüzülebilir, `UnableSkin` → beceri yetmiyor; mühendislik ve savaş alanı imleçleri değil; V132).
+- Birim ölü (`UnitIsDead`), oyuncu değil ve tooltip'i **Skinnable** diyor (`UNIT_SKINNABLE_LEATHER`, istemcinin kendi metni: her dil, V131). `Requires Herbalism`, `Requires Mining`, `Requires Engineering` diyen cesetler (bitki, taş, mekanik) bu işaretin değil. Tooltip satırı yoksa oyunun o cesedin üstündeki imleci karar verir (`SetUnitCursorTexture` CraftBuddy'nin gizli dokusuna: `Interface\Cursor\Skin` → yüzülebilir, `UnableSkin` → beceri yetmiyor; mühendislik ve savaş alanı imleçleri değil; V132).
 - Gereken beceri seviyeden (`Logic.SkinningRequired`, CMaNGOS `Spell::CheckCast`): beceri 100'ün altındayken `(seviye − 10) × 10`, 100'den sonra `seviye × 5`, en az 1. Boss'un seviyesi bilinmez (`-1`): o zaman gri imleç = yetmiyor.
 - Sonuç: `ready` (altın, parlar), `low` (gri, hareketsiz; ayar `Becerin yetmiyorsa gri`, varsayılan açık; kapalıyken hiç işaret yok) ya da hiçbir şey.
 - Sunucu cesedi ganimeti bitince yüzülebilir yapar: yağma penceresi kapanınca (`LOOT_CLOSED`, 0,2 sn sonra) ve yakında bir ceset ya da ceset nameplate'i varken 0,4 sn'de bir bakılır (`Skinning.TICK`); başka biri yağmalayınca da yakalanır. Yüzülünce işaret gider.
 
 **Kurallar:**
 
-- Sadece karakter Skinning biliyorsa (`C_SkillInfo`, beceri hattı 393). Öğrenince kendiliğinden başlar (`NESTIE_PLAYER_CHANGED("professions")`).
+- Sadece karakter Skinning biliyorsa (`C_SkillInfo`, beceri hattı 393). Öğrenince kendiliğinden başlar (`CRAFTBUDDY_PLAYER_CHANGED("professions")`).
 - Savaşta işaret yok; savaş bitince geri gelir.
 - Ayar: Meslekler → Toplama → `Deri yüzülebilir cesetler` kartının anahtarı (varsayılan **kapalı**, ADR-044) ve `Becerin yetmiyorsa gri`. Genel bakış'ta `professions.skinning` (ilk kurulumun hazır ayarlarında yok). Kapalıyken hiçbir şey dinlenmez.
-- Kartta: deri yüzme bilinmiyorsa `Karakterin henüz deri yüzemiyor`; oyuncu etkileşim hedeflemesini sonradan kapattıysa `Etkileşim hedeflemesi kapalı` (Nestie tekrar açmaz; kartı kapatıp açmak açar); **Forever Loot Sparkles** veya **Lueur** yüklüyse sarı bant: aynı ayarları değiştiriyorlar, nameplate gidip gelebilir.
-- Oyunun nameplate'i Blizzard'ındır: ceset adı ve boş can barı görünür (Forever Loot Sparkles'ta da öyle). Nestie onu değiştirmez.
-- `/nestie debug skinning`: çalışıyor mu, beceri, savaş, iki ayarın değeri ve tutulan, işaret sayısı; yumuşak hedef: GUID, ölü mü, tooltip satırı, imleç, seviye, gereken beceri, karar, nameplate'i var mı (V130–V132).
+- Kartta: deri yüzme bilinmiyorsa `Karakterin henüz deri yüzemiyor`; oyuncu etkileşim hedeflemesini sonradan kapattıysa `Etkileşim hedeflemesi kapalı` (CraftBuddy tekrar açmaz; kartı kapatıp açmak açar); **Forever Loot Sparkles** veya **Lueur** yüklüyse sarı bant: aynı ayarları değiştiriyorlar, nameplate gidip gelebilir.
+- Oyunun nameplate'i Blizzard'ındır: ceset adı ve boş can barı görünür (Forever Loot Sparkles'ta da öyle). CraftBuddy onu değiştirmez.
+- `/craftbuddy debug skinning`: çalışıyor mu, beceri, savaş, iki ayarın değeri ve tutulan, işaret sayısı; yumuşak hedef: GUID, ölü mü, tooltip satırı, imleç, seviye, gereken beceri, karar, nameplate'i var mı (V130–V132).
 
 ## `Services/CVarGuard.lua` (ADR-041)
 
@@ -222,18 +222,18 @@ Oyuncunun ayarını geçici olarak değiştiren her şey buradan geçer: Meslekl
 
 - `CVarGuard:Apply(owner, { name = value })`: istemcide olan her CVar için ilk değeri saklar (sahibi ne olursa olsun ilk saklanan kazanır), yeni değeri yazar. `CVarGuard:Release(owner)`: o sahibin CVar'larını saklanan değere döndürür.
 - **Birden çok sahip (P31):** iki sahip aynı CVar'ı tutarsa ayar ikisi de bırakınca geri döner; biri bırakınca hâlâ tutanın değeri yazılır (tek tuşla balık ve deri yüzme işareti ikisi de `SoftTargetInteract`'ı tutar).
-- **Kalıcı:** saklanan değerler `NestieDB.cvarGuard`'da. Oyun çökerse ya da Nestie dönmeden kapanırsa, bir sonraki girişte değer hâlâ Nestie'nin yazdığıysa eskisi geri yazılır.
-- **Oyuncu kazanır:** tutulan bir CVar'ı oyuncu (veya başka bir addon) değiştirirse (`CVAR_UPDATE`, değer Nestie'ninki değil) Nestie o CVar'ı bırakır, geri yazmaz.
+- **Kalıcı:** saklanan değerler `CraftBuddyDB.cvarGuard`'da. Oyun çökerse ya da CraftBuddy dönmeden kapanırsa, bir sonraki girişte değer hâlâ CraftBuddy'nin yazdığıysa eskisi geri yazılır.
+- **Oyuncu kazanır:** tutulan bir CVar'ı oyuncu (veya başka bir addon) değiştirirse (`CVAR_UPDATE`, değer CraftBuddy'ninki değil) CraftBuddy o CVar'ı bırakır, geri yazmaz.
 - **Savaş:** istemci bir yazmayı reddederse ve savaştaysa iş `PLAYER_REGEN_ENABLED`'a bekler.
 - Çıkışta (`PLAYER_LOGOUT`) tutulan her şey döner.
-- `/nestie reset` NestieDB'yi silse de oturum tuttuklarını unutmaz: liste geri konur, sonra yine geri yazılabilir.
-- `/nestie debug cvars`: tutulan CVar'lar, sahipleri, saklanan ve yazılan değerler.
+- `/craftbuddy reset` CraftBuddyDB'yi silse de oturum tuttuklarını unutmaz: liste geri konur, sonra yine geri yazılabilir.
+- `/craftbuddy debug cvars`: tutulan CVar'lar, sahipleri, saklanan ve yazılan değerler.
 
 ## Toplama oturumu (`Sessions.lua`, `Hud.lua`)
 
 **Türler:** `fishing` (Balıkçılık), `mining` (Madencilik), `herbalism` (Bitki Toplama), `skinning` (Deri Yüzme), `all` (Hepsi: her yağma ve para).
 
-**Başlatma:** Meslekler sayfası → tür + `Başlat`; `/nestie session start [fishing|mining|herbalism|skinning|all]`; kısayol `Oturumu başlat / durdur` (tür: son seçilen); ayar `İlk atışta balıkçılık oturumu başlat` (varsayılan kapalı). Oturum karakter başına `NestieCharDB` içinde: `/reload` ve çıkış-giriş sonrası devam eder. Duraklat / sürdür; süre duvar saatiyle (`time()`).
+**Başlatma:** Meslekler sayfası → tür + `Başlat`; `/craftbuddy session start [fishing|mining|herbalism|skinning|all]`; kısayol `Oturumu başlat / durdur` (tür: son seçilen); ayar `İlk atışta balıkçılık oturumu başlat` (varsayılan kapalı). Oturum karakter başına `CraftBuddyCharDB` içinde: `/reload` ve çıkış-giriş sonrası devam eder. Duraklat / sürdür; süre duvar saatiyle (`time()`).
 
 **Neyi sayar (`Logic.SourceOf`, `Logic.Counts`):** yağma penceresi açılınca (`LOOT_READY`, yoksa `LOOT_OPENED`) kaynağı:
 
@@ -244,7 +244,7 @@ Oyuncunun ayarını geçici olarak değiştiren her şey buradan geçer: Meslekl
 Oturumun türü kaynağı kabul ederse (`all` her şeyi) pencerenin eşyaları alınır (`GetLootSlotLink`, adet), **slot boşaldıkça** (`LOOT_SLOT_CLEARED`) sayılır: çanta doluysa alınmayan sayılmaz. Bir pencereden ilk eşya alınınca yakalama (`catches`) bir artar. Para: pencere açıkken ve kapanınca `GetMoney()` farkı. Balıkçılıkta ayrıca atış sayısı (`casts`) tutulur: isabet oranı = yakalama / atış.
 
 **Değer (`Services/Prices.lua`, `Logic.PickPrice`):** ayar `Değer`:
-- `Müzayede` (varsayılan): Auctionator yüklü ve fiyatı biliyorsa `Auctionator.API.v1.GetAuctionPriceByItemID("Nestie", itemID)`; bilmiyorsa satıcı fiyatı.
+- `Müzayede` (varsayılan): Auctionator yüklü ve fiyatı biliyorsa `Auctionator.API.v1.GetAuctionPriceByItemID("CraftBuddy", itemID)`; bilmiyorsa satıcı fiyatı.
 - `Satıcı`: her zaman satıcı fiyatı (`GetItemInfo`'nun 11. dönüşü).
 - Auctionator yumuşak entegrasyondur (12 §3, `auctionator`): Ayarlar → Uyumluluk'tan kapatılabilir.
 - Toplam = Σ adet × fiyat + para. Saatlik: toplam / saat (ilk 60 sn `—`).
@@ -256,7 +256,7 @@ Oturumun türü kaynağı kabul ederse (`all` her şeyi) pencerenin eşyaları a
 - Boşalan el (olta çıkarıldı), yan el, olta yeniden takılması bir şey yapmaz. Madencilik, bitki toplama, deri yüzme ve `Hepsi` oturumları silahla bitmez.
 - Oturum penceresi sonucu **1 dakika** gösterir (`Logic.SESSION_LINGER`, `Sessions:Finished()`): başlıkta `Balıkçılık · bitti`, süre oturumun uzunluğunda durur, duraklat düğmesi yok, durdur düğmesinin yerinde × (hemen kapatır); başlığın tooltip'i bir dakika sonra kendiliğinden kapanacağını söyler. Bir dakika sonra pencere kapanır. Bu arada yeni bir oturum başlarsa pencere hemen onu gösterir.
 - Geçmişe yazılmayacak kadar kısa ve boş oturum (60 sn'den az, hiçbir şey yok) durur ve pencere hemen kapanır.
-- Elle durdurmak (düğme, `/nestie session stop`, kısayol) bugünkü gibi pencereyi hemen kapatır. `/reload` bekleyen bir dakikayı unutur (pencere gelmez).
+- Elle durdurmak (düğme, `/craftbuddy session stop`, kısayol) bugünkü gibi pencereyi hemen kapatır. `/reload` bekleyen bir dakikayı unutur (pencere gelmez).
 - Ayar: Toplama oturumu kartında `Silah alınca bitir` (`sessions.autoStop`, **varsayılan açık**: kullanıcının açıkça istediği davranış, ADR-069).
 
 ### Oturum penceresi (`Hud.lua`)
@@ -274,7 +274,7 @@ Oturumun türü kaynağı kabul ederse (`all` her şeyi) pencerenin eşyaları a
 
 - Oturum varken görünür (ayar `Oturum penceresi`, varsayılan açık); duraklatılınca başlıkta `Duraklatıldı`. Silahla biten balıkçılık oturumundan sonra bir dakika daha, `… · bitti` başlığıyla (§Silah alınca biter).
 - Sürüklenir (UI.Movable, `modules.Professions.hud`), kilitlenir, ölçeklenir. Sağ tık: Duraklat/Sürdür, Durdur, Kilitle, Ayarlar.
-- Eşya ikonunun üstüne gelince `NestieTooltip`: ad, adet, birim ve toplam değer, kaynak (Müzayede/Satıcı).
+- Eşya ikonunun üstüne gelince `CraftBuddyTooltip`: ad, adet, birim ve toplam değer, kaynak (Müzayede/Satıcı).
 - Sadece görünürken 1 sn'lik ticker (süre); veri değişince hemen boyanır.
 
 ## Sayfa (`Page.lua`)
@@ -313,12 +313,12 @@ Tek tuşla balık, ses güçlendirici ve toplama oturumları
 
 ## Komutlar ve kısayollar
 
-- `/nestie session` (durum), `/nestie session start [tür]`, `/nestie session stop`, `/nestie session pause`.
-- `/nestie debug fishing`: büyü adı ve ID'si, Nestie tuşları, mod (`off`/`cast`/`lure`/`reel`), tutulan CVar'lar, `softinteract` hedefi, tuşla yem satırı, API listesi (V82–V86, V134).
-- `/nestie debug cvars`: CVarGuard'ın tuttukları.
-- `/nestie debug skinning`: deri yüzülebilir ceset işareti ve yumuşak hedef (V130–V132).
-- `/nestie debug guide`: beceri rehberi açık mı, meslek açık mı, × ile kapatıldı mı, ekranda mı, taşındı mı, hata yüzünden kapandı mı; meslek penceresinin adı, görünür mü, genel bakış ve zanaat sayfası, tarif sayısı, beceri ve beceri hattı (V135).
-- Bindings.xml: `NESTIE_FISHING` (tek tuşla balık), `NESTIE_SESSION` (oturumu başlat / durdur).
+- `/craftbuddy session` (durum), `/craftbuddy session start [tür]`, `/craftbuddy session stop`, `/craftbuddy session pause`.
+- `/craftbuddy debug fishing`: büyü adı ve ID'si, CraftBuddy tuşları, mod (`off`/`cast`/`lure`/`reel`), tutulan CVar'lar, `softinteract` hedefi, tuşla yem satırı, API listesi (V82–V86, V134).
+- `/craftbuddy debug cvars`: CVarGuard'ın tuttukları.
+- `/craftbuddy debug skinning`: deri yüzülebilir ceset işareti ve yumuşak hedef (V130–V132).
+- `/craftbuddy debug guide`: beceri rehberi açık mı, meslek açık mı, × ile kapatıldı mı, ekranda mı, taşındı mı, hata yüzünden kapandı mı; meslek penceresinin adı, görünür mü, genel bakış ve zanaat sayfası, tarif sayısı, beceri ve beceri hattı (V135).
+- Bindings.xml: `CRAFTBUDDY_FISHING` (tek tuşla balık), `CRAFTBUDDY_SESSION` (oturumu başlat / durdur).
 
 ## Sonra (kullanıcı kararı, 2026-10-26)
 
@@ -336,7 +336,7 @@ Yapılmayacaklar (kullanıcı kararı): toplama noktası hafızası (şimdilik),
 - [ ] Key Bindings'te ve sayfada `Tek tuşla balık tut`; tuş ata → F; F ile olta atılır, şamandıra suya düşünce şamandıranın üstünde kanca ikonu; sesi duyunca F → balık çekilir; tekrar F → yeni atış.
 - [ ] Savaşta F hiçbir şey yapmaz, savaş bitince tekrar atar; güvenli modda ve kapalıyken override yok.
 - [ ] Ses güçlendirici (varsayılan kapalı; açınca) atışla müzik/ortam kısılır, efekt sesi yükselir; son atıştan 20 sn sonra ve kapatınca ayarlar eski haline döner; `/reload` ve çıkış sonrası değerler oyuncunun değerleri.
-- [ ] Oyuncu güçlendirici açıkken müzik sesini elle değiştirirse Nestie o değeri geri yazmaz.
+- [ ] Oyuncu güçlendirici açıkken müzik sesini elle değiştirirse CraftBuddy o değeri geri yazmaz.
 - [ ] Balıkçılık oturumu: süre, yakalama, atış, eşyalar ve değer doğru; Auctionator varken müzayede fiyatı, yokken satıcı fiyatı.
 - [ ] Madencilik oturumu sadece maden damarından gelenleri sayar; yaratık yağması sayılmaz. `Hepsi` her şeyi sayar.
 - [ ] Oturum `/reload` sonrası devam eder; durdurunca geçmişte.

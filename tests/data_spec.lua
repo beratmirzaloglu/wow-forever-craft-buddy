@@ -1,4 +1,4 @@
--- Static data (Nestie/Data): integrity, locale keys, and a sync check against the tables in
+-- Static data (CraftBuddy/Data): integrity, locale keys, and a sync check against the tables in
 -- docs/03-DATA.md, which are the source of truth (P2-1 acceptance: "03 tablolarıyla birebir").
 
 local FILES = {

@@ -1,6 +1,6 @@
 -- UI/Integrations/QuickMenu.lua against fake Menu/MenuUtil APIs: the launchers' quick menu (its title,
--- the window, the switches other parts of Nestie add, the layout mode), fonts on its own rows only,
--- safe mode and /nestie menu (docs/04-UI-UX.md §4.4, ADR-013, ADR-014, ADR-060). Blizzard's menus are
+-- the window, the switches other parts of CraftBuddy add, the layout mode), fonts on its own rows only,
+-- safe mode and /craftbuddy menu (docs/04-UI-UX.md §4.4, ADR-013, ADR-014, ADR-060). Blizzard's menus are
 -- never modified.
 
 -- A menu description that records what is added to it.
@@ -66,15 +66,15 @@ local function start(opts)
   end
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   env.Minimap = ctl.CreateFrame("Frame", "Minimap")
-  env.NestieDB = T.WoW.WithoutModules(opts.saved) -- only the test's own switches
+  env.CraftBuddyDB = T.WoW.WithoutModules(opts.saved) -- only the test's own switches
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local t = { state = state, env = env, ctl = ctl, ns = ns }
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   -- Opens the menu the way a launcher does and builds it.
@@ -110,7 +110,7 @@ describe("Quick menu", function()
     local owner = t.ctl.CreateFrame("Button", nil)
     local root = t.open(owner)
     expect(t.state.context.owner).toBe(owner)
-    expect(shape(root)).toEqual({ "title:Nestie", "button:Open Nestie", "divider", "button:Layout mode" })
+    expect(shape(root)).toEqual({ "title:CraftBuddy", "button:Open CraftBuddy", "divider", "button:Layout mode" })
     root.items[2].onClick()
     expect(t.ns.UI.MainFrame:IsShown()).toBe(true)
     expect(t.ns.UI.LayoutMode:IsActive()).toBe(false)
@@ -128,7 +128,7 @@ describe("Quick menu", function()
     switch(t, { id = "a1", owner = "A", order = 10, label = function() return "First" end }, true)
     switch(t, { id = "hidden", owner = "A", order = 5, label = function() return "Hidden" end, isVisible = function() return false end })
     local root = t.open()
-    expect(shape(root)).toEqual({ "title:Nestie", "button:Open Nestie", "divider", "title:Automation",
+    expect(shape(root)).toEqual({ "title:CraftBuddy", "button:Open CraftBuddy", "divider", "title:Automation",
       "checkbox:First", "checkbox:Second", "checkbox:Layout mode", "divider", "button:Layout mode" })
     expect(root.items[5].isSelected()).toBe(true)
     local last = root.items[7]
@@ -149,12 +149,12 @@ describe("Quick menu", function()
   it("leaves the switches out in safe mode", function()
     local t = start({ saved = { safeMode = true } })
     switch(t, { id = "x", label = function() return "X" end })
-    expect(shape(t.open())).toEqual({ "title:Nestie", "button:Open Nestie", "divider", "button:Layout mode" })
+    expect(shape(t.open())).toEqual({ "title:CraftBuddy", "button:Open CraftBuddy", "divider", "button:Layout mode" })
   end)
 
-  it("opens at the cursor with /nestie menu, and says so when the client cannot open menus", function()
+  it("opens at the cursor with /craftbuddy menu, and says so when the client cannot open menus", function()
     local t = start()
-    expect(t.run("help")).toContain("Open Nestie's quick menu")
+    expect(t.run("help")).toContain("Open CraftBuddy's quick menu")
     t.run("menu")
     expect(t.state.context.owner).toBe(t.env.UIParent)
     local bare = start({ noContext = true })
@@ -174,7 +174,7 @@ describe("Quick menu fonts (ADR-014)", function()
     return { fontString = fs }
   end
 
-  it("adds an initializer to each of Nestie's rows, never to the root or a divider", function()
+  it("adds an initializer to each of CraftBuddy's rows, never to the root or a divider", function()
     local t = start()
     local root = t.open()
     expect(#root.initializers).toBe(0)
@@ -187,21 +187,21 @@ describe("Quick menu fonts (ADR-014)", function()
     local t = start()
     local root = t.open()
     local highlight = t.env.GameFontHighlight
-    local row = fakeRow("Open Nestie", highlight)
+    local row = fakeRow("Open CraftBuddy", highlight)
     root.items[2].initializers[1](row)
     local font = row.fontString.fontObject
     expect({ font.file, font.size, font.copied }).toEqual({ t.ns.UI.Theme.FONT_FILES.regular, 12, highlight })
-    expect(row.fontString.fitted).toBe("Open Nestie")
-    local again = fakeRow("Nestie", highlight)
+    expect(row.fontString.fitted).toBe("Open CraftBuddy")
+    local again = fakeRow("CraftBuddy", highlight)
     root.items[1].initializers[1](again)
-    expect(again.fontString.fontObject).toBe(font) -- one Nestie font per source font
+    expect(again.fontString.fontObject).toBe(font) -- one CraftBuddy font per source font
     root.items[1].initializers[1]({}) -- a frame without a font string is left alone
     expect(#t.ctl.errors).toBe(0)
   end)
 
   it("falls back to ARIALN, one size up, when Inter does not load", function()
     local t = start({ failInter = true })
-    local row = fakeRow("Open Nestie", t.env.GameFontHighlight)
+    local row = fakeRow("Open CraftBuddy", t.env.GameFontHighlight)
     t.open().items[2].initializers[1](row)
     local font = row.fontString.fontObject
     expect({ font.file, font.size }).toEqual({ "Fonts\\ARIALN.TTF", 13 })

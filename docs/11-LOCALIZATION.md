@@ -1,19 +1,19 @@
 # 11 · Yerelleştirme: Tam Türkçe ve İngilizce Destek
 
 > **Gereksinim:** Addon baştan sona **Türkçe ve İngilizce** desteklemeli. Kullanıcının gördüğü hiçbir metin tek dilde kalmamalı.
-> Kod tarafı kuralları için `nestie-i18n` skill'ini yükle.
+> Kod tarafı kuralları için `craftbuddy-i18n` skill'ini yükle.
 
 ## 1. Kapsam: neler çevrilir?
 
 | Yüzey | Çevrilir mi? | Not |
 |---|---|---|
 | Ana pencere (başlıklar, sidebar, sayfalar, boş durumlar, butonlar) | ✓ | |
-| Hızlı menü ve Nestie'nin diğer bağlam menüleri | ✓ | Menü her açılışta yeniden üretildiği için dil anında değişir |
+| Hızlı menü ve CraftBuddy'nin diğer bağlam menüleri | ✓ | Menü her açılışta yeniden üretildiği için dil anında değişir |
 | Waypoint pin'inin tooltip'i | ✓ | Hover anında üretilir |
 | Ayarlar sayfası, ayar açıklamaları, onay pencereleri | ✓ | |
-| Sohbete yazılan mesajlar (`Nestie: …`), hata ve uyarı mesajları | ✓ | |
-| Slash komut yardımı (`/nestie help`) | ✓ | Komut adları İngilizce kalır (`/nestie menu`) |
-| Kısayol tuşu isimleri (Key Bindings ekranı) | ✓ | `BINDING_HEADER_NESTIE`, `BINDING_NAME_*` global'leri dilden doldurulur. Ekran FRIZQT ile çizildiği için Türkçe adlarda `ğ ş İ` yok (ADR-014 eki, P7-4) |
+| Sohbete yazılan mesajlar (`CraftBuddy: …`), hata ve uyarı mesajları | ✓ | |
+| Slash komut yardımı (`/craftbuddy help`) | ✓ | Komut adları İngilizce kalır (`/craftbuddy menu`) |
+| Kısayol tuşu isimleri (Key Bindings ekranı) | ✓ | `BINDING_HEADER_CRAFTBUDDY`, `BINDING_NAME_*` global'leri dilden doldurulur. Ekran FRIZQT ile çizildiği için Türkçe adlarda `ğ ş İ` yok (ADR-014 eki, P7-4) |
 | İlk açılış ekranı (dil seçimi) | ✓ | Bilerek **iki dilde birden** gösterilir |
 | Minimap butonu ve Addon Compartment tooltip'i | ✓ | |
 | Kopyalama penceresinin başlığı ve açıklaması | ✓ | Kopyalanan metin (bağlantı, adres) dil bağımsız |
@@ -24,24 +24,24 @@
 
 ## 2. Dil seçimi
 
-WoW'un Türkçe istemcisi yok. `GetLocale()` Türk oyuncu için de `enUS`/`enGB` döner. Bu yüzden dil **Nestie ayarıdır**.
+WoW'un Türkçe istemcisi yok. `GetLocale()` Türk oyuncu için de `enUS`/`enGB` döner. Bu yüzden dil **CraftBuddy ayarıdır**.
 
 | Durum | Davranış |
 |---|---|
 | İlk giriş (ayar yok) | Küçük bir **"Hoş geldin / Welcome"** penceresi açılır: iki büyük buton **Türkçe** · **English**. Metinler iki dilde birden. Seçim kaydedilir, pencere bir daha gelmez |
 | Pencere seçim yapılmadan kapatılırsa | Varsayılan **English** (uluslararası varsayılan). Pencere bir sonraki girişte bir kez daha gösterilir, sonra gösterilmez |
 | Ayarlar → Genel → Dil | `Türkçe` / `English` segmented kontrol. Seçenek isimleri her zaman kendi dillerinde yazılır |
-| Slash | `/nestie lang tr` · `/nestie lang en` |
+| Slash | `/craftbuddy lang tr` · `/craftbuddy lang en` |
 
 **Dil değişimi anında uygulanır, `/reload` gerekmez** (bkz. §6).
 
-Uygulama (P7-5): pencere `PLAYER_LOGIN`'in sonunda, `settings.language == nil` ve `hints.languagePrompt < 2` ise açılır; her açılış sayacı bir artırır. ✕ hiçbir şey kaydetmez (arayüz İngilizce kalır). Pencere açıkken dil başka yoldan seçilirse (`/nestie lang tr`, Ayarlar) bu da cevap sayılır ve pencere kapanır. Dürbün menüsü ipucu (07 §6) pencere kapandıktan sonra, seçilen dilde; pencere gelmeyen girişlerde yükleme satırından hemen sonra, hesap başına bir kez.
+Uygulama (P7-5): pencere `PLAYER_LOGIN`'in sonunda, `settings.language == nil` ve `hints.languagePrompt < 2` ise açılır; her açılış sayacı bir artırır. ✕ hiçbir şey kaydetmez (arayüz İngilizce kalır). Pencere açıkken dil başka yoldan seçilirse (`/craftbuddy lang tr`, Ayarlar) bu da cevap sayılır ve pencere kapanır. Dürbün menüsü ipucu (07 §6) pencere kapandıktan sonra, seçilen dilde; pencere gelmeyen girişlerde yükleme satırından hemen sonra, hesap başına bir kez.
 
 SavedVariables:
 ```lua
-NestieDB.settings.language  = nil | "trTR" | "enUS"   -- nil = henüz seçilmedi
-NestieDB.settings.gameTerms = "translated" | "original" -- sadece trTR'de anlamlı
-NestieDB.hints.languagePrompt = 0 | 1 | 2                -- kaç kez gösterildi
+CraftBuddyDB.settings.language  = nil | "trTR" | "enUS"   -- nil = henüz seçilmedi
+CraftBuddyDB.settings.gameTerms = "translated" | "original" -- sadece trTR'de anlamlı
+CraftBuddyDB.hints.languagePrompt = 0 | 1 | 2                -- kaç kez gösterildi
 ```
 
 ## 3. Oyun terimleri ayarı
@@ -142,7 +142,7 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 
 | Anahtar | Türkçe | English |
 |---|---|---|
-| `DUNGEON_DESC_<anahtar>` | Zindan başına bir cümle, Nestie'nin kendi sözleri; yer adları oyundaki gibi, ek almadan | One line per dungeon, Nestie's own words |
+| `DUNGEON_DESC_<anahtar>` | Zindan başına bir cümle, CraftBuddy'nin kendi sözleri; yer adları oyundaki gibi, ek almadan | One line per dungeon, CraftBuddy's own words |
 | `ROUTE_GO_*` | Uçuş ustasına git · Gemiye git · Zeplin kulesine git · Hava gemisine git | Go to the flight master · Go to the boat · Go to the zeppelin tower · Go to the airship |
 | `ROUTE_WALK` / `ROUTE_FLY` / `ROUTE_BOAT` / `ROUTE_ZEPPELIN` / `ROUTE_AIRSHIP` | Yürü · Uç · Gemiye bin · Zepline bin · Hava gemisine bin | Walk · Fly · Take the boat · Take the zeppelin · Take the airship |
 | `ROUTE_KIND_*` | Yürü · Uçuş · Gemi · Zeplin · Hava gemisi | Walk · Flight · Boat · Zeppelin · Airship |
@@ -198,9 +198,9 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 | `DISTANCE_KYARDS` | {yards}k yd | {yards}k yd |
 | `PLACE` | {map} · {coords} | {map} · {coords} |
 | `THREAT_MOBS` / `THREAT_MOBS_TITLE` | Diğer yaratıklar | Other mobs |
-| `GEAR_REASON_CLASS` | Nestie: başka bir sınıfın eşyası | Nestie: an item for another class |
+| `GEAR_REASON_CLASS` | CraftBuddy: başka bir sınıfın eşyası | CraftBuddy: an item for another class |
 | `COMPAT_OPTIONS` | Oyun ayarlarındaki giriş | Game Options entry |
-| `OPTIONS_PANEL_OPEN` | Nestie ayarlarını aç | Open Nestie settings |
+| `OPTIONS_PANEL_OPEN` | CraftBuddy ayarlarını aç | Open CraftBuddy settings |
 | `MODULE_INTERFACE_TITLE` (P23) | Oyun çubukları (2.0'a kadar Arayüz) | Game bars (2.0'a kadar Interface) |
 | `MODULE_COMBATTEXT_TITLE` (P23) | Hasar sayıları (2.0'a kadar Savaş Yazısı) | Damage numbers (2.0'a kadar Combat Text) |
 | `NAV_HOME` | Genel bakış | Overview |
@@ -208,7 +208,7 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 | `NAV_SCREEN` | Ekran | Screen |
 | `GROUP_EXPLORE` / `GROUP_CHARACTER` / `GROUP_UTILITY` | Keşif / Karakter / Araçlar (büyük harfle) | Explore / Character / Utility |
 | `REMINDER_LINK` | Hatırlatıcı · {state} | Reminder · {state} |
-| `ACTION_TURN_OFF_HERE` | Nestie'de kapat | Turn off in Nestie |
+| `ACTION_TURN_OFF_HERE` | CraftBuddy'de kapat | Turn off in CraftBuddy |
 | `PRESET_SIMPLE` / `PRESET_RECOMMENDED` / `PRESET_CUSTOM` | Sade / Önerilen / Kendim seçeceğim | Simple / Recommended / I'll choose |
 | `SETTINGS_TAB_*` | Genel · Harita ve yol · Modüller · Uyumluluk · Veri ve hakkında | General · Map and route · Modules · Compatibility · Data and about |
 | `LAYOUT_MODE` / `LAYOUT_GRID` | Yerleşim modu / Izgara | Layout mode / Grid |
@@ -221,7 +221,7 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 ### 5.1 Dosyalar
 
 ```
-Nestie/Locales/
+CraftBuddy/Locales/
 ├─ enUS.lua     -- TEMEL dil. Her anahtar burada olmak ZORUNDA.
 └─ trTR.lua     -- Her anahtar burada da olmak zorunda (parite testi, §8)
 ```
@@ -249,8 +249,8 @@ L:P("SUMMARY_SOLD", 3, { money = m }) -- çoğul: EN "Sold 3 junk items for …"
 L:Term("WEAPON_SWORD_2H")              -- oyun terimi: gameTerms="original" ise enUS değeri
 L:Original("WEAPON_SWORD_2H")          -- her zaman enUS değeri; yer tutucu alabilir
 ns.Locale:Get()                        -- "trTR" | "enUS"
-ns.Locale:Set("enUS")                  -- anında uygular, NESTIE_LANGUAGE_CHANGED yayınlar
-ns.Locale:SetPseudo(true)              -- pseudo-loc (§8): kaydedilmez, NESTIE_LANGUAGE_CHANGED yayınlar
+ns.Locale:Set("enUS")                  -- anında uygular, CRAFTBUDDY_LANGUAGE_CHANGED yayınlar
+ns.Locale:SetPseudo(true)              -- pseudo-loc (§8): kaydedilmez, CRAFTBUDDY_LANGUAGE_CHANGED yayınlar
 ```
 
 - `L` bir **proxy tablodur**: her erişimde o anki dilden okur. Dil değişince eski referanslar da yeni dili verir.
@@ -269,12 +269,12 @@ ns.Locale:SetPseudo(true)              -- pseudo-loc (§8): kaydedilmez, NESTIE_
 `ns.Locale:Set(lang)` çağrıldığında:
 
 1. Proxy yeni sözlüğe döner.
-2. `NESTIE_LANGUAGE_CHANGED` yayınlanır.
+2. `CRAFTBUDDY_LANGUAGE_CHANGED` yayınlanır.
 3. **Statik metinler** otomatik yenilenir: widget'lar metni `ns.UI.Text.Set(fontString, key, args)` ile atar. Bu yardımcı fontString'i bir kayda ekler ve mesaj gelince yeniden uygular. Diğer biçimler: `Text.SetUpper` (bölüm başlıkları, `Util.Upper` ile dile göre büyük harf), `Text.SetTerm` (oyun terimi, terim modu değişince de yenilenir). Kayıt zayıf referanslıdır (atılan frame'ler tutulmaz). Metni başka kod `SetText` ile değiştirmişse o fontString bir sonraki değişimde kayıttan düşer; dinamik metne geçen havuz satırları `Text.Clear(fs)` çağırır.
 4. **Dinamik içerik** (listeler, kartlar) sayfa görünürse `Page:Refresh()` ile, görünmezse bir sonraki `OnPageShow`'da yenilenir.
 5. **Hızlı menü, pin tooltip'i, bağlam menüleri** zaten açılış anında üretildiği için ek iş gerekmez.
-6. **Kısayol isimleri:** `BINDING_HEADER_NESTIE` ve `BINDING_NAME_*` global'leri yeniden atanır.
-7. Sohbete tek satır: `Nestie: Dil Türkçe olarak ayarlandı.` / `Nestie: Language set to English.`
+6. **Kısayol isimleri:** `BINDING_HEADER_CRAFTBUDDY` ve `BINDING_NAME_*` global'leri yeniden atanır.
+7. Sohbete tek satır: `CraftBuddy: Dil Türkçe olarak ayarlandı.` / `CraftBuddy: Language set to English.`
 
 ## 7. Biçimlendirme kuralları
 
@@ -293,10 +293,10 @@ ns.Locale:SetPseudo(true)              -- pseudo-loc (§8): kaydedilmez, NESTIE_
 ## 8. Kalite güvencesi
 
 - **Parite testi** (`tests/locale_spec.lua`): `enUS` ve `trTR` anahtar kümeleri **birebir aynı** olmalı. Yer tutucu isimleri de aynı olmalı (`{level}` bir dilde var, diğerinde yoksa test kırılır). Çoğul tablolarında `other` zorunlu.
-- **Hardcode metin taraması:** `Nestie/` altında `Locales/` dışındaki dosyalarda `SetText("` ile başlayan literal kullanımını arayan test.
-- **Eksik anahtar uyarısı:** debug modda eksik anahtar bir kez sohbete yazılır. `/nestie debug locale` eksik ve kullanılmayan anahtarları listeler.
-- **Font:** Oyunun varsayılan fontu (FRIZQT) `ğ ş İ` çizmez (V27). Nestie metni sadece Nestie font objeleriyle çizilir (Inter → ARIALN). Blizzard'ın çizdiği yüzeylerdeki sınırlamalar: ADR-014.
-- **Uzun metin testi (pseudo-loc):** `/nestie debug locale long` her metni %35 uzatır ve işaretler (`[!! Kolaylıklar ~~~~ !!]`: görünen karakter sayısının %35'i kadar `~`, yukarı yuvarlanır). Dönüşüm yer tutucular doldurulmadan önce şablona uygulanır, bu yüzden `L:F`, `L:P`, `L:Term` aynen çalışır; iç içe terimler kendi işaretini taşır (`[!! [!! Mage ~~ !!] Trainer ~~~ !!]`). Harf içermeyen metinler (ayırıcılar, tek yer tutucu) değişmez. `/reload` gerektirmez (`NESTIE_LANGUAGE_CHANGED`), kaydedilmez; komut tekrar çalıştırılınca veya `/reload` ile kapanır. İşaretsiz kalan metin `L`'den gelmiyor demektir (NPC ve yer adları hariç). Taşan, kesilen, üst üste binen her metin düzeltilir.
+- **Hardcode metin taraması:** `CraftBuddy/` altında `Locales/` dışındaki dosyalarda `SetText("` ile başlayan literal kullanımını arayan test.
+- **Eksik anahtar uyarısı:** debug modda eksik anahtar bir kez sohbete yazılır. `/craftbuddy debug locale` eksik ve kullanılmayan anahtarları listeler.
+- **Font:** Oyunun varsayılan fontu (FRIZQT) `ğ ş İ` çizmez (V27). CraftBuddy metni sadece CraftBuddy font objeleriyle çizilir (Inter → ARIALN). Blizzard'ın çizdiği yüzeylerdeki sınırlamalar: ADR-014.
+- **Uzun metin testi (pseudo-loc):** `/craftbuddy debug locale long` her metni %35 uzatır ve işaretler (`[!! Kolaylıklar ~~~~ !!]`: görünen karakter sayısının %35'i kadar `~`, yukarı yuvarlanır). Dönüşüm yer tutucular doldurulmadan önce şablona uygulanır, bu yüzden `L:F`, `L:P`, `L:Term` aynen çalışır; iç içe terimler kendi işaretini taşır (`[!! [!! Mage ~~ !!] Trainer ~~~ !!]`). Harf içermeyen metinler (ayırıcılar, tek yer tutucu) değişmez. `/reload` gerektirmez (`CRAFTBUDDY_LANGUAGE_CHANGED`), kaydedilmez; komut tekrar çalıştırılınca veya `/reload` ile kapanır. İşaretsiz kalan metin `L`'den gelmiyor demektir (NPC ve yer adları hariç). Taşan, kesilen, üst üste binen her metin düzeltilir.
 - **Manuel geçiş:** her kilometre taşında tüm ekranlar iki dilde ve iki terim modunda gezilir (`09-TESTING.md`).
 
 ## 9. Kabul kriterleri

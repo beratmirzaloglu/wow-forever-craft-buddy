@@ -143,7 +143,7 @@ describe("Skill-up guide: the route", function()
           OpenRecipe = (not opts.noOpen) and function(id) s.opened[#s.opened + 1] = id end or nil,
         },
       },
-      savedVariables = { NestieDB = { modules = { Professions = { guide = { enabled = true, route = opts.route },
+      savedVariables = { CraftBuddyDB = { modules = { Professions = { guide = { enabled = true, route = opts.route },
         sessions = { price = "vendor" } } } } },
     })
     ctl.Fire("TRADE_SKILL_SHOW")
@@ -204,7 +204,7 @@ describe("Skill-up guide: the route", function()
     click(frame.rows[1], "RightButton")
     expect(#t.s.opened).toBe(2)
     frame.rows[1]:GetScript("OnEnter")(frame.rows[1])
-    expect(frame.rows[1].hover.nestieToken).toBe("bg.hover")
+    expect(frame.rows[1].hover.craftbuddyToken).toBe("bg.hover")
     frame.rows[1]:GetScript("OnLeave")(frame.rows[1])
     expect(frame.rows[1].hover:IsShown()).toBe(false)
     local lines = t.Guide.EntryLines(frame.rows[1].entry)
@@ -226,7 +226,7 @@ describe("Skill-up guide: the route", function()
 
   it("speaks Turkish", function()
     local t = boot()
-    t.env.SlashCmdList.NESTIE("lang tr")
+    t.env.SlashCmdList.CRAFTBUDDY("lang tr")
     t.ctl.Advance(0.3)
     expect(t.Guide:GetFrame().routeTitle:GetText()).toContain("75 İÇİN YOL")
   end)

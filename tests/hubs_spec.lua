@@ -14,7 +14,7 @@ function Sample:CreatePage(parent)
 end
 function Sample:OnPageShow() end
 function Sample:OnPageHide() end
-ctl.Fire("ADDON_LOADED", "Nestie")
+ctl.Fire("ADDON_LOADED", "CraftBuddy")
 ctl.Fire("PLAYER_LOGIN")
 ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
 
@@ -42,7 +42,7 @@ describe("Hubs", function()
     MF:Open("Sample")
     local hub = Hubs:GetPage("Reminders")
     expect({ MF:GetPage(), hub:GetTab(), hub.title:GetText(), hub.subtitle:GetText() })
-      .toEqual({ "Reminders", "Sample", "Reminders", "When and where Nestie lets you know" })
+      .toEqual({ "Reminders", "Sample", "Reminders", "When and where CraftBuddy lets you know" })
     local tabs = {}
     for i, tab in ipairs(hub.tabs.tabs) do tabs[i] = tab.label:GetText() end
     expect(tabs).toEqual({ "Notifications", "Info Bar" })

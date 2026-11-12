@@ -1,12 +1,12 @@
 # Probe sonuçları (P0-2)
 
-`NestieProbe.lua`, oyunun yazdığı SavedVariables dosyasının birebir kopyasıdır (sadece satır sonları LF'ye çevrildi):
+`CraftBuddyProbe.lua`, oyunun yazdığı SavedVariables dosyasının birebir kopyasıdır (sadece satır sonları LF'ye çevrildi):
 
 ```
-World of Warcraft\_classic_beta_\WTF\Account\<HESAP>\SavedVariables\NestieProbe.lua
+World of Warcraft\_classic_beta_\WTF\Account\<HESAP>\SavedVariables\CraftBuddyProbe.lua
 ```
 
-Dosya her turda üzerine yazılır. `NestieProbeDB.reports` birikir (`/nprobe clear` yapılmadıkça), eski turlar git geçmişinde kalır. Okunan sonuçlar `docs/01-TARGET-CLIENT.md` doğrulama tablosuna işlenir.
+Dosya her turda üzerine yazılır. `CraftBuddyProbeDB.reports` birikir (`/nprobe clear` yapılmadıkça), eski turlar git geçmişinde kalır. Okunan sonuçlar `docs/01-TARGET-CLIENT.md` doğrulama tablosuna işlenir.
 
 ## Turlar
 
@@ -29,4 +29,4 @@ Dosya her turda üzerine yazılır. `NestieProbeDB.reports` birikir (`/nprobe cl
 
 ## Açık kalan
 
-Tek isteğe bağlı oyun adımı: `tools/NestieProbe/README.md` → "2. tur: kalan tek adım" (V25, V31). Diğer açık satırlar ADR-015'e göre ilgili görevlerde kapanır.
+Tek isteğe bağlı oyun adımı: `tools/CraftBuddyProbe/README.md` → "2. tur: kalan tek adım" (V25, V31). Diğer açık satırlar ADR-015'e göre ilgili görevlerde kapanır.

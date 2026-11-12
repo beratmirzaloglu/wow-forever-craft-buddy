@@ -1,6 +1,6 @@
 # 03 · Veri Modeli ve Veri Hattı
 
-Nestie 3.0'dan beri **NPC veritabanı taşımaz** (ADR-060): eğitmen, satıcı ve hizmet NPC'lerinin yerini bulmak Questie'nin işidir. Nestie'nin verisi iki türdür:
+CraftBuddy 3.0'dan beri **NPC veritabanı taşımaz** (ADR-060): eğitmen, satıcı ve hizmet NPC'lerinin yerini bulmak Questie'nin işidir. CraftBuddy'nin verisi iki türdür:
 
 - **Elle tutulan statik tablolar:** küçük, dil bağımsız, `tests/` ile doğrulanan dosyalar.
 - **Üretilen veri:** `tools/build-data/` içindeki veri hatlarının dış kaynaklardan (QuestieDB, CMaNGOS classic-db, Forever istemcisinin tabloları) yazdığı `Generated.lua` dosyaları. Elle düzenlenmez.
@@ -123,7 +123,7 @@ Irk bazlı kural yoktur (Classic'te silah öğrenimi class'a bağlıdır). Irk s
 | FIRST_AID | secondary | 3273 | 129 | `Spell_Holy_SealOfSacrifice` |
 | FISHING | secondary | 7620 | 356 | `Trade_Fishing` |
 
-**Skill line:** `GetProfessionInfo` yedinci dönüşü (V15). Oyuncunun mesleklerini Nestie anahtarına çevirmek için kullanılır ("Senin mesleklerin"). Forever'da 171 (Alchemy) ve 182 (Herbalism) doğrulandı; diğerleri Classic SkillLine değerleridir.
+**Skill line:** `GetProfessionInfo` yedinci dönüşü (V15). Oyuncunun mesleklerini CraftBuddy anahtarına çevirmek için kullanılır ("Senin mesleklerin"). Forever'da 171 (Alchemy) ve 182 (Herbalism) doğrulandı; diğerleri Classic SkillLine değerleridir.
 
 ```lua
 -- Dizi: sayfa sırası görünen isme göre çalışma anında sıralanır.
@@ -168,7 +168,7 @@ lua tools/build-data/build-quests.lua --questiedb "C:\Program Files (x86)\World 
 
 ### Lisans
 
-Questie **GPL-3.0** lisanslıdır; QuestieDB'nin verisi Questie'den türetilir. Veriden türetilen dosyalar (görev hedefleri, balık bölgeleri) dağıtıldığı için Nestie de GPL-3.0'dır (ADR-004). README'de Questie, QuestieDB ve CMaNGOS'a atıf yapılır.
+Questie **GPL-3.0** lisanslıdır; QuestieDB'nin verisi Questie'den türetilir. Veriden türetilen dosyalar (görev hedefleri, balık bölgeleri) dağıtıldığı için CraftBuddy de GPL-3.0'dır (ADR-004). README'de Questie, QuestieDB ve CMaNGOS'a atıf yapılır.
 
 ## 6. Veri ve dil
 
@@ -210,7 +210,7 @@ Veri üç dış kaynaktan gelir. Hangi sürümlerden üretildiği `tools/build-d
 
 **Ağ hataları:** wago.tools istekleri (`forever-tables.js`) `tools/build-data/http.js` üzerinden gider: her denemenin zaman sınırı vardır; bağlantı kopması, zaman aşımı, 5xx veya 429 olursa istek 2, 4, 8 ve 16 sn bekleyerek 4 kez daha denenir ve her deneme günlüğe URL'siyle bir `retry` satırı yazar; 404 yeniden denenmez.
 
-**Gerekenler:** Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" açık. Gizli anahtar yok. Zamanlanmış çalışma sadece varsayılan dalda (`master`) çalışır; bu dosyaya veya veri hatlarının koduna (`tools/build-data/` kökündeki betikler ve elle tutulan dosyalar, `tools/build-data/refresh/`) dokunan bir push iş akışını PR açmadan dener. Ürettiği veri (`cmangos/`, `forever/`, `sources.json`, `Nestie/Data/`) çalışma başlatmaz: bir tazeleme PR'ını birleştirmek iş akışını yeniden çalıştırmaz.
+**Gerekenler:** Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" açık. Gizli anahtar yok. Zamanlanmış çalışma sadece varsayılan dalda (`master`) çalışır; bu dosyaya veya veri hatlarının koduna (`tools/build-data/` kökündeki betikler ve elle tutulan dosyalar, `tools/build-data/refresh/`) dokunan bir push iş akışını PR açmadan dener. Ürettiği veri (`cmangos/`, `forever/`, `sources.json`, `CraftBuddy/Data/`) çalışma başlatmaz: bir tazeleme PR'ını birleştirmek iş akışını yeniden çalıştırmaz.
 
 **Elle çalıştırmak:** aynı adımlar yerel makinede de çalışır (MariaDB veya MySQL ve `~/.my.cnf` ile):
 

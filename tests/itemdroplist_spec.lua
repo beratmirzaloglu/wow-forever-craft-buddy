@@ -46,14 +46,14 @@ describe("ItemDropList", function()
     local list = create({})
     expect({ list.box.label:GetText(), list.empty:IsShown(), list.empty:GetText(), list:GetHeight() })
       .toEqual({ "Drop an item here", true, "No items yet. Drag one from your bags onto the box above.", heightFor(0) })
-    expect(list.box.border.nestieToken).toBe("border.strong")
+    expect(list.box.border.craftbuddyToken).toBe("border.strong")
   end)
 
   it("lists items with their icon and name in their quality color", function()
     local list = create({})
     list:SetItems({ 6948, 3300 })
     local hearth, foot = list:GetRow(6948), list:GetRow(3300)
-    expect({ hearth.name:GetText(), hearth.quality, hearth.tile.icon, hearth.name.nestieToken })
+    expect({ hearth.name:GetText(), hearth.quality, hearth.tile.icon, hearth.name.craftbuddyToken })
       .toEqual({ "Hearthstone", 1, 134414, nil })
     expect({ foot.name:GetText(), foot.quality, list.empty:IsShown(), list:GetHeight() })
       .toEqual({ "Rabbit's Foot", 0, false, heightFor(2) })
@@ -65,14 +65,14 @@ describe("ItemDropList", function()
     local list = create({})
     list:SetItems({ 4242 })
     local row = list:GetRow(4242)
-    expect({ row.name:GetText(), row.name.nestieToken, row.tile.icon, requested }).toEqual({ "item 4242", "text.muted", 133242, { 4242 } })
+    expect({ row.name:GetText(), row.name.craftbuddyToken, row.tile.icon, requested }).toEqual({ "item 4242", "text.muted", 133242, { 4242 } })
     list:Refresh() -- still waiting: asked once only
     expect(requested).toEqual({ 4242 })
     expect(ns.Events:Has("ITEM_DATA_LOAD_RESULT")).toBe(true)
 
     cache[4242] = { "Linen Cloth", 1, 132889 }
     ctl.Fire("ITEM_DATA_LOAD_RESULT", 4242, true)
-    expect({ row.name:GetText(), row.name.nestieToken, row.tile.icon }).toEqual({ "Linen Cloth", nil, 132889 })
+    expect({ row.name:GetText(), row.name.craftbuddyToken, row.tile.icon }).toEqual({ "Linen Cloth", nil, 132889 })
     expect(ns.Events:Has("ITEM_DATA_LOAD_RESULT")).toBe(false) -- nothing waits any more
   end)
 
@@ -83,15 +83,15 @@ describe("ItemDropList", function()
     expect(log).toEqual({}) -- nothing on the cursor
     cursor = { 3300, "|Hitem:3300|h[Rabbit's Foot]|h" }
     fire(list.box, "OnEnter")
-    expect({ list.box.border.nestieToken, list.box.fill.nestieToken, list.box.label.nestieToken })
+    expect({ list.box.border.craftbuddyToken, list.box.fill.craftbuddyToken, list.box.label.craftbuddyToken })
       .toEqual({ "accent.rim", "accent.soft", "text.primary" })
     fire(list.box, "OnReceiveDrag")
     expect({ log, cursor, cleared }).toEqual({ { { "drop", 3300, "|Hitem:3300|h[Rabbit's Foot]|h" } }, nil, 1 })
-    expect(list.box.border.nestieToken).toBe("border.strong") -- the cursor is empty again
+    expect(list.box.border.craftbuddyToken).toBe("border.strong") -- the cursor is empty again
     cursor = { 6948 }
     fire(list.box, "OnClick", "LeftButton")
     fire(list.box, "OnLeave")
-    expect({ #log, log[2][2], list.box.label.nestieToken }).toEqual({ 2, 6948, "text.muted" })
+    expect({ #log, log[2][2], list.box.label.craftbuddyToken }).toEqual({ 2, 6948, "text.muted" })
   end)
 
   it("removes with the ✕ and reuses its rows", function()

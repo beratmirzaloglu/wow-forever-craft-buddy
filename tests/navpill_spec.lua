@@ -35,7 +35,7 @@ local function fakeTomTom()
   return tt
 end
 
--- opts: saved (NestieDB), tomtom (true: a fake TomTom), speed (yards a second: the client has GetUnitSpeed)
+-- opts: saved (CraftBuddyDB), tomtom (true: a fake TomTom), speed (yards a second: the client has GetUnitSpeed)
 local function start(opts)
   opts = opts or {}
   local state = { x = 0.6, y = 0.69, instance = false, facing = 0, sounds = {}, maps = {}, speed = opts.speed, run = 7 }
@@ -73,10 +73,10 @@ local function start(opts)
   local saved = opts.saved or {}
   saved.settings = saved.settings or {}
   if saved.settings.routes == nil then saved.settings.routes = { auto = false } end
-  env.NestieDB = saved
+  env.CraftBuddyDB = saved
   if tomtom then ctl.loadedAddons.TomTom = true end
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ctl.Fire("ADDON_LOADED", "Nestie")
+  ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
   ctl.Advance(0)
@@ -84,7 +84,7 @@ local function start(opts)
   local t = { state = state, env = env, ctl = ctl, ns = ns, Pill = ns.UI.NavPill, Waypoints = ns.Services.Waypoints }
   function t.run(msg)
     local before = #ctl.chat
-    env.SlashCmdList.NESTIE(msg)
+    env.SlashCmdList.CRAFTBUDDY(msg)
     return table.concat(ctl.chat, "\n", before + 1)
   end
   function t.move(x, y)
@@ -123,15 +123,15 @@ describe("NavPill.Pure.Visible", function()
   local Pure = start().Pill.Pure
 
   it("shows every placed waypoint but TomTom's in auto", function()
-    expect({ Pure.Visible("auto", "Blizzard"), Pure.Visible("auto", "Nestie"), Pure.Visible("auto", "TomTom") })
+    expect({ Pure.Visible("auto", "Blizzard"), Pure.Visible("auto", "CraftBuddy"), Pure.Visible("auto", "TomTom") })
       .toEqual({ true, true, false })
     expect({ Pure.Visible("bogus", "Blizzard"), Pure.Visible(nil, "TomTom") }).toEqual({ true, false })
   end)
 
   it("shows TomTom's too with always, nothing with off, never chat coordinates", function()
-    expect({ Pure.Visible("always", "TomTom"), Pure.Visible("always", "Blizzard"), Pure.Visible("always", "Nestie") })
+    expect({ Pure.Visible("always", "TomTom"), Pure.Visible("always", "Blizzard"), Pure.Visible("always", "CraftBuddy") })
       .toEqual({ true, true, true })
-    expect({ Pure.Visible("off", "Blizzard"), Pure.Visible("off", "Nestie"), Pure.Visible("off", "TomTom") })
+    expect({ Pure.Visible("off", "Blizzard"), Pure.Visible("off", "CraftBuddy"), Pure.Visible("off", "TomTom") })
       .toEqual({ false, false, false })
     expect({ Pure.Visible("always", "None"), Pure.Visible("auto", nil) }).toEqual({ false, false })
   end)
@@ -204,7 +204,7 @@ describe("Nav Pill", function()
     expect(t.Waypoints:Set(WOO_PING, "Woo Ping")).toBe("Blizzard")
     local f = t.Pill:GetFrame()
     expect({ t.Pill:IsShown(), f, f:GetParent(), f:GetWidth(), f:GetHeight() })
-      .toEqual({ true, t.env.NestieNavPill, t.env.UIParent, 260, 36 })
+      .toEqual({ true, t.env.CraftBuddyNavPill, t.env.UIParent, 260, 36 })
     expect(t.texts()).toEqual({ "Woo Ping", "39 yd · Stormwind City" })
     expect({ f.arrow:GetWidth(), f.arrow:GetBearing() ~= nil, f.check:IsShown() }).toEqual({ 24, true, false })
     expect({ t.Pill:IsLive() }).toEqual({ true, true })
@@ -223,7 +223,7 @@ describe("Nav Pill", function()
     t.state.speed = 0
     t.move(0.5, 0.69) -- 139 yd at the run speed (7)
     expect(t.texts()[2]).toBe("139 yd · ~20 s · Stormwind City")
-    local tip = f.nestieTooltip(f)
+    local tip = f.craftbuddyTooltip(f)
     expect(tip[4][1]).toBe("Arrival at this speed: ~20 s")
     t.state.taxi = true
     t.move(0.6, 0.69)
@@ -259,7 +259,7 @@ describe("Nav Pill", function()
     t.ns.DB:Set("settings.navPill", "off")
     expect({ t.Pill:IsShown(), (t.Pill:IsLive()) }).toEqual({ false, false })
     t.ns.DB:Set("settings.navPill", "auto")
-    t.ns.DB:Set("settings.waypointProvider", "nestie")
+    t.ns.DB:Set("settings.waypointProvider", "craftbuddy")
     t.Waypoints:Set(WOO_PING, "Woo Ping")
     expect(t.Pill:IsShown()).toBe(true)
     t.ns.Integrations:SetSafeMode(true)
@@ -309,7 +309,7 @@ describe("Nav Pill", function()
     f:SetPoint("TOPLEFT", t.env.UIParent, "BOTTOMLEFT", 100.4, 700.6) -- where StartMoving left it
     fire(f, "OnDragStart")
     fire(f, "OnDragStop")
-    local db = t.env.NestieDB.navPill
+    local db = t.env.CraftBuddyDB.navPill
     expect({ db.point, db.relPoint, db.x, db.y }).toEqual({ "TOPLEFT", "BOTTOMLEFT", 100, 701 })
 
     local again = start({ saved = { navPill = { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = 100, y = 701 } } })
@@ -326,7 +326,7 @@ describe("Nav Pill", function()
     items[3].onClick()
     expect(t.state.maps).toEqual({ 1453 })
     items[4].onClick()
-    expect(t.env.NestieDB.navPill.locked).toBe(true)
+    expect(t.env.CraftBuddyDB.navPill.locked).toBe(true)
     fire(f, "OnDragStart")
     expect(f.moving).toBeNil() -- locked: no dragging
     texts, items = t.menu()
@@ -349,7 +349,7 @@ describe("Nav Pill", function()
     local f = t.Pill:GetFrame()
     local function hover()
       local out = {}
-      for i, line in ipairs(f.nestieTooltip(f)) do out[i] = line[1] end
+      for i, line in ipairs(f.craftbuddyTooltip(f)) do out[i] = line[1] end
       return out
     end
     expect(hover()).toEqual({ "Woo Ping", "Stormwind City · 63.9, 69.1", "39 yd · north (straight line)", "Drag: move · Right-click: more" })

@@ -47,7 +47,7 @@ function headCommit(repo) {
 // The newest build of a wago.tools product ("wowf": World of Warcraft: Forever).
 function latestBuild(product) {
   return retry("wago.tools " + product, async () => {
-    const r = await fetch(`https://wago.tools/api/builds/${product}/latest`, { headers: { "User-Agent": "nestie-data-refresh" } });
+    const r = await fetch(`https://wago.tools/api/builds/${product}/latest`, { headers: { "User-Agent": "craftbuddy-data-refresh" } });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const body = await r.json();
     if (!/^\d+\.\d+\.\d+\.\d+$/.test(body.version || "")) throw new Error("no version in " + JSON.stringify(body).slice(0, 200));

@@ -7,7 +7,7 @@
 # A push that changes this workflow or a data pipeline's code (the scripts and hand-kept files at the top of
 # tools/build-data/, tools/build-data/refresh/) runs it too, as a dry run (no pull request), so
 # a change to them is tried on the newest sources before it lands. The data it writes (tools/build-data/cmangos/,
-# forever/, sources.json, Nestie/Data/) starts no run: merging a refresh pull request does not run it again.
+# forever/, sources.json, CraftBuddy/Data/) starts no run: merging a refresh pull request does not run it again.
 name: Data refresh
 
 on:
@@ -143,7 +143,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add -A Nestie tools/build-data
+          git add -A CraftBuddy tools/build-data
           git commit -q -m "$TITLE" -m "Built by the data-refresh workflow: QuestieDB ${QUESTIEDB_SHA:0:7}, CMaNGOS classic-db ${CMANGOS_SHA:0:7}, Forever client $FOREVER_BUILD."
           git push -f origin "$branch"
           number=$(gh pr list --head "$branch" --base "$BASE" --state open --json number --jq '.[0].number // empty')

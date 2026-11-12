@@ -13,7 +13,7 @@ local env, ctl, ns = T.WoW.Boot({ globals = {
     build(owner, root)
     menus[#menus + 1] = root.items
   end },
-}, savedVariables = { NestieDB = { modules = { Services = { reminders = { duration = 20 } } } } } })
+}, savedVariables = { CraftBuddyDB = { modules = { Services = { reminders = { duration = 20 } } } } } })
 local MF, R, Page = ns.UI.MainFrame, ns.Services.Reminders, ns.UI.RemindersPage
 
 local function fire(frame, script, ...)
@@ -52,7 +52,7 @@ describe("Reminders registry", function()
 
   it("drops a module's reminders when it is switched off", function()
     local sent = 0
-    ns.Bus:Listen("NESTIE_REMINDERS_CHANGED", function() sent = sent + 1 end, "test")
+    ns.Bus:Listen("CRAFTBUDDY_REMINDERS_CHANGED", function() sent = sent + 1 end, "test")
     ns.ModuleManager:SetEnabled("Professions", false)
     expect({ R:Get("professions.lure"), sent }).toEqual({ nil, 1 })
     ns.ModuleManager:SetEnabled("Professions", true)
@@ -82,7 +82,7 @@ describe("Reminders page", function()
     local state = { on = true, inner = false }
     R:Register({ id = "test.rows", owner = "Test", section = "items", order = 99, labelKey = "ACTION_CLOSE", icon = "bell",
       get = function() return state.on end,
-      set = function(on) state.on = on; ns.Bus:Send("NESTIE_SETTINGS_CHANGED", "test.rows", on) end,
+      set = function(on) state.on = on; ns.Bus:Send("CRAFTBUDDY_SETTINGS_CHANGED", "test.rows", on) end,
       rows = { { type = "toggle", labelKey = "NAV_SETTINGS", get = function() return state.inner end,
         set = function(on) state.inner = on end } } })
     ctl.Advance(0)
@@ -112,7 +112,7 @@ describe("Reminders page", function()
     fire(link, "OnClick", "LeftButton")
     expect({ MF:GetPage(), ns.UI.Hubs:GetPage("Reminders"):GetTab() }).toEqual({ "Reminders", "Notifications" })
     local lure = row(page:GetCard("professions"), "LURE_CARD")
-    expect(lure.nestieFlash:IsShown()).toBe(true)
+    expect(lure.craftbuddyFlash:IsShown()).toBe(true)
     fire(lure.control, "OnClick")
     ctl.Advance(0)
     expect(ns.DB:Get("modules.Professions.lure.enabled")).toBe(true)

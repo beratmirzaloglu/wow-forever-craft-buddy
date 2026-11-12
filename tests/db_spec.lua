@@ -2,7 +2,7 @@ local CORE = { "Core/Init.lua", "Core/Util.lua", "Core/Events.lua", "Core/Bus.lu
 
 local function setup(saved, charSaved)
   local env, ctl = T.WoW.NewEnv()
-  env.NestieDB, env.NestieCharDB = saved, charSaved
+  env.CraftBuddyDB, env.CraftBuddyCharDB = saved, charSaved
   local ns = T.WoW.Load(env, CORE)
   return ns, env, ctl
 end
@@ -11,13 +11,13 @@ describe("DB", function()
   it("creates defaults on a fresh install", function()
     local ns, env = setup(nil, nil)
     ns.DB:Init()
-    expect(env.NestieDB.schema).toBe(ns.DB.SCHEMA)
-    expect(env.NestieDB.settings.language).toBeNil()
-    expect(env.NestieDB.settings.gameTerms).toBe("translated")
-    expect(env.NestieDB.settings.pins.minimap).toBe(true)
-    expect(env.NestieDB.hints.languagePrompt).toBe(0)
-    expect(env.NestieCharDB.schema).toBe(ns.DB.CHAR_SCHEMA)
-    expect(env.NestieCharDB.routes.known).toEqual({})
+    expect(env.CraftBuddyDB.schema).toBe(ns.DB.SCHEMA)
+    expect(env.CraftBuddyDB.settings.language).toBeNil()
+    expect(env.CraftBuddyDB.settings.gameTerms).toBe("translated")
+    expect(env.CraftBuddyDB.settings.pins.minimap).toBe(true)
+    expect(env.CraftBuddyDB.hints.languagePrompt).toBe(0)
+    expect(env.CraftBuddyCharDB.schema).toBe(ns.DB.CHAR_SCHEMA)
+    expect(env.CraftBuddyCharDB.routes.known).toEqual({})
     expect(ns.DB:IsReady()).toBe(true)
   end)
 
@@ -25,19 +25,19 @@ describe("DB", function()
     local saved = { schema = 2, settings = { language = "trTR", gameTerms = "original", pins = { minimap = false } } }
     local ns, env = setup(saved, { schema = 2, routes = { known = { [2] = true } } })
     ns.DB:Init()
-    expect(env.NestieDB).toBe(saved)
+    expect(env.CraftBuddyDB).toBe(saved)
     expect(saved.settings.language).toBe("trTR")
     expect(saved.settings.gameTerms).toBe("original")
     expect(saved.settings.pins.minimap).toBe(false)
     expect(saved.settings.sounds).toBe(true)
-    expect(env.NestieCharDB.routes.known[2]).toBe(true)
+    expect(env.CraftBuddyCharDB.routes.known[2]).toBe(true)
   end)
 
   it("replaces a corrupt saved value", function()
     local ns, env = setup("garbage", 42)
     ns.DB:Init()
-    expect(type(env.NestieDB.settings)).toBe("table")
-    expect(type(env.NestieCharDB.routes)).toBe("table")
+    expect(type(env.CraftBuddyDB.settings)).toBe("table")
+    expect(type(env.CraftBuddyCharDB.routes)).toBe("table")
   end)
 
   it("runs each migration exactly once", function()
@@ -54,8 +54,8 @@ describe("DB", function()
     end
     ns.DB:Init()
     expect(runs).toBe(1)
-    expect(env.NestieDB.schema).toBe(next)
-    expect(env.NestieDB.settings.newName).toBe(true)
+    expect(env.CraftBuddyDB.schema).toBe(next)
+    expect(env.CraftBuddyDB.settings.newName).toBe(true)
     ns.DB:Init() -- next session: same table, already migrated
     expect(runs).toBe(1)
   end)
@@ -74,7 +74,7 @@ describe("DB", function()
     local ns = setup(nil, nil)
     ns.DB:Init()
     local seen = {}
-    ns.Bus:Listen("NESTIE_SETTINGS_CHANGED", function(path, value) seen[#seen + 1] = path .. "=" .. tostring(value) end)
+    ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path, value) seen[#seen + 1] = path .. "=" .. tostring(value) end)
     ns.DB:Set("settings.pins.minimap", false)
     ns.DB:Set("settings.pins.minimap", false)
     expect(seen).toEqual({ "settings.pins.minimap=false" })
@@ -88,9 +88,9 @@ describe("DB", function()
     local slice = ns.DB:Slice("global", "Conveniences", { enabled = true, summary = true })
     expect(slice.summary).toBe(false)
     expect(slice.enabled).toBe(true)
-    expect(env.NestieDB.modules.Conveniences).toBe(slice)
+    expect(env.CraftBuddyDB.modules.Conveniences).toBe(slice)
     local charSlice = ns.DB:Slice("char", "Conveniences", { seen = {} })
-    expect(env.NestieCharDB.modules.Conveniences).toBe(charSlice)
+    expect(env.CraftBuddyCharDB.modules.Conveniences).toBe(charSlice)
   end)
 
   it("resets to defaults in place, keeping table identities", function()
@@ -99,14 +99,14 @@ describe("DB", function()
     ns.DB:Init()
     local slice = ns.DB:Slice("global", "Quests", { enabled = true })
     slice.enabled = false
-    local charRoot = env.NestieCharDB
+    local charRoot = env.CraftBuddyCharDB
     charRoot.routes.known[5] = true
     ns.DB:Reset()
-    expect(env.NestieDB).toBe(saved)
+    expect(env.CraftBuddyDB).toBe(saved)
     expect(saved.settings.language).toBeNil()
     expect(slice.enabled).toBe(true)
     expect(saved.modules.Quests).toBe(slice)
-    expect(env.NestieCharDB).toBe(charRoot)
+    expect(env.CraftBuddyCharDB).toBe(charRoot)
     expect(charRoot.routes.known).toEqual({})
   end)
 
@@ -140,7 +140,7 @@ describe("DB", function()
     local charModules = {}
     for name in pairs(char.modules) do charModules[#charModules + 1] = name end
     expect(charModules).toEqual({ "Professions" })
-    expect(env.NestieDB).toBe(saved)
+    expect(env.CraftBuddyDB).toBe(saved)
   end)
 
   it("drops the mailbox's Take all settings, the account's and a character's own (schema 3, ADR-062)", function()

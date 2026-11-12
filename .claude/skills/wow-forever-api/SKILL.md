@@ -1,9 +1,9 @@
 ---
 name: wow-forever-api
-description: WoW Forever (interface 16001, Mainline-based API) addon Lua reference and gotchas, including rules for staying compatible with other addons (Questie, TomTom, ElvUI, minimap/button addons, LibDBIcon, LibDataBroker). Use whenever writing or reviewing any Lua/XML for the Nestie addon, calling a WoW API or another addon's API, handling events, map positions, menus, ScrollBox, waypoints, tooltips, SavedVariables, or secret values. Türkçe: Forever API, WoW addon Lua kodu, diğer addonlarla uyumluluk.
+description: WoW Forever (interface 16001, Mainline-based API) addon Lua reference and gotchas, including rules for staying compatible with other addons (Questie, TomTom, ElvUI, minimap/button addons, LibDBIcon, LibDataBroker). Use whenever writing or reviewing any Lua/XML for the CraftBuddy addon, calling a WoW API or another addon's API, handling events, map positions, menus, ScrollBox, waypoints, tooltips, SavedVariables, or secret values. Türkçe: Forever API, WoW addon Lua kodu, diğer addonlarla uyumluluk.
 ---
 
-# WoW Forever API: Nestie için çalışma rehberi
+# WoW Forever API: CraftBuddy için çalışma rehberi
 
 Forever, 2004 dünyasını **Mainline (retail 12.x) UI mimarisiyle** çalıştırır. Classic Era (1.15) kalıpları geçerli değildir.
 Gerçekler ve doğrulama durumu: `docs/01-TARGET-CLIENT.md`. Bir API'nin varlığından emin değilsen doğrulama tablosuna bak. Orada `?` ise `Compat` üzerinden yokla.
@@ -29,9 +29,9 @@ Gerçekler ve doğrulama durumu: `docs/01-TARGET-CLIENT.md`. Bir API'nin varlı�
 | `UIDropDownMenu_*` | `MenuUtil.CreateContextMenu`, `Menu.ModifyMenu`, `WowStyle1DropdownTemplate` |
 | `FauxScrollFrame` | `ScrollBox` + `DataProvider` |
 | `InterfaceOptions_AddCategory` | `Settings.RegisterCanvasLayoutCategory` + `Settings.RegisterAddOnCategory` |
-| `CombatLogGetCurrentEventInfo` | Kullanılamıyor. Nestie'nin ihtiyacı yok |
+| `CombatLogGetCurrentEventInfo` | Kullanılamıyor. CraftBuddy'nin ihtiyacı yok |
 
-**Asla çağırma:** `C_SuperTrack.SetSuperTrackedUserWaypoint`, `ChatFrame_OpenChat`, `ChatEdit_ActivateChat` (Forever'da sorun bildirilmiş). `Secure*Template` kullanma (ADR-010). Tek istisna: yemi takan `NestieLureButton` (`SecureActionButtonTemplate`, snippet'siz, ADR-067); yenisini eklemeden önce ADR yaz.
+**Asla çağırma:** `C_SuperTrack.SetSuperTrackedUserWaypoint`, `ChatFrame_OpenChat`, `ChatEdit_ActivateChat` (Forever'da sorun bildirilmiş). `Secure*Template` kullanma (ADR-010). Tek istisna: yemi takan `CraftBuddyLureButton` (`SecureActionButtonTemplate`, snippet'siz, ADR-067); yenisini eklemeden önce ADR yaz.
 
 ## Secret values
 
@@ -46,7 +46,7 @@ if Compat.IsSecret(guid) then return end      -- Compat.IsSecret = issecretvalue
 - Riskli: `UnitHealth`, `UnitName`, `UnitGUID`, `UnitExists`, `UnitCanAttack`, aura ve cooldown verileri.
 - `pcall` secret value hatalarını her zaman güvenli yakalamaz. Önce kontrol et, sonra kullan.
 - **Savaşta auralar (P30-7, V129):** oyuncunun auraları savaşta okunamayabilir; o zaman son okunan durum tutulur ve oyuncunun kendi `UNIT_SPELLCAST_SUCCEEDED("player", _, spellID)` olayıyla düzeltilir (spellID secret ise yok sayılır). Dinleyici sadece gerektiğinde kayıtlıdır (`Modules/Skills/Module.lua`, `Logic.Settle`).
-- **Takip yetenekleri (V11, V128):** `C_Minimap.GetTrackingInfo(i)` tablo döner; Find Herbs gibi büyüler `type = "spell"`, `spellID`, `active` taşır (`Compat.GetTrackingSpells`). Değişince `MINIMAP_UPDATE_TRACKING`. Nestie takip menüsüne bir şey eklemez, sadece okur.
+- **Takip yetenekleri (V11, V128):** `C_Minimap.GetTrackingInfo(i)` tablo döner; Find Herbs gibi büyüler `type = "spell"`, `spellID`, `active` taşır (`Compat.GetTrackingSpells`). Değişince `MINIMAP_UPDATE_TRACKING`. CraftBuddy takip menüsüne bir şey eklemez, sadece okur.
 
 ## Yoklama kalıbı (`Core/Compat.lua`)
 
@@ -75,7 +75,7 @@ function Compat.IsSpellKnown(id)
 end
 ```
 
-Yeni bir API kullanacaksan önce `Compat`'a ekle, `/nestie debug compat` çıktısına koy.
+Yeni bir API kullanacaksan önce `Compat`'a ekle, `/craftbuddy debug compat` çıktısına koy.
 
 ## Konum ve harita
 
@@ -109,13 +109,13 @@ C_Map.ClearUserWaypoint()
 ## Menü API'si (11.0+ sistemi)
 
 ```lua
--- Nestie sadece kendi bağlam menülerini açar (3.0, ADR-060: Blizzard'ın menülerine öğe eklenmez):
+-- CraftBuddy sadece kendi bağlam menülerini açar (3.0, ADR-060: Blizzard'ın menülerine öğe eklenmez):
 MenuUtil.CreateContextMenu(ownerFrame, function(owner, root)
-  root:CreateTitle("Nestie")
+  root:CreateTitle("CraftBuddy")
   root:CreateCheckbox(label, isSelectedFn, function() toggle(); return MenuResponse.Refresh end) -- açık kalır
   root:CreateButton("Waypoint", fn)
 end)
--- Satırlara Nestie fontu: ns.UI.QuickMenu.Styled(desc) (aşağıdaki ADR-014 kuralı).
+-- Satırlara CraftBuddy fontu: ns.UI.QuickMenu.Styled(desc) (aşağıdaki ADR-014 kuralı).
 ```
 
 - Açık menünün tag'ini öğrenmek için menü açıkken: `/run Menu.PrintOpenMenuTags()` (V09).
@@ -123,7 +123,7 @@ end)
   ```lua
   desc:AddInitializer(function(button)
     local fs = button.fontString
-    if fs then fs:SetFontObject(NestieFontBody); fs:SetTextToFit(fs:GetText()) end
+    if fs then fs:SetFontObject(CraftBuddyFontBody); fs:SetTextToFit(fs:GetText()) end
   end)
   ```
   Compositor'lı frame'lerde `CreateTexture`/`CreateFontString` da engellidir; gerekirse `frame:AttachTexture()` / `frame:AttachFontString()`. Blizzard öğelerine ve root'a initializer ekleme, `DisableCompositor()` çağırma.
@@ -147,7 +147,7 @@ Satır frame'leri görünüm tarafından havuzlanır. `Bind` her çağrıda tüm
 ## Olaylar
 
 - Tek frame, tek `OnEvent`, tablo dağıtımı. Oyuncu olayları: `frame:RegisterUnitEvent("UNIT_…", "player")`.
-- SavedVariables **`ADDON_LOADED` (arg1 == "Nestie")** içinde hazırdır. Daha önce okuma.
+- SavedVariables **`ADDON_LOADED` (arg1 == "CraftBuddy")** içinde hazırdır. Daha önce okuma.
 - Oyun verisi (class, konum, spell'ler) `PLAYER_LOGIN` / `PLAYER_ENTERING_WORLD` sonrası güvenilirdir.
 - Faydalı olaylar: `ZONE_CHANGED`, `ZONE_CHANGED_NEW_AREA`, `ZONE_CHANGED_INDOORS`, `PLAYER_LEVEL_UP`, `SPELLS_CHANGED`, `PLAYER_MONEY`, `MERCHANT_SHOW`, `TRAINER_SHOW`, `GOSSIP_SHOW`, `PLAYER_INTERACTION_MANAGER_FRAME_SHOW`, `PLAYER_REGEN_DISABLED/ENABLED`, `PLAYER_STARTED_MOVING/STOPPED_MOVING`, `MINIMAP_UPDATE_ZOOM`.
 - Olay adı Forever'da var mı emin değilsen `pcall(frame.RegisterEvent, frame, name)` ile kaydet; başarısızsa yok say. **Kaydı silmek de korunmalı:** Forever bilmediği bir olayın `UnregisterEvent`'inde de hata verir (`TRADE_SKILL_UPDATE` yok; 3.4.3). Her ikisi `ns.Events` içinde zaten korunuyor: olaylar sadece `ns.Events:On` ile.
@@ -164,11 +164,11 @@ end
 
 ## Texture ve font
 
-- Özel texture'lar: 32-bit TGA, kenarlar 2'nin kuvveti. Yol: `Interface\\AddOns\\Nestie\\Media\\Textures\\name` (uzantısız).
+- Özel texture'lar: 32-bit TGA, kenarlar 2'nin kuvveti. Yol: `Interface\\AddOns\\CraftBuddy\\Media\\Textures\\name` (uzantısız).
 - Yuvarlak köşe: `tex:SetTextureSliceMargins(8, 8, 8, 8); tex:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)` (V18).
 - Döndürme: `tex:SetRotation(radians)` (merkez etrafında).
-- Font: `fs:SetFont("Interface\\AddOns\\Nestie\\Media\\Fonts\\Inter-SemiBold.ttf", 13, "")`. Font objeleri `CreateFont("NestieFontHeading")` ile bir kez oluşturulur.
-- **Türkçe glif uyarısı (V27, ADR-014):** `Fonts\\FRIZQT__.TTF` ve onu kullanan `GameFont*` objeleri `ğ ş İ` çizmez. Nestie metni için asla `GameFont*` kullanma; yedek font `Fonts\\ARIALN.TTF`. Blizzard'ın paylaşılan font objelerini değiştirme, sadece kendi FontString'lerinin fontunu ayarla. Blizzard menüsündeki kendi satırların için yukarıdaki "Menü satırında font" kalıbı.
+- Font: `fs:SetFont("Interface\\AddOns\\CraftBuddy\\Media\\Fonts\\Inter-SemiBold.ttf", 13, "")`. Font objeleri `CreateFont("CraftBuddyFontHeading")` ile bir kez oluşturulur.
+- **Türkçe glif uyarısı (V27, ADR-014):** `Fonts\\FRIZQT__.TTF` ve onu kullanan `GameFont*` objeleri `ğ ş İ` çizmez. CraftBuddy metni için asla `GameFont*` kullanma; yedek font `Fonts\\ARIALN.TTF`. Blizzard'ın paylaşılan font objelerini değiştirme, sadece kendi FontString'lerinin fontunu ayarla. Blizzard menüsündeki kendi satırların için yukarıdaki "Menü satırında font" kalıbı.
 - 1 px çizgiler için `PixelUtil.SetHeight(line, 1)` / `PixelUtil.SetPoint`.
 
 ## Hata ayıklama komutları (oyun içi)
@@ -191,10 +191,10 @@ Tam kurallar: `docs/12-COMPATIBILITY.md`. Kod yazarken kısa liste:
 - **Başka addonun API'si:** önce `C_AddOns.IsAddOnLoaded("X")`, sonra fonksiyonun varlığı (`type(TomTom) == "table" and type(TomTom.AddWaypoint) == "function"`), sonra `ns.Util.SafeCall`. Hepsi `Core/Integrations.lua` kaydı üzerinden.
 - **Kütüphane:** `local LDBIcon = LibStub and LibStub("LibDBIcon-1.0", true)`. İkinci argüman `true` (silent): yoksa hata değil `nil`. Kütüphane gömme.
 - **Tespit zamanı:** `PLAYER_LOGIN` sonrası (tüm addonlar yüklendi) + sonradan yüklenenler için `ADDON_LOADED`. Dosya yüklenirken başka addona bakma.
-- **Tooltip:** `NestieTooltip` (kendi `GameTooltipTemplate` örneği). Ortak `GameTooltip`'e satır ekleme, `GameTooltip`'in script'lerini değiştirme.
+- **Tooltip:** `CraftBuddyTooltip` (kendi `GameTooltipTemplate` örneği). Ortak `GameTooltip`'e satır ekleme, `GameTooltip`'in script'lerini değiştirme.
 - **Minimap:** waypoint pin'i tek isimsiz katman frame'inde. `Minimap`'in boyutuna, şekline, ebeveynine dokunma; `GetMinimapShape` varsa kullan.
 - **Menü:** sadece `Menu.ModifyMenu` ile ekle. Başkalarının öğelerini silme, sıralama.
-- **Global:** sadece `Nestie*` önekli isimler. `SlashCmdList` içinde başka komutu ezme; kısa takma adı sadece boşsa kaydet.
+- **Global:** sadece `CraftBuddy*` önekli isimler. `SlashCmdList` içinde başka komutu ezme; kısa takma adı sadece boşsa kaydet.
 - **CVar ve kısayol:** CVar'ları sadece oku. Varsayılan tuş atama.
 - **Satıcı/eğitmen olayları:** sadece oku, `C_Timer.After(0.3, …)` ile ertele; alım, satım, tamir çağırma.
 - **Güvenli mod:** her kanca ve entegrasyon `ns.Integrations:IsSafeMode()` kontrolüne uyar.
@@ -204,5 +204,5 @@ Tam kurallar: `docs/12-COMPATIBILITY.md`. Kod yazarken kısa liste:
 - Blizzard frame metodunu üzerine yazmak (`Minimap.SomeMethod = …`) → taint. `hooksecurefunc` kullan.
 - `OnUpdate`'i sürekli açık bırakmak → sadece pin veya görünür frame varken çalıştır.
 - Her yenilemede `CreateFrame` → havuz kullan.
-- Global isimli frame'ler → sadece gerekirse ve `Nestie` ön ekiyle (`NestieMainFrame`, ESC desteği için gerekli).
+- Global isimli frame'ler → sadece gerekirse ve `CraftBuddy` ön ekiyle (`CraftBuddyMainFrame`, ESC desteği için gerekli).
 - `string.upper` ile Türkçe → `ns.Util.Upper` (dile göre doğru dönüşüm).

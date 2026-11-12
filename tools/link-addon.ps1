@@ -6,7 +6,7 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\link-addon.ps1
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File tools\link-addon.ps1 -Addon NestieProbe
+  powershell -ExecutionPolicy Bypass -File tools\link-addon.ps1 -Addon CraftBuddyProbe
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\link-addon.ps1 -WowRoot "D:\Games\World of Warcraft" -Flavor _classic_beta_
 #>
@@ -14,14 +14,14 @@ param(
   [string]$WowRoot = "C:\Program Files (x86)\World of Warcraft",
   # Launch client folder (docs/01-TARGET-CLIENT.md); the closed beta used _classic_beta_.
   [string]$Flavor = "_forever_",
-  [ValidateSet("Nestie", "NestieProbe")]
-  [string]$Addon = "Nestie"
+  [ValidateSet("CraftBuddy", "CraftBuddyProbe")]
+  [string]$Addon = "CraftBuddy"
 )
 
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$source = if ($Addon -eq "NestieProbe") { Join-Path $repoRoot "tools\NestieProbe" } else { Join-Path $repoRoot "Nestie" }
+$source = if ($Addon -eq "CraftBuddyProbe") { Join-Path $repoRoot "tools\CraftBuddyProbe" } else { Join-Path $repoRoot "CraftBuddy" }
 $addonsDir = Join-Path $WowRoot "$Flavor\Interface\AddOns"
 $target = Join-Path $addonsDir $Addon
 

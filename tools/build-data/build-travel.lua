@@ -1,7 +1,7 @@
 -- The route planner's data (docs/22-FEATURE-ROUTES.md §Veri, ADR-033):
--- the Forever client's taxi tables (tools/build-data/forever/) -> Nestie/Data/Travel/Generated.lua.
+-- the Forever client's taxi tables (tools/build-data/forever/) -> CraftBuddy/Data/Travel/Generated.lua.
 --
---   lua tools/build-data/build-travel.lua [--out Nestie/Data/Travel/Generated.lua] [--report tools/out] [--force]
+--   lua tools/build-data/build-travel.lua [--out CraftBuddy/Data/Travel/Generated.lua] [--report tools/out] [--force]
 --
 -- Refresh the client tables first when the client changed: node tools/build-data/forever-tables.js.
 -- Writes tools/out/travel-report.md every run. Generated.lua is written only when the acceptance checks pass
@@ -19,7 +19,7 @@ local art = assert(loadfile(here .. "forever/build.lua"))() -- the client build 
 local MAX_BYTES = 40 * 1024 -- docs/22 §Performans: ~20 KB
 local NAME_RADIUS = 600 -- yards: a dock this close to a flight point takes its place name
 
-local opts = { out = root .. "Nestie/Data/Travel/Generated.lua", report = root .. "tools/out" }
+local opts = { out = root .. "CraftBuddy/Data/Travel/Generated.lua", report = root .. "tools/out" }
 do
   local i = 1
   while i <= #arg do

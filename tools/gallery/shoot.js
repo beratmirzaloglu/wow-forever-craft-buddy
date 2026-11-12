@@ -14,7 +14,7 @@ const { chromium } = require("playwright");
 
 const repo = path.join(__dirname, "..", "..");
 const outRoot = path.join(repo, "docs", "curseforge", "gallery");
-const fontDir = path.join(repo, "Nestie", "Media", "Fonts");
+const fontDir = path.join(repo, "CraftBuddy", "Media", "Fonts");
 const W = 1920, H = 1080;
 const LIMIT = 2000000; // CurseForge takes images up to 2 MB; bigger ones go through shrink.py (Pillow)
 
@@ -76,8 +76,8 @@ const SHOTS = [
   {
     name: "layout", layout: "side", added: "2.0.0",
     parts: [["7e", ":scope > .row-flex > div", 1]],
-    en: ["Layout mode", "Move everything Nestie puts on your screen at once, even what isn't showing right now. A grid helps you line things up."],
-    tr: ["Yerleşim modu", "Nestie'nin ekrana koyduğu her şeyi, şu an görünmeyenleri de, birden taşı. Izgara hizalamana yardım eder."],
+    en: ["Layout mode", "Move everything CraftBuddy puts on your screen at once, even what isn't showing right now. A grid helps you line things up."],
+    tr: ["Yerleşim modu", "CraftBuddy'nin ekrana koyduğu her şeyi, şu an görünmeyenleri de, birden taşı. Izgara hizalamana yardım eder."],
   },
   {
     name: "language", layout: "top",
@@ -169,7 +169,7 @@ function build({ shot, lang, copy, version }) {
 
   const textBox = el("div", "shot-copy");
   const brand = el("div", "shot-brand");
-  brand.innerHTML = '<svg><use href="#i-logo"/></svg><span>Nestie</span>';
+  brand.innerHTML = '<svg><use href="#i-logo"/></svg><span>CraftBuddy</span>';
   textBox.append(brand);
   if (shot.added) textBox.append(el("div", "shot-added", copy.added.replace("{v}", shot.added)));
   textBox.append(el("div", "shot-title", title), el("div", "shot-sub", sub));
