@@ -321,7 +321,7 @@ end)
 
 describe("Sound follows the output device", function()
   local Audio
-  it("restarts on System Default, out of combat, and never on its own restart's echo", function()
+  it("restarts on System Default, out of combat, on a sound device event or a new default device", function()
     local _, _, ns = T.WoW.Boot()
     Audio = ns.Modules.Conveniences.Audio
     expect(Audio.ShouldRestart(100, nil, true, false)).toBe(true)
@@ -329,26 +329,57 @@ describe("Sound follows the output device", function()
     expect(Audio.ShouldRestart(100, 90, true, false)).toBe(true)
     expect(Audio.ShouldRestart(100, nil, false, false)).toBe(false) -- a chosen device
     expect(Audio.ShouldRestart(100, nil, true, true)).toBe(false) -- in combat
+    -- voice chat's event alone (leaving a party): only when the default device is another one
+    expect(Audio.ShouldRestart(100, nil, true, false, "spk", "spk", true)).toBe(false)
+    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, true)).toBe(false)
+    expect(Audio.ShouldRestart(100, nil, true, false, "spk", "head", true)).toBe(true)
+    expect(Audio.ShouldRestart(100, 98, true, false, "spk", "head", false)).toBe(true)
   end)
 
-  it("hears nothing while off, and one burst of device events makes one restart", function()
-    local restarts = 0
+  it("hears nothing while off; a burst makes one restart, leaving a party none", function()
+    local restarts, default = 0, "Speakers"
     local env, ctl, ns = T.WoW.Boot({ globals = {
       Sound_GameSystem_RestartSoundSystem = function() restarts = restarts + 1 end,
+      C_VoiceChat = { GetAvailableOutputDevices = function()
+        return { { deviceID = "x", isSystemDefault = false }, { deviceID = default, isSystemDefault = true } }
+      end },
     } })
     Audio = ns.Modules.Conveniences.Audio
     expect({ Audio:GetState().running, ns.Events:Has("SOUND_DEVICE_UPDATE") }).toEqual({ false, false })
     ns.DB:Set("modules.Conveniences.audio.enabled", true)
     expect(Audio:GetState().running).toBe(true)
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED") -- left the party: the same device
+    ctl.Advance(5)
+    expect(restarts).toBe(0)
     ctl.Fire("SOUND_DEVICE_UPDATE")
     ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
     ctl.Fire("SOUND_DEVICE_UPDATE")
     ctl.Advance(1)
     expect(restarts).toBe(1)
     ctl.Fire("SOUND_DEVICE_UPDATE") -- the restart's own echo
-    ctl.Advance(1)
+    ctl.Advance(4)
     expect(restarts).toBe(1)
+    ctl.Advance(5)
+    default = "Headset" -- the computer switched; the client says so only on the voice event
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
+    ctl.Advance(1)
+    expect(restarts).toBe(2)
     ns.DB:Set("modules.Conveniences.audio.enabled", false)
     expect(ns.Events:Has("SOUND_DEVICE_UPDATE")).toBe(false)
+  end)
+
+  it("looks again a moment later when the computer switches after telling", function()
+    local restarts, default = 0, "Speakers"
+    local env, ctl, ns = T.WoW.Boot({ globals = {
+      Sound_GameSystem_RestartSoundSystem = function() restarts = restarts + 1 end,
+      C_VoiceChat = { GetAvailableOutputDevices = function() return { { deviceID = default, isSystemDefault = true } } end },
+    } })
+    ns.DB:Set("modules.Conveniences.audio.enabled", true)
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
+    ctl.Advance(1)
+    expect(restarts).toBe(0)
+    default = "Headset"
+    ctl.Advance(3)
+    expect(restarts).toBe(1)
   end)
 end)

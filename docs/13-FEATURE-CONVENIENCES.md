@@ -238,7 +238,8 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 ## Ses cihazı (`Audio.lua`, kullanıcı isteği 2026-11-13)
 
 - Oyun, çıkışı "System Default" olsa bile açıldığı ses cihazında kalır. Anahtar (`audio.enabled`, varsayılan kapalı, Oyun bölümü): cihazlar değişince oyunun ses sistemi yeniden başlatılır (`Sound_GameSystem_RestartSoundSystem`), böylece bilgisayarın varsayılan cihazına geçer. Leatrix Plus ve AudioDeviceSync aynı işi yapar; yüklüyse kartta sarı bant.
-- Olay belgelenmemiş (V143): `SOUND_DEVICE_UPDATE` ve `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` ikisi de dinlenir. Bir olay patlaması 1 sn sonra tek yeniden başlatma; yeniden başlatmadan sonraki 5 sn'deki olaylar onun yankısıdır, yok sayılır (döngü yok). Çıkış seçili bir cihazsa (`Sound_OutputDriverIndex` ≠ 0), savaşta ve güvenli modda bir şey yapılmaz; kartta "Sistem Varsayılanı gerekli" satırı. `Sesi yeniden başlat` düğmesi bir kez elle yapar.
+- Olay belgelenmemiş (V143): `SOUND_DEVICE_UPDATE` ve `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` ikisi de dinlenir. Bir olay patlamasına 1 sn sonra ve 3 sn sonra bir daha bakılır (bilgisayar cihazı haber verdikten sonra değiştirebilir; kullanıcı raporu 2026-11-13: beş geçişten biri kaçıyordu). Yeniden başlatmadan sonraki 5 sn'deki olaylar onun yankısıdır, yok sayılır (döngü yok).
+- Sadece `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` geldiyse (gruptan çıkınca da gelir; kullanıcı raporu: gruptan çıkınca "ses cihazı değişti" deyip oyun bir an dondu) ses sadece bilgisayarın varsayılan cihazı (`C_VoiceChat.GetAvailableOutputDevices` listesinde `isSystemDefault`, `Compat.GetDefaultOutputDevice`) son bakıştakinden farklıysa yeniden başlar. `SOUND_DEVICE_UPDATE` önceki gibi yeniden başlatır (liste geç güncellenebilir). Çıkış seçili bir cihazsa (`Sound_OutputDriverIndex` ≠ 0), savaşta ve güvenli modda bir şey yapılmaz; kartta "Sistem Varsayılanı gerekli" satırı. `Sesi yeniden başlat` düğmesi bir kez elle yapar.
 
 ## Karakter başına ayar (P22-4)
 

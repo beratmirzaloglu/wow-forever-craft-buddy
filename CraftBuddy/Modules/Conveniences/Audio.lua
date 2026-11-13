@@ -4,9 +4,13 @@
 -- (Compat.RestartSound), which then takes the computer's default device. Off by default (ADR-044).
 --
 -- Which event the client sends on a device change is not documented: both SOUND_DEVICE_UPDATE and
--- VOICE_CHAT_OUTPUT_DEVICES_UPDATED are heard (V143). A burst of events makes one restart (Audio.DELAY); the
--- events a restart itself causes are ignored for Audio.QUIET seconds, so a restart never starts another. Nothing
--- happens while the game's output is a chosen device rather than System Default, in combat and in safe mode.
+-- VOICE_CHAT_OUTPUT_DEVICES_UPDATED are heard (V143). The voice event also comes when nothing changed (leaving a party:
+-- user report 2026-11-13, the game froze for a moment on a needless restart), so on it alone the sound restarts only
+-- when the computer's default device (Compat.GetDefaultOutputDevice) is another than at the last look. SOUND_DEVICE_UPDATE
+-- restarts as before (the device list may lag), but not again for Audio.QUIET seconds (a restart's own echo). A change
+-- is looked at Audio.DELAY and again Audio.RECHECK seconds later: the computer may switch after telling (user report:
+-- one switch in five was missed). Nothing happens while the game's output is a chosen
+-- device rather than System Default, in combat and in safe mode.
 local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
@@ -19,27 +23,37 @@ Conveniences.Audio = Audio
 
 Audio.EVENTS = { "SOUND_DEVICE_UPDATE", "VOICE_CHAT_OUTPUT_DEVICES_UPDATED" }
 Audio.DELAY = 1 -- seconds: devices settle, a burst of events makes one restart
-Audio.QUIET = 5 -- seconds after a restart whose device events are its own
+Audio.QUIET = 5 -- seconds after a restart whose device events are its own (devices not listed)
+Audio.RECHECK = 3 -- seconds after Audio.DELAY: a second look
 
 local OWNER = "Conveniences.Audio"
 local running = false
 local pending = false -- a restart waits for Audio.DELAY
 local restartedAt -- Compat.GetTime() of the last restart
 local count = 0
+local device -- the default device at the last look (Compat.GetDefaultOutputDevice), or nil
+local voiceOnly = true -- the burst waiting had only voice chat's event
 
 local function M() return Conveniences.Module end
 
--- Whether a device event should restart the sound (pure): not our own restart's echo, output on System Default,
--- not in combat.
-function Audio.ShouldRestart(now, lastRestart, followsSystem, inCombat)
-  if lastRestart and now - lastRestart < Audio.QUIET then return false end
-  return followsSystem == true and not inCombat
+-- Whether a device event should restart the sound (pure). before, after: the default device at the last look and now
+-- (nil: the client does not say); voiceOnly: only voice chat's event came.
+function Audio.ShouldRestart(now, lastRestart, followsSystem, inCombat, before, after, voiceOnly)
+  if followsSystem ~= true or inCombat then return false end
+  if before ~= nil and after ~= nil and after ~= before then return true end -- the default device is another one
+  if voiceOnly then return false end -- voice chat's event alone: it comes on a party change too
+  return not (lastRestart and now - lastRestart < Audio.QUIET)
 end
 
-local function restart()
-  pending = false
+local function look(last)
   if not running then return end
-  if not Audio.ShouldRestart(Compat.GetTime(), restartedAt, Compat.SoundFollowsSystem(), Compat.InCombat()) then return end
+  local now = Compat.GetDefaultOutputDevice()
+  local yes = Audio.ShouldRestart(Compat.GetTime(), restartedAt, Compat.SoundFollowsSystem(), Compat.InCombat(), device,
+    now, voiceOnly)
+  if now ~= nil and device == nil then device = now end -- the first look: nothing to compare yet
+  if last then pending, voiceOnly = false, true end
+  if not yes then return end
+  device = now
   if Compat.RestartSound() then
     restartedAt = Compat.GetTime()
     count = count + 1
@@ -47,11 +61,13 @@ local function restart()
   end
 end
 
-local function onDevices()
-  if pending then return end
+local function onDevices(event)
   if restartedAt and Compat.GetTime() - restartedAt < Audio.QUIET then return end -- the restart's own echo
+  if event ~= "VOICE_CHAT_OUTPUT_DEVICES_UPDATED" then voiceOnly = false end
+  if pending then return end
   pending = true
-  C_Timer.After(Audio.DELAY, function() Util.SafeCallAs("conveniences:audio", restart) end)
+  C_Timer.After(Audio.DELAY, function() Util.SafeCallAs("conveniences:audio", look, false) end)
+  C_Timer.After(Audio.DELAY + Audio.RECHECK, function() Util.SafeCallAs("conveniences:audio", look, true) end)
 end
 
 -- Listens while switched on, or for nothing.
@@ -62,19 +78,21 @@ function Audio:Refresh()
   local s = m:Settings()
   if not (type(s.audio) == "table" and s.audio.enabled == true) then return end
   for _, event in ipairs(Audio.EVENTS) do
-    ns.Events:On(event, function() Util.SafeCallAs("conveniences:audio", onDevices) end, OWNER)
+    ns.Events:On(event, function() Util.SafeCallAs("conveniences:audio", onDevices, event) end, OWNER)
   end
+  device, voiceOnly = Compat.GetDefaultOutputDevice(), true
   running = true
 end
 
 function Audio:Stop()
   if not running then return end
-  running, pending = false, false
+  running, pending, voiceOnly = false, false, true
   ns.Events:OffAll(OWNER)
 end
 
 -- The sound system again now (the page's button, /craftbuddy sound): the computer's device right away.
 function Audio:RestartNow()
+  device = Compat.GetDefaultOutputDevice()
   if Compat.RestartSound() then
     restartedAt = Compat.GetTime()
     count = count + 1

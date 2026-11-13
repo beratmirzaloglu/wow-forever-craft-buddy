@@ -1675,6 +1675,21 @@ function Compat.RestartSound()
   return (pcall(Sound_GameSystem_RestartSoundSystem))
 end
 
+-- The computer's default output device as the client lists it (C_VoiceChat.GetAvailableOutputDevices: the entry marked
+-- isSystemDefault), as a string to compare, or nil when the client does not say (no API, an empty list).
+function Compat.GetDefaultOutputDevice()
+  if not (C_VoiceChat and C_VoiceChat.GetAvailableOutputDevices) then return nil end
+  local list = try(C_VoiceChat.GetAvailableOutputDevices)
+  if type(list) ~= "table" then return nil end
+  for _, d in ipairs(list) do
+    if type(d) == "table" and d.isSystemDefault == true then
+      local id = d.deviceID or d.displayName
+      if id ~= nil and not Compat.IsSecret(id) then return tostring(id) end
+    end
+  end
+  return nil
+end
+
 -- Whether the game's output device is "System Default" (Sound_OutputDriverIndex 0, the first in its list).
 function Compat.SoundFollowsSystem()
   local index = Compat.GetCVar("Sound_OutputDriverIndex")
