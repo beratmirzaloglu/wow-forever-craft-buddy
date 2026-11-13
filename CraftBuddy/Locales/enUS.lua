@@ -253,6 +253,8 @@ ns.Locale:Register("enUS", {
   GUIDE_LEARN_HINT = "No point comes past this cap until you learn the next rank. The trainer also has new recipes for you.",
   GUIDE_MAKE_TITLE = "{name} ×{n}",
   GUIDE_RANGE = "{from}-{to}",
+  AUTOOPEN_CARD = "Open with the profession window",
+  AUTOOPEN_DESC = "Opening a profession window opens CraftBuddy on that profession's page, and closing it closes CraftBuddy again. A CraftBuddy window you opened yourself stays open.",
   GUIDE_FROM_TRAINER = "learn it from a trainer · {price}",
   GUIDE_TRAINER_SHORT = "from a trainer",
   GUIDE_NOT_KNOWN = "not known yet",

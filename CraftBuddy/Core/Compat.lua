@@ -1447,6 +1447,22 @@ function Compat.OpenRecipe(recipeID)
   return (pcall(C_TradeSkillUI.OpenRecipe, recipeID))
 end
 
+-- The skill line of the open profession window (171, 197, ...), or nil while the client does not say yet. Cheap: no
+-- recipe is read (the auto-open of the CraftBuddy window asks on every list update).
+function Compat.GetTradeSkillLine()
+  local ui = C_TradeSkillUI
+  if ui and ui.GetBaseProfessionInfo and (not ui.IsTradeSkillReady or try(ui.IsTradeSkillReady)) then
+    local prof = try(ui.GetBaseProfessionInfo)
+    if type(prof) == "table" then
+      local line = number(prof.professionID) or TRADE_SKILL_LINES[prof.professionName]
+      if line then return line end
+    end
+  end
+  if type(GetTradeSkillLine) ~= "function" then return nil end
+  local ok, name = pcall(GetTradeSkillLine)
+  return ok and type(name) == "string" and TRADE_SKILL_LINES[name] or nil
+end
+
 -- The recipes of the open profession window and its skill: recipes, rank, max, skill line; nil without a window.
 --   recipes = { { name, spell (the recipe's spell, when the client says), difficulty = "optimal" | "medium" |
 --                 "easy" | "trivial", item (made), made (count), icon, reagents = { { itemID, count } } } }

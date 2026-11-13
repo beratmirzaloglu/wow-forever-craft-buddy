@@ -1056,6 +1056,63 @@ describe("Session skill", function()
   end)
 end)
 
+describe("Open with the profession window", function()
+  local function main(t) return t.ns.UI.MainFrame end
+
+  it("is off by default and hears nothing", function()
+    local t = start()
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect({ main(t):IsShown(), t.P.AutoOpen:GetState().watching }).toEqual({ false, false })
+  end)
+
+  it("opens CraftBuddy on the profession's page and closes it with the window", function()
+    local t = start({ saved = { autoOpen = { enabled = true } } })
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect({ main(t):IsShown(), main(t):GetPage() }).toEqual({ true, "Prof:ENGINEERING" })
+    t.ctl.Fire("TRADE_SKILL_CLOSE")
+    expect({ main(t):IsShown(), t.ns.Events:Has("TRADE_SKILL_LIST_UPDATE") }).toEqual({ false, false })
+  end)
+
+  it("turns the page when another profession is picked in the same window", function()
+    local t = start({ saved = { autoOpen = { enabled = true } } })
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    t.s.tradeLine = "Tailoring"
+    t.ctl.Fire("TRADE_SKILL_LIST_UPDATE")
+    expect(main(t):GetPage()).toBe("Prof:TAILORING")
+  end)
+
+  it("leaves a CraftBuddy window the player opened open", function()
+    local t = start({ saved = { autoOpen = { enabled = true } } })
+    main(t):Open("Settings")
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect(main(t):GetPage()).toBe("Prof:ENGINEERING")
+    t.ctl.Fire("TRADE_SKILL_CLOSE")
+    expect(main(t):IsShown()).toBe(true)
+  end)
+
+  it("goes with the window even when the client does not say", function()
+    local t = start({ saved = { autoOpen = { enabled = true } } })
+    local window = t.ctl.CreateFrame("Frame", "TradeSkillFrame")
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect(main(t):IsShown()).toBe(true)
+    window:Hide() -- closed, and no TRADE_SKILL_CLOSE came
+    expect(main(t):IsShown()).toBe(false)
+    window:Show() -- opened, and no TRADE_SKILL_SHOW came
+    expect({ main(t):IsShown(), main(t):GetPage() }).toEqual({ true, "Prof:ENGINEERING" })
+  end)
+
+  it("stops listening when switched off, and closes nothing then", function()
+    local t = start({ saved = { autoOpen = { enabled = true } } })
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    t.set("autoOpen.enabled", false)
+    t.ctl.Fire("TRADE_SKILL_CLOSE")
+    expect({ main(t):IsShown(), t.P.AutoOpen:GetState().watching }).toEqual({ true, false })
+    main(t):Close()
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect(main(t):IsShown()).toBe(false)
+  end)
+end)
+
 describe("Skill-up guide", function()
   local function trade(t)
     t.s.trade = {

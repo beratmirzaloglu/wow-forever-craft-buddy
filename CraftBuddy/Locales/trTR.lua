@@ -254,6 +254,8 @@ ns.Locale:Register("trTR", {
   GUIDE_LEARN_HINT = "Bir sonraki rütbeyi öğrenene kadar bu sınırdan sonra puan gelmez. Eğitmende yeni tarifler de seni bekliyor.",
   GUIDE_MAKE_TITLE = "{name} ×{n}",
   GUIDE_RANGE = "{from}-{to}",
+  AUTOOPEN_CARD = "Meslek penceresiyle aç",
+  AUTOOPEN_DESC = "Bir meslek penceresini açınca CraftBuddy o mesleğin sayfasında açılır, kapatınca CraftBuddy de kapanır. Kendin açtığın CraftBuddy penceresi açık kalır.",
   GUIDE_FROM_TRAINER = "eğitmenden öğren · {price}",
   GUIDE_TRAINER_SHORT = "eğitmenden",
   GUIDE_NOT_KNOWN = "henüz bilinmiyor",

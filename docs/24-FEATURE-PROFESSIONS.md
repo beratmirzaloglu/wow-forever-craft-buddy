@@ -171,6 +171,14 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - **Ayar:** Meslekler → Beceri rehberi kartında `Yükseltmelerin kaynağı` (`Otomatik`, ForeverGear, Pawn, CraftBuddy (Ekipman)); şu an olmayan seçilemez, açıklama şu an hangisinin kullanıldığını söyler (`modules.Professions.guide.upgrades`). Pawn ve ForeverGear Ayarlar → Uyumluluk'ta kapatılabilir.
 - `/craftbuddy debug guide` üçüncü satır: sekme, seçilen ve kullanılan kaynak, yükseltme sayısı, henüz bilinmeyen.
 
+## Meslek penceresiyle aç (`AutoOpen.lua`, kullanıcı isteği)
+
+- Anahtar `modules.Professions.autoOpen.enabled`, **varsayılan kapalı**; Ayarlar → Özellikler → Üretim (`professions.autoOpen`).
+- Meslek penceresi açılınca CraftBuddy penceresi o mesleğin sayfasında (`Prof:<KEY>`) açılır; pencere kapanınca CraftBuddy de kapanır, **ama sadece onu bu özellik açtıysa**. Oyuncunun kendi açtığı CraftBuddy penceresi sayfa değiştirir, açık kalır.
+- Aynı pencerede başka meslek seçilince (`TRADE_SKILL_LIST_UPDATE`, beceri hattı değişti) sayfa onu izler; CraftBuddy kapalıysa yeniden açılmaz.
+- Beceri hattı `Compat.GetTradeSkillLine()` ile okunur (tarif okumaz, ucuz). İstemci her zaman `TRADE_SKILL_SHOW` / `TRADE_SKILL_CLOSE` göndermediği için pencerenin `OnShow` / `OnHide`'ı da `HookScript` ile izlenir (Rehberdeki gibi); kancalar anahtar ilk açıldığında takılır, kapalıyken hiçbir şey yapmaz. Kapalıyken hiçbir olay dinlenmez (ADR-072).
+- Test: `tests/professions_spec.lua` "Open with the profession window".
+
 ## Yem hatırlatıcısı (`Fishing.lua`, P21-1)
 
 Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInventoryItemID(16)`, eşya sınıfı 2 / alt sınıf 20) ve oltada geçici büyü yoksa (`GetWeaponEnchantInfo`, V87) ekranda bir not (`UI.Toast`, 8 sn):

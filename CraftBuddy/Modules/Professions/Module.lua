@@ -33,6 +33,7 @@ local M = ns.ModuleManager:Register("Professions", {
     guide = { enabled = false, route = true, filter = "all", upgrades = "auto" }, -- the cheapest skill-ups beside
       -- the profession window; route: the whole way to the cap (P21-4b); filter: the tab shown (Logic.GUIDE_FILTERS,
       -- P35); upgrades: whose word the Upgrades tab takes ("auto" | an upgrade source's id, Services/Upgrades)
+    autoOpen = { enabled = false }, -- the CraftBuddy window opens and closes with the profession window (AutoOpen.lua)
     guidePlace = { locked = false }, -- UI.Movable; no x and y: beside the profession window
     skinning = { enabled = false, low = true }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low
     tracking = { enabled = false }, -- an icon while Find Herbs or Find Minerals is off (Tracking.lua)
@@ -126,6 +127,7 @@ local function refreshAll()
   Professions.Sessions:Refresh()
   Professions.Hud:Refresh()
   Professions.Guide:Refresh()
+  Professions.AutoOpen:Refresh()
   Professions.Skinning:Refresh()
   Professions.Tracking:Refresh()
   Professions.Tooltips:Refresh()
@@ -146,6 +148,8 @@ function M:OnEnable()
     descKey = "LURE_DESC", icon = "fish", page = "Prof:FISHING" }, M.PATH .. "lure.enabled")
   Features:RegisterPath({ id = "professions.guide", owner = self.name, order = 3, section = "crafting", labelKey = "GUIDE_CARD",
     descKey = "GUIDE_DESC", icon = "flask", page = self.name }, M.PATH .. "guide.enabled")
+  Features:RegisterPath({ id = "professions.autoOpen", owner = self.name, order = 3.5, section = "crafting", labelKey = "AUTOOPEN_CARD",
+    descKey = "AUTOOPEN_DESC", icon = "layout", page = "Settings" }, M.PATH .. "autoOpen.enabled")
   Features:RegisterPath({ id = "professions.skinning", owner = self.name, order = 4, section = "gathering", labelKey = "SKINNING_CARD",
     descKey = "SKINNING_DESC", icon = "pelt", page = "Prof:SKINNING" }, M.PATH .. "skinning.enabled")
   Features:RegisterPath({ id = "professions.tracking", owner = self.name, order = 5, section = "gathering", labelKey = "TRACKING_CARD",
@@ -183,6 +187,7 @@ function M:OnDisable()
   Professions.Sessions:Quiet()
   Professions.Hud:Refresh()
   Professions.Guide:Refresh()
+  Professions.AutoOpen:Refresh()
   Professions.Skinning:Stop()
   Professions.Tracking:Stop()
   Professions.Tooltips:Refresh()
