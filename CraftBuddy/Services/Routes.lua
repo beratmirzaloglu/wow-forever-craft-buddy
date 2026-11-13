@@ -78,6 +78,14 @@ function Pure.SamePlace(a, b)
   return a ~= nil and b ~= nil and a.c == b.c and math_abs(a.wx - b.wx) < 1 and math_abs(a.wy - b.wy) < 1
 end
 
+-- A fresh plan without the walks the player has already done: planned from a few yards off a pier (or a flight
+-- master), it starts with a walk there that would end at once, be planned again, and so on at every position update
+-- (the route card filled with "Walk ? > Stormwind City", 2026-11-13). The last leg is always kept.
+function Pure.TrimReached(legs, pos)
+  while #legs > 1 and legs[1].kind == "walk" and Pure.Reached(legs[1], pos, false) do table_remove(legs, 1) end
+  return legs
+end
+
 -- The route as the steps a player follows (the Nav Pill, the route card): a walk to a flight master or a dock and
 -- the flight or ride from there are one step, the last walk is one of its own.
 -- -> { { kind, main (the step's flight, ride or walk), legs, seconds, done, current } }, index of the current one
@@ -189,7 +197,7 @@ end
 local function replan(pos, reason)
   local found, noFlights = plan(pos, route.goal)
   if found then
-    route.legs, route.seconds, route.noFlights = found.legs, found.seconds, noFlights
+    route.legs, route.seconds, route.noFlights = Pure.TrimReached(found.legs, pos), found.seconds, noFlights
   end
   route.continent = pos.continentID
   show(reason)
@@ -202,7 +210,11 @@ local function progress(reason)
   if not (pos and pos.live and pos.continentID and pos.wx) then return end
   local leg = route.legs[1]
   if Pure.Reached(leg, pos, #route.legs == 1, reason == "arrived") then
-    table_insert(route.done, table_remove(route.legs, 1))
+    local ended = table_remove(route.legs, 1)
+    local before = route.done[#route.done]
+    if not (before and before.kind == ended.kind and Pure.SamePlace(before.to, ended.to)) then -- once behind
+      table_insert(route.done, ended)
+    end
     if #route.legs == 0 then return finish("arrived") end
     return replan(pos, "step")
   end
@@ -251,7 +263,7 @@ function Routes:Start(spawn, title)
     return nil
   end
   local fresh = route == nil
-  route = { goal = goal, legs = found.legs, done = {}, seconds = found.seconds, noFlights = noFlights,
+  route = { goal = goal, legs = Pure.TrimReached(found.legs, pos), done = {}, seconds = found.seconds, noFlights = noFlights,
     continent = pos.continentID }
   if fresh then watch() end
   local provider = show("start")

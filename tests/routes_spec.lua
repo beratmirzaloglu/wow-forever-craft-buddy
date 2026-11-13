@@ -195,6 +195,20 @@ describe("Routes", function()
     expect(t.Waypoints:GetActive()).toBeNil()
   end)
 
+  it("waits a few yards off the pier without walking there again and again (55/57 walks: 2026-11-13)", function()
+    local t = start({})
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.move(100, 0.9, 0.2025) -- 25 yd from the dock: the walk there is done
+    for _ = 1, 5 do
+      t.move(100, 0.9, 0.2025 + 0.0001) -- standing about, waiting for the boat
+      t.move(100, 0.9, 0.2025)
+      t.ctl.Fire("ZONE_CHANGED_NEW_AREA")
+    end
+    expect(t.kinds()).toEqual({ "boat", "walk" })
+    expect(#t.Routes:Get().done).toBe(1)
+    expect(t.title()).toBe("Take the boat · East Dock")
+  end)
+
   it("plans again from where the player is on a new zone", function()
     local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
     t.Waypoints:Set(GOAL, "Thrall")
