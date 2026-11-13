@@ -283,6 +283,40 @@ describe("Routes", function()
   end)
 end)
 
+describe("The route's flight on the flight map", function()
+  it("picks the flight now, or the one after the walk to its flight master, and nothing else", function()
+    local _, _, ns = T.WoW.Boot()
+    local P = ns.UI.TaxiHighlight.Pure
+    local beta = { kind = "flight", id = 2 }
+    expect(P.Target({ legs = { { kind = "fly", to = beta } } })).toBe(beta)
+    expect(P.Target({ legs = { { kind = "walk", to = {} }, { kind = "fly", to = beta } } })).toBe(beta)
+    expect(P.Target({ legs = { { kind = "walk", to = {} }, { kind = "boat", to = {} } } })).toBeNil()
+    expect(P.Target({ legs = { { kind = "boat", to = {} }, { kind = "fly", to = beta } } })).toBeNil()
+    expect(P.Target(nil)).toBeNil()
+  end)
+
+  it("glows on the flight point to fly to while the flight map is open", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    local H = t.ns.UI.TaxiHighlight
+    expect(H:GetState().listening).toBe(false) -- no route: the flight map is not heard
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(H:GetState().listening).toBe(true)
+    t.ctl.CreateFrame("Frame", "TaxiFrame")
+    t.ctl.CreateFrame("Button", "TaxiButton1")
+    local beta = t.ctl.CreateFrame("Button", "TaxiButton2")
+    t.state.taxiNodes = { { nodeID = 1, slotIndex = 1, state = 0 }, { nodeID = 2, slotIndex = 2, state = 1 } }
+    t.move(100, 0.1, 0.1) -- at Alpha's flight master
+    t.ctl.Fire("TAXIMAP_OPENED", 1)
+    t.ctl.Advance(0)
+    expect(t.ctl.errors).toEqual({})
+    expect({ H:GetState().shown, H:GetState().on == beta }).toEqual({ true, true })
+    t.ctl.Fire("TAXIMAP_CLOSED")
+    expect(H:GetState().shown).toBe(false)
+    t.Waypoints:Clear()
+    expect(H:GetState().listening).toBe(false)
+  end)
+end)
+
 describe("Routes on the Nav Pill and the route card", function()
   local function pill(t) return t.ns.UI.NavPill:GetFrame() end
   local function texts(t)

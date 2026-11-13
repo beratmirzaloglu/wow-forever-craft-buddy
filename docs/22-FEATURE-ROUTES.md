@@ -109,6 +109,11 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. CraftBuddy'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
 - Haritanın altında bir kez ipucu yok: ipucu Ayarlar'da ve ilk rota kurulduğunda sohbette bir kez (`hints.routes`).
 
+## Uçuş haritasında hedef (`UI/Nav/TaxiHighlight.lua`, kullanıcı isteği 2026-11-13)
+
+- Rotanın sıradaki adımı uçuşsa (ya da uçuş ustasına yürüyüş ve ardından uçuş) uçuş haritası açılınca uçulacak nokta parlar: nefes alan accent ışık (`glow`, ADD) ve halka (`pin-ring`). "Uç · Menethil Harbor" → haritada Menethil Harbor.
+- Blizzard'ın haritasına dokunulmaz: CraftBuddy'nin kendi çerçevesi, haritanın katmanının üstünde, noktanın pin'ine (`FlightMapFrame`, `EnumeratePinsByTemplate` ile sadece okunur) ya da `TaxiButton<slot>`'una (`TaxiFrame`) sadece bağlanır; fare içinden geçer. `TAXIMAP_OPENED`'dan 0 / 0,2 / 0,6 sn sonra yerleştirilir (istemci noktaları gösterirken dizer), `TAXIMAP_CLOSED`'da gider. Sadece rotada uçuş varken uçuş haritası dinlenir.
+
 ## Gemi ne zaman gelir (`Services/Routes.lua`, kullanıcı isteği 2026-11-13)
 
 - Veride her seferin bacak süreleri (`legs`) ve turu (`cycle`) var, şu an nerede olduğu yok. Rotada bir sefer bacağı bir iskelede bitince (gemiden inince) sefer o anda o duraktadır: `CraftBuddyDB.routes.docked[id] = { stop, at }` (`GetServerTime`, hesap başına). Sonraki uğrayış `Pure.NextArrival`: `(at + ofs(durak) − ofs(görülen durak) − şimdi) mod tur`; `ofs(k)` = 1. duraktan k'ya bacakların toplamı. 24 saatten eski görülme kullanılmaz (sunucu yeniden başlayınca tarife kayabilir); bir sonraki yolculuk yeniden öğretir.

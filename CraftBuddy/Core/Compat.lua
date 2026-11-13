@@ -1138,6 +1138,27 @@ function Compat.GetTaxiMap()
   return here, out
 end
 
+-- The region the open flight map draws a flight point with (the route's flight highlighted on it): Forever's
+-- FlightMapFrame pin of that TaxiNodes ID (its own EnumeratePinsByTemplate, only read), else the old TaxiFrame's
+-- TaxiButton<slot>; nil when neither shows it. Nothing of the map is changed.
+Compat.FLIGHT_PIN_TEMPLATE = "FlightMap_FlightPointPinTemplate"
+function Compat.GetTaxiNodeRegion(nodeID, slot)
+  local map = resolve("FlightMapFrame")
+  if type(map) == "table" and type(map.IsShown) == "function" and map:IsShown()
+    and type(map.EnumeratePinsByTemplate) == "function" then
+    local ok, f, s, v = pcall(map.EnumeratePinsByTemplate, map, Compat.FLIGHT_PIN_TEMPLATE)
+    if ok and type(f) == "function" then
+      for pin in f, s, v do
+        local data = type(pin) == "table" and pin.taxiNodeData
+        if type(data) == "table" and number(data.nodeID) == nodeID then return pin end
+      end
+    end
+  end
+  local button = slot and _G["TaxiButton" .. slot]
+  if type(button) == "table" and type(button.IsVisible) == "function" and button:IsVisible() then return button end
+  return nil
+end
+
 -- The hops of the route the game flies to a flight map slot: { { fromSlot, toSlot } } in order (GetNumRoutes,
 -- TaxiGetNodeSlot, as Blizzard's flight map draws it); {} when the client does not say.
 function Compat.GetTaxiHops(slot)

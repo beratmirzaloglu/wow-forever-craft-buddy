@@ -103,6 +103,7 @@ UI\Nav\NavPill.lua
 UI\Nav\RouteCard.lua
 UI\Nav\MapClick.lua
 UI\Nav\FlightTimes.lua
+UI\Nav\TaxiHighlight.lua
 UI\Nameplates\Beacons.lua
 UI\Integrations\QuickMenu.lua
 UI\Integrations\Launcher.lua
