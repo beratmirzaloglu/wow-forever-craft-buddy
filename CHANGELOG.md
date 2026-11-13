@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.5
+
+- **Mouse circle** (QoL, off by default): a ring around the mouse pointer, so you find it at a glance. Size, color
+  (gold, your class's, white), opacity, and "Only in combat". It clears while you turn the camera with the mouse.
+
+**Türkçe**
+
+- **Fare halkası** (Kolaylıklar, varsayılan kapalı): fare imlecinin etrafında bir halka, imleci bir bakışta bulursun.
+  Boyut, renk (altın, sınıfının rengi, beyaz), opaklık ve "Sadece savaşta". Kamerayı fareyle çevirirken görünmez olur.
+
 ## 0.2.4
 
 - **Gathering glows** work on Forever: the game names the cursor over an ore vein or herb by a file ID, which
