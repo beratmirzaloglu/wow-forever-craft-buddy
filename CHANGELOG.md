@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.1
+
+- **Disenchant value on tooltips:** with "Material and recipe tooltips" on (Settings → Features), green, blue and
+  purple weapons and armor show what disenchanting them brings on average, at the materials' cheapest price
+  (Auctionator's, if you use it): "CraftBuddy · Disenchant: ≈ 18s".
+
+**Türkçe**
+
+- **Tooltip'te disenchant değeri:** "Malzeme ve tarif tooltip'leri" açıkken (Ayarlar → Özellikler) yeşil, mavi ve mor
+  silah ve zırhlarda bozmanın ortalama ne getirdiği görünür, malzemelerin en ucuz fiyatıyla (Auctionator
+  kullanıyorsan onunkiyle): "CraftBuddy · Disenchant: ≈ 18s".
+
 ## 0.2.0
 
 The first release of CraftBuddy: everything from the 0.2.0 alphas below, in one file for everyone. Every feature
