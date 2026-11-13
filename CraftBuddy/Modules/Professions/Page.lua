@@ -467,8 +467,8 @@ function Page.Groups()
         whereRow(),
         { type = "info", labelKey = "WHERE_SOURCE", descKey = "WHERE_SOURCE_DESC" },
       } },
-    { id = "lure", titleKey = "LURE_CARD", descKey = "LURE_DESC", icon = "bell", section = FISHING,
-      rows = { UI.RemindersPage.Link("professions.lure") } }, -- a reminder: its switch is on the Reminders page
+    { id = "lure", titleKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", section = FISHING,
+      switch = { get = function() return M.db.lure.enabled == true end, set = write("lure.enabled") }, rows = {} },
     { id = "skinning", titleKey = "SKINNING_CARD", descKey = "SKINNING_DESC", icon = "pelt", section = SESSIONS,
       switch = { get = function() return M.db.skinning.enabled == true end, set = write("skinning.enabled") },
       rows = {

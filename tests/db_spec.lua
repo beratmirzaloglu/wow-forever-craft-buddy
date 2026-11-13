@@ -150,10 +150,21 @@ describe("DB", function()
       settings = { loot = { enabled = true }, mail = { auto = true } } } } }
     local ns = setup(saved, char)
     ns.DB:Init()
-    expect({ saved.schema, char.schema }).toEqual({ 3, 3 })
+    expect({ saved.schema, char.schema }).toEqual({ ns.DB.SCHEMA, 3 })
     expect(saved.modules.Conveniences.mail).toBeNil()
     expect(saved.modules.Conveniences.repair).toEqual({ enabled = true })
     expect(char.modules.Conveniences.settings.mail).toBeNil()
     expect({ char.modules.Conveniences.own, char.modules.Conveniences.settings.loot.enabled }).toEqual({ true, true })
+  end)
+
+  it("drops the toasts' place and time and the cooldown and rank cap toasts (schema 4, ADR-078)", function()
+    local saved = { schema = 3, settings = { toast = { duration = 12 }, toastPlace = { x = 1 }, uiScale = 1.1 },
+      modules = { Professions = { cooldowns = { enabled = true }, rankCap = { enabled = true, told = {} },
+        guide = { enabled = true } } } }
+    local ns = setup(saved, nil)
+    ns.DB:Init()
+    expect({ saved.schema, saved.settings.toast, saved.settings.toastPlace, saved.settings.uiScale }).toEqual({ 4, nil, nil, 1.1 })
+    expect({ saved.modules.Professions.cooldowns, saved.modules.Professions.rankCap, saved.modules.Professions.guide.enabled })
+      .toEqual({ nil, nil, true })
   end)
 end)

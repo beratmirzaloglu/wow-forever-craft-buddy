@@ -409,6 +409,21 @@ function Compat.GetMerchantItems()
   return items
 end
 
+-- The merchant window's item button for a merchant item (GetMerchantItems' index) and its slot on the page shown
+-- (1..MERCHANT_ITEMS_PER_PAGE), or nil: not on this page, the buyback tab, no window. Only found, never changed
+-- (the best food's glow, Conveniences/Food.lua).
+function Compat.GetMerchantItemButton(index)
+  local frame = MerchantFrame
+  if type(frame) ~= "table" or type(frame.IsShown) ~= "function" or not frame:IsShown() then return nil end
+  if number(frame.selectedTab) and frame.selectedTab ~= 1 then return nil end
+  local perPage = number(MERCHANT_ITEMS_PER_PAGE) or 10
+  local slot = index - ((number(frame.page) or 1) - 1) * perPage
+  if slot < 1 or slot > perPage then return nil end
+  local button = _G["MerchantItem" .. slot .. "ItemButton"]
+  if type(button) == "table" and type(button.IsVisible) == "function" and button:IsVisible() then return button, slot end
+  return nil
+end
+
 -- itemLevel, minLevel (the level needed to use it) of an item; nil while it is not in the client's cache.
 function Compat.GetItemLevels(itemID)
   local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -1598,6 +1613,19 @@ end
 -- The realm's time in seconds (GetServerTime), or nil: the same clock on every login, for what must outlast one.
 function Compat.GetServerTime()
   return number(try(GetServerTime))
+end
+
+-- A short line where the game shows its own warnings, at the top of the screen (UIErrorsFrame:AddMessage, the same
+-- call the game's messages go through; nothing of the frame is changed), with an icon before it; the chat when
+-- the frame is not there. The lure reminder (ADR-078: CraftBuddy has no toasts).
+function Compat.ScreenMessage(text, icon, r, g, b)
+  if icon then text = ("|T%s:0|t %s"):format(tostring(icon), text) end
+  local frame = UIErrorsFrame
+  if type(frame) == "table" and type(frame.AddMessage) == "function" and pcall(frame.AddMessage, frame, text, r, g, b) then
+    return true
+  end
+  if ns.Util and ns.Util.Print then ns.Util.Print(text) end
+  return false
 end
 
 -- Seconds since the client started (GetTime), 0 when it cannot tell.

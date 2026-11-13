@@ -42,24 +42,22 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "InfoBar", "Conveniences", "Reminders", "Settings", "Support" }
+local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "InfoBar", "Conveniences", "Settings", "Support" }
 
 describe("Sidebar.Pure", function()
-  it("puts the modules and the hubs in their groups by order, leaving hub tabs, hidden modules and empty groups out", function()
+  it("puts the modules in their groups by order, leaving hidden modules and empty groups out", function()
     local groups = {
       { id = "explore", modules = { { name = "W", enabled = true, order = 10, titleKey = "W" } } },
       { id = "utility", modules = { { name = "C", enabled = true, order = 40, titleKey = "C" },
-        { name = "I", enabled = true, order = 36, titleKey = "I", hub = "Screen" },
+        { name = "I", enabled = true, order = 36, titleKey = "I" },
         { name = "P", enabled = true, order = 2, titleKey = "P", navHidden = true },
         { name = "X", enabled = false, order = 1, titleKey = "X" } } },
       { id = "character", modules = { { name = "Q", enabled = false, order = 30, titleKey = "Q" } } },
     }
-    local hubs = { { id = "Screen", group = "utility", order = 42, navKey = "NAV_SCREEN", visible = true },
-      { id = "Reminders", group = "utility", order = 41, navKey = "NAV_REMINDERS", visible = false } }
-    local list = Sidebar.Pure.Entries(groups, hubs, { "explore", "character", "utility" })
+    local list = Sidebar.Pure.Entries(groups, { "explore", "character", "utility" })
     local out = {}
     for i, e in ipairs(list) do out[i] = e.header or e.id end
-    expect(out).toEqual({ "GROUP_EXPLORE", "W", "GROUP_UTILITY", "C", "Screen" })
+    expect(out).toEqual({ "GROUP_EXPLORE", "W", "GROUP_UTILITY", "I", "C" })
   end)
 
   it("fills the line under a profession by its share of 300", function()
@@ -109,7 +107,7 @@ describe("Sidebar", function()
     fire(conv, "OnLeave")
   end)
 
-  it("opens a page on click and follows pages opened elsewhere, a hub's tab selecting the hub", function()
+  it("opens a page on click and follows pages opened elsewhere", function()
     fire(item("Prof:FISHING"), "OnClick", "LeftButton")
     expect({ MF:GetPage(), Sidebar:GetSelected(), item("Prof:FISHING").bar:IsShown(), item("InfoBar").bar:IsShown() })
       .toEqual({ "Prof:FISHING", "Prof:FISHING", true, false })
@@ -117,9 +115,8 @@ describe("Sidebar", function()
     expect({ MF:GetPage(), item("Settings").bar:IsShown(), ns.UI.SettingsPage:GetPage():IsShown() }).toEqual({ "Settings", true, true })
     fire(item("Support"), "OnClick", "LeftButton")
     expect(MF:GetPage()).toBe("Support")
-    env.CraftBuddy:Open("Notifications")
-    expect({ MF:GetPage(), Sidebar:GetSelected(), ns.UI.Hubs:GetPage("Reminders"):GetTab() })
-      .toEqual({ "Reminders", "Reminders", "Notifications" })
+    env.CraftBuddy:Open("Conveniences")
+    expect({ MF:GetPage(), Sidebar:GetSelected() }).toEqual({ "Conveniences", "Conveniences" })
     MF:Open("Nope")
     expect({ Sidebar:GetSelected(), item("InfoBar").bar:IsShown() }).toEqual({ nil, false })
   end)

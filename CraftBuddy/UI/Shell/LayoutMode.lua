@@ -6,7 +6,7 @@
 -- in combat. Nothing of the game's Edit Mode is touched.
 --
 --   ns.UI.LayoutMode:Start()   :Stop()   :Toggle()   :IsActive()
---   /craftbuddy move · the Screen hub's button · the minimap button's menu
+--   /craftbuddy move · the minimap button's menu
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
@@ -25,10 +25,6 @@ local active = false
 local bar, grid
 local placeholders = {} -- key -> frame
 local editing = {} -- frames this mode put in editing
-
--- The toast's place (Toast.lua loads before Movable).
-UI.Movable:Declare("settings.toastPlace", { labelKey = "LAYOUT_TOAST", icon = "bell", default = UI.Toast.DEFAULT_PLACE,
-  size = { Theme.size.toastWidth, 80 } })
 
 ---------------------------------------------------------------------------
 -- Pure (tests)

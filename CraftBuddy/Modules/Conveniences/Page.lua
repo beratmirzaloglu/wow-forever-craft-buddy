@@ -156,7 +156,7 @@ function Page.Groups()
       } },
     -- The best food and drink at a vendor (Food.lua, P22-5)
     { id = "food", titleKey = "CONV_FOOD_TITLE", descKey = "CONV_FOOD_DESC", icon = "food", section = VENDOR,
-      rows = { UI.RemindersPage.Link("conveniences.food") } }, -- a reminder: its switch is on the Reminders page
+      switch = { get = function() return M:Settings().food.enabled == true end, set = write("food.enabled") }, rows = {} },
     { id = "loot", titleKey = "CONV_LOOT_TITLE", descKey = "CONV_LOOT_DESC", icon = "bolt", section = LOOT,
       switch = { get = function() return M:Settings().loot.enabled == true end, set = write("loot.enabled") },
       rows = {

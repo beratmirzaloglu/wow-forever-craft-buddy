@@ -13,8 +13,6 @@
 --   { type = "info",      labelKey, descKey | desc() }                      -- words only
 --   { type = "notice",    labelKey, descKey | desc(), buttonKey, onClick }  -- a warning band (P23-5): another
 --                         addon does the same; the button turns CraftBuddy's side off
---   { type = "link",      labelKey | label(), desc(), icon, linkKey, onClick }  -- goes to another page (P23-5,
---                         a reminder that now lives on the Reminders page): the whole row is a button
 --   { type = "custom",    create(row) -> frame, layout(frame, locked) -> height }  -- anything else,
 --                         across the whole row (an item list); no label, no control
 --   visible() hides a row; badge() -> variant, textKey adds a badge.
@@ -93,7 +91,7 @@ local function createControl(row, def)
 end
 
 ---------------------------------------------------------------------------
--- Notice band (another addon does the same) and link row (to another page)
+-- Notice band (another addon does the same)
 ---------------------------------------------------------------------------
 
 local function createNotice(row)
@@ -107,35 +105,6 @@ local function createNotice(row)
   Widgets.Paint(row.glyph, "warning")
 end
 
-local function onLinkEnter(row) Widgets.PaintOrHide(row.hover, "bg.hover") end
-local function onLinkLeave(row) Widgets.PaintOrHide(row.hover, nil) end
-local function onLinkClick(row)
-  if row.def.onClick then Util.SafeCallKeep("settings:link", row.def.onClick, row.def) end
-end
-
-local function createLink(row, def)
-  row.hover = Widgets.RoundedTexture(row, "BACKGROUND", "control", 0)
-  Widgets.PaintOrHide(row.hover, nil)
-  row.glyph = row:CreateTexture(nil, "ARTWORK")
-  row.glyph:SetTexture(Theme.texture(def.icon or "bell"))
-  row.glyph:SetSize(Theme.icon.inline, Theme.icon.inline)
-  row.glyph:SetPoint("LEFT", row, "LEFT", 0, 0)
-  Widgets.Paint(row.glyph, "text.secondary")
-  row.arrow = row:CreateTexture(nil, "ARTWORK")
-  row.arrow:SetTexture(Theme.texture("next"))
-  row.arrow:SetSize(Theme.size.chevron + 2, Theme.size.chevron + 2)
-  row.arrow:SetPoint("RIGHT", row, "RIGHT", -Theme.space[1], 0)
-  Widgets.Paint(row.arrow, "accent")
-  row.go = fontString(row, "button", "accent")
-  row.go:SetJustifyH("RIGHT")
-  row.go:SetPoint("RIGHT", row.arrow, "LEFT", -Theme.space[1], 0)
-  ns.UI.Text.Set(row.go, def.linkKey or "ACTION_OPEN")
-  row:RegisterForClicks("LeftButtonUp")
-  row:SetScript("OnEnter", onLinkEnter)
-  row:SetScript("OnLeave", onLinkLeave)
-  row:SetScript("OnClick", onLinkClick)
-end
-
 ---------------------------------------------------------------------------
 -- Rows
 ---------------------------------------------------------------------------
@@ -143,7 +112,7 @@ end
 local onRowSize -- below: a row that got a new width lays its page out again
 
 function SettingRows:CreateRow(parent, def)
-  local row = CreateFrame(def.type == "link" and "Button" or "Frame", nil, parent)
+  local row = CreateFrame("Frame", nil, parent)
   row:SetScript("OnSizeChanged", onRowSize)
   row.def = def
   row.line = Widgets.Line(row, "ARTWORK", "border.subtle")
@@ -158,10 +127,9 @@ function SettingRows:CreateRow(parent, def)
     return row
   end
   if def.type == "notice" then createNotice(row) end
-  if def.type == "link" then createLink(row, def) end
   row.label = fontString(row, "strong", "text.primary")
   if def.labelKey then ns.UI.Text.Set(row.label, def.labelKey) end
-  if def.icon and def.type ~= "link" then
+  if def.icon then
     row.icon = Widgets.IconTile(row, Theme.icon.inline)
     row.icon:SetPoint("LEFT", row, "LEFT", 0, 0)
   end
@@ -178,15 +146,13 @@ function SettingRows:CreateRow(parent, def)
     row.badge = UI.Badge:Create(row, { text = "" })
     row.badge:SetPoint("RIGHT", row.control or row, row.control and "LEFT" or "RIGHT", -Theme.space[2], 0)
   end
-  if def.type ~= "link" then
-    -- A description cut short ("…") shows in full on hover.
-    row:EnableMouse(true)
-    UI.Tooltip:Attach(row, function()
-      if row.desc and row.desc.IsTruncated and row.desc:IsTruncated() then
-        return { { row.label:GetText(), "text.primary" }, { row.desc:GetText(), "text.secondary", wrap = true } }
-      end
-    end)
-  end
+  -- A description cut short ("…") shows in full on hover.
+  row:EnableMouse(true)
+  UI.Tooltip:Attach(row, function()
+    if row.desc and row.desc.IsTruncated and row.desc:IsTruncated() then
+      return { { row.label:GetText(), "text.primary" }, { row.desc:GetText(), "text.secondary", wrap = true } }
+    end
+  end)
   return row
 end
 
@@ -332,13 +298,6 @@ function SettingRows:RefreshRow(row, locked)
     row.bandFill:SetPoint("BOTTOMRIGHT", row.band, "BOTTOMRIGHT", -1, 1)
     row.glyph:ClearAllPoints()
     row.glyph:SetPoint("TOPLEFT", row, "TOPLEFT", gap, -(gap + Theme.space[2]))
-  elseif t == "link" then
-    inset = Widgets.TextWidth(row.go) + Theme.space[1] + Theme.size.chevron + 2 + Theme.space[3]
-    left = Theme.icon.inline + Theme.space[2]
-    height = layoutText(row, left, inset, Theme.size.settingRow)
-    row.hover:ClearAllPoints()
-    row.hover:SetPoint("TOPLEFT", row, "TOPLEFT", -Theme.space[1], -2)
-    row.hover:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", Theme.space[1], 2)
   else
     height = layoutText(row, left, inset, row.desc and Theme.size.rowHeight or Theme.size.settingRow)
   end

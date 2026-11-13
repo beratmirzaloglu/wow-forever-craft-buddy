@@ -192,7 +192,7 @@ local function findScroller(frame, depth)
   return nil
 end
 
--- The shown page's scroll frame (a card page keeps it under its fixed header; a hub one level deeper).
+-- The shown page's scroll frame (a card page keeps it under its fixed header; a tabbed page one level deeper).
 local function pageScroller()
   return findScroller(window.content, 4)
 end

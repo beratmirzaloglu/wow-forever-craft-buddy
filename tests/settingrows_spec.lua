@@ -177,19 +177,5 @@ describe("SettingRows cards", function()
     local quiet = Rows:CreateRow(parent(), Rows.OtherAddons(function() return names end, "CONV_OTHER_JUNK"))
     expect(quiet.control).toBeNil() -- no switch to turn off: words only
   end)
-
-  it("makes a link row a button that goes where it says", function()
-    local went
-    local row = Rows:CreateRow(parent(), { type = "link", label = function() return "Lure reminder · on" end, icon = "bell",
-      linkKey = "ACTION_OPEN", onClick = function(def) went = def end })
-    expect(Rows:RefreshRow(row)).toBe(Theme.size.settingRow)
-    expect({ row:GetObjectType(), row.label:GetText(), row.go:GetText(), row.glyph.craftbuddyToken, row.arrow.craftbuddyToken })
-      .toEqual({ "Button", "Lure reminder · on", "Open", "text.secondary", "accent" })
-    fire(row, "OnEnter")
-    expect(row.hover.craftbuddyToken).toBe("bg.hover")
-    fire(row, "OnLeave")
-    fire(row, "OnClick", "LeftButton")
-    expect(went).toBe(row.def)
-  end)
 end)
 

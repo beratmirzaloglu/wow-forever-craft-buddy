@@ -1,8 +1,7 @@
 -- Characters (docs/26 §4.3 #7, ui-mockup-v4.html §7, C5-1): every character of the account with its professions
 -- (a bar in the profession's colour, the warning colour at a rank's cap) and its recipe cooldowns (ready, or the
 -- time left). The data is Services/Characters'; opening the page saves this character's professions. The page
--- listens to nothing while hidden and has no switch of its own; the cooldown and rank reminders are features of the
--- Professions module.
+-- listens to nothing while hidden and has no switch of its own.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat

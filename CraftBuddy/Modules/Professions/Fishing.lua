@@ -27,8 +27,8 @@
 -- Sound enhancer: from a fishing channel on, the sound options of Logic.SoundCVars; back
 -- Logic.SOUND_LINGER seconds after the last channel ends, or at once when switched off.
 --
--- Lure reminder: a cast with a fishing pole and no lure on it shows a toast with the best lure in
--- the bags (Logic.LureReminder). Applying it stays the player's click.
+-- Lure reminder: a cast with a fishing pole and no lure on it names the best lure in the bags on the game's warning
+-- line at the top of the screen (Logic.LureReminder, Compat.ScreenMessage). Applying it stays the player's click.
 -- Only while one of the three is on does anything listen.
 local ADDON_NAME, ns = ...
 
@@ -50,7 +50,6 @@ Fishing.LURE_BUTTON = "CraftBuddyLureButton" -- the key clicks it by this name
 Fishing.INTERACT_OWNER = "Professions.interact"
 Fishing.SOUND_OWNER = "Professions.sound"
 Fishing.SPELLS_DELAY = 1 -- seconds from a spellbook change to looking for Fishing again
-Fishing.LURE_TOAST = 8 -- seconds the lure reminder stays
 
 local FISHING_IDS = Logic.SpellSet(Logic.FISHING_SPELLS)
 local fishingNames -- the client's names for those spells (a set, read once)
@@ -419,16 +418,16 @@ function Fishing:CheckLure()
   if lured then lureTold = nil end
   if not say then return nil end
   local name, _, icon = Compat.GetItemDisplay(best or Logic.LURES[#Logic.LURES].item)
+  local text
   if say == "lure" then
     lureLast = now
-    ns.UI.Toast:Show({ key = "professions.lure", reminder = "professions.lure", icon = icon, title = L.LURE_TITLE,
-      text = L:F("LURE_IN_BAGS", { name = name or L:F("ITEM_ID", { id = best }), count = Util.FormatNumber(count) }),
-      duration = Fishing.LURE_TOAST })
+    text = L:F("LURE_IN_BAGS", { name = name or L:F("ITEM_ID", { id = best }), count = Util.FormatNumber(count) })
   else
     lureTold = true
-    ns.UI.Toast:Show({ key = "professions.lure", reminder = "professions.lure", icon = icon, title = L.LURE_TITLE, text = L.LURE_NONE_IN_BAGS,
-      duration = Fishing.LURE_TOAST })
+    text = L.LURE_NONE_IN_BAGS
   end
+  -- where the game puts its own warnings, at the top of the screen (no toast: user decision 2026-11-13, ADR-078)
+  Compat.ScreenMessage(L:F("LURE_SCREEN", { title = L.LURE_TITLE, text = text }), icon, ns.UI.Theme.color("warning"))
   return say
 end
 

@@ -19,11 +19,11 @@
 --   page:Listen(owner, { "PLAYER_GUILD_UPDATE" })  -- while shown: settings, safe mode and these game
 --   page:Unlisten(owner)                            -- events lay the page out again
 --   page:ScrollToSection(key)   page:Reveal(cardId, labelKey)   -- the search goes to a row (P23-17)
---   page:SetGroups(groups)      -- other cards (Reminders, whose list follows the modules)
+--   page:SetGroups(groups)      -- other cards
 --
 -- Groups with section = "KEY" get a section heading over their first card; with two or more sections
--- the header shows a chip per section that scrolls to it (and follows the scrolling). Inside a hub
--- (parent.craftbuddyEmbedded, P23-8) the title is not drawn: the hub's tabs name the page.
+-- the header shows a chip per section that scrolls to it (and follows the scrolling). Inside a tabbed page
+-- (parent.craftbuddyEmbedded: Settings, a profession page) the title is not drawn: the tabs name the page.
 local ADDON_NAME, ns = ...
 
 local UI = ns.UI

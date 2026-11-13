@@ -614,51 +614,53 @@ describe("One-key fishing", function()
 end)
 
 describe("Lure reminder", function()
+  -- the game's warning line at the top of the screen (UIErrorsFrame): CraftBuddy has no toasts (ADR-078)
+  local function screen(t)
+    t.said = {}
+    t.env.UIErrorsFrame = { AddMessage = function(_, text) t.said[#t.said + 1] = (text:gsub("^|T.-|t ", "")) end }
+    return t
+  end
+
   it("names the best lure in the bags on a cast without one, then waits a while", function()
-    local t = start({ mainHand = 6256, bags = { [6529] = 4, [6530] = 1 }, saved = { lure = { enabled = true } } })
+    local t = screen(start({ mainHand = 6256, bags = { [6529] = 4, [6530] = 1 }, saved = { lure = { enabled = true } } }))
     t.cast()
-    local toast = t.ns.UI.Toast:GetFrame()
-    expect({ t.ns.UI.Toast:Current(), toast.title:GetText(), toast.text:GetText() })
-      .toEqual({ "professions.lure", "No lure on your pole", "In your bags: Nightcrawlers ×1" })
-    t.ns.UI.Toast:Hide()
+    expect(t.said).toEqual({ "No lure on your pole: In your bags: Nightcrawlers ×1" })
     t.reel()
     t.ctl.Advance(60)
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBeNil() -- not again so soon
+    expect(#t.said).toBe(1) -- not again so soon
     t.reel()
     t.ctl.Advance(61)
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBe("professions.lure")
+    expect(#t.said).toBe(2)
   end)
 
   it("says once that the bags have none, and nothing with a lure on, without a pole or switched off", function()
-    local t = start({ mainHand = 6256 })
+    local t = screen(start({ mainHand = 6256 }))
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBeNil() -- off by default
+    expect(#t.said).toBe(0) -- off by default
     t.reel()
     t.set("lure.enabled", true)
     t.cast()
-    expect({ t.ns.UI.Toast:Current(), t.ns.UI.Toast:GetFrame().text:GetText() })
-      .toEqual({ "professions.lure", "No lure in your bags either. Fishing trainers and supply vendors sell them." })
-    t.ns.UI.Toast:Hide()
+    expect(t.said).toEqual({ "No lure on your pole: No lure in your bags either. Fishing trainers and supply vendors sell them." })
     t.reel()
     t.ctl.Advance(300)
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBeNil()
+    expect(#t.said).toBe(1)
     t.reel()
     t.s.lured = true
     t.s.bags[6529] = 2
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBeNil()
+    expect(#t.said).toBe(1)
     t.reel()
     t.s.lured, t.s.mainHand = false, 2132 -- a staff: no pole
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBeNil()
+    expect(#t.said).toBe(1)
     t.reel()
     t.s.mainHand = 6256
     t.set("lure.enabled", false)
     t.cast()
-    expect(t.ns.UI.Toast:Current()).toBeNil()
+    expect(#t.said).toBe(1)
   end)
 end)
 
@@ -1445,10 +1447,9 @@ describe("Professions page", function()
     expect(shown(oneKey)).toEqual({ "CONV_OTHER_ADDON", "FISHING_KEY", "FISHING_SET_KEY", "FISHING_CLEAR_KEY", "FISHING_LURE" })
     expect(oneKey.headDesc:GetText()).toBe("With a fishing pole in your main hand, press to cast. When you hear the splash, press again to hook. Step aside to cast again. Without the pole the key does what you bound to it.")
     expect(row(oneKey, "CONV_OTHER_ADDON").desc:GetText()).toContain("Angleur")
-    expect({ page:GetCard("sound").switch:GetChecked(), page:GetCard("lure").switch, page:GetCard("guide").switch:GetChecked() })
-      .toEqual({ false, nil, false })
-    local link = page:GetCard("lure").rows[1] -- the lure reminder's switch is on the Reminders page (S1-B)
-    expect({ link.def.type, link.label:GetText(), link.go:GetText() }).toEqual({ "link", "Reminder · off", "In Reminders" })
+    -- the lure reminder's switch is on its own card again (ADR-078: no Reminders page)
+    expect({ page:GetCard("sound").switch:GetChecked(), page:GetCard("lure").switch:GetChecked(), page:GetCard("guide").switch:GetChecked() })
+      .toEqual({ false, false, false })
   end)
 
   it("starts and stops a session from its card and lists it in the history", function()

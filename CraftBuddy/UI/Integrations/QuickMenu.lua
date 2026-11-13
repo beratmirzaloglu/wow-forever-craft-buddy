@@ -5,7 +5,7 @@
 --
 -- Styled(desc) gives one of CraftBuddy's own menu descriptions the Turkish-capable font (ADR-014: SetFont is
 -- swallowed by the menu compositor, SetFontObject works); every CraftBuddy context menu (the threat meter, the
--- info bar, the direction arrow, the session window, the toast) uses it.
+-- info bar, the direction arrow, the session window) uses it.
 local ADDON_NAME, ns = ...
 
 local Compat, Util, Theme = ns.Compat, ns.Util, ns.UI.Theme

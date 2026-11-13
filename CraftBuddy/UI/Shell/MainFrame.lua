@@ -17,7 +17,6 @@
 -- An enabled module without CreatePage (and a page registered without create) is still a page: it
 -- is selected and shows the placeholder. An unknown id or a disabled module shows it too, with no
 -- current page. When the remembered page is gone, Open() starts on DefaultPage().
--- A module in a hub (UI.Hubs, P23-8) is a tab: its id opens the hub on that tab, and the hub is the page.
 -- There is no Overview (docs/26 §11): the window opens on the last page, else the first profession.
 local ADDON_NAME, ns = ...
 
@@ -111,10 +110,7 @@ end
 -- A page is a registered core page or an enabled module (with or without CreatePage).
 local function pageDef(id)
   if id == nil then return nil end
-  if registered[id] then
-    if registered[id].hub and not (UI.Hubs and UI.Hubs:IsVisible(id)) then return nil end
-    return registered[id]
-  end
+  if registered[id] then return registered[id] end
   local m = ns.ModuleManager:Get(id)
   if m and m.enabled then
     return {
@@ -135,7 +131,7 @@ function MainFrame:DefaultPage()
   end
   for _, group in ipairs(ns.ModuleManager:GetGroups()) do
     for _, m in ipairs(group.modules) do
-      if not m.hub and not m.navHidden then return m.name end
+      if not m.navHidden then return m.name end
     end
   end
   if registered.Settings then return "Settings" end
@@ -168,20 +164,6 @@ end
 -- known page becomes the current one.
 function MainFrame:ShowPage(id)
   if not window then return false end
-  local hubId, tabId
-  if UI.Hubs then hubId, tabId = UI.Hubs:HubOf(id) end
-  if hubId then
-    local hub = UI.Hubs:GetPage(hubId)
-    if currentPage == hubId and hub then
-      hub:SelectTab(tabId)
-      return true
-    end
-    UI.Hubs:SetNextTab(hubId, tabId) -- the hub opens on this tab, not on its first one
-    local shown = self:ShowPage(hubId)
-    hub = UI.Hubs:GetPage(hubId)
-    if hub and hub:GetTab() ~= tabId then hub:SelectTab(tabId) end
-    return shown
-  end
   hideCurrent()
   local def = pageDef(id)
   if not def then
@@ -468,7 +450,7 @@ function MainFrame:Open(pageId)
   if not window then build() end
   hiddenForCombat = false
   local target = pageId or currentPage or saved().page
-  if pageId == nil and not pageDef(target) and not (UI.Hubs and UI.Hubs:HubOf(target)) then target = self:DefaultPage() end
+  if pageId == nil and not pageDef(target) then target = self:DefaultPage() end
   local switching = currentPage == nil or target ~= currentPage
   if not window:IsShown() then
     skipPageShow = switching

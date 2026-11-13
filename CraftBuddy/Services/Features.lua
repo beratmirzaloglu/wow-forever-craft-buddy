@@ -5,7 +5,7 @@
 --   ns.Services.Features:Register({
 --     id = "conveniences.repair", owner = "Conveniences", order = 10,
 --     labelKey = "CONV_REPAIR_TITLE", descKey = "CONV_REPAIR_DESC", icon = "hammer",
---     page = "Conveniences",                 -- where the feature is set up (a hub tab's id works too)
+--     page = "Conveniences",                 -- where the feature is set up
 --     get = fn() -> bool, set = fn(bool),
 --   })
 --   Features:List() (in the sidebar's order, then order) · Get(id) · IsOn(id) · Set(id, on) · Count()
@@ -51,15 +51,12 @@ function Features:Get(id)
   return defs[id]
 end
 
--- Where a module sits in the sidebar: its group, then its order (a hub's module: its hub's place).
+-- Where a module sits in the sidebar: its group, then its order.
 local function sidebarRank(m)
   local MM = ns.ModuleManager
   local groupRank = {}
   for i, id in ipairs(MM.GROUP_ORDER) do groupRank[id] = i end
-  local group, order = m.group, m.order
-  local hub = m.hub and ns.UI and ns.UI.Hubs and ns.UI.Hubs:Get(m.hub)
-  if hub then group, order = hub.group or group, (hub.order or 100) + m.order / 1000 end
-  return (groupRank[group] or 99) * 1000 + order
+  return (groupRank[m.group] or 99) * 1000 + m.order
 end
 
 -- Every feature: in its module's sidebar place, then its own order.

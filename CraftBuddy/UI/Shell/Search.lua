@@ -1,12 +1,12 @@
 -- Search (25 §10, A6, P23-17): the box in the window's header. As you type (SearchBox's 0.15 s pause) a
 -- flyout under it lists, at most five each:
 --   SETTINGS  a setting row or card by its name (or a word of its description), with its page on the right
---   PAGES     the sidebar's pages, the hubs' tabs, the Settings tabs
+--   PAGES     the sidebar's pages, the Settings tabs
 -- ↑ ↓ choose, Enter opens, ESC closes the list (a second ESC clears the box). Going to a setting opens its
 -- page (or its tab), scrolls the row into view and lights it up for 1.2 s.
 --
 -- The index is read in the current language at each search, from what the pages draw: the sidebar and
--- the hubs, SettingsPage.Groups(), a module's M:GetSearchGroups() (card pages), RemindersPage.Groups() and
+-- SettingsPage.Groups(), a module's M:GetSearchGroups() (card pages) and
 -- the Features registry.
 -- Matching ignores case and Turkish letters (ı = i, ş = s …), so "tamir", "TAMİR" and "tamır" agree.
 --
@@ -113,15 +113,9 @@ local function shown(def)
   return ok and v ~= false
 end
 
-local SKIP_ROWS = { custom = true, notice = true, link = true }
+local SKIP_ROWS = { custom = true, notice = true }
 
--- The frame a page draws in: a hub's tab, else the page itself.
 local function pageFrame(pageId)
-  local hubId, tabId = UI.Hubs:HubOf(pageId)
-  if hubId then
-    local hub = UI.Hubs:GetPage(hubId)
-    return hub and hub:GetTab() == tabId and hub:GetTabFrame(tabId) or nil
-  end
   return UI.MainFrame:GetPageFrame(pageId)
 end
 
@@ -169,12 +163,6 @@ local function settingEntries()
       if page then page:Reveal(cardId, labelKey) end
     end)
   end
-  -- Reminders
-  if UI.RemindersPage and UI.Hubs:IsVisible("Reminders") then
-    addGroups(out, UI.RemindersPage.Groups(), L.NAV_REMINDERS, "bell", function(cardId, labelKey)
-      revealOn(UI.RemindersPage.TAB, cardId, labelKey)
-    end)
-  end
   -- The modules' card pages
   for _, m in ipairs(ns.ModuleManager:List()) do
     if m.enabled then
@@ -213,12 +201,6 @@ local function pageEntries()
   end
   for _, e in ipairs(UI.Sidebar.Pages()) do
     add(e.id, e.labelKey, e.icon, nil, e.module and e.module.descKey and L[e.module.descKey])
-    if e.hub then
-      for _, tab in ipairs(UI.Hubs:Tabs(e.id)) do
-        local m = tab.module
-        add(tab.id, tab.labelKey, m and (m.navIcon or m.icon) or e.icon, L[e.labelKey], m and m.descKey and L[m.descKey])
-      end
-    end
   end
   add(UI.SettingsPage.ID, "NAV_SETTINGS", "gear")
   for _, tab in ipairs(UI.SettingsPage.TABS) do

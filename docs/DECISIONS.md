@@ -999,3 +999,10 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Durum:** Kabul (2026-11-12, kullanıcı isteği, 0.2.0-alpha.2)
 - **Karar:** Nestie'nin ödül altını (ADR-027) Kolaylıklar'a döndü ve genişledi: görev ödülleri arasında **en büyük yükseltme parlar**, yükseltme yoksa **en pahalıya satılana altın simgesi** gelir. Varsayılan kapalı. Neyin yükseltme olduğunu oyuncunun seçtiği kaynak söyler (Otomatik, Pawn, ForeverGear; `Services/Upgrades`). Büyüklük: Pawn'ın `PawnGetItemData` + `PawnIsItemAnUpgrade` yüzdesi; ForeverGear'ın açık API'si (v2) sadece evet/hayır verir, birden çok yükseltme varsa hepsi parlar. Görevler modülü geri gelmez (ADR-060); sadece bu işaret.
 - **Kanca:** `hooksecurefunc("QuestInfo_Display")`, ilk açılışta bir kez; Blizzard düğmeleri sadece okunur ve üstlerine kendi çerçevemiz konur.
+
+## ADR-078 · Hatırlatıcılar ve bildirim (toast) sistemi kaldırıldı
+
+- **Durum:** Kabul (2026-11-13, kullanıcı kararı: "genel olarak notification mantığını kaldırabiliriz, gereksiz kod da kalmasın")
+- **Karar:** Hatırlatıcılar sayfası (`UI/Shell/RemindersPage`), hub sistemi (`UI/Shell/Hubs`, tek kullanıcısı oydu), kayıt servisi (`Services/Reminders`), toast bileşeni (`UI/Widgets/Toast`), ayar satırlarındaki `link` tipi ve toast ile çalışan bekleme süresi ve rütbe sınırı hatırlatıcıları (`Modules/Professions/Reminders`) testleriyle silindi.
+- **Kalanlar:** Yem hatırlatıcısı Balıkçılık sayfasında kendi anahtarıyla kalır; mesajı oyunun kendi uyarı satırına (`UIErrorsFrame:AddMessage`, ekranın üstü) yazılır (`Compat.ScreenMessage`). En iyi yiyecek Kolaylıklar'da kalır; artık satıcı penceresinde en iyi yiyecek ve içecek düğmesi parlar (kendi çerçevemiz düğmenin üstünde, sayfa değişimleri `hooksecurefunc("MerchantFrame_Update")`). Bekleme süreleri Karakterler sayfasında, rütbe sınırı meslek sayfasının bandında görünmeye devam eder.
+- **Veri:** DB şema 4: `settings.toast`, `settings.toastPlace`, `modules.Professions.cooldowns` ve `rankCap` silinir.

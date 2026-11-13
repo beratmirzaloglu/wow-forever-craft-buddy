@@ -269,34 +269,53 @@ describe("Best food at a vendor", function()
     t.ctl.Advance(0)
     return t
   end
+  -- the merchant window: page 1 of 10 items a page, its item buttons
+  local function window(t)
+    local env = t.env
+    env.MERCHANT_ITEMS_PER_PAGE = 10
+    env.MerchantFrame = t.ctl.CreateFrame("Frame", "MerchantFrame")
+    env.MerchantFrame.page, env.MerchantFrame.selectedTab = 1, 1
+    for i = 1, 10 do t.ctl.CreateFrame("Button", "MerchantItem" .. i .. "ItemButton") end
+  end
   local function open(t)
+    window(t)
     t.ctl.Fire("MERCHANT_SHOW")
     t.ctl.Advance(0.5)
-    local f = t.ns.UI.Toast:GetFrame()
-    return t.ns.UI.Toast:Current(), f and f.title:GetText(), f and f.text:GetText()
+    local Food, shown = t.ns.Modules.Conveniences.Food, {}
+    for slot = 1, 10 do
+      local g = Food:GetGlow(slot)
+      if g and g:IsShown() then shown[#shown + 1] = slot end
+    end
+    local names = {}
+    for i, item in ipairs(Food:GetBest()) do names[i] = item.name end
+    return shown, names
   end
 
-  it("says nothing until switched on", function()
+  it("glows nothing until switched on", function()
     local t = shop(12, true)
     expect(t.ns.Events:Has("MERCHANT_SHOW")).toBe(true) -- the vendor visit itself listens
-    expect(open(t)).toBeNil()
+    expect({ open(t) }).toEqual({ {}, {} })
   end)
 
-  it("names the best food and drink for the level, once per vendor", function()
+  it("glows the best food and drink for the level in the merchant window, on its page only", function()
     local t = shop(12, true)
     t.set("food.enabled", true)
-    expect({ open(t) }).toEqual({ "conveniences.food", "Best here for level 12",
-      "Food: Freshly Baked Bread · 125c\nDrink: Ice Cold Milk · 125c" })
-    t.ns.UI.Toast:Hide()
-    expect(open(t)).toBeNil() -- this vendor was told already
+    expect({ open(t) }).toEqual({ { 2, 5 }, { "Freshly Baked Bread", "Ice Cold Milk" } })
+    local Food = t.ns.Modules.Conveniences.Food
+    t.env.MerchantFrame.page = 2 -- the next page: those items are not on it
+    Food:Paint()
+    expect(Food:GetGlow(2):IsShown()).toBe(false)
+    t.env.MerchantFrame.page = 1
+    Food:Paint()
+    expect(Food:GetGlow(2):IsShown()).toBe(true)
+    t.ctl.Fire("MERCHANT_CLOSED")
+    expect({ Food:GetGlow(2):IsShown(), #Food:GetBest() }).toEqual({ false, 0 })
   end)
 
-  it("leaves drink out for a player without mana, and speaks Turkish", function()
+  it("leaves drink out for a player without mana", function()
     local t = shop(20, false)
-    t.ns.Locale:Set("trTR")
     t.set("food.enabled", true)
-    local _, title, text = open(t)
-    expect({ title, text }).toEqual({ "Seviye 20 için buradaki en iyi", "Yiyecek: Moist Cornbread · 500c" })
+    expect({ open(t) }).toEqual({ { 3 }, { "Moist Cornbread" } })
   end)
 end)
 

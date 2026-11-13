@@ -32,7 +32,7 @@ end)
 describe("LayoutMode", function()
   it("knows every place CraftBuddy puts something on the screen", function()
     local list = keys()
-    for _, key in ipairs({ "settings.toastPlace", "modules.Professions.trackingPlace", "modules.InfoBar.place",
+    for _, key in ipairs({ "modules.Professions.trackingPlace", "modules.InfoBar.place",
       "modules.Professions.hudPlace", "navPill" }) do
       expect(list).toContain(key)
     end
@@ -49,7 +49,6 @@ describe("LayoutMode", function()
     local ph = LayoutMode:GetPlaceholder("modules.Professions.trackingPlace")
     expect({ ph:IsShown(), ph.label:GetText(), ph.glyph.craftbuddyToken }).toEqual({ true, "Tracking reminder", "accent" })
     expect({ ph:GetPoint(1) }).toEqual({ "CENTER", env.UIParent, "CENTER", 0, 120 })
-    expect(LayoutMode:GetPlaceholder("settings.toastPlace").label:GetText()).toBe("Reminder notes")
     local tip = ph.craftbuddyTooltip(ph)
     expect({ tip[1][1], tip[2][1] }).toEqual({ "Tracking reminder", ns.L.LAYOUT_PLACEHOLDER_TIP })
     local strip = LayoutMode:GetBar()

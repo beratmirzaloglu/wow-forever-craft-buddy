@@ -48,7 +48,6 @@ Services\Routes.lua
 Services\CVarGuard.lua
 Services\Prices.lua
 Services\Upgrades.lua
-Services\Reminders.lua
 Services\Features.lua
 Services\Recipes.lua
 Services\Characters.lua
@@ -74,17 +73,14 @@ UI\Widgets\Slider.lua
 UI\Widgets\TextArea.lua
 UI\Widgets\ItemDropList.lua
 UI\Widgets\SortableList.lua
-UI\Widgets\Toast.lua
 UI\Widgets\ScrollArea.lua
 UI\Widgets\Tabs.lua
 UI\Widgets\SearchBox.lua
 UI\Shell\MainFrame.lua
 UI\Shell\Movable.lua
 UI\Shell\Sidebar.lua
-UI\Shell\Hubs.lua
 UI\Shell\SettingRows.lua
 UI\Shell\CardPage.lua
-UI\Shell\RemindersPage.lua
 UI\Shell\LayoutMode.lua
 UI\Shell\Search.lua
 UI\Shell\FeaturesView.lua
@@ -141,7 +137,6 @@ Modules\Professions\Nodes.lua
 Modules\Professions\Glows.lua
 Modules\Professions\FishAlerts.lua
 Modules\Professions\Outfit.lua
-Modules\Professions\Reminders.lua
 Modules\Professions\Analysis.lua
 Modules\Professions\GatherGuide.lua
 Modules\Professions\FishLevel.lua

@@ -39,7 +39,7 @@ local M = ns.ModuleManager:Register("Conveniences", {
     resurrect = { enabled = false }, -- accept a resurrection from someone out of combat
     bop = { enabled = false }, -- confirm bind-on-pickup loot while not in a group
     audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
-    food = { enabled = false }, -- Food.lua (P22-5): the best food and drink at a vendor, in a toast
+    food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
     rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)
     quickMenu = false, -- the switches in the minimap button's right-click menu (P22-4)
@@ -368,11 +368,6 @@ function M:OnEnable()
   end
   ns.Services.Features:RegisterPath({ id = "conveniences.buttonBin", owner = self.name, order = 50, labelKey = "SETTING_BUTTON_BIN",
     descKey = "SETTING_BUTTON_BIN_DESC", icon = "layout", page = "Settings" }, "settings.buttonBin.enabled")
-  -- the best food at a vendor is a reminder (P23-9): its switch is on the Reminders page
-  ns.Services.Reminders:Register({ id = "conveniences.food", owner = self.name, section = "items", order = 30,
-    labelKey = "CONV_FOOD_TITLE", descKey = "CONV_FOOD_DESC", icon = "food", channel = "toast", page = self.name,
-    get = function() return self:Settings().food.enabled == true end,
-    set = function(on) self:Write("food.enabled", on) end })
   self:On("MERCHANT_SHOW", onMerchantShow)
   self:On("MERCHANT_CLOSED", onMerchantClosed)
   self:On("UPDATE_INVENTORY_DURABILITY", onDurability)

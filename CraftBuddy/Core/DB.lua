@@ -12,7 +12,7 @@ local Util = ns.Util
 local DB = {}
 ns.DB = DB
 
-DB.SCHEMA = 3
+DB.SCHEMA = 4
 DB.CHAR_SCHEMA = 3
 
 -- migrations[n](db) upgrades a schema n-1 table to schema n. Never edit a shipped migration.
@@ -31,14 +31,6 @@ end
 -- 3.0 (ADR-060): the account data of the removed features (the price book, the learned NPCs, the map
 -- layers and pin styles, the tracking menu's and the map's integrations).
 DB.migrations[2] = function(db)
-  -- the toast duration lived in the service finder's settings until 2.0 (ADR-049)
-  local services = type(db.modules) == "table" and db.modules.Services
-  local old = type(services) == "table" and type(services.reminders) == "table" and tonumber(services.reminders.duration)
-  if old then
-    db.settings = type(db.settings) == "table" and db.settings or {}
-    db.settings.toast = type(db.settings.toast) == "table" and db.settings.toast or {}
-    if db.settings.toast.duration == nil then db.settings.toast.duration = old end
-  end
   dropRemovedModules(db)
   db.auction, db.learned = nil, nil
   local s = type(db.settings) == "table" and db.settings or nil
@@ -71,6 +63,15 @@ DB.migrations[3] = function(db)
   if type(conv) == "table" then conv.mail = nil end
 end
 
+-- 0.2.2 (ADR-078): the Reminders page and its toasts went: the toast's place and time, and the cooldown and rank cap
+-- toasts' switches.
+DB.migrations[4] = function(db)
+  local s = type(db.settings) == "table" and db.settings or nil
+  if s then s.toast, s.toastPlace = nil, nil end
+  local prof = type(db.modules) == "table" and db.modules.Professions
+  if type(prof) == "table" then prof.cooldowns, prof.rankCap = nil, nil end
+end
+
 -- After 3.0.0 (ADR-062): the same in a character's own copy of the Conveniences settings.
 DB.charMigrations[3] = function(db)
   local conv = type(db.modules) == "table" and db.modules.Conveniences
@@ -92,7 +93,6 @@ DB.defaults = {
     -- flightTimes: the flight times window beside the flight map (22 §Uçuş süreleri, off by default: ADR-044)
     routes = { auto = true, flights = "known", mapClick = true, chat = false, flightTimes = false, trail = true, learnFlights = true },
     minimapButton = { hide = false, minimapPos = 215 }, -- minimapPos: degrees, LibDBIcon's format
-    toastPlace = { point = "TOP", relPoint = "TOP", x = 0, y = -140, locked = false }, -- UI.Toast (P14-2)
     layoutGrid = false, -- the layout mode's grid (P23-15): a drop snaps to 32 px from the screen's centre
     pins = { minimap = true }, -- the CraftBuddy waypoint's pin on the minimap (UI/Pins/MinimapPins.lua)
     sounds = true,

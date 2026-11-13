@@ -5,7 +5,7 @@
 --   MY PROFESSIONS                          the character's professions: the game icon in a tile with the
 --   [■] Tailoring                142        profession's colour, the skill at the right and a thin line under the
 --       ───────────                         name (the skill out of 300)
---   GENERAL                                 the enabled modules and hubs (UI.Hubs) under their group titles
+--   GENERAL                                 the enabled modules under their group titles
 --   ⚡ Conveniences
 --   ───────────────────────────
 --   ⚙ Settings                              at the bottom, always
@@ -18,7 +18,7 @@
 --   ns.UI.Sidebar:Build(window.sidebar)   -- MainFrame does this when it builds the window
 --
 -- Module fields it reads: navKey (short label; titleKey otherwise), navIcon (a Theme glyph, tinted; the module's
--- game icon otherwise), hub (the module is a tab of that hub, not an item), navHidden (not listed: the Professions
+-- game icon otherwise), navHidden (not listed: the Professions
 -- module, whose cards live on the profession pages) and navBadge(self) -> short text or nil.
 local ADDON_NAME, ns = ...
 
@@ -60,13 +60,10 @@ local listHeight = 0
 -- Pure: what the list shows
 ---------------------------------------------------------------------------
 
--- The list for module groups (ModuleManager:GetGroups(true) shape) and hubs ({ id, group, order,
--- navKey, navIcon, visible }): { { header = titleKey }, { id, labelKey, icon, module | hub }, … }.
--- Modules in a hub, hidden ones and disabled ones are left out; a hub sits in its group by order; a group
--- without items has no header.
-function Pure.Entries(groups, hubs, order)
-  local byGroup, ids, known = {}, {}, {}
-  for _, h in ipairs(hubs or {}) do known[h.id] = true end -- a module of an unknown hub stays an item
+-- The list for module groups (ModuleManager:GetGroups(true) shape): { { header = titleKey }, { id, labelKey,
+-- icon, module }, … }. Hidden and disabled modules are left out; a group without items has no header.
+function Pure.Entries(groups, order)
+  local byGroup, ids = {}, {}
   local function bucket(id)
     if not byGroup[id] then
       byGroup[id] = {}
@@ -76,16 +73,10 @@ function Pure.Entries(groups, hubs, order)
   end
   for _, g in ipairs(groups) do
     for _, m in ipairs(g.modules) do
-      if m.enabled and not m.navHidden and not (m.hub and known[m.hub]) then
+      if m.enabled and not m.navHidden then
         local b = bucket(g.id)
         b[#b + 1] = { id = m.name, labelKey = m.navKey or m.titleKey, icon = m.navIcon or m.icon, order = m.order, module = m }
       end
-    end
-  end
-  for _, h in ipairs(hubs or {}) do
-    if h.visible then
-      local b = bucket(h.group or "utility")
-      b[#b + 1] = { id = h.id, labelKey = h.navKey, icon = h.navIcon, order = h.order or 100, hub = h }
     end
   end
   local rank = {}
@@ -307,18 +298,8 @@ end
 -- Building the list
 ---------------------------------------------------------------------------
 
-local function hubEntries()
-  local list = {}
-  if not UI.Hubs then return list end
-  for _, h in ipairs(UI.Hubs:List()) do
-    list[#list + 1] = { id = h.id, group = h.group, order = h.order, navKey = h.navKey, navIcon = h.navIcon,
-      visible = UI.Hubs:IsVisible(h.id) }
-  end
-  return list
-end
-
 -- The pages the sidebar lists now, in its order, without the group headers (the search): the professions, then
--- the modules and hubs.
+-- the modules.
 function Sidebar.Pages()
   local out = {}
   for _, p in ipairs(professions()) do
@@ -326,7 +307,7 @@ function Sidebar.Pages()
     out[#out + 1] = { id = p.id, labelKey = "PROF_" .. p.key, term = true, profession = p.key,
       icon = Compat.GetSpellIcon(prof.spell) or prof.iconFallback }
   end
-  for _, e in ipairs(Pure.Entries(ns.ModuleManager:GetGroups(true), hubEntries(), ns.ModuleManager.GROUP_ORDER)) do
+  for _, e in ipairs(Pure.Entries(ns.ModuleManager:GetGroups(true), ns.ModuleManager.GROUP_ORDER)) do
     if not e.header then out[#out + 1] = e end
   end
   return out
@@ -347,7 +328,7 @@ local function release()
   headers = {}
 end
 
--- Lists the professions, the enabled modules and the hubs again.
+-- Lists the professions and the enabled modules again.
 function Sidebar:Refresh()
   if not frame then return end
   release()
@@ -383,7 +364,7 @@ function Sidebar:Refresh()
     bindProfession(item, p)
   end
 
-  for _, e in ipairs(Pure.Entries(ns.ModuleManager:GetGroups(true), hubEntries(), ns.ModuleManager.GROUP_ORDER)) do
+  for _, e in ipairs(Pure.Entries(ns.ModuleManager:GetGroups(true), ns.ModuleManager.GROUP_ORDER)) do
     if e.header then
       title(e.header)
     else

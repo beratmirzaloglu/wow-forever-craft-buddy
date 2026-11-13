@@ -119,9 +119,8 @@ function ModuleManager:EnableAll()
   end
 end
 
--- Registries a module fills while it is enabled (the P23 ones: Features, Reminders); a module that is
--- switched off leaves all of them.
-ModuleManager.REGISTRIES = { "Features", "Reminders" }
+-- Registries a module fills while it is enabled (Features); a module that is switched off leaves them.
+ModuleManager.REGISTRIES = { "Features" }
 
 local function cleanup(m)
   ns.Events:OffAll(m)

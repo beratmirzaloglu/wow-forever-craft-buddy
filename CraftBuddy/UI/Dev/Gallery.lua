@@ -343,12 +343,7 @@ function builders.controls(page)
   end
   page.tooltipButton = UI.Button:Create(child, { variant = "ghost", textKey = "GALLERY_TOOLTIP_SAMPLE" })
   UI.Tooltip:Attach(page.tooltipButton, tooltipSample)
-  page.toastButton = UI.Button:Create(child, { variant = "ghost", textKey = "GALLERY_TOAST_SHOW",
-    onClick = function()
-      UI.Toast:Show({ key = "gallery", icon = "food", title = L.CONV_FOOD_TITLE, text = L.CONV_FOOD_DESC,
-        action = { textKey = "ACTION_DIRECTIONS", onClick = function() Util.Print(L.GALLERY_CLICKED) end } })
-    end })
-  s:Row({ page.flyoutButton, page.tooltipButton, page.toastButton }, "flyout")
+  s:Row({ page.flyoutButton, page.tooltipButton }, "flyout")
   -- Read-only text to copy, as the copy window shows it (a few rows more than fit: it scrolls).
   page.textArea = UI.TextArea:Create(child, { readOnly = true })
   s:Block(page.textArea, Theme.size.control * 3)
@@ -461,8 +456,6 @@ function builders.cards(page)
     rows = {
       { type = "notice", labelKey = "CONV_OTHER_ADDON", buttonKey = "ACTION_TURN_OFF_HERE", onClick = clicked,
         desc = function() return L:F("CONV_OTHER_REPAIR", { addons = "Scrap" }) end },
-      { type = "link", icon = "bell", linkKey = "REMINDER_LINK_GO", labelKey = "CONV_FOOD_TITLE",
-        desc = function() return L:F("REMINDER_LINK", { state = L.TRACK_STATE_ON }) end, onClick = clicked },
     },
   })
   UI.SettingRows:LayoutCard(page.featureCard)

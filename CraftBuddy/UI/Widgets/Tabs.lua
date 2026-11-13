@@ -8,8 +8,8 @@
 --   })
 --   tabs:SetCount("general", 8)    -- nil hides the pill
 --   tabs:Refresh()                 -- after the value changed elsewhere
---   tabs:SetTabs({ … })            -- other tabs (a hub whose modules came and went, P23-8)
--- opts.line draws a 1 px border.subtle line under the whole row (hub pages).
+--   tabs:SetTabs({ … })            -- other tabs (a profession page's, which follow the profession)
+-- opts.line draws a 1 px border.subtle line under the whole row (tabbed pages).
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
