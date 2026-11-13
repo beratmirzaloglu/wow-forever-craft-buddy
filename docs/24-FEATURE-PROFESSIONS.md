@@ -195,6 +195,12 @@ Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInve
 - Yemi takmak oyuncunun basışı: addon kodu eşyayı oltaya kullanamaz (korumalı eylem). Tek tuşla balığın tuşu takabilir (§Yemi tuşla takma).
 - Ayar: Balıkçılık sayfası → `Yem hatırlatıcısı` kartının anahtarı (varsayılan kapalı, ADR-044). Kapalıyken, güvenli modda ve oltasız hiçbir şey yok.
 
+## Takip hatırlatıcısı (`Tracking.lua`)
+
+- Find Herbs ya da Find Minerals biliniyor ve minimapin takip menüsünde kapalıyken ekranın ortasının biraz üstünde ikonu (`C_Minimap.GetTrackingInfo`). Savaşta, ölüyken ve uçuşta yok. Meslek sayfasındaki `Takip hatırlatıcısı` kartından açılır, `Taşı` ile yeri değişir.
+- **Tıklayınca açılır** (kullanıcı isteği 2026-11-13, BuffGlow'daki gibi; ADR-079): her ikonun üstünde oyunun güvenli eylem düğmesi (`Compat.CreateSpellButton`, `type = spell`, büyünün adı ya da ID'si), savaş dışında yapılır. Güvenli düğme savaşta gizlenemez ve taşınamaz: hatırlatıcı `PLAYER_REGEN_DISABLED`'ın kendisinde (kilit başlamadan) gider, savaş boyunca çizilmez, savaş bitince geri gelir. Taşırken düğmeler fareyi geçirir. İpucu: büyünün adı ve `Tık: aç`.
+- Test: `tests/tracking_spec.lua`.
+
 ## Deri yüzülebilir ceset (`Skinning.lua`, P31, ADR-065)
 
 Kullanıcının isteği (2026-11-06): oyuncu Skinning biliyorsa yerdeki ceset deri yüzülebilirse parlasın, bir işaret çıksın; göze güzel ve sade olsun, ayarlardan açılıp kapansın. Araştırma: Forever'da bunu yapan hazır bir addon yok. En yakını **Forever Loot Sparkles** (conoar; içinde ganimeti kalan cesetlere ve maden/bitkiye ışıltı, Lueur'dan uyarlama): yöntemi Forever istemcisinde denenmiş (oyunun etkileşim hedefi ve onun nameplate'i). Retail'deki **There They Are** canlı canavarlar için "yüksek değerli deri" ünlemi koyuyor; **MySkinningReminder** ekranın ortasında bir ikon, **SkinningTooltip** tooltip'te deri listesi gösteriyor. Hiçbiri cesedin üstünde değil.

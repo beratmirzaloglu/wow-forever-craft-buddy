@@ -1,7 +1,10 @@
 -- Gathering tracking reminder (docs/24-FEATURE-PROFESSIONS.md §Takip hatırlatıcısı): an icon a little above the
 -- middle of the screen while Find Herbs or Find Minerals is known and off in the minimap's tracking menu. Out of
--- combat, alive and off a flight path only. The icons take no mouse (clicks go through to the world); "Set position" on the page
--- drags them (UI.Movable, modules.Professions.trackingPlace).
+-- combat, alive and off a flight path only. A click on an icon casts it (user request 2026-11-13, as BuffGlow does): each
+-- icon has the client's secure action button over it (Compat.CreateSpellButton, type = spell), made out of combat. A
+-- secure button cannot be hidden or moved in combat, so the reminder goes away at PLAYER_REGEN_DISABLED itself (before
+-- the lockdown), not a moment later, and nothing is drawn until the fight ends. "Set position" on the page drags them
+-- (UI.Movable, modules.Professions.trackingPlace); the buttons let the mouse through while moving.
 --
 -- Listens only while the reminder is on, the module is enabled and safe mode is off.
 local ADDON_NAME, ns = ...
@@ -26,6 +29,8 @@ Tracking.EVENTS = { "MINIMAP_UPDATE_TRACKING", "PLAYER_ENTERING_WORLD", "SPELLS_
 
 UI.Movable:Declare("modules.Professions.trackingPlace", { labelKey = "TRACKING_CARD", icon = "spark",
   default = Tracking.DEFAULT_PLACE, size = { 80, 40 } })
+
+Tracking.HIDE_NOW = { PLAYER_REGEN_DISABLED = true } -- events that hide the reminder at once (secure buttons)
 
 local frame -- built the first time it shows
 local tiles = {}
@@ -61,13 +66,42 @@ local function build()
   })
 end
 
+-- A click on the tile casts its spell: the secure button over it, made (and changed) out of combat only.
+function Tracking.Clickable(tile, spellID, editing)
+  if Compat.InCombat() then return end
+  local spell = Compat.GetSpellName(spellID) or spellID
+  if not tile.cast then
+    tile.cast = Compat.CreateSpellButton(frame, spell)
+    if not tile.cast then return end
+    tile.cast:SetFrameLevel(tile:GetFrameLevel() + 2)
+    tile.cast:HookScript("OnEnter", function(self)
+      if self.spellID then
+        UI.Tooltip:Show(self, { { Compat.GetSpellName(self.spellID) or "?", "text.primary" },
+          { ns.L.TRACKING_CLICK, "text.muted" } }, "ANCHOR_BOTTOM")
+      end
+    end)
+    tile.cast:HookScript("OnLeave", function(self) if UI.Tooltip:IsOwnedBy(self) then UI.Tooltip:Hide() end end)
+  elseif tile.cast.spellID ~= spellID then
+    tile.cast:SetAttribute("spell", spell)
+  end
+  tile.cast.spellID = spellID
+  tile.cast:ClearAllPoints()
+  tile.cast:SetAllPoints(tile)
+  tile.cast:EnableMouse(not editing) -- moving drags the frame under it
+  tile.cast:Show()
+end
+
 function Tracking:Render()
   if not frame then return end
+  if Compat.InCombat() then return end -- secure buttons on it: nothing moves or hides in combat (hidden before)
   local editing = frame:IsEditing()
   local list = current
   if editing and #list == 0 then list = { { spellID = Tracking.SPELLS[1] } } end
   if #list == 0 then
-    for _, tile in ipairs(tiles) do tile:Hide() end
+    for _, tile in ipairs(tiles) do
+      tile:Hide()
+      if tile.cast then tile.cast:Hide() end
+    end
     frame:Hide()
     return
   end
@@ -84,8 +118,12 @@ function Tracking:Render()
     tile:ClearAllPoints()
     tile:SetPoint("TOPLEFT", frame, "TOPLEFT", (i - 1) * (size + gap), 0)
     tile:Show()
+    Tracking.Clickable(tile, entry.spellID, editing)
   end
-  for i = #list + 1, #tiles do tiles[i]:Hide() end
+  for i = #list + 1, #tiles do
+    tiles[i]:Hide()
+    if tiles[i].cast then tiles[i].cast:Hide() end
+  end
   frame:SetSize(#list * size + (#list - 1) * gap, size)
   frame:ApplyPlace()
   frame:Show()
@@ -114,7 +152,16 @@ end
 function Tracking:Refresh()
   local on = wanted()
   if on and not listening then
-    for _, event in ipairs(Tracking.EVENTS) do ns.Events:On(event, schedule, Tracking.OWNER) end
+    for _, event in ipairs(Tracking.EVENTS) do
+      if Tracking.HIDE_NOW[event] then
+        ns.Events:On(event, function()
+          current = {}
+          Util.SafeCallAs("tracking:scan", Tracking.Render, Tracking)
+        end, Tracking.OWNER)
+      else
+        ns.Events:On(event, schedule, Tracking.OWNER)
+      end
+    end
     listening = true
   elseif not on and listening then
     ns.Events:OffAll(Tracking.OWNER)

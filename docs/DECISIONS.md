@@ -1007,3 +1007,11 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Karar:** Hatırlatıcılar sayfası (`UI/Shell/RemindersPage`), hub sistemi (`UI/Shell/Hubs`, tek kullanıcısı oydu), kayıt servisi (`Services/Reminders`), toast bileşeni (`UI/Widgets/Toast`), ayar satırlarındaki `link` tipi ve toast ile çalışan bekleme süresi ve rütbe sınırı hatırlatıcıları (`Modules/Professions/Reminders`) testleriyle silindi.
 - **Kalanlar:** Yem hatırlatıcısı Balıkçılık sayfasında kendi anahtarıyla kalır; mesajı oyunun kendi uyarı satırına (`UIErrorsFrame:AddMessage`, ekranın üstü) yazılır (`Compat.ScreenMessage`). En iyi yiyecek Kolaylıklar'da kalır; artık satıcı penceresinde en iyi yiyecek ve içecek düğmesi parlar (kendi çerçevemiz düğmenin üstünde, sayfa değişimleri `hooksecurefunc("MerchantFrame_Update")`). Bekleme süreleri Karakterler sayfasında, rütbe sınırı meslek sayfasının bandında görünmeye devam eder.
 - **Veri:** DB şema 4: `settings.toast`, `settings.toastPlace`, `modules.Professions.cooldowns` ve `rankCap` silinir.
+
+## ADR-079 · Takip hatırlatıcısına tıklayınca büyü (güvenli büyü düğmesi)
+
+- **Durum:** Kabul (2026-11-13, kullanıcı isteği: "Find Mining reminder'ına tıklayarak basmak istiyorum, BuffGlow bunu yapıyor").
+- **Bağlam:** Addon kodu büyü yapamaz (`CastSpellByName` korumalı); tıkla büyünün tek yolu oyunun güvenli eylem düğmesidir (eylem çubukları, BuffGlow gibi hatırlatıcılar). CraftBuddy'de zaten var olan istisnalar: balık tuşunun yem düğmesi (ADR-067), Enchant düğmesi ve deneysel test pencerenin makro düğmeleri.
+- **Karar:** `Compat.CreateSpellButton` (`SecureActionButtonTemplate`, `type = spell`, snippet yok, öznitelikler sadece savaş dışında). Sadece takip hatırlatıcısının ikonlarında, hatırlatıcı açıkken. Savaşta hiçbir şeyi değişmesin diye hatırlatıcı `PLAYER_REGEN_DISABLED` anında gizlenir ve savaş bitene kadar çizilmez.
+- **Sonuç:** Bir tık Find Minerals / Find Herbs'ü açar. Hatırlatıcı kapalıyken düğme yapılmaz (ADR-072).
+

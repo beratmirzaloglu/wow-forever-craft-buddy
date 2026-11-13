@@ -1245,7 +1245,8 @@ ns.Locale:Register("enUS", {
   GUIDE_ROUTE_DESC = "Under the cheapest skill-ups: the whole way from your skill to your rank's cap, the recipes you know or a trainer teaches, cheapest first.",
   -- Skinnable corpse mark (docs/24 §Deri yüzülebilir ceset, P31)
   TRACKING_CARD = "Tracking reminder",
-  TRACKING_DESC = "An icon while Find Herbs or Find Minerals is off in the minimap's tracking menu.",
+  TRACKING_DESC = "An icon while Find Herbs or Find Minerals is off in the minimap's tracking menu; a click on it turns it on.",
+  TRACKING_CLICK = "Click: turn it on",
   TRACKING_POSITION = "Position",
   TRACKING_POSITION_DESC = "A little above the middle of the screen.",
   TRACKING_POSITION_EDITING = "Drag the sample icon, then press Move again.",

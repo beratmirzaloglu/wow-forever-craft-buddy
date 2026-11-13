@@ -1246,7 +1246,8 @@ ns.Locale:Register("trTR", {
   GUIDE_ROUTE_DESC = "En ucuz becerilerin altında: becerinden rütbenin sınırına kadar bütün yol; bildiğin ya da eğitmenin öğrettiği tarifler, en ucuzu önce.",
   -- Deri yüzülebilir ceset işareti (docs/24 §Deri yüzülebilir ceset, P31)
   TRACKING_CARD = "Takip hatırlatıcısı",
-  TRACKING_DESC = "Find Herbs ya da Find Minerals minimapin takip menüsünde kapalıyken bir ikon.",
+  TRACKING_DESC = "Find Herbs ya da Find Minerals minimapin takip menüsünde kapalıyken bir ikon; tıklayınca açılır.",
+  TRACKING_CLICK = "Tık: aç",
   TRACKING_POSITION = "Konum",
   TRACKING_POSITION_DESC = "Ekranın ortasının biraz üstünde.",
   TRACKING_POSITION_EDITING = "Örnek ikonu sürükle, bitince Taşı'ya tekrar bas.",

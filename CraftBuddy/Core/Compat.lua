@@ -1358,6 +1358,19 @@ function Compat.CreateItemButton(name, targetSlot)
   return button
 end
 
+-- A secure button that casts a spell on a click (the tracking reminder: Find Minerals, Find Herbs; user request
+-- 2026-11-13): the client's own action button with type = spell, the spell set once out of combat. No snippet. nil in
+-- combat or when the client cannot make it.
+function Compat.CreateSpellButton(parent, spell)
+  if Compat.InCombat() then return nil end
+  local ok, button = pcall(CreateFrame, "Button", nil, parent or UIParent, "SecureActionButtonTemplate")
+  if not ok or type(button) ~= "table" then return nil end
+  pcall(button.RegisterForClicks, button, "AnyUp", "AnyDown")
+  if not pcall(button.SetAttribute, button, "type", "spell") then return nil end
+  button:SetAttribute("spell", spell)
+  return button
+end
+
 -- A secure button that runs a macro text (the experimental tests, docs/26 §11.4): the client's own action
 -- button with type = macro. No snippet; the text is set out of combat only. nil in combat or when the client
 -- cannot make it.
