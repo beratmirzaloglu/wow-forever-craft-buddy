@@ -1204,13 +1204,18 @@ function Compat.GetTaxiNodeRegion(nodeID, slot)
   local map = resolve("FlightMapFrame")
   if type(map) == "table" and type(map.IsShown) == "function" and map:IsShown()
     and type(map.EnumeratePinsByTemplate) == "function" then
-    local ok, f, s, v = pcall(map.EnumeratePinsByTemplate, map, Compat.FLIGHT_PIN_TEMPLATE)
-    if ok and type(f) == "function" then
+    local function find(ok, f, s, v)
+      if not ok or type(f) ~= "function" then return nil end
       for pin in f, s, v do
         local data = type(pin) == "table" and pin.taxiNodeData
         if type(data) == "table" and number(data.nodeID) == nodeID then return pin end
       end
+      return nil
     end
+    local pin = find(pcall(map.EnumeratePinsByTemplate, map, Compat.FLIGHT_PIN_TEMPLATE))
+    -- a client whose pins have another template name: any pin that carries the node (user report 2026-11-13)
+    if not pin and type(map.EnumerateAllPins) == "function" then pin = find(pcall(map.EnumerateAllPins, map)) end
+    if pin then return pin end
   end
   local button = slot and _G["TaxiButton" .. slot]
   if type(button) == "table" and type(button.IsVisible) == "function" and button:IsVisible() then return button end

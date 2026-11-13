@@ -1,36 +1,29 @@
 -- Flight times at the flight master (docs/22-FEATURE-ROUTES.md §Uçuş süreleri, ADR-066, V133): while a flight map is
--- open, a small CraftBuddy window beside it lists where the player can fly from here and about how long each flight
--- takes, the fastest first.
+-- open, each flight point's tooltip says about how long the flight there takes (user request 2026-11-13: in the
+-- tooltip, not a window beside the map).
 --
---   ┌ CraftBuddy · Flight times ─────────────┐
---   │ From Stormwind                      │
---   │ Sentinel Hill               1 min 13 s │   a time the game was seen to take (measured): plain
---   │ Lakeshire                  ~2 min 05 s │   from the flight path's length: "~"
---   │ Darkshire · 1 stop         ~4 min 40 s │   the game's own route (its stops, as its map draws them)
---   │ ~ estimate · CraftBuddy times every flight │
---   └─────────────────────────────────────┘
+--   Darkshire, Duskwood
+--   (the game's own lines)
+--   CraftBuddy · Flight: ~2 min 40 s · 1 stop          plain when timed before; "~" an estimate
+--   Stormwind > Lakeshire > Darkshire                    the game's route, when it stops on the way
 --
 -- A trip's time: the whole flight as measured before (Services/Routes keeps every flight's time), else the sum of
 -- its hops (the client's flight paths at the flight speed, or a hop's own measured time), else a rough one from
--- the straight line. The row's tooltip names the stops, each hop's time, the cost and where the time comes from.
--- Off by default (settings.routes.flightTimes, ADR-044); only the flight map's opening is heard while it is on.
--- Blizzard's flight map is never touched: the window is only placed next to it.
+-- the straight line. Off by default (settings.routes.flightTimes, ADR-044); only the flight map's opening is heard
+-- while it is on. Blizzard's flight map is never changed: the lines are added to the tooltip its point shows (the
+-- GameTooltip, owned by the point's pin or TaxiButton<slot>), only while the map is open, through a hooked OnShow.
 local ADDON_NAME, ns = ...
 
-local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
+local Theme, Util, Compat = ns.UI.Theme, ns.Util, ns.Compat
 local L = ns.L
-local UI = ns.UI
-local ipairs, type, tostring, math_floor, math_min, math_sqrt, table_sort, table_concat =
-  ipairs, type, tostring, math.floor, math.min, math.sqrt, table.sort, table.concat
+local ipairs, type, tostring, tonumber, math_floor, math_sqrt, table_sort, table_concat =
+  ipairs, type, tostring, tonumber, math.floor, math.sqrt, table.sort, table.concat
 
 local FlightTimes = {}
 ns.UI.FlightTimes = FlightTimes
 
-local NAME = "CraftBuddyFlightTimes"
-local OWNER, OPEN_OWNER = "UI.FlightTimes", "UI.FlightTimes.open"
+local OWNER = "UI.FlightTimes"
 local PATH = "settings.routes.flightTimes"
-FlightTimes.WINDOWS = { "FlightMapFrame", "TaxiFrame" } -- the client's flight map, whichever it opens
-FlightTimes.DEFAULT_PLACE = { point = "CENTER", relPoint = "CENTER", x = 380, y = 60 }
 FlightTimes.OTHER_ADDONS = { -- addons that show flight times of their own (only their being loaded is read)
   { name = "ForeverFlightPath", folder = "ForeverFlightPath" },
   { name = "InFlight", folder = "InFlight" },
@@ -134,189 +127,85 @@ local function placeName(id, fallback)
 end
 FlightTimes.PlaceName = placeName
 
-local SOURCE_LINE = {
-  measured = { "FLIGHT_SOURCE_MEASURED", "success" },
-  path = { "FLIGHT_SOURCE_PATH", "text.muted" },
-  rough = { "FLIGHT_SOURCE_ROUGH", "warning" },
-}
-
--- The row's tooltip lines.
-function FlightTimes.TipLines(row, names)
-  local lines = { { row.name or placeName(row.id), "text.primary" } }
-  local links = (ns.Services.Routing:Data() or {}).links or {}
+-- The tooltip lines of a flight: "CraftBuddy · Flight: ~2 min 40 s · 1 stop", and the stops when there are any.
+function FlightTimes.TooltipLines(row, names)
+  local time = FlightTimes.TimeText(row.seconds, row.source)
+  if row.stops > 0 then time = time .. L:P("FLIGHT_STOPS", row.stops) end
+  local lines = { L:F("FLIGHT_TIP_TIME", { time = time }) }
   if #row.hops > 1 then
     local path = { names[row.hops[1][1]] or placeName(row.hops[1][1]) }
     for _, h in ipairs(row.hops) do path[#path + 1] = names[h[2]] or placeName(h[2]) end
-    lines[#lines + 1] = { table_concat(path, " > "), "text.secondary", wrap = true }
-    for _, h in ipairs(row.hops) do
-      local s = links[h[1]] and links[h[1]][h[2]]
-      lines[#lines + 1] = { L:F("FLIGHT_TIP_HOP", { from = names[h[1]] or placeName(h[1]), to = names[h[2]] or placeName(h[2]) }),
-        "text.muted", right = s and FlightTimes.TimeText(s, "path") or L.FLIGHT_TIME_UNKNOWN, rightToken = "text.secondary" }
-    end
+    lines[2] = table_concat(path, " > ")
   end
-  if row.cost and row.cost > 0 then
-    lines[#lines + 1] = { L:F("FLIGHT_TIP_COST", { cost = Compat.CoinText(row.cost) }), "text.secondary" }
-  end
-  local source = SOURCE_LINE[row.source]
-  if source then lines[#lines + 1] = { L[source[1]], source[2], wrap = true } end
   return lines
 end
 
 ---------------------------------------------------------------------------
--- Window
+-- The flight points' tooltips
 ---------------------------------------------------------------------------
 
-local frame
-local watching, open = false, false
-local rows, names = {}, {}
+local watching, open, hooked, adding = false, false, false, false
+local rows, names, bySlot = {}, {}, {} -- rows by node ID; node ID by slot
 
 local function on()
   return ns.DB:IsReady() and ns.DB:Get(PATH) == true and not ns.Integrations:IsSafeMode()
 end
 
-local function fontString(parent, token, color, justify)
-  local fs = parent:CreateFontString(nil, "OVERLAY")
-  fs:SetFontObject(Theme.font(token))
-  fs:SetJustifyH(justify or "LEFT")
-  fs:SetWordWrap(false)
-  Widgets.TextColor(fs, color)
-  return fs
+-- The flight point a tooltip's owner shows: a flight map pin's node, or an old TaxiButton's slot.
+function FlightTimes.NodeOf(owner)
+  if type(owner) ~= "table" then return nil end
+  local data = owner.taxiNodeData
+  if type(data) == "table" and type(data.nodeID) == "number" then return data.nodeID end
+  local name = type(owner.GetName) == "function" and owner:GetName()
+  local slot = type(name) == "string" and tonumber(name:match("^TaxiButton(%d+)$"))
+  return slot and bySlot[slot] or nil
 end
 
-local function newRow(i)
-  local row = CreateFrame("Frame", nil, frame)
-  row:SetHeight(Theme.size.rowCompact)
-  row.time = fontString(row, "numeric", "text.secondary", "RIGHT")
-  row.time:SetPoint("RIGHT", row, "RIGHT", 0, 0)
-  row.name = fontString(row, "body", "text.primary")
-  row.name:SetPoint("LEFT", row, "LEFT", 0, 0)
-  row.name:SetPoint("RIGHT", row.time, "LEFT", -Theme.space[2], 0)
-  row:EnableMouse(true)
-  UI.Tooltip:Attach(row, function()
-    if not row.entry then return nil end
-    return FlightTimes.TipLines(row.entry, names)
-  end, "ANCHOR_RIGHT")
-  frame.rows[i] = row
-  return row
+local function addLines(tooltip)
+  if adding or not open or not on() then return end
+  local id = FlightTimes.NodeOf(tooltip:GetOwner())
+  local row = id and rows[id]
+  if not row then return end
+  adding = true
+  local r, g, b = Theme.color("accent")
+  local mr, mg, mb = Theme.color("text.secondary")
+  for i, line in ipairs(FlightTimes.TooltipLines(row, names)) do
+    if i == 1 then tooltip:AddLine(line, r, g, b) else tooltip:AddLine(line, mr, mg, mb, true) end
+  end
+  tooltip:Show() -- resizes to the new lines
+  adding = false
 end
 
-local function build()
-  local space = Theme.space
-  frame = UI.Panel:Create(UIParent, { variant = "window", name = NAME })
-  frame:Hide()
-  frame:SetFrameStrata("HIGH")
-  frame:SetClampedToScreen(true)
-  frame:SetWidth(Theme.size.flightWidth)
-  frame.title = fontString(frame, "strong", "text.primary")
-  frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -space[3])
-  frame.title:SetPoint("RIGHT", frame, "RIGHT", -space[3], 0)
-  UI.Text.Set(frame.title, "FLIGHT_TITLE")
-  frame.from = fontString(frame, "caption", "text.secondary")
-  frame.note = fontString(frame, "caption", "text.muted")
-  frame.note:SetWordWrap(true)
-  frame.rows = {}
-end
-
--- Beside the flight map the client opened, else in the middle right.
-local function place()
-  frame:ClearAllPoints()
-  local window
-  for _, name in ipairs(FlightTimes.WINDOWS) do
-    local w = Compat.GetUIFrame({ name })
-    if w and w.IsShown and w:IsShown() then
-      window = w
-      break
-    end
-  end
-  if window then
-    frame:SetPoint("TOPLEFT", window, "TOPRIGHT", Theme.space[2], 0)
-  else
-    local p = FlightTimes.DEFAULT_PLACE
-    frame:SetPoint(p.point, UIParent, p.relPoint, p.x, p.y)
-  end
-end
-
-local function paint(here)
-  local space = Theme.space
-  local y = space[3] + Widgets.TextHeight(frame.title) + space[1]
-  frame.from:SetText(here and L:F("FLIGHT_FROM", { place = names[here] or placeName(here) }) or "")
-  frame.from:ClearAllPoints()
-  frame.from:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
-  frame.from:SetPoint("RIGHT", frame, "RIGHT", -space[3], 0)
-  y = y + Widgets.TextHeight(frame.from) + space[2]
-  local shown = math_min(#rows, Theme.size.flightRows)
-  for i = 1, shown do
-    local e = rows[i]
-    local row = frame.rows[i] or newRow(i)
-    row.entry = e
-    local name = e.name or placeName(e.id)
-    if e.stops > 0 then name = name .. Theme.wrap("text.muted", L:P("FLIGHT_STOPS", e.stops)) end
-    row.name:SetText(name)
-    row.time:SetText(FlightTimes.TimeText(e.seconds, e.source))
-    Widgets.TextColor(row.time, e.source == "measured" and "text.primary" or "text.secondary")
-    row:ClearAllPoints()
-    row:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
-    row:SetPoint("RIGHT", frame, "RIGHT", -space[3], 0)
-    row:Show()
-    y = y + Theme.size.rowCompact
-  end
-  for i = shown + 1, #frame.rows do
-    frame.rows[i].entry = nil
-    frame.rows[i]:Hide()
-  end
-  local note
-  if #rows == 0 then
-    note = L.FLIGHT_NONE
-  elseif #rows > shown then
-    note = L:P("FLIGHT_MORE", #rows - shown) .. " · " .. L.FLIGHT_LEGEND
-  else
-    note = L.FLIGHT_LEGEND
-  end
-  frame.note:SetText(note)
-  frame.note:ClearAllPoints()
-  frame.note:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -(y + space[1]))
-  frame.note:SetPoint("RIGHT", frame, "RIGHT", -space[3], 0)
-  y = y + space[1] + Widgets.TextHeight(frame.note)
-  frame:SetHeight(y + space[3])
-end
-
--- Reads the open flight map and shows the window; nothing when the client gives no map.
+-- Reads the open flight map: every reachable flight from here and its time.
 function FlightTimes:Update()
   if not open then return end
   local here, nodes = Compat.GetTaxiMap()
-  if not nodes then
-    if frame then frame:Hide() end
-    return
+  rows, names, bySlot = {}, {}, {}
+  if not nodes then return end
+  for _, n in ipairs(nodes) do
+    names[n.id] = ns.Services.Routing.Pure.PlaceName(n.name)
+    bySlot[n.slot] = n.id
   end
-  names = {}
-  for _, n in ipairs(nodes) do names[n.id] = ns.Services.Routing.Pure.PlaceName(n.name) end
   local data = ns.Services.Routing:Data()
-  rows = Pure.Rows(here, nodes, Compat.GetTaxiHops, Compat.GetTaxiCost, data and data.links, data and data.flights,
-    ns.Services.Routes.Measured())
-  for _, r in ipairs(rows) do r.name = names[r.id] end
-  if not frame then build() end
-  paint(here)
-  place()
-  frame:Show()
-end
-
-local function update()
-  Util.SafeCallAs("ui:flighttimes", FlightTimes.Update, FlightTimes)
+  for _, r in ipairs(Pure.Rows(here, nodes, Compat.GetTaxiHops, Compat.GetTaxiCost, data and data.links,
+    data and data.flights, ns.Services.Routes.Measured())) do
+    r.name = names[r.id]
+    rows[r.id] = r
+  end
 end
 
 local function opened()
   open = true
-  ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", update, OPEN_OWNER)
-  C_Timer.After(0, update) -- after the client has shown its flight map, to sit beside it
+  if not hooked and type(GameTooltip) == "table" and type(GameTooltip.HookScript) == "function" then
+    hooked = true
+    GameTooltip:HookScript("OnShow", function(self) Util.SafeCallAs("ui:flighttimes", addLines, self) end)
+  end
+  Util.SafeCallAs("ui:flighttimes", FlightTimes.Update, FlightTimes)
 end
 
 local function closed()
   open = false
-  ns.Bus:UnlistenAll(OPEN_OWNER)
-  if frame then
-    if UI.Tooltip:IsOwnedBy(frame) then UI.Tooltip:Hide() end
-    frame:Hide()
-  end
+  rows, names, bySlot = {}, {}, {}
 end
 
 -- Follows the setting and safe mode: hears the flight map open and close only while it is on.
@@ -352,11 +241,7 @@ function FlightTimes:OtherAddons()
   return found
 end
 
--- Tests: the window and its rows.
-function FlightTimes:GetFrame()
-  return frame
-end
-
+-- Tests: the flights of the open map by node ID.
 function FlightTimes:GetRows()
   return rows
 end

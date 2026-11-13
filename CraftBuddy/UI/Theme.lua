@@ -153,14 +153,13 @@ Theme.size = {
   settingRow = 40, -- a settings row without a description (with one: rowHeight)
   buttonLarge = 40, welcomeWidth = 360, welcomePresets = 420, -- WelcomeDialog (04 §4.8, 25 §7)
   exportWidth = 560, exportHeight = 400, copyHeight = 184, -- ExportDialog (04 §4.9); compact: one line to copy
-  arrowHud = 24, navPillWidth = 260, navPillHeight = 36, -- Nav Pill (04 §4.6b, 14)
+  arrowHud = 24, navPillWidth = 260, navPillMaxWidth = 400, navPillHeight = 36, -- Nav Pill (04 §4.6b, 14)
   routeGlyph = 18, routeCard = 300, routeStep = 30, routeMark = 17, -- route steps (22 §Nav Pill, mockup 3k)
   infoBarHeight = 24, infoBarIcon = 14, -- Info Bar (16)
   labWidth = 340, labHeight = 328, labSection = 92, labButton = 150, -- the experimental test window (UI/Dev/Lab.lua)
   gearArrow = 14, -- the upgrade arrow on an item button (P15)
   sessionWidth = 248, sessionHeader = 24, sessionItem = 22, -- the gathering session window (24)
   guideWidth = 280, guideArrow = 10, -- the skill-up guide next to the profession window (24); an upgrade's arrow (P35)
-  flightWidth = 260, flightRows = 15, -- the flight times window beside the flight map (22): width, rows at most
   -- the glowing mark under a nameplate (UI.NameplateBeacons, 24 §Deri yüzülebilir ceset): the glow, the glyph,
   -- a spark, how far the sparks sit from the middle and how far below the nameplate the mark hangs
   beaconGlow = 64, beaconGlyph = 20, beaconSpark = 8, beaconSparkReach = 18, beaconDrop = 34,

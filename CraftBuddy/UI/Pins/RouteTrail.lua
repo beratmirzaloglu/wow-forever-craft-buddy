@@ -212,6 +212,7 @@ end
 
 -- World map -----------------------------------------------------------------
 
+RouteTrail.MAP_LEVEL, RouteTrail.MAP_LEVEL_MAX = 500, 9000 -- the dots' layer: this far over the map canvas
 RouteTrail.SEAMLESS_MARGIN = 4 -- map widths past the map underneath that OpenMap's seamless map may show
 
 -- Whether OpenMap draws the world map seamless now and can place the path's points.
@@ -249,23 +250,27 @@ function RouteTrail:UpdateMap()
   -- there through its API, and the box reaches past the map underneath (user report 2026-11-13: no dots on OpenMap)
   local MapClick = ns.UI.MapClick
   local seamless = MapClick and MapClick.OpenMapHost and onOpenMap(MapClick, path)
-  local box = seamless and { -RouteTrail.SEAMLESS_MARGIN * w, -RouteTrail.SEAMLESS_MARGIN * h,
-    (1 + RouteTrail.SEAMLESS_MARGIN) * w, (1 + RouteTrail.SEAMLESS_MARGIN) * h } or { 0, 0, w, h }
+  -- The layer sits on the scroll frame, over the canvas (a map addon's art on the canvas does not cover it; user
+  -- report 2026-11-13), so a point is in the scroll frame's units: canvas pixels times the canvas scale, from the
+  -- canvas's top left.
+  local W, H = w * scale, h * scale
+  local box = seamless and { -RouteTrail.SEAMLESS_MARGIN * W, -RouteTrail.SEAMLESS_MARGIN * H,
+    (1 + RouteTrail.SEAMLESS_MARGIN) * W, (1 + RouteTrail.SEAMLESS_MARGIN) * H } or { 0, 0, W, H }
   return draw(mapDots, path, function(p)
     if seamless then
       if not (p.m and p.x and p.y) then return nil end
       local hx, hy = MapClick.OpenMapHost(p.m, p.x, p.y)
       if not hx then return nil end
-      return hx * w, hy * h
+      return hx * W, hy * H
     end
     if p.c ~= c then return nil end
     local x, y = Pure.MapPos(p.wx, p.wy, c00, c10, c01)
     if not x then return nil end
-    return x * w, y * h -- canvas pixels, y down
+    return x * W, y * H -- y down
   end, box, function(t, x, y)
     t:ClearAllPoints()
-    t:SetPoint("CENTER", canvasLayer, "TOPLEFT", x, -y)
-  end, scale)
+    t:SetPoint("CENTER", child, "TOPLEFT", x, -y)
+  end, 1)
 end
 
 ---------------------------------------------------------------------------
@@ -308,9 +313,11 @@ local function installMap()
   local child = WorldMapFrame.ScrollContainer and WorldMapFrame.ScrollContainer.Child
   if type(child) ~= "table" then return end
   mapHooked = true
-  canvasLayer = CreateFrame("Frame", nil, child)
-  canvasLayer:SetAllPoints(child)
-  canvasLayer:SetFrameLevel((child:GetFrameLevel() or 1) + 3)
+  -- on the scroll frame (it clips to the map), well over the canvas and what other addons draw on it
+  local container = WorldMapFrame.ScrollContainer
+  canvasLayer = CreateFrame("Frame", nil, container)
+  canvasLayer:SetAllPoints(container)
+  canvasLayer:SetFrameLevel(math.min(RouteTrail.MAP_LEVEL_MAX, (child:GetFrameLevel() or 1) + RouteTrail.MAP_LEVEL))
   canvasLayer:Hide()
   mapDots = pool(canvasLayer)
   mapDriver = CreateFrame("Frame", nil, canvasLayer)

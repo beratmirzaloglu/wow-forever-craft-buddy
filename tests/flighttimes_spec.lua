@@ -91,17 +91,24 @@ local function start(opts)
   ctl.Fire("PLAYER_LOGIN")
   ctl.Advance(0)
   local map = env.CreateFrame("Frame", "FlightMapFrame", env.UIParent)
+  env.GameTooltip = env.GameTooltip or env.CreateFrame("GameTooltip", "GameTooltip", env.UIParent)
   local t = { ns = ns, ctl = ctl, env = env, FT = ns.UI.FlightTimes, map = map }
   function t.open()
     ctl.Fire("TAXIMAP_OPENED")
     ctl.Advance(0)
-    return t.FT:GetFrame()
   end
-  function t.texts()
-    local f, out = t.FT:GetFrame(), {}
-    for i, row in ipairs(f.rows) do
-      if row:IsShown() then out[i] = row.name:GetText() .. " | " .. row.time:GetText() end
-    end
+  -- A flight point's tooltip as the flight map shows it: owned by its pin, the game's line, then shown.
+  function t.hover(nodeID)
+    local pin = env.CreateFrame("Frame", nil, map)
+    pin.taxiNodeData = { nodeID = nodeID }
+    local tip = env.GameTooltip
+    tip:Hide()
+    tip:SetOwner(pin, "ANCHOR_RIGHT")
+    tip:ClearLines()
+    tip:AddLine("the game's line")
+    tip:Show()
+    local out = {}
+    for i = 2, tip:NumLines() do out[#out + 1] = tip.__lines[i] end
     return out
   end
   return t
@@ -109,64 +116,51 @@ end
 
 local ON = { settings = { routes = { flightTimes = true } } }
 
-describe("Flight times window", function()
-  it("is off by default: the flight map opens alone", function()
+describe("Flight times in the flight points' tooltips", function()
+  it("is off by default: the flight map's tooltips stay the game's", function()
     local t = start()
-    expect(t.open()).toBeNil() -- (Routes hears TAXIMAP_OPENED for itself: the known flight points)
+    t.open() -- (Routes hears TAXIMAP_OPENED for itself: the known flight points)
+    expect(t.hover(4)).toEqual({})
     expect(t.ns.DB:Get("settings.routes.flightTimes")).toBe(false)
   end)
 
-  it("lists every flight from here beside the flight map, the fastest first, with the game's stops", function()
+  it("adds how long the flight takes, the game's stops and its route", function()
     local t = start({ saved = ON })
-    local f = t.open()
-    expect({ f:IsShown(), f.title:GetText(), f.from:GetText() }).toEqual({ true, "CraftBuddy · Flight times", "From Stormwind" })
-    expect(t.texts()).toEqual({
-      "Sentinel Hill | ~1 min 15 s",
-      "Lakeshire | ~1 min 30 s",
-      "Darkshire|cff6f727b · 1 stop|r | ~2 min 40 s",
-    })
-    local point, rel, relPoint = f:GetPoint(1)
-    expect({ point, rel == t.map, relPoint }).toEqual({ "TOPLEFT", true, "TOPRIGHT" })
-    expect(f.note:GetText()).toBe("~ estimate · CraftBuddy times every flight you take")
+    t.open()
+    expect(t.hover(4)).toEqual({ "CraftBuddy · Flight: ~1 min 15 s" })
+    expect(t.hover(12)).toEqual({ "CraftBuddy · Flight: ~2 min 40 s · 1 stop", "Stormwind > Lakeshire > Darkshire" })
+    expect(t.hover(2)).toEqual({}) -- here
+    expect(t.hover(30)).toEqual({}) -- not reachable
     expect(t.ctl.errors).toEqual({})
   end)
 
-  it("shows a flight timed before to the second, and the stops, hop times and cost in the tooltip", function()
-    local t = start({ saved = { settings = { routes = { flightTimes = true } }, routes = { measured = { ["2:4"] = 71, ["2:12"] = 158 } } } })
+  it("shows a flight timed before to the second", function()
+    local t = start({ saved = { settings = { routes = { flightTimes = true } }, routes = { measured = { ["2:4"] = 71 } } } })
     t.open()
-    expect(t.texts()).toEqual({
-      "Sentinel Hill | 1 min 11 s",
-      "Lakeshire | ~1 min 30 s",
-      "Darkshire|cff6f727b · 1 stop|r | 2 min 38 s",
-    })
-    local rows = t.FT:GetRows()
-    local lines = t.FT.TipLines(rows[3], {})
-    expect({ lines[1][1], lines[2][1], lines[3][1], lines[3].right, lines[4].right, lines[5][1], lines[6][1] }).toEqual({
-      "Darkshire", "Stormwind > Lakeshire > Darkshire", "Stormwind > Lakeshire", "~1 min 30 s", "~1 min 10 s",
-      "Cost: " .. t.ns.Compat.CoinText(1250), "Timed when you flew it" })
+    expect(t.hover(4)).toEqual({ "CraftBuddy · Flight: 1 min 11 s" })
+    expect(t.FT:GetRows()[4].source).toBe("measured")
   end)
 
-  it("speaks Turkish, closes with the flight map and stays away in safe mode", function()
+  it("speaks Turkish, stops with the flight map and stays away in safe mode", function()
     local t = start({ saved = ON })
     t.ns.Locale:Set("trTR")
-    local f = t.open()
-    expect({ f.title:GetText(), f.from:GetText(), t.texts()[3] })
-      .toEqual({ "CraftBuddy · Uçuş süreleri", "Buradan: Stormwind", "Darkshire|cff6f727b · 1 aktarma|r | ~2 dk 40 sn" })
+    t.open()
+    expect(t.hover(12)[1]).toBe("CraftBuddy · Uçuş: ~2 dk 40 sn · 1 aktarma")
     t.ctl.Fire("TAXIMAP_CLOSED")
-    expect(f:IsShown()).toBe(false)
+    expect(t.hover(12)).toEqual({})
     t.ns.Integrations:SetSafeMode(true)
-    t.ctl.Fire("TAXIMAP_OPENED")
-    t.ctl.Advance(0)
-    expect(f:IsShown()).toBe(false)
+    t.open()
+    expect(t.hover(12)).toEqual({})
     t.ns.Locale:Set("enUS")
   end)
 
   it("follows its setting and names other flight time addons", function()
     local t = start()
     t.ns.DB:Set("settings.routes.flightTimes", true)
-    expect(t.open():IsShown()).toBe(true)
+    t.open()
+    expect(#t.hover(4)).toBe(1)
     t.ns.DB:Set("settings.routes.flightTimes", false)
-    expect(t.FT:GetFrame():IsShown()).toBe(false)
+    expect(t.hover(4)).toEqual({})
     expect(t.FT:OtherAddons()).toEqual({})
     t.ctl.loadedAddons.ForeverFlightPath = true
     expect(t.FT:OtherAddons()).toEqual({ "ForeverFlightPath" })

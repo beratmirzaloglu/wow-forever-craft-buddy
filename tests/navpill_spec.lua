@@ -137,6 +137,17 @@ describe("NavPill.Pure.Visible", function()
   end)
 end)
 
+describe("NavPill.Pure.TooltipLines on a route", function()
+  it("says the step the pill shows in full, then the route", function()
+    local Pure = start().Pill.Pure
+    local route = { goal = { title = "Theramore" }, seconds = 600 }
+    local lines = Pure.TooltipLines({}, {}, nil, false, route,
+      { "2/3 · Boat: Theramore", "Wait for the boat to dock · every ~6 min · in ~45 s" })
+    expect({ lines[1][1], lines[2][1], lines[3][1], lines[3].wrap }).toEqual({ "Theramore", "2/3 · Boat: Theramore",
+      "Wait for the boat to dock · every ~6 min · in ~45 s", true })
+  end)
+end)
+
 describe("NavPill.Pure.State and Lines", function()
   local t = start()
   local Pure = t.Pill.Pure

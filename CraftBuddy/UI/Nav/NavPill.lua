@@ -150,12 +150,15 @@ function Pure.RouteLines(route, state, w, names, ctx)
 end
 
 -- Hover lines: the full name, place and coordinates, the straight-line distance (or why there is
--- none) and what the mouse does. route: the route w is a leg of, if any.
-function Pure.TooltipLines(w, state, names, locked, route)
+-- none) and what the mouse does. route: the route w is a leg of, if any; shown: { name, detail } the pill shows now,
+-- in full (a long step does not fit the pill; user report 2026-11-13).
+function Pure.TooltipLines(w, state, names, locked, route, shown)
   local Display = ns.Services.Display
   if route then
-    local lines = { { route.goal.title or "?", "text.primary" },
-      { L:F("ROUTE_CARD_TITLE", { time = aboutMinutes(route.seconds) }), "text.secondary" } }
+    local lines = { { route.goal.title or "?", "text.primary" } }
+    if shown and shown[1] then lines[#lines + 1] = { shown[1], "text.primary", wrap = true } end
+    if shown and shown[2] and shown[2] ~= "" then lines[#lines + 1] = { shown[2], "accent", wrap = true } end
+    lines[#lines + 1] = { L:F("ROUTE_CARD_TITLE", { time = aboutMinutes(route.seconds) }), "text.secondary" }
     if route.noFlights then lines[#lines + 1] = { L.ROUTE_NO_FLIGHTS, "text.secondary" } end
     lines[#lines + 1] = { L.ROUTE_HINT, "text.muted" }
     lines[#lines + 1] = { locked and L.NAV_HINT_LOCKED or L.NAV_HINT, "text.muted" }
@@ -237,6 +240,12 @@ local function render()
   end
   pill.name:SetText(name)
   pill.detail:SetText(detail)
+  pill.shown = { name, detail }
+  -- as wide as its text, up to a limit (the tooltip has the rest)
+  local size, space = Theme.size, Theme.space
+  local fixed = space[2] + size.arrowHud + space[2] + space[1] + size.iconButton + space[1]
+  local text = math.max(Widgets.TextWidth(pill.name), Widgets.TextWidth(pill.detail))
+  pill:SetWidth(math.max(size.navPillWidth, math.min(size.navPillMaxWidth, text + fixed)))
   local arrived = state.kind == "arrived"
   pill.check:SetShown(arrived)
   pill.arrow:SetShown(not arrived and glyph == nil)
@@ -345,7 +354,7 @@ local function build()
   end)
   -- The full name (cut short on the pill), place, distance and the mouse hints.
   UI.Tooltip:Attach(pill, function()
-    if shownFor then return Pure.TooltipLines(shownFor, currentState(), names, isLocked(), routeOf(shownFor)) end
+    if shownFor then return Pure.TooltipLines(shownFor, currentState(), names, isLocked(), routeOf(shownFor), pill.shown) end
   end, "ANCHOR_BOTTOM")
 
   applyScale()

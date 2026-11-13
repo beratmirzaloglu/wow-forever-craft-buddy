@@ -16,8 +16,8 @@ ns.UI.TaxiHighlight = TaxiHighlight
 
 TaxiHighlight.GLOW = 64
 TaxiHighlight.RING = 30
-TaxiHighlight.TRIES = { 0, 0.2, 0.6 } -- seconds after the map opens: the client lays its points out on show
-TaxiHighlight.WINDOWS = { "FlightMapFrame", "TaxiFrame" }
+TaxiHighlight.TRIES = { 0, 0.2, 0.6, 1.2, 2.5 } -- seconds after the map opens: the client lays its points out on show
+TaxiHighlight.STRATA = "FULLSCREEN" -- over the flight map and its pins, whatever their levels (user report 2026-11-13)
 local OWNER, MAP_OWNER = "UI.TaxiHighlight", "UI.TaxiHighlight.map"
 
 ---------------------------------------------------------------------------
@@ -28,12 +28,10 @@ local Pure = {}
 TaxiHighlight.Pure = Pure
 
 -- The flight point (a route place: kind "flight", id = TaxiNodes ID) the route flies to next, or nil: the flight
--- now, or the one right after the walk to its flight master.
+-- now, or the one after the walks before it (to its flight master, a flight path to learn on the way).
 function Pure.Target(route)
   if not (route and route.legs) then return nil end
-  for i = 1, 2 do
-    local leg = route.legs[i]
-    if not leg then return nil end
+  for _, leg in ipairs(route.legs) do
     if leg.kind == "fly" then return leg.to and leg.to.kind == "flight" and leg.to or nil end
     if leg.kind ~= "walk" then return nil end
   end
@@ -93,9 +91,7 @@ function TaxiHighlight:Place()
   local region = Compat.GetTaxiNodeRegion(target.id, slot)
   if not region then hide() return false end
   if not frame then build() end
-  local window = Compat.GetUIFrame(TaxiHighlight.WINDOWS)
-  frame:SetFrameStrata(window and window:GetFrameStrata() or "HIGH")
-  frame:SetFrameLevel(((window and window:GetFrameLevel()) or (region.GetFrameLevel and region:GetFrameLevel()) or 1) + 50)
+  frame:SetFrameStrata(TaxiHighlight.STRATA)
   frame:ClearAllPoints()
   frame:SetPoint("CENTER", region, "CENTER", 0, 0)
   frame:Show()

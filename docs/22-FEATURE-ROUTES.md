@@ -118,12 +118,13 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 ## Uçuş haritasında hedef (`UI/Nav/TaxiHighlight.lua`, kullanıcı isteği 2026-11-13)
 
 - Rotanın sıradaki adımı uçuşsa (ya da uçuş ustasına yürüyüş ve ardından uçuş) uçuş haritası açılınca uçulacak nokta parlar: nefes alan accent ışık (`glow`, ADD) ve halka (`pin-ring`). "Uç · Menethil Harbor" → haritada Menethil Harbor.
-- Blizzard'ın haritasına dokunulmaz: CraftBuddy'nin kendi çerçevesi, haritanın katmanının üstünde, noktanın pin'ine (`FlightMapFrame`, `EnumeratePinsByTemplate` ile sadece okunur) ya da `TaxiButton<slot>`'una (`TaxiFrame`) sadece bağlanır; fare içinden geçer. `TAXIMAP_OPENED`'dan 0 / 0,2 / 0,6 sn sonra yerleştirilir (istemci noktaları gösterirken dizer), `TAXIMAP_CLOSED`'da gider. Sadece rotada uçuş varken uçuş haritası dinlenir.
+- Blizzard'ın haritasına dokunulmaz: CraftBuddy'nin kendi çerçevesi (`FULLSCREEN` katmanında, haritanın ve pin'lerinin seviyesi ne olursa olsun üstte; kullanıcı raporu 2026-11-13: parlamıyordu), noktanın pin'ine (`FlightMapFrame`: önce `EnumeratePinsByTemplate`, bulamazsa `EnumerateAllPins` içinde `taxiNodeData.nodeID`'si eşleşen pin; sadece okunur) ya da `TaxiButton<slot>`'una (`TaxiFrame`) sadece bağlanır; fare içinden geçer. `TAXIMAP_OPENED`'dan 0 / 0,2 / 0,6 / 1,2 / 2,5 sn sonra yerleştirilir (istemci noktaları gösterirken dizer), `TAXIMAP_CLOSED`'da gider. Hedef: rotanın ilk uçuşu, önündeki bütün yürüyüşler (uçuş ustasına, yoldaki uçuş noktasını öğrenmeye) atlanarak. Sadece rotada uçuş varken uçuş haritası dinlenir.
 
 ## Gemi ne zaman gelir (`Services/Routes.lua`, kullanıcı isteği 2026-11-13)
 
 - Veride her seferin bacak süreleri (`legs`) ve turu (`cycle`) var, şu an nerede olduğu yok. Rotada bir sefer bacağı bir iskelede bitince (gemiden inince) sefer o anda o duraktadır: `CraftBuddyDB.routes.docked[id] = { stop, at }` (`GetServerTime`, hesap başına). Sonraki uğrayış `Pure.NextArrival`: `(at + ofs(durak) − ofs(görülen durak) − şimdi) mod tur`; `ofs(k)` = 1. duraktan k'ya bacakların toplamı. 24 saatten eski görülme kullanılmaz (sunucu yeniden başlayınca tarife kayabilir); bir sonraki yolculuk yeniden öğretir.
 - Nav Pill: iskelede beklerken `Gemi yanaşınca bin · Gemi ~30 sn sonra`, iskeleye yürürken `İskele: X · 120 yd · Gemi ~2 dk sonra`; görülmemişse `· sefer aralığı ~3 dk`. Geri sayım varken pill saniyede bir yenilenir (yerinde dururken konum değişmez).
+- Pill yazısı kadar genişler (260–400 px, `navPillMaxWidth`); daha uzunu kesilir ama pill'in ipucu adımı ve ne yapılacağını tam, satır kırarak yazar (kullanıcı raporu 2026-11-13: uzun yazı okunmuyordu).
 
 ## Noktalı yol (`UI/Pins/RouteTrail.lua`, kullanıcı isteği 2026-11-13)
 
@@ -131,29 +132,24 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 
 - Oyuncudan kalan her bacağın sonuna, oradan hedefe noktalar; rota yoksa düz CraftBuddy waypoint'ine tek yürüme çizgisi. Renk bacağın türünden (`route.walk` accent, `route.fly` mavi, `route.boat` turkuaz, `route.zeppelin` zeplin ve hava gemisi); şimdiki bacak tam, sonrakiler %45. Bir bacağın bittiği yerde (uçuş ustası, iskele) bir sonraki bacağın renginde büyük nokta, hedefte accent büyük nokta.
 - Noktalar dünyaya sabittir: her bacağın sonundan geriye sayılır, yürürken kaymazlar. Ekranda 9 px aralık, 4 px nokta (büyük 8 px), toplam en çok 600. Bacak önce görünen kutuya kırpılır (Liang-Barsky), 3.000 yd'lik bacak sadece görünen noktaları kadar iş yapar. İki kıta arasındaki bacağın (gemi, zeplin) çizgisi yok, iskeleleri var.
-- **Minimap:** Minimap'te kendi adsız katmanı (MinimapTrail gibi), saniyede en çok 15 güncelleme, dönen minimap ve yuvarlak/kare şekil okunur. **Dünya haritası:** haritanın tuvalinde (`WorldMapFrame.ScrollContainer.Child`) kendi katmanı, MapClick gibi haritanın hiçbir şeyine dokunmaz, data provider yok; sadece harita açıkken saniyede 10 güncelleme; boyut ve aralık tuvalin ölçeğine bölünür (yakınlaştırınca da 9 px). Haritanın dünya kutusu üç köşesinden (`Geo:ToWorld`, önbellekli), rotanın kıtasındaki her haritada çalışır.
+- **Minimap:** Minimap'te kendi adsız katmanı (MinimapTrail gibi), saniyede en çok 15 güncelleme, dönen minimap ve yuvarlak/kare şekil okunur. **Dünya haritası:** kaydırma çerçevesinin (`WorldMapFrame.ScrollContainer`, haritanın sınırında kırpar) içinde, tuvalin (`…ScrollContainer.Child`) 500 seviye üstünde kendi katmanı: başka bir harita addonunun tuvale çizdiği sanat noktaları örtmez (kullanıcı raporu 2026-11-13, OpenMap). Nokta tuvalin sol üstüne bağlanır, konumu tuval pikseli × tuval ölçeği; boyut ve aralık ekranda sabit (9 px). MapClick gibi haritanın hiçbir şeyine dokunmaz, data provider yok; sadece harita açıkken saniyede 10 güncelleme. Haritanın dünya kutusu üç köşesinden (`Geo:ToWorld`, önbellekli), rotanın kıtasındaki her haritada çalışır.
 - **OpenMap'in dikişsiz haritası** (kullanıcı bildirimi 2026-11-13: noktalar görünmüyordu): OpenMap alttaki haritanın etrafında komşularını kendi yerleştirdiği yerde gösterir. Dikişsizken ve `openmap` entegrasyonu açıkken her nokta OpenMap'in API'siyle konur (`MapClick.OpenMapHost`: `OM.WorldFromMap(harita, x, y)` → `OM.MapFromWorld(alttaki harita, u, v)`, Nestie 2.x'in pin'leri gibi; her çağrı korumalı) ve kutu alttaki haritanın 4 katı ötesine uzanır.
 - Sadece rota ya da waypoint varken çalışır (konum güncellemesi o sürede alınır); ayar `settings.routes.trail` (Navigasyon sayfası, varsayılan açık) ve güvenli mod kapatır.
 - Test: `tests/routetrail_spec.lua`.
 
 ## Uçuş süreleri (`UI/Nav/FlightTimes.lua`, P32, ADR-066)
 
-Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakikada gidildiği görünsün.
+Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakikada gidildiği görünsün. 2026-11-13: ayrı pencere yerine her uçuş noktasının ipucunda.
 
 ```
-┌ CraftBuddy · Uçuş süreleri ─────────────┐   uçuş haritasının (FlightMapFrame / TaxiFrame) sağında
-│ Buradan: Stormwind                   │
-│ Sentinel Hill            1 dk 13 sn  │   daha önce uçulmuş: ölçülen süre, düz
-│ Lakeshire               ~1 dk 30 sn  │   tahmin: "~", 5 sn'ye yuvarlı
-│ Darkshire · 1 aktarma   ~2 dk 40 sn  │   oyunun kendi rotası (aktarmalarıyla)
-│ ~ tahmin · CraftBuddy her uçuşunun süresini ölçer │
-└──────────────────────────────────────┘
+Darkshire, Duskwood
+(oyunun kendi satırları)
+CraftBuddy · Uçuş: ~2 dk 40 sn · 1 aktarma     daha önce uçulmuşsa ölçülen süre, düz; "~" tahmin
+Stormwind > Lakeshire > Darkshire               oyunun rotası, aktarma varsa
 ```
 
-- Uçuş haritası açılınca (`TAXIMAP_OPENED`) ulaşılabilir her nokta (`C_TaxiMap.GetAllTaxiNodes`, V133) ve oyunun oraya uçacağı rota (`GetNumRoutes`, `TaxiGetNodeSlot`: Blizzard'ın haritası da rotayı böyle çizer) okunur; harita kapanınca (`TAXIMAP_CLOSED`) pencere gider. Blizzard'ın haritasına dokunulmaz, pencere sadece yanına konur; harita bulunamazsa ekranın orta sağında.
-- **Süre** (`FlightTimes.Pure.Trip`): o uçuşun bütünü daha önce ölçüldüyse o (`CraftBuddyDB.routes.measured`, P25-4: her uçuş kalkıştan inişe ölçülür); yoksa aktarmaların toplamı (her bacak: ölçülen süresi ya da istemcinin uçuş yolunun uzunluğu, 32 yd/sn); veride olmayan bir bacak kuş uçuşu × 1,15'ten (kaba tahmin, tooltip'te sarı). Farklı kıta veya bilinmeyen nokta `?`.
-- Sıra: en kısa önce, süresi bilinmeyenler sonda. En fazla 15 satır (`flightRows`), fazlası `n yer daha`.
-- Satırın tooltip'i (`CraftBuddyTooltip`): tam ad, aktarmalı rotada duraklar ve her bacağın süresi, ücret (`TaxiNodeCost`), sürenin kaynağı (ölçüldü / uçuş yolundan / kaba).
+- Uçuş haritası açılınca (`TAXIMAP_OPENED`) ulaşılabilir her nokta (`C_TaxiMap.GetAllTaxiNodes`, V133) ve oyunun oraya uçacağı rota (`GetNumRoutes`, `TaxiGetNodeSlot`) okunur. Harita açıkken `GameTooltip`'in `OnShow`'una (bir kez `HookScript`, harita kapalıyken bir şey yapmaz) bakılır: ipucunun sahibi bir uçuş noktasıysa (pin'in `taxiNodeData.nodeID`'si ya da `TaxiButton<slot>`) satırlar eklenir. Blizzard'ın haritasının hiçbir şeyi değiştirilmez.
+- **Süre** (`FlightTimes.Pure.Trip`): o uçuşun bütünü daha önce ölçüldüyse o (`CraftBuddyDB.routes.measured`, P25-4: her uçuş kalkıştan inişe ölçülür); yoksa aktarmaların toplamı (her bacak: ölçülen süresi ya da istemcinin uçuş yolunun uzunluğu, 32 yd/sn); veride olmayan bir bacak kuş uçuşu × 1,15'ten. Farklı kıta veya bilinmeyen nokta `?`.
 - Ayar: Navigasyon sayfası → `Uçuş ustasında süreler` (`settings.routes.flightTimes`, varsayılan **kapalı**, ADR-044). Kapalıyken ve güvenli modda harita dinlenmez. **ForeverFlightPath** veya **InFlight** yüklüyse ayarın altında sarı bant (onlar da süre gösteriyor).
 
 ## Ayarlar (Navigasyon sayfası; 0.2.2 öncesi Ayarlar → Harita ve yol)
@@ -166,7 +162,7 @@ Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakika
 | `settings.routes.chat` | kapalı | Rota kurulunca sohbete özet |
 | `settings.routes.learnFlights` | açık | Yoldaki uçuş noktalarını öğren (§Yoldaki uçuş noktalarını öğren) |
 | `settings.routes.trail` | açık | Haritalarda noktalı yol (§Noktalı yol) |
-| `settings.routes.flightTimes` | kapalı | Uçuş haritasının yanında uçuş süreleri (§Uçuş süreleri) |
+| `settings.routes.flightTimes` | kapalı | Uçuş noktalarının ipucunda uçuş süreleri (§Uçuş süreleri) |
 | `CraftBuddyCharDB.routes.known` | `{}` | Karakterin bildiği uçuş noktaları (`TaxiNodes.ID → true`) |
 
 ## Performans
@@ -181,5 +177,5 @@ Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakika
 - [ ] Horde karakteri Alliance uçuş noktasını, Alliance karakteri zeplini almaz.
 - [ ] Dünya haritasında Shift + sağ tık bir rota kurar, harita üst haritaya geçmez.
 - [ ] Aynı kıtada, yakındaki hedef için rota tek yürüme adımıdır (Nav Pill bugünkü gibi).
-- [ ] Uçuş süreleri (açınca): Stormwind'de uçuş ustası → haritanın yanında `Buradan: Stormwind`, Sentinel Hill en üstte; aktarmalı bir yer `· 1 aktarma`; bir yere uç, dönüşte aynı uçuş ölçülen süreyle (`~` yok); harita kapanınca pencere gider; kapalıyken hiç görünmez.
+- [ ] Uçuş süreleri (açınca): Stormwind'de uçuş ustası → Sentinel Hill'in üstüne gel: ipucunda `CraftBuddy · Uçuş: ~1 dk 15 sn`; aktarmalı bir yerde `· 1 aktarma` ve duraklar; bir yere uç, dönüşte aynı uçuş ölçülen süreyle (`~` yok); kapalıyken ipucu oyunun kendi ipucu.
 - [x] TR/EN; offline: `tests/routing_spec.lua`, `tests/traveldata_spec.lua`, `tests/routes_spec.lua`, `tests/mapclick_spec.lua`, `tests/flighttimes_spec.lua` (oyundaki kriterler P17-7'de).
