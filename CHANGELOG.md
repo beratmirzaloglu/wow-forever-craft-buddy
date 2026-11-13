@@ -1,5 +1,32 @@
 # CraftBuddy
 
+## 0.2.0
+
+The first release of CraftBuddy: everything from the 0.2.0 alphas below, in one file for everyone. Every feature
+starts off; with everything off CraftBuddy does nothing. Found a problem? Leave a comment with a screenshot.
+
+- **Professions:** a guide to 300 for every profession, shopping list, profit, craft queue, bulk enchant, the trade
+  window panel, disenchanting, material and recipe tooltips; CraftBuddy can open with the profession window.
+- **Gathering and fishing:** where to gather and fish, sessions with their worth, node memory, glows, catch alerts.
+- **Directions:** step-by-step routes on foot, by flight, boat and zeppelin, dots on the minimap and the world map,
+  the flight to take glowing on the flight map, flight paths to learn on the way, when the boat comes.
+- **QoL:** auto-repair, junk selling, fast loot, the best food and quest reward, sound that follows your output
+  device, and the Info Bar.
+
+**Türkçe**
+
+CraftBuddy'nin ilk sürümü: aşağıdaki 0.2.0 alfalarının hepsi, herkes için tek dosyada. Her özellik kapalı başlar;
+hepsi kapalıyken CraftBuddy hiçbir şey yapmaz. Bir sorun mu buldun? Ekran görüntüsüyle yorum bırak.
+
+- **Meslekler:** her meslek için 300'e rehber, alışveriş listesi, kâr, yapım kuyruğu, toplu enchant, meslek penceresi
+  paneli, disenchant, malzeme ve tarif tooltip'leri; CraftBuddy meslek penceresiyle açılabilir.
+- **Toplama ve balık:** nerede toplanır ve balık tutulur, değeriyle oturumlar, toplama noktası hafızası, ışıltılar,
+  yakalama uyarıları.
+- **Yol tarifi:** yürüyerek, uçuş, gemi ve zeplinle adım adım rota, minimapte ve büyük haritada noktalar, uçuş
+  haritasında parlayan hedef, yoldaki uçuş noktalarını öğrenme, geminin ne zaman geldiği.
+- **Kolaylıklar:** otomatik tamir, çöp satışı, hızlı yağma, en iyi yiyecek ve görev ödülü, ses çıkış cihazını izleme
+  ve Bilgi çubuğu.
+
 ## 0.2.0-alpha.4
 
 - **The flight to take glows on the flight map:** when your route says "Fly · Menethil Harbor", Menethil Harbor glows
