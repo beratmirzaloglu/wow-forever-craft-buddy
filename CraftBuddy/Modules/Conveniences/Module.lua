@@ -39,6 +39,8 @@ local M = ns.ModuleManager:Register("Conveniences", {
     resurrect = { enabled = false }, -- accept a resurrection from someone out of combat
     bop = { enabled = false }, -- confirm bind-on-pickup loot while not in a group
     audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
+    cursor = { enabled = false, size = 48, color = "accent", opacity = 80, combat = false }, -- Cursor.lua: the mouse
+      -- circle; color: "accent" | "class" | "white"; opacity 10-100; combat: only while fighting
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
     rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)
@@ -356,6 +358,7 @@ M.FEATURES = {
   { "rewards", "CONV_REWARDS_TITLE", "CONV_REWARDS_DESC", "quest" },
   { "invite", "CONV_INVITE_TITLE", "CONV_INVITE_DESC", "chat" }, { "resurrect", "CONV_RESURRECT_TITLE", "CONV_RESURRECT_DESC", "spark" },
   { "audio", "CONV_AUDIO_TITLE", "CONV_AUDIO_DESC", "sound" },
+  { "cursor", "CONV_CURSOR_TITLE", "CONV_CURSOR_DESC", "target" },
 }
 
 function M:OnEnable()
@@ -377,6 +380,7 @@ function M:OnEnable()
   -- switching to this character's own settings changes all of them.
   Conveniences.Social:Refresh()
   Conveniences.Audio:Refresh()
+  Conveniences.Cursor:Refresh()
   Conveniences.Food:Refresh()
   Conveniences.Rewards:Refresh()
   self:AddSwitches()
@@ -388,12 +392,14 @@ function M:OnEnable()
       Conveniences.Social:Refresh()
     end
     if own or key:match("^audio") then Conveniences.Audio:Refresh() end
+    if own or key:match("^cursor") then Conveniences.Cursor:Refresh() end
     if own or key:match("^food") then Conveniences.Food:Refresh() end
     if own or key:match("^rewards") then Conveniences.Rewards:Refresh() end
   end)
   self:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function()
     Conveniences.Social:Refresh()
     Conveniences.Audio:Refresh()
+    Conveniences.Cursor:Refresh()
     Conveniences.Food:Refresh()
     Conveniences.Rewards:Refresh()
   end)
@@ -412,6 +418,7 @@ M.SWITCHES = {
   { key = "bop.enabled", labelKey = "CONV_BOP_TITLE" },
   { key = "rewards.enabled", labelKey = "CONV_REWARDS_TITLE" },
   { key = "audio.enabled", labelKey = "CONV_AUDIO_TITLE" },
+  { key = "cursor.enabled", labelKey = "CONV_CURSOR_TITLE" },
 }
 
 function M:AddSwitches()
@@ -430,6 +437,7 @@ end
 function M:OnDisable()
   Conveniences.Social:Stop()
   Conveniences.Audio:Stop()
+  Conveniences.Cursor:Stop()
   Conveniences.Food:Stop()
   ns.UI.QuickMenu:RemoveSwitches(self.name)
   local v = visit

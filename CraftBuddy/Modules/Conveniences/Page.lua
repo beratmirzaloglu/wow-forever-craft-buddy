@@ -210,6 +210,24 @@ function Page.Groups()
         { type = "button", labelKey = "CONV_AUDIO_NOW", descKey = "CONV_AUDIO_NOW_DESC", buttonKey = "CONV_AUDIO_NOW_BUTTON",
           onClick = function() Conveniences.Audio:RestartNow() end },
       } },
+    -- A ring around the mouse pointer (Cursor.lua)
+    { id = "cursor", titleKey = "CONV_CURSOR_TITLE", descKey = "CONV_CURSOR_DESC", icon = "target", section = GAME,
+      switch = { get = function() return M:Settings().cursor.enabled == true end, set = write("cursor.enabled") },
+      rows = {
+        { type = "range", labelKey = "CONV_CURSOR_SIZE", min = Conveniences.Cursor.MIN, max = Conveniences.Cursor.MAX, step = 4,
+          format = function(v) return L:F("VALUE_PX", { value = v }) end,
+          get = function() return Conveniences.Cursor.Size(M:Settings().cursor.size) end, set = write("cursor.size") },
+        { type = "segmented", labelKey = "CONV_CURSOR_COLOR",
+          options = {
+            { value = "accent", textKey = "CONV_CURSOR_COLOR_ACCENT" }, { value = "class", textKey = "CONV_CURSOR_COLOR_CLASS" },
+            { value = "white", textKey = "CONV_CURSOR_COLOR_WHITE" },
+          },
+          get = function() return M:Settings().cursor.color or "accent" end, set = write("cursor.color") },
+        { type = "range", labelKey = "CONV_CURSOR_OPACITY", min = 10, max = 100, step = 5, format = UI.Slider.Percent,
+          get = function() return tonumber(M:Settings().cursor.opacity) or 80 end, set = write("cursor.opacity") },
+        { type = "toggle", labelKey = "CONV_CURSOR_COMBAT", descKey = "CONV_CURSOR_COMBAT_DESC",
+          get = function() return M:Settings().cursor.combat == true end, set = write("cursor.combat") },
+      } },
     { id = "general", titleKey = "SETTINGS_GENERAL", section = "SETTINGS_GENERAL", rows = {
         { type = "toggle", labelKey = "CONV_PER_CHAR", descKey = "CONV_PER_CHAR_DESC",
           get = function() return M:IsOwn() end, set = function(value) M:SetOwn(value) end },

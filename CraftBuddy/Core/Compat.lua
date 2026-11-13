@@ -162,6 +162,30 @@ function Compat.GetPlayerMapPosition()
   return mapID, x, y
 end
 
+-- The mouse pointer in UIParent's units (bottom left 0, 0), or nil (the mouse circle, Conveniences/Cursor.lua).
+function Compat.GetCursorPosition()
+  if type(GetCursorPosition) ~= "function" then return nil end
+  local ok, x, y = pcall(GetCursorPosition)
+  if not ok or type(x) ~= "number" or type(y) ~= "number" then return nil end
+  local scale = UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
+  if not scale or scale <= 0 then scale = 1 end
+  return x / scale, y / scale
+end
+
+-- Whether the player turns the camera with the mouse now (the pointer is hidden then).
+function Compat.IsMouselooking()
+  return try(IsMouselooking) == true
+end
+
+-- A class's color (r, g, b 0-1) by its file name ("WARRIOR"), or nil.
+function Compat.GetClassColor(classFile)
+  if type(classFile) ~= "string" then return nil end
+  local c = C_ClassColor and C_ClassColor.GetClassColor and try(C_ClassColor.GetClassColor, classFile)
+  if type(c) ~= "table" then c = type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[classFile] or nil end
+  if type(c) == "table" and type(c.r) == "number" then return c.r, c.g, c.b end
+  return nil
+end
+
 -- Map position (x, y 0–1) -> continentID, world x, world y in yards, or nil (instances, bad map).
 -- World axes on Forever (V05): +x = north, +y = west.
 function Compat.MapToWorld(uiMapID, x, y)

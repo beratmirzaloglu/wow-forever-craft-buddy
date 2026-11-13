@@ -185,7 +185,7 @@ describe("Automation switches in the quick menu", function()
     for i, item in ipairs(list) do names[i] = item.text end
     expect(names).toEqual({ "Auto-repair", "Auto-sell junk", "Fast loot", "Best food at vendors", "Decline duels",
       "Accept group invites", "Accept resurrection", "Confirm bind-on-pickup loot", "Best quest reward",
-      "Sound follows your output device" })
+      "Sound follows your output device", "Mouse circle" })
   end)
 
   it("turn a feature on and off from the menu", function()

@@ -462,6 +462,16 @@ Textures.shapes["glow"] = function(u, v)
   return (math.exp(-GLOW_FALLOFF * d2) - GLOW_FLOOR) / (1 - GLOW_FLOOR)
 end
 
+-- The mouse circle (Conveniences/Cursor.lua): a ring 1/16 of its width thick, so 3 px at 48 px, on a 128 px
+-- texture to stay smooth from 24 to 96 px.
+local CURSOR_RING = 1 / 16
+Textures.shapes["cursor-ring"] = function(u, v)
+  local outer = 0.5 - 1 / 128
+  local du, dv = u - 0.5, v - 0.5
+  local d = math.sqrt(du * du + dv * dv)
+  return d <= outer and d >= outer - CURSOR_RING
+end
+
 -- Resize grip (main window, bottom-right corner): three diagonal strokes (P7-1).
 Textures.shapes["grip"] = icon(function(x, y)
   return stroke(x, y, { 20, 8, 8, 20 }, 1.8) or stroke(x, y, { 20, 13.5, 13.5, 20 }, 1.8)
@@ -545,6 +555,7 @@ Textures.list = {
   { name = "next", size = SIZE },
   { name = "pelt", size = SIZE },
   { name = "glow", size = SIZE },
+  { name = "cursor-ring", size = 128 },
   -- The anvil drawn in the accent (#F2B45C), for places that show a texture untinted.
   { name = "logo-icon", size = SIZE, shape = "logo", color = { 242, 180, 92 } },
 }

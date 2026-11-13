@@ -241,6 +241,13 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - Olay belgelenmemiş (V143): `SOUND_DEVICE_UPDATE` ve `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` ikisi de dinlenir. Bir olay patlamasına 1 sn sonra ve 3 sn sonra bir daha bakılır (bilgisayar cihazı haber verdikten sonra değiştirebilir; kullanıcı raporu 2026-11-13: beş geçişten biri kaçıyordu). Yeniden başlatmadan sonraki 5 sn'deki olaylar onun yankısıdır, yok sayılır (döngü yok).
 - Sadece `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` geldiyse (gruptan çıkınca da gelir; kullanıcı raporu: gruptan çıkınca "ses cihazı değişti" deyip oyun bir an dondu) ses sadece bilgisayarın varsayılan cihazı (`C_VoiceChat.GetAvailableOutputDevices` listesinde `isSystemDefault`, `Compat.GetDefaultOutputDevice`) son bakıştakinden farklıysa yeniden başlar. `SOUND_DEVICE_UPDATE` önceki gibi yeniden başlatır (liste geç güncellenebilir). Çıkış seçili bir cihazsa (`Sound_OutputDriverIndex` ≠ 0), savaşta ve güvenli modda bir şey yapılmaz; kartta "Sistem Varsayılanı gerekli" satırı. `Sesi yeniden başlat` düğmesi bir kez elle yapar.
 
+## Fare halkası (`Cursor.lua`, kullanıcı isteği 2026-11-13)
+
+- Fare imlecinin etrafında bir halka; kalabalık ekranda imleç bir bakışta bulunur. Anahtar `cursor.enabled` (varsayılan kapalı, ADR-044), Oyun bölümü.
+- Ayarlar: boyut 24–96 px (varsayılan 48), renk Altın (accent) / Sınıf / Beyaz, opaklık %10–100 (varsayılan %80), `Sadece savaşta`.
+- CraftBuddy'nin kendi çerçevesi, `TOOLTIP` katmanında, fareyi almaz; doku `cursor-ring` (128 px, kalınlığı genişliğinin 1/16'sı: 48 px'de 3 px). İmleci `OnUpdate` ile izler; bu sadece halka görünürken çalışır. Kamera fareyle döndürülürken (`IsMouselooking`, imleç gizli) halka saydam olur. Kapalıyken çerçeve yapılmaz, olay dinlenmez (ADR-072).
+- Test: `tests/cursor_spec.lua`.
+
 ## Karakter başına ayar (P22-4)
 
 - Genel kartında `Bu karakter için ayrı ayarlar` (karakterde `CraftBuddyCharDB.modules.Conveniences.own`, varsayılan kapalı).
