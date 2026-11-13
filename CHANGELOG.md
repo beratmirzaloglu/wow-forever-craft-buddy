@@ -1,5 +1,39 @@
 # CraftBuddy
 
+## 0.2.2
+
+- **Missing recipes:** a new page under the professions lists every recipe you can still learn, with where to get it:
+  trainer, vendor, drop, object or quest (a dungeon's entrance for dungeon drops). The GPS button beside each one
+  sets a waypoint with directions. Turn on "Remember recipe vendors" and the vendors you visit, including the
+  Merchant's Favor ones, join the list with their price.
+- **Navigation page:** waypoint, direction arrow, routes, the dots on the maps and flight times now have their own page
+  in the sidebar (they were under Settings → Map and route).
+- **Minimap button group:** addons that draw their own minimap button (not LibDBIcon) are grouped too, and "Choose"
+  (or a right-click on the group button) lets you keep any button on the minimap.
+- **Info bar:** dividers are clearly visible with a thickness setting; on a clear bar the text gets an outline so it
+  stays readable (auto, on or off).
+- **Best food at the vendor** now glows on the food and drink in the merchant window instead of a pop-up.
+- **Reminders removed:** the Reminders page and the pop-up notifications are gone. The lure reminder lives on the
+  Fishing page and shows in the warning line at the top of the screen.
+- Long feature descriptions show on two lines and in full on hover.
+
+**Türkçe**
+
+- **Eksik tarifler:** mesleklerin altında yeni bir sayfa, öğrenebileceğin her tarifi nereden alınacağıyla listeler:
+  eğitmen, satıcı, düşen, nesne ya da görev (zindanda düşenler için zindanın girişi). Yanındaki GPS düğmesi yol
+  tarifiyle waypoint koyar. "Tarif satıcılarını hatırla" açıksa uğradığın satıcılar, Merchant's Favor ile satanlar
+  dahil, fiyatlarıyla listeye girer.
+- **Navigasyon sayfası:** waypoint, yön oku, yol tarifi, haritalardaki noktalar ve uçuş süreleri artık kenar çubuğunda
+  kendi sayfasında (önceden Ayarlar → Harita ve yol).
+- **Minimap butonlarını toplama:** kendi minimap butonunu çizen addonlar da (LibDBIcon olmayanlar) gruba girer;
+  "Seç" (ya da grup butonuna sağ tık) ile istediğin butonu minimapte bırakabilirsin.
+- **Bilgi çubuğu:** aradaki çizgiler net görünür ve kalınlığı ayarlanır; şeffaf çubukta yazılar kenarlıkla okunur kalır
+  (otomatik, açık ya da kapalı).
+- **Satıcıda en iyi yiyecek** artık bildirim yerine satıcı penceresinde yiyecek ve içeceği parlatır.
+- **Hatırlatıcılar kaldırıldı:** Hatırlatıcılar sayfası ve bildirim kutuları yok. Yem hatırlatıcısı Balıkçılık
+  sayfasında ve ekranın üstündeki uyarı satırında çıkar.
+- Uzun özellik açıklamaları iki satır görünür, üstüne gelince tamamı.
+
 ## 0.2.1
 
 - **Disenchant value on tooltips:** with "Material and recipe tooltips" on (Settings → Features), green, blue and
