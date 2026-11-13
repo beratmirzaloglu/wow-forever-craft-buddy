@@ -1,5 +1,40 @@
 # CraftBuddy
 
+## 0.2.3
+
+- **Enchanting:** one `Enchant · E` button instead of the count and "Enchant all" (one press is one enchant). Its key
+  is set on the Enchanting page → Settings; it works only while the button shows, so E does what you bound to it
+  everywhere else. An empty target slot is said in the chat.
+- **Missing recipes** is now a tab on every crafting profession's page. First in the list: the book or quest that
+  opens the next rank (Expert Cookbook, Under Wraps, the Artisan quests). The counts follow "Only what I can learn
+  now". Remembering recipe vendors works now, keeps recipes CraftBuddy's data lacks, and says what it remembered.
+- **Flight times** are in each flight point's tooltip on the flight map instead of a window beside it. The flight to
+  take glows on top of the map.
+- **Routes:** the dots on the world map sit above map addons' art (OpenMap); the waypoint arrow grows with a long
+  step and its tooltip shows it in full.
+- **Disenchant value** is left out for items the game will not disenchant (the enchanting wands, PvP rewards), and
+  is one line in the bags.
+- **Sound device:** leaving a party no longer restarts the sound; a switch is looked at again a moment later.
+- Open with the profession window: a CraftBuddy window you closed and opened again stays open. Test window: the
+  vendor reader prints every item.
+
+**Türkçe**
+
+- **Enchanting:** sayı seçici ve "Hepsini enchantla" yerine tek `Enchantla · E` düğmesi (bir basış bir enchant).
+  Tuşu Enchanting sayfası → Ayarlar'dan seçilir; sadece düğme görünürken çalışır, başka her yerde E ona atadığın şeyi
+  yapar. Hedef yuvası boşsa sohbete yazar.
+- **Eksik tarifler** artık her üretim mesleğinin sayfasında bir sekme. Listenin başında sıradaki rütbeyi açan kitap
+  ya da görev (Expert Cookbook, Under Wraps, Usta görevleri). Sayılar "Sadece şimdi öğrenebileceklerim"e uyar. Tarif
+  satıcılarını hatırlama artık çalışıyor, CraftBuddy'nin verisinde olmayan tarifleri de saklıyor ve ne hatırladığını
+  söylüyor.
+- **Uçuş süreleri** yandaki pencere yerine uçuş haritasında her noktanın ipucunda. Uçulacak yer haritanın üstünde parlar.
+- **Yol tarifi:** dünya haritasındaki noktalar harita addonlarının (OpenMap) çiziminin üstünde; yön oku uzun adımda
+  genişler, ipucu adımı tam gösterir.
+- **Disenchant değeri** oyunun bozmadığı eşyalarda (büyücülük asaları, PvP ödülleri) çıkmaz, çantada tek satırdır.
+- **Ses cihazı:** gruptan çıkınca ses yeniden başlamaz; geçişe bir an sonra bir daha bakılır.
+- Meslek penceresiyle aç: kapatıp tekrar açtığın CraftBuddy penceresi açık kalır. Test penceresi: satıcı okuyucu
+  bütün eşyaları yazar.
+
 ## 0.2.2
 
 - **Missing recipes:** a new page under the professions lists every recipe you can still learn, with where to get it:
