@@ -8,6 +8,8 @@
 -- A place is { uiMapID, x, y } (x, y in percent, one decimal): a creature's or object's first spawn on a zone map;
 -- inside a dungeon, the dungeon's entrance in its zone (QuestieDB's dungeons table), with the dungeon's name.
 -- A recipe dropped by more than DROP_LIST creatures is a world drop: only how many, no list.
+-- ranks: what opens a secondary profession's next rank beyond the trainer (user request 2026-11-13: "Cooking at 150,
+-- I must buy a 1g book from an NPC"): the Expert books sold by vendors and the Artisan quests (hand-kept, RANKS).
 
 local here = (arg and arg[0] or "tools/build-data/build-recipe-sources.lua"):match("^(.*[/\\])") or "./"
 local root = here .. "../../"
@@ -113,6 +115,23 @@ local function kept(list, use)
   return out
 end
 
+-- line -> { { max = the rank's cap, need = skill to learn it, item = book | q = { quests } } }
+local RANKS = {
+  [185] = { { max = 225, need = 125, item = 16072 }, { max = 300, need = 225, q = { 6610 } } }, -- Expert Cookbook, Clamlette Surprise
+  [129] = { { max = 225, need = 125, item = 16084 }, { max = 300, need = 225, q = { 6622, 6624 } } }, -- Under Wraps, Triage
+  [356] = { { max = 225, need = 125, item = 16083 }, { max = 300, need = 225, q = { 6607 } } }, -- The Bass and You, Nat Pagle
+}
+local rankItemNames = {}
+for _, steps in pairs(RANKS) do
+  for _, step in ipairs(steps) do
+    if step.item then
+      itemLine[step.item] = itemLine[step.item] or 0
+      local it = db.Item(step.item)
+      rankItemNames[step.item] = it and it.name
+    end
+  end
+end
+
 local items, sourced, worldDrops = {}, 0, 0
 local itemIds = {}
 for id in pairs(itemLine) do itemIds[#itemIds + 1] = id end
@@ -167,6 +186,22 @@ for _, id in ipairs(db.NpcIds()) do
   end
 end
 
+local ranks = {}
+for line, steps in pairs(RANKS) do
+  ranks[line] = {}
+  for _, step in ipairs(steps) do
+    local e = { max = step.max, need = step.need }
+    if step.item then
+      assert(items[step.item], "no source for rank item " .. step.item)
+      e.item, e.name = step.item, assert(rankItemNames[step.item], "no name for rank item " .. step.item)
+    else
+      e.q = kept(step.q, useQuest)
+      assert(#e.q > 0, "no quest giver for the rank of line " .. line)
+    end
+    ranks[line][#ranks[line] + 1] = e
+  end
+end
+
 -- Write --------------------------------------------------------------------------------------------------------
 local function str(s) return string.format("%q", s or ""):gsub("\\\n", "\\n") end
 local function list(t) return "{" .. table.concat(t, ",") .. "}" end
@@ -185,6 +220,7 @@ w(("-- %s: %d recipe items with a source (%d world drops), %d creatures, %d obje
 w("-- items[recipe item] = { v = vendors, d = droppers, w = world drop (how many drop it), o = objects, q = quests }")
 w("-- npcs[id] = { name, uiMapID, x, y, faction (\"A\" | \"H\" | \"AH\" | nil: hostile), dungeon }")
 w("-- objects[id] = { name, uiMapID, x, y, dungeon } · quests[id] = { name, giver npc } · trainers[skill line] = { npc }")
+w("-- ranks[skill line] = { { max = the rank's cap, need = skill to learn it, item = book, name | q = quests } }")
 w("local _, ns = ...")
 w("ns.Data = ns.Data or {}")
 w("")
@@ -220,6 +256,16 @@ w("quests = {")
 for _, id in ipairs(sortedKeys(quests)) do
   local q = quests[id]
   w(("[%d]={%s,%d},"):format(id, str(q[1]), q[2]))
+end
+w("},")
+w("ranks = {")
+for _, line in ipairs(sortedKeys(ranks)) do
+  local parts = {}
+  for _, e in ipairs(ranks[line]) do
+    parts[#parts + 1] = ("{max=%d,need=%d,%s}"):format(e.max, e.need,
+      e.item and ("item=%d,name=%s"):format(e.item, str(e.name)) or ("q=" .. list(e.q)))
+  end
+  w(("[%d]={%s},"):format(line, table.concat(parts, ",")))
 end
 w("},")
 w("trainers = {")

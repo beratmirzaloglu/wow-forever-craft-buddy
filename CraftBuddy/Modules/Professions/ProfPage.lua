@@ -42,7 +42,7 @@ ProfPage.TABS = {
   SKINNING = { SESSION, { id = "corpses", labelKey = "PROFPAGE_TAB_CORPSES", cards = { "skinning" } } },
 }
 ProfPage.CRAFT_TABS = {
-  { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", cards = { "guide", "enchantKey" } },
+  { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", cards = { "guide" } },
 }
 
 local views = {} -- id -> { create, onShow, onHide }
@@ -61,8 +61,18 @@ function ProfPage.KeyOf(pageId)
   return pageId:match("^" .. ProfPage.PREFIX:gsub("%p", "%%%0") .. "(.+)$")
 end
 
+-- A crafting profession's own tabs after the crafting ones (Cooking: Camping; Enchanting: Settings, Disenchant), so a
+-- crafting tab added later reaches them too.
+ProfPage.EXTRA = {}
+
 function ProfPage.TabsFor(key)
-  return ProfPage.TABS[key] or ProfPage.CRAFT_TABS
+  if ProfPage.TABS[key] then return ProfPage.TABS[key] end
+  local extra = ProfPage.EXTRA[key]
+  if not extra then return ProfPage.CRAFT_TABS end
+  local out = {}
+  for i, t in ipairs(ProfPage.CRAFT_TABS) do out[i] = t end
+  for _, t in ipairs(extra) do out[#out + 1] = t end
+  return out
 end
 
 -- The rank name key for a cap (75 -> RANK_APPRENTICE), nil for an unknown cap.

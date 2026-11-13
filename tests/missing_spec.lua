@@ -1,5 +1,5 @@
--- The Missing Recipes page (Modules/Professions/Missing.lua, docs/24 §Eksik tarifler): which recipes a profession can
--- still learn and where, the vendors seen in game, the shipped sources and the page itself.
+-- The Missing recipes tab (Modules/Professions/Missing.lua, docs/24 §Eksik tarifler): which recipes a profession can
+-- still learn and where, what opens its next rank, the vendors seen in game, the shipped sources and the tab itself.
 
 local env, ctl, ns = T.WoW.Boot({ globals = {
   UISpecialFrames = {},
@@ -8,6 +8,8 @@ local env, ctl, ns = T.WoW.Boot({ globals = {
   UnitFactionGroup = function() return "Alliance" end,
   GetProfessions = function() return 1 end,
   GetProfessionInfo = function() return "Tailoring", nil, 60, 75, 0, 0, 197 end,
+  C_Map = { GetBestMapForUnit = function() return 1453 end,
+    GetPlayerMapPosition = function() return { GetXY = function() return 0.6, 0.7 end } end },
 } })
 local P = ns.Modules.Professions
 local Logic = P.Logic
@@ -43,6 +45,7 @@ describe("Logic.MissingRecipes", function()
     expect(spells).toEqual({ 3, 7, 1, 2 }) -- 10, 30, 50 (now), then 100
     expect(kinds).toEqual({ "drop", "quest", "trainer", "vendor" })
     expect(counts).toEqual({ all = 4, trainer = 1, vendor = 1, drop = 2, quest = 1 })
+    expect(Logic.MissingCounts(list, true)).toEqual({ all = 3, trainer = 1, vendor = 0, drop = 1, quest = 1 })
     local vendor = list[4]
     expect({ #vendor.places, vendor.places[1].name, vendor.places[2].name, vendor.now }).toEqual({ 2, "Vendor A", "Defias Pillager", false })
     expect({ list[1].world, #list[3].places, list[3].places[1].name }).toEqual({ 40, 1, "Trainer A" }) -- not the Horde's
@@ -53,6 +56,26 @@ describe("Logic.MissingRecipes", function()
       costs = { { name = "Merchant's Favor", amount = 5 } } } }
     local list = Logic.MissingRecipes({ rows = { rows[3] }, rank = 60, line = 197, faction = "A", sources = sources, seen = seen })
     expect({ list[1].kind, list[1].places[1].seen, list[1].places[1].costs[1].amount }).toEqual({ "vendor", true, 5 })
+  end)
+
+  it("puts the next rank's book or quest first while the cap is below it", function()
+    local s = { ranks = { [185] = { { max = 225, need = 125, item = 16072, name = "Expert Cookbook" },
+      { max = 300, need = 225, q = { 9 } } } }, items = { [16072] = { v = { 3 } } }, npcs = sources.npcs, quests = sources.quests }
+    local list = Logic.MissingRecipes({ rows = {}, rank = 150, max = 150, line = 185, faction = "A", sources = s })
+    expect({ #list, list[1].rank.max, list[1].recipe.name, list[1].places[1].name, list[1].now })
+      .toEqual({ 1, 225, "Expert Cookbook", "Vendor A", true })
+    list = Logic.MissingRecipes({ rows = {}, rank = 200, max = 225, line = 185, faction = "A", sources = s })
+    expect({ #list, list[1].kind, list[1].recipe.name, list[1].now }).toEqual({ 1, "quest", "A quest", false })
+    expect(#Logic.MissingRecipes({ rows = {}, rank = 300, max = 300, line = 185, faction = "A", sources = s })).toBe(0)
+  end)
+
+  it("lists a recipe a vendor was seen selling that the data has not, unless it is known by name", function()
+    local seen = { [900] = { n = "Favor Quartermaster", m = 1453, x = 1, y = 2, price = 0, line = 197, name = "Pattern: New Robe",
+      costs = { { name = "Merchant's Favor", amount = 5 } } }, [901] = { n = "Q", m = 1, x = 1, y = 1, line = 185, name = "Recipe: X" },
+      [902] = { n = "Q", m = 1, x = 1, y = 1, line = 197, name = "Pattern: Known Robe" } }
+    local list = Logic.MissingRecipes({ rows = {}, rank = 60, line = 197, faction = "A", sources = sources, seen = seen,
+      knownName = function(name) return name == "Pattern: Known Robe" end })
+    expect({ #list, list[1].recipe.name, list[1].kind, list[1].skill, list[1].now }).toEqual({ 1, "Pattern: New Robe", "vendor", nil, true })
   end)
 
   it("filters by tab and by what can be learned now", function()
@@ -70,7 +93,10 @@ describe("Recipe vendors seen in game", function()
       costs = { { name = "Merchant's Favor", amount = 3 } } } }, { n = "Quartermaster", m = 1453, x = 0.512, y = 0.4 }, 1000)
     expect(n).toBe(1)
     expect(store[500]).toEqual({ n = "Quartermaster", m = 1453, x = 51.2, y = 40, price = 0,
-      costs = { { name = "Merchant's Favor", amount = 3 } }, at = 1000 })
+      costs = { { name = "Merchant's Favor", amount = 3 } }, at = 1000, name = "Pattern: X" })
+    P.RecipeVendors.Remember(store, { { itemID = 501, name = "Recipe: Y", price = 100, costs = {}, subclass = 5 } },
+      { n = "Q", m = 1, x = 0.1, y = 0.1 }, 1)
+    expect(store[501].line).toBe(185) -- cooking
     expect(P.RecipeVendors.Remember(store, {}, nil, 1)).toBe(0)
   end)
 
@@ -102,24 +128,43 @@ describe("Shipped recipe sources", function()
   end)
 end)
 
-describe("Missing recipes page", function()
-  it("sits under the professions and lists Tailoring's recipes with a way there", function()
+describe("Missing recipes tab", function()
+  it("is a tab on every crafting profession, listing its recipes with a way there", function()
     local MF = ns.UI.MainFrame
-    expect(ns.UI.Sidebar.ProfessionPages()[1].id).toBe("Missing")
-    MF:Open("Missing")
+    local tabs = {}
+    for _, t in ipairs(P.ProfPage.TabsFor("TAILORING")) do tabs[#tabs + 1] = t.id end
+    expect(tabs[#tabs]).toBe("missing")
+    expect(P.ProfPage.TabsFor("ENCHANTING")[#P.ProfPage.TabsFor("ENCHANTING")].id).toBe("disenchant")
+    MF:Open("Prof:TAILORING")
+    P.ProfPage:GetPage("TAILORING"):SelectTab("missing")
     ctl.Advance(0)
-    local page = P.Missing:GetPage()
-    expect({ MF:GetPage(), page.title:GetText(), page.profession.label:GetText() }).toEqual({ "Missing", "Missing recipes", "Tailoring" })
-    expect(#page.shown > 20).toBe(true)
-    expect(page.note:GetText()).toContain("Open your Tailoring window once")
+    local view = P.Missing:GetView("TAILORING")
+    expect(#view.shown > 20).toBe(true)
+    expect(view.note:GetText()).toContain("Open your Tailoring window once")
     local set
     ns.Services.Waypoints.Set = function(_, spawn, title) set = { spawn.m, title } end
     local row
-    for _, r in ipairs(page.rows) do if r:IsShown() and r.go:IsEnabled() then row = r break end end
+    for _, r in ipairs(view.rows) do if r:IsShown() and r.go:IsEnabled() then row = r break end end
     row.go:GetScript("OnClick")(row.go, "LeftButton")
     expect(set ~= nil and type(set[1]) == "number").toBe(true)
-    page.tabs:GetTab("trainer"):GetScript("OnClick")(page.tabs:GetTab("trainer"), "LeftButton")
+    view.tabs:GetTab("trainer"):GetScript("OnClick")(view.tabs:GetTab("trainer"), "LeftButton")
     ctl.Advance(0)
-    for _, e in ipairs(page.shown) do expect(e.kinds.trainer).toBe(true) end
+    for _, e in ipairs(view.shown) do expect(e.kinds.trainer).toBe(true) end
+  end)
+
+  it("remembers the vendor where the player stands and says so in the chat", function()
+    ns.DB:Set("modules.Professions.recipeVendors.enabled", true)
+    local C = ns.Compat
+    local offers, open = C.GetMerchantRecipeOffers, C.IsMerchantOpen
+    C.GetMerchantRecipeOffers = function() return { { itemID = 700, name = "Pattern: Z", price = 0, costs = {}, subclass = 2 } } end
+    C.IsMerchantOpen = function() return true end
+    local before = #ctl.chat
+    ctl.Fire("MERCHANT_SHOW")
+    ctl.Advance(1)
+    expect(P.RecipeVendors:Store()[700]).toEqual({ n = "Kaita Deepforge", m = 1453, x = 60, y = 70, price = 0, at = ns.Compat.GetServerTime(),
+      name = "Pattern: Z", line = 197 })
+    expect(ctl.chat[before + 1]).toContain("Remembered 1 recipes Kaita Deepforge sells")
+    C.GetMerchantRecipeOffers, C.IsMerchantOpen = offers, open
+    ns.DB:Set("modules.Professions.recipeVendors.enabled", false)
   end)
 end)

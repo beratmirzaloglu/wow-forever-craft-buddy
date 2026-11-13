@@ -1,20 +1,21 @@
--- Missing recipes (docs/24 §Eksik tarifler, user request 2026-11-13): a page under the professions in the sidebar
--- with every recipe of a profession the character can still learn, where to get it and a GPS button to go there.
+-- Missing recipes (docs/24 §Eksik tarifler, user request 2026-11-13): a tab on every crafting profession's page with
+-- the recipes the character can still learn, where to get them and a GPS button to go there; first, what opens the
+-- profession's next rank when a trainer alone does not (the Expert books, the Artisan quests).
 --
---   Missing recipes                                         [Tailoring ▾]
---   What you can still learn, and where                     [ ] Only what I can learn now
+--   What you can still learn, and where             [ ] Only what I can learn now
 --   All 42   Trainer 18   Vendor 9   Drop 12   Quest 3
 --   ─────────────────────────────────────────────────────────────────────
---   [icon] Heavy Linen Gloves                    Skill 85    [⌖]
+--   [icon] Expert Cookbook: Expert rank, up to 225   Skill 125   [⌖]
+--          Vendor · Shandrina · Ashenvale
+--   [icon] Heavy Linen Gloves                         Skill 85    [⌖]
 --          Vendor · Kaita Deepforge · Stormwind City
---   [icon] Pattern: Red Woolen Bag               Skill 115   [⌖]
---          Drop · Defias Pillager · Westfall
 --
 -- The recipes are the profession's in Data/Recipes; what the character knows is what CraftBuddy saw in the
 -- profession window (Services/Characters); where each one comes from is Data/Recipes/Sources.lua (QuestieDB) and the
--- vendors seen in game (RecipeVendors.lua: Forever's own, Merchant's Favor among them). A trainer recipe goes to the
--- nearest trainer of that profession on this continent. The GPS button sets a CraftBuddy waypoint, which becomes a
--- route when that is quicker (Services/Routes). Nothing listens while the page is hidden.
+-- vendors seen in game (RecipeVendors.lua: Forever's own, Merchant's Favor among them, also recipes the data does not
+-- have). A trainer recipe goes to the nearest trainer of that profession on this continent. The GPS button sets a
+-- CraftBuddy waypoint, which becomes a route when that is quicker (Services/Routes). Nothing listens while the tab is
+-- hidden. The tab counts follow "Only what I can learn now".
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -24,17 +25,18 @@ local ipairs, pairs, type, tostring = ipairs, pairs, type, tostring
 
 local Professions = ns.Modules.Professions
 local Logic = Professions.Logic
+local ProfPage = Professions.ProfPage
 local Missing = {}
 Professions.Missing = Missing
 
-Missing.PAGE = "Missing"
 Missing.ROW = 44
 Missing.ICON = 28
 Missing.NOTE_GAP = "\n" -- between two notes over the list
+Missing.QUEST_ICON = "Interface\\GossipFrame\\AvailableQuestIcon"
 local OWNER = "Professions.Missing"
 
-local page -- the built page
 local sources -- Data/Recipes/Sources.lua, decoded on first use
+local views = {} -- profession key -> its tab
 
 local function M() return Professions.Module end
 local function db() return M().db.missing end
@@ -46,35 +48,23 @@ function Missing:Sources()
   return sources or nil
 end
 
--- The character's professions that have recipes, in sidebar order: { { key, line, rank } }.
-function Missing.Professions()
-  local out = {}
-  for _, p in ipairs(ns.Services.Player:GetProfessions()) do
-    local prof = ns.Data.ProfessionByKey[p.key]
-    if prof and #M():RecipesFor(prof.skillLine) > 0 then
-      out[#out + 1] = { key = p.key, line = prof.skillLine, rank = p.rank }
-    end
-  end
-  return out
-end
-
-local function chosen()
-  local list = Missing.Professions()
-  for _, p in ipairs(list) do
-    if p.key == db().line then return p, list end
-  end
-  return list[1], list
-end
-
--- The recipe's name and icon: what it makes, else its spell.
-local function recipeLook(r)
+-- The recipe's name and icon: what it makes, else its spell; a recipe only seen at a vendor, its item; a rank's book,
+-- its item, its quest the quest mark.
+local function recipeLook(e)
+  local r = e.recipe
   local name, icon
-  if r.item then
-    local n, _, i = Compat.GetItemDisplay(r.item)
+  if r.item or e.item then
+    local n, _, i = Compat.GetItemDisplay(r.item or e.item)
     name, icon = n, i
-    if not n then Compat.RequestItem(r.item) end
+    if not n then Compat.RequestItem(r.item or e.item) end
   end
-  return Compat.GetSpellName(r.spell) or name or ("#" .. tostring(r.spell)), icon or Compat.GetSpellIcon(r.spell)
+  if e.rank then
+    local title = r.name or name or "?"
+    return L:F("MISSING_RANK_TITLE", { name = title, rank = L[ProfPage.RankKey(e.rank.max) or "RANK_EXPERT"],
+      max = e.rank.max }), icon or Missing.QUEST_ICON
+  end
+  local spellName = r.spell and Compat.GetSpellName(r.spell)
+  return spellName or r.name or name or ("#" .. tostring(r.spell or e.item)), icon or (r.spell and Compat.GetSpellIcon(r.spell))
 end
 
 -- The place a row's button goes to: the nearest trainer on this continent for a trainer recipe, else the first
@@ -114,10 +104,14 @@ function Missing.SourceLine(e, target)
   return line
 end
 
+local function skillText(e)
+  return e.skill and L:F("MISSING_SKILL", { n = e.skill }) or L.MISSING_SKILL_UNKNOWN
+end
+
 -- Every place of a recipe, for its hover.
 local function tipLines(e)
-  local lines = { { (recipeLook(e.recipe)), "text.primary" } }
-  lines[#lines + 1] = { L:F("MISSING_SKILL", { n = e.skill }), e.now and "success" or "text.secondary" }
+  local lines = { { (recipeLook(e)), "text.primary" } }
+  lines[#lines + 1] = { skillText(e), e.now and "success" or "text.secondary" }
   for i, p in ipairs(e.places) do
     if i > 8 then
       lines[#lines + 1] = { L:F("MISSING_MORE", { n = #e.places - 8 }), "text.muted" }
@@ -130,8 +124,34 @@ local function tipLines(e)
   return lines
 end
 
+-- The names of the recipes the character knows (a recipe seen at a vendor that CraftBuddy's data does not have is
+-- matched by its name: "Recipe: Smoked Trout" -> "Smoked Trout").
+local function knownNames(known)
+  local names = {}
+  for spell in pairs(known or {}) do
+    local n = Compat.GetSpellName(spell)
+    if n then names[n] = true end
+  end
+  return function(itemName)
+    local bare = type(itemName) == "string" and (itemName:match("^[^:]+:%s*(.+)$") or itemName)
+    return bare ~= nil and names[bare] == true
+  end
+end
+
+-- The tab's list for a profession (also the tests'): entries, counts (following "only now"), known set.
+function Missing:Entries(key)
+  local prof = ns.Data.ProfessionByKey[key]
+  local entry = ns.Services.Player:GetProfession(key)
+  if not (prof and entry) then return {}, Logic.MissingCounts({}, false), nil end
+  local known = ns.Services.Characters:KnownSet(prof.skillLine)
+  local entries = Logic.MissingRecipes({ rows = M():RecipesFor(prof.skillLine), known = known, rank = entry.rank,
+    max = entry.max, line = prof.skillLine, faction = ns.Services.Player:GetFactionCode(), sources = self:Sources(),
+    seen = Professions.RecipeVendors:Store(), knownName = knownNames(known) })
+  return entries, Logic.MissingCounts(entries, db().onlyNow == true), known
+end
+
 ---------------------------------------------------------------------------
--- The page
+-- The tab
 ---------------------------------------------------------------------------
 
 local function fontString(parent, token, color, wrap)
@@ -146,7 +166,7 @@ end
 local function go(e)
   local p = Missing.Target(e, ns.Services.Position:Get())
   if not p then return end
-  local name = recipeLook(e.recipe)
+  local name = recipeLook(e)
   ns.Services.Waypoints:Set({ m = p.m, x = p.x / 100, y = p.y / 100 },
     L:F("MISSING_WAYPOINT", { recipe = name, place = p.kind == "quest" and p.name or (p.name or zoneName(p)) }))
 end
@@ -181,156 +201,144 @@ end
 
 local function bindRow(row, e)
   row.entry = e
-  local name, icon = recipeLook(e.recipe)
+  local name, icon = recipeLook(e)
   row.icon:SetIcon(icon)
   row.title:SetText(name)
-  Widgets.TextColor(row.title, e.now and "text.primary" or "text.secondary")
+  Widgets.TextColor(row.title, e.rank and "accent" or (e.now and "text.primary" or "text.secondary"))
   local target = Missing.Target(e, ns.Services.Position:Get())
   row.caption:SetText(Missing.SourceLine(e, target))
-  row.skill:SetText(L:F("MISSING_SKILL", { n = e.skill }))
+  row.skill:SetText(skillText(e))
   Widgets.TextColor(row.skill, e.now and "success" or "text.muted")
   row.go:SetEnabled(target ~= nil)
 end
 
--- Fills the page for the profession, tab and switch chosen.
-function Missing:Refresh()
-  if not page then return end
-  local p, list = chosen()
-  local options = {}
-  for i, prof in ipairs(list) do options[i] = { value = prof.key, text = L:Term("PROF_" .. prof.key) } end
-  page.profession:SetOptions(options)
-  page.profession:Refresh()
-  page.only:Refresh()
-  local entries, counts = {}, { all = 0, trainer = 0, vendor = 0, drop = 0, quest = 0 }
-  local known
-  if p then
-    known = ns.Services.Characters:KnownSet(p.line)
-    entries, counts = Logic.MissingRecipes({ rows = M():RecipesFor(p.line), known = known, rank = p.rank, line = p.line,
-      faction = ns.Services.Player:GetFactionCode(), sources = self:Sources(),
-      seen = Professions.RecipeVendors:Store() })
-  end
-  for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do page.tabs:SetCount(kind, counts[kind]) end
-  page.tabs:Refresh()
+-- Fills a profession's tab for the tab and switch chosen.
+local function relayout(view)
+  local key = view.key
+  view.only:Refresh()
+  local entries, counts, known = Missing:Entries(key)
+  for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
+  view.tabs:Refresh()
   local shown = Logic.MissingFilter(entries, db().kind, db().onlyNow)
 
-  local width = (page:GetWidth() or 0) - 2 * Theme.space[2]
-  page.area.child:SetWidth(math.max(1, width))
+  local width = (view:GetWidth() or 0) - Theme.space[2]
+  view.area.child:SetWidth(math.max(1, width))
   local y = 0
   -- what this list cannot tell yet
   local notes = {}
-  if not p then
-    notes[#notes + 1] = L.MISSING_NO_PROFESSION
-  elseif not known then
-    notes[#notes + 1] = L:F("MISSING_OPEN_WINDOW", { profession = L:Term("PROF_" .. p.key) })
-  end
-  if not (M().db.recipeVendors and M().db.recipeVendors.enabled) then notes[#notes + 1] = L.MISSING_VENDORS_OFF end
-  local text = table.concat(notes, Missing.NOTE_GAP)
-  page.note:SetText(text)
-  page.note:SetShown(#notes > 0)
-  page.vendorsOn:SetShown(not (M().db.recipeVendors and M().db.recipeVendors.enabled))
+  if not known then notes[#notes + 1] = L:F("MISSING_OPEN_WINDOW", { profession = L:Term("PROF_" .. key) }) end
+  local vendorsOn = M().db.recipeVendors and M().db.recipeVendors.enabled
+  if not vendorsOn then notes[#notes + 1] = L.MISSING_VENDORS_OFF end
+  view.note:SetText(table.concat(notes, Missing.NOTE_GAP))
+  view.note:SetShown(#notes > 0)
+  view.vendorsOn:SetShown(not vendorsOn)
   if #notes > 0 then
-    page.note:ClearAllPoints()
-    page.note:SetPoint("TOPLEFT", page.area.child, "TOPLEFT", Theme.space[2], -y)
-    page.note:SetPoint("RIGHT", page.area.child, "RIGHT", -Theme.space[2], 0)
-    y = y + Widgets.TextHeight(page.note) + Theme.space[2]
-    if page.vendorsOn:IsShown() then
-      page.vendorsOn:ClearAllPoints()
-      page.vendorsOn:SetPoint("TOPLEFT", page.area.child, "TOPLEFT", Theme.space[2], -y)
+    view.note:ClearAllPoints()
+    view.note:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", Theme.space[2], -y)
+    view.note:SetPoint("RIGHT", view.area.child, "RIGHT", -Theme.space[2], 0)
+    y = y + Widgets.TextHeight(view.note) + Theme.space[2]
+    if not vendorsOn then
+      view.vendorsOn:ClearAllPoints()
+      view.vendorsOn:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", Theme.space[2], -y)
       y = y + Theme.size.control + Theme.space[3]
     end
   end
 
-  page.rows = page.rows or {}
+  view.rows = view.rows or {}
   for i, e in ipairs(shown) do
-    local row = page.rows[i] or newRow(page)
-    page.rows[i] = row
+    local row = view.rows[i] or newRow(view)
+    view.rows[i] = row
     bindRow(row, e)
     row:ClearAllPoints()
-    row:SetPoint("TOPLEFT", page.area.child, "TOPLEFT", 0, -y)
-    row:SetPoint("RIGHT", page.area.child, "RIGHT", 0, 0)
+    row:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+    row:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
     row:Show()
     y = y + Missing.ROW + 2
   end
-  for i = #shown + 1, #page.rows do page.rows[i]:Hide() end
-  page.empty:SetShown(p ~= nil and #shown == 0)
-  if page.empty:IsShown() then
-    page.empty:ClearAllPoints()
-    page.empty:SetPoint("TOPLEFT", page.area.child, "TOPLEFT", Theme.space[2], -y)
-    page.empty:SetPoint("RIGHT", page.area.child, "RIGHT", -Theme.space[2], 0)
-    page.empty:SetText(counts.all == 0 and L.MISSING_NONE or L.MISSING_NONE_HERE)
-    y = y + Widgets.TextHeight(page.empty)
+  for i = #shown + 1, #view.rows do view.rows[i]:Hide() end
+  view.empty:SetShown(#shown == 0)
+  if #shown == 0 then
+    view.empty:ClearAllPoints()
+    view.empty:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", Theme.space[2], -y)
+    view.empty:SetPoint("RIGHT", view.area.child, "RIGHT", -Theme.space[2], 0)
+    view.empty:SetText(#entries == 0 and L.MISSING_NONE or L.MISSING_NONE_HERE)
+    y = y + Widgets.TextHeight(view.empty)
   end
-  page.area:SetContentHeight(y)
-  page.shown = shown
+  view.area:SetContentHeight(y)
+  view.shown = shown
 end
 
-local function schedule()
-  if page and not page.pending then
-    page.pending = true
-    C_Timer.After(0, function()
-      page.pending = false
-      Util.SafeCallAs("professions:missing", Missing.Refresh, Missing)
-    end)
-  end
+local function schedule(view)
+  if view.pending then return end
+  view.pending = true
+  C_Timer.After(0, function()
+    view.pending = false
+    if view:IsVisible() or view.forced then Util.SafeCallAs("professions:missing", relayout, view) end
+  end)
 end
-Missing.Schedule = schedule
 
-local function build(parent)
+-- Every profession's tab again (a setting shared by all of them changed).
+local function scheduleAll()
+  for _, view in pairs(views) do schedule(view) end
+end
+
+local function create(parent, key)
   local space = Theme.space
-  page = CreateFrame("Frame", nil, parent)
-  page.title = fontString(page, "title", "text.primary")
-  page.title:SetPoint("TOPLEFT", page, "TOPLEFT", space[2], -space[2])
-  UI.Text.Set(page.title, "MISSING_TITLE")
-  page.subtitle = fontString(page, "caption", "text.secondary")
-  page.subtitle:SetPoint("TOPLEFT", page.title, "BOTTOMLEFT", 0, -space[1])
-  UI.Text.Set(page.subtitle, "MISSING_SUBTITLE")
-  page.profession = UI.Dropdown:Create(page, { options = {},
-    get = function() local p = chosen() return p and p.key end,
-    set = function(key) db().line = key; schedule() end })
-  page.profession:SetPoint("TOPRIGHT", page, "TOPRIGHT", -space[2], -space[2])
-  page.only = UI.Toggle:Create(page, { labelKey = "MISSING_ONLY_NOW",
-    get = function() return db().onlyNow == true end, set = function(v) db().onlyNow = v; schedule() end })
-  page.only:SetPoint("TOPRIGHT", page.profession, "BOTTOMRIGHT", 0, -space[2])
-  page.tabs = UI.Tabs:Create(page, { line = true,
+  local view = CreateFrame("Frame", nil, parent)
+  view.key = key
+  view.subtitle = fontString(view, "caption", "text.secondary")
+  view.subtitle:SetPoint("TOPLEFT", view, "TOPLEFT", space[2], -space[2])
+  UI.Text.Set(view.subtitle, "MISSING_SUBTITLE")
+  view.only = UI.Toggle:Create(view, { labelKey = "MISSING_ONLY_NOW",
+    get = function() return db().onlyNow == true end, set = function(v) db().onlyNow = v; scheduleAll() end })
+  view.only:SetPoint("TOPRIGHT", view, "TOPRIGHT", -space[2], -space[1])
+  view.tabs = UI.Tabs:Create(view, { line = true,
     tabs = {
       { value = "all", textKey = "MISSING_TAB_ALL" }, { value = "trainer", textKey = "MISSING_KIND_TRAINER" },
       { value = "vendor", textKey = "MISSING_KIND_VENDOR" }, { value = "drop", textKey = "MISSING_KIND_DROP" },
       { value = "quest", textKey = "MISSING_KIND_QUEST" },
     },
-    get = function() return db().kind or "all" end, set = function(v) db().kind = v; schedule() end })
-  page.tabs:SetPoint("TOPLEFT", page.subtitle, "BOTTOMLEFT", 0, -(space[4] + space[2]))
-  page.tabs:SetPoint("RIGHT", page, "RIGHT", -space[2], 0)
-  page.area = UI.ScrollArea:Create(page)
-  page.area:SetPoint("TOPLEFT", page.tabs, "BOTTOMLEFT", -space[2], -space[3])
-  page.area:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
-  page.note = fontString(page.area.child, "caption", "text.secondary", true)
-  page.vendorsOn = UI.Button:Create(page.area.child, { variant = "secondary", textKey = "MISSING_VENDORS_TURN_ON",
+    get = function() return db().kind or "all" end, set = function(v) db().kind = v; scheduleAll() end })
+  view.tabs:SetPoint("TOPLEFT", view, "TOPLEFT", space[2], -(space[2] + space[6]))
+  view.tabs:SetPoint("RIGHT", view, "RIGHT", -space[2], 0)
+  view.area = UI.ScrollArea:Create(view)
+  view.area:SetPoint("TOPLEFT", view.tabs, "BOTTOMLEFT", -space[2], -space[3])
+  view.area:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", 0, 0)
+  view.note = fontString(view.area.child, "caption", "text.secondary", true)
+  view.vendorsOn = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "MISSING_VENDORS_TURN_ON",
     onClick = function() ns.DB:Set(M().PATH .. "recipeVendors.enabled", true) end })
-  page.empty = fontString(page.area.child, "body", "text.muted", true)
-  page:SetScript("OnSizeChanged", schedule)
-  Widgets.FollowLanguage(page)
-  page.Relayout = function() schedule() end
-  return page
+  view.empty = fontString(view.area.child, "body", "text.muted", true)
+  view:SetScript("OnSizeChanged", function() schedule(view) end)
+  Widgets.FollowLanguage(view)
+  view.Relayout = function() relayout(view) end
+  views[key] = view
+  return view
 end
 
-local function onShow()
-  ns.Services.Characters:Use(OWNER)
-  local function again() schedule() end
-  ns.Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", again, OWNER)
-  ns.Bus:Listen(ns.Services.Characters.MESSAGE, again, OWNER)
-  ns.Bus:Listen("CRAFTBUDDY_RECIPE_VENDORS_CHANGED", again, OWNER)
-  ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", again, OWNER)
-  ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", again, OWNER)
-  ns.Events:On("ITEM_DATA_LOAD_RESULT", again, OWNER)
-  schedule()
-end
+ProfPage:RegisterView("missing", {
+  create = create,
+  onShow = function(view)
+    ns.Services.Characters:Use(OWNER)
+    local function again() schedule(view) end
+    local owner = OWNER .. "." .. view.key
+    ns.Bus:Listen("CRAFTBUDDY_PLAYER_CHANGED", again, owner)
+    ns.Bus:Listen(ns.Services.Characters.MESSAGE, again, owner)
+    ns.Bus:Listen("CRAFTBUDDY_RECIPE_VENDORS_CHANGED", again, owner)
+    ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", again, owner)
+    ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", again, owner)
+    ns.Events:On("ITEM_DATA_LOAD_RESULT", again, owner)
+    relayout(view)
+  end,
+  onHide = function(view)
+    local owner = OWNER .. "." .. view.key
+    ns.Bus:UnlistenAll(owner)
+    ns.Events:OffAll(owner)
+    local any = false
+    for _, v in pairs(views) do if v ~= view and v:IsVisible() then any = true end end
+    if not any then ns.Services.Characters:Release(OWNER) end
+  end,
+})
+ProfPage:AddTab("craft", { id = "missing", labelKey = "PROFPAGE_TAB_MISSING", view = "missing" }, "queue")
 
-local function onHide()
-  ns.Services.Characters:Release(OWNER)
-  ns.Bus:UnlistenAll(OWNER)
-  ns.Events:OffAll(OWNER)
-end
-
-UI.MainFrame:RegisterPage(Missing.PAGE, { create = build, onShow = onShow, onHide = onHide })
-
-function Missing:GetPage() return page end
+-- Tests: a profession's tab, once built.
+function Missing:GetView(key) return views[key] end

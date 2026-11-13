@@ -4,6 +4,9 @@
 -- are remembered for the account: the vendor's name, where the player stood, the price in gold and what else it
 -- asks (a currency such as Merchant's Favor). The Missing Recipes page lists them with directions there.
 -- Switch professions.recipeVendors, off by default (ADR-044); nothing listens while off, nor in safe mode.
+-- Where: the player's own position read when the window opens (not a cached one; user report 2026-11-13: nothing was
+-- remembered). A recipe CraftBuddy's data does not have is kept with its name and its profession (the recipe's item
+-- subclass), so the page lists it too. The chat says how many recipes a vendor had, once per vendor and session.
 local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
@@ -14,6 +17,10 @@ local RecipeVendors = {}
 Professions.RecipeVendors = RecipeVendors
 
 local OWNER = "Professions.RecipeVendors"
+-- recipe item subclass -> profession skill line
+RecipeVendors.SUBCLASS_LINE = { [1] = 165, [2] = 197, [3] = 202, [4] = 164, [5] = 185, [6] = 171, [7] = 129, [8] = 333,
+  [9] = 356 }
+local told = {} -- vendor names said in the chat this session
 RecipeVendors.DELAY = 0.3 -- the merchant's items show a moment after MERCHANT_SHOW
 local listening = false
 
@@ -39,7 +46,8 @@ function RecipeVendors.Remember(store, offers, where, now)
   local n = 0
   for _, o in ipairs(offers or {}) do
     store[o.itemID] = { n = where.n, m = where.m, x = math.floor(where.x * 1000 + 0.5) / 10,
-      y = math.floor(where.y * 1000 + 0.5) / 10, price = o.price, costs = #o.costs > 0 and o.costs or nil, at = now }
+      y = math.floor(where.y * 1000 + 0.5) / 10, price = o.price, costs = #o.costs > 0 and o.costs or nil, at = now,
+      name = o.name, line = o.subclass and RecipeVendors.SUBCLASS_LINE[o.subclass] or nil }
     n = n + 1
   end
   return n
@@ -47,10 +55,17 @@ end
 
 local function look()
   if not listening or Compat.IsMerchantOpen() == false then return end
-  local pos = ns.Services.Position:Get()
-  local where = pos and pos.uiMapID and pos.x and { n = Compat.GetUnitName("npc"), m = pos.uiMapID, x = pos.x, y = pos.y }
+  local m, x, y = Compat.GetPlayerMapPosition()
+  local who = Compat.GetUnitName("npc")
+  local where = m and x and who and { n = who, m = m, x = x, y = y }
   local n = RecipeVendors.Remember(RecipeVendors:Store(), Compat.GetMerchantRecipeOffers(), where, Compat.GetServerTime())
-  if n > 0 then ns.Bus:Send("CRAFTBUDDY_RECIPE_VENDORS_CHANGED") end
+  if n > 0 then
+    ns.Bus:Send("CRAFTBUDDY_RECIPE_VENDORS_CHANGED")
+    if not told[who] then
+      told[who] = true
+      Util.Print(ns.L:F("MISSING_VENDOR_SEEN", { vendor = who, n = n }))
+    end
+  end
 end
 
 function RecipeVendors:Refresh()

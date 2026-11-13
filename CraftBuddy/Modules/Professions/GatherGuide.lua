@@ -286,6 +286,4 @@ for _, key in ipairs({ "MINING", "HERBALISM", "SKINNING" }) do
   table.insert(ProfPage.TABS[key], 1, { id = "gather", labelKey = "PROFPAGE_TAB_GUIDE", view = "gather" })
 end
 ProfPage.TABS.LOCKPICKING = { { id = "lockpicking", labelKey = "PROFPAGE_TAB_GUIDE", view = "lockpicking" } }
-ProfPage.TABS.COOKING = {}
-for i, tab in ipairs(ProfPage.CRAFT_TABS) do ProfPage.TABS.COOKING[i] = tab end
-ProfPage.TABS.COOKING[#ProfPage.TABS.COOKING + 1] = { id = "camping", labelKey = "PROFPAGE_TAB_CAMPING", view = "camping" }
+ProfPage.EXTRA.COOKING = { { id = "camping", labelKey = "PROFPAGE_TAB_CAMPING", view = "camping" } }

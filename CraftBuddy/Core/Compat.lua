@@ -426,7 +426,9 @@ function Compat.GetMerchantRecipeOffers()
   if not count then return out end
   for i = 1, count do
     local id = number(try(GetMerchantItemID, i))
-    if id and Compat.GetItemClass(id) == Compat.ITEM_CLASS_RECIPE then
+    local class, subclass
+    if id then class, subclass = Compat.GetItemClass(id) end
+    if id and class == Compat.ITEM_CLASS_RECIPE then
       local name, price, extended
       local info = C_MerchantFrame and C_MerchantFrame.GetItemInfo and try(C_MerchantFrame.GetItemInfo, i)
       if type(info) == "table" then
@@ -445,7 +447,7 @@ function Compat.GetMerchantRecipeOffers()
         end
       end
       if type(name) == "string" and not Compat.IsSecret(name) then
-        out[#out + 1] = { itemID = id, name = name, price = number(price) or 0, costs = costs }
+        out[#out + 1] = { itemID = id, name = name, price = number(price) or 0, costs = costs, subclass = subclass }
       end
     end
   end

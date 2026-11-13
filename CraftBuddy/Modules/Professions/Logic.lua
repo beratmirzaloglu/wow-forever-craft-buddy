@@ -1168,8 +1168,12 @@ local function friendly(f, faction)
 end
 
 -- The recipes of a profession the character does not know yet, each with where to get it (pure).
---   o = { rows = M:RecipesFor(line) (decoded), known = { [spell] = true } | nil, rank, faction = "A" | "H",
---         sources = ns.Data.LoadRecipeSources(), seen = { [recipe item] = { n, m, x, y, price, costs } } }
+--   o = { rows = M:RecipesFor(line) (decoded), known = { [spell] = true } | nil, rank, max (the rank's cap),
+--         faction = "A" | "H", sources = ns.Data.LoadRecipeSources(),
+--         seen = { [recipe item] = { n, m, x, y, price, costs, line, name } }, knownName(name) -> true }
+-- Also: the book or quest that opens the profession's next rank (sources.ranks, while max is below its cap; entry.rank
+-- = the step, first in the list), and recipes a vendor was seen selling that CraftBuddy's data does not have (Forever's
+-- own, entry.recipe = { item, name }; left out when knownName says the character knows it).
 -- -> entries, counts. entry = { recipe, item, kind (the main one), kinds = { kind = true }, places = { place },
 --    skill, now (the rank allows it now), world (creatures that drop it, when it is a world drop) }
 --    place = { kind, name, m, x, y, dungeon, npc | object | quest, giver, seen = true, price, costs }
@@ -1180,7 +1184,7 @@ function Logic.MissingRecipes(o)
   local src = o.sources or {}
   local items, npcs, objects, quests = src.items or {}, src.npcs or {}, src.objects or {}, src.quests or {}
   local trainers = src.trainers or {}
-  local out, counts = {}, { all = 0, trainer = 0, vendor = 0, drop = 0, quest = 0 }
+  local out = {}
   local function npcPlace(kind, id, extra)
     local n = npcs[id]
     if not n then return nil end
@@ -1188,16 +1192,60 @@ function Logic.MissingRecipes(o)
     for k, v in pairs(extra or {}) do p[k] = v end
     return p
   end
+  local function place(e, p)
+    if p then
+      e.places[#e.places + 1] = p
+      e.kinds[p.kind] = true
+    end
+  end
+  local function seenPlace(seen)
+    return { kind = "vendor", name = seen.n, m = seen.m, x = seen.x, y = seen.y, seen = true, price = seen.price,
+      costs = seen.costs }
+  end
+  local function vendors(e, list)
+    for _, id in ipairs(list or {}) do
+      if friendly(npcs[id] and npcs[id][5], o.faction) then place(e, npcPlace("vendor", id)) end
+    end
+  end
+  local function questGivers(e, list)
+    for _, id in ipairs(list or {}) do
+      local q = quests[id]
+      if q and friendly(npcs[q[2]] and npcs[q[2]][5], o.faction) then place(e, npcPlace("quest", q[2], { quest = id, title = q[1] })) end
+    end
+  end
+  local entries = {}
+  -- the next rank's book or quest
+  for _, step in ipairs((src.ranks or {})[o.line] or {}) do
+    if o.max and o.max < step.max then
+      local e = { rank = step, recipe = { item = step.item, name = step.name }, item = step.item, kinds = {}, places = {},
+        skill = step.need }
+      if step.item then
+        vendors(e, (items[step.item] or {}).v)
+      else
+        questGivers(e, step.q)
+        e.recipe.name = e.places[1] and e.places[1].title or nil
+      end
+      entries[#entries + 1] = e
+      break -- the next one only
+    end
+  end
+  -- what vendors were seen selling that the data has not
+  local inData = {}
+  for _, r in ipairs(o.rows or {}) do
+    if r.recipeItem then inData[r.recipeItem] = true end
+  end
+  for item, seen in pairs(o.seen or {}) do
+    if not inData[item] and seen.line == o.line and seen.name and not (o.knownName and o.knownName(seen.name)) then
+      local e = { recipe = { item = item, name = seen.name }, item = item, kinds = {}, places = {}, skill = seen.skill }
+      place(e, seenPlace(seen))
+      entries[#entries + 1] = e
+    end
+  end
   for _, r in ipairs(o.rows or {}) do
     local known = o.known and o.known[r.spell]
     if not known and r.source ~= "profession" then
       local e = { recipe = r, item = r.recipeItem, kinds = {}, places = {}, skill = r.learn or r.yellow or 1 }
-      local function add(p)
-        if p then
-          e.places[#e.places + 1] = p
-          e.kinds[p.kind] = true
-        end
-      end
+      local function add(p) place(e, p) end
       if r.source == "trainer" then
         for _, id in ipairs(trainers[o.line] or {}) do
           if friendly(npcs[id] and npcs[id][5], o.faction) then add(npcPlace("trainer", id)) end
@@ -1205,19 +1253,11 @@ function Logic.MissingRecipes(o)
         if #e.places == 0 then e.kinds.trainer = true end -- a trainer teaches it, the data knows none near
       elseif r.recipeItem then
         local seen = o.seen and o.seen[r.recipeItem]
-        if seen then
-          add({ kind = "vendor", name = seen.n, m = seen.m, x = seen.x, y = seen.y, seen = true, price = seen.price,
-            costs = seen.costs })
-        end
+        if seen then add(seenPlace(seen)) end
         local s = items[r.recipeItem]
         if s then
-          for _, id in ipairs(s.v or {}) do
-            if friendly(npcs[id] and npcs[id][5], o.faction) then add(npcPlace("vendor", id)) end
-          end
-          for _, id in ipairs(s.q or {}) do
-            local q = quests[id]
-            if q and friendly(npcs[q[2]] and npcs[q[2]][5], o.faction) then add(npcPlace("quest", q[2], { quest = id, title = q[1] })) end
-          end
+          vendors(e, s.v)
+          questGivers(e, s.q)
           for _, id in ipairs(s.d or {}) do add(npcPlace("drop", id)) end
           for _, id in ipairs(s.o or {}) do
             local ob = objects[id]
@@ -1229,25 +1269,41 @@ function Logic.MissingRecipes(o)
           end
         end
       end
-      for _, kind in ipairs(Logic.MISSING_KINDS) do
-        if e.kinds[kind] then
-          e.kind = e.kind or kind
-          counts[kind] = counts[kind] + 1
-        end
-      end
-      if e.kind then
-        e.now = (o.rank or 0) >= e.skill
-        counts.all = counts.all + 1
-        out[#out + 1] = e
-      end
+      entries[#entries + 1] = e
+    end
+  end
+  for _, e in ipairs(entries) do
+    for _, kind in ipairs(Logic.MISSING_KINDS) do
+      if e.kinds[kind] then e.kind = e.kind or kind end
+    end
+    if e.kind then
+      e.now = e.skill == nil or (o.rank or 0) >= e.skill -- a skill CraftBuddy does not know: shown as learnable
+      out[#out + 1] = e
     end
   end
   table.sort(out, function(a, b)
+    if (a.rank ~= nil) ~= (b.rank ~= nil) then return a.rank ~= nil end
     if a.now ~= b.now then return a.now end
-    if a.skill ~= b.skill then return a.skill < b.skill end
-    return a.recipe.spell < b.recipe.spell
+    if (a.skill or 0) ~= (b.skill or 0) then return (a.skill or 0) < (b.skill or 0) end
+    if (a.recipe.spell or 0) ~= (b.recipe.spell or 0) then return (a.recipe.spell or 0) < (b.recipe.spell or 0) end
+    return (a.item or 0) < (b.item or 0)
   end)
-  return out, counts
+  return out, Logic.MissingCounts(out, false)
+end
+
+-- How many entries each tab has (pure); onlyNow: only those learnable now (the switch; user report 2026-11-13: the
+-- counts did not follow it).
+function Logic.MissingCounts(entries, onlyNow)
+  local counts = { all = 0, trainer = 0, vendor = 0, drop = 0, quest = 0 }
+  for _, e in ipairs(entries) do
+    if not onlyNow or e.now then
+      counts.all = counts.all + 1
+      for _, kind in ipairs(Logic.MISSING_KINDS) do
+        if e.kinds[kind] then counts[kind] = counts[kind] + 1 end
+      end
+    end
+  end
+  return counts
 end
 
 -- The entries a tab and the "learnable now" switch show (pure).

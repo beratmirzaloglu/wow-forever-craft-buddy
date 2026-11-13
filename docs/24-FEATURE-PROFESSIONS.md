@@ -328,15 +328,17 @@ Tek tuşla balık, ses güçlendirici ve toplama oturumları
 
 ## Eksik tarifler (`Missing.lua`, `RecipeVendors.lua`, kullanıcı isteği 2026-11-13)
 
-Kenar çubuğunda mesleklerin altında `Eksik tarifler` sayfası: seçilen meslekte henüz bilinmeyen ama öğrenilebilen her tarif, nereden alındığıyla.
+Her üretim mesleğinin sayfasında `Eksik tarifler` sekmesi (önce kenar çubuğunda ayrı bir sayfaydı; kullanıcı: "her mesleğin kendi menüsü var, onun içinde olsun"): o meslekte henüz bilinmeyen ama öğrenilebilen her tarif, nereden alındığıyla.
 
-- Kaynaklar (`Data/Recipes/Sources.lua`, `tools/build-data/build-recipe-sources.lua`, QuestieDB Forever): tarif eşyasını satan satıcılar, düşüren yaratıklar (8'den fazlaysa "dünya düşüşü", sadece sayı), içinden çıkan nesneler, ödül veren görevler (görevi veren NPC ile) ve meslek eğitmenleri. Her birinin haritada bir yeri var; zindan içindekiler zindan girişini gösterir.
+- **Sıradaki rütbe** listenin başında: ikincil mesleklerde eğitmenin yetmediği rütbe açan şey, rütbe sınırı ona ulaşmamışken. Aşçılık ve İlk Yardım'da Uzman (225) için satıcıdan alınan kitap (`Expert Cookbook`, `Expert First Aid - Under Wraps`, beceri 125), Usta (300) için görev (`Clamlette Surprise`, `Triage`, beceri 225). Kullanıcı: "cooking'im 150, bir sonraki rütbe için bir NPC'den 1 altına kitap almam lazım."
+- Kaynaklar (`Data/Recipes/Sources.lua`, `tools/build-data/build-recipe-sources.lua`, QuestieDB Forever): tarif eşyasını satan satıcılar, düşüren yaratıklar (8'den fazlaysa "dünya düşüşü", sadece sayı), içinden çıkan nesneler, ödül veren görevler (görevi veren NPC ile), meslek eğitmenleri ve rütbeler (`ranks`, elle tutulan `RANKS` tablosu). Her birinin haritada bir yeri var; zindan içindekiler zindan girişini gösterir.
 - Kaynağı bilinmeyen tarifler (öğreten eşyası Forever'da yok) ve meslekle gelen tarifler listelenmez.
-- Merchant's Favor (Forever'ın para birimi, 3402) ile alınan tarifler QuestieDB'de ve istemci tablolarında yok. `Tarif satıcılarını hatırla` açıksa (varsayılan kapalı, ADR-044) satıcı penceresi açılınca orada satılan tarifler, satıcının yeri ve fiyatı (para veya Merchant's Favor gibi bedeller) `CraftBuddyDB.global.recipeVendors` içine yazılır; kapalıyken olay dinlenmez (ADR-072). Görülen satıcı listede ilk sırada çıkar.
-- Sekmeler: Tümü, Eğitmen, Satıcı, Düşüş, Görev (sayılarıyla); `Şimdi öğrenebileceklerim` anahtarı; meslek seçici. Sıra: şimdi öğrenilebilenler önce, sonra beceri düzeyi.
-- Her satırın sağında GPS düğmesi: en yakın yere (eğitmenlerde aynı kıtadaki en yakını) CraftBuddy waypoint'i koyar; yol tarifi açıksa adımlar da gelir. Dünya düşüşlerinde düğme kapalı.
-- Bilinen tarifler meslek penceresi bir kez açılınca öğrenilir; açılmadıysa sayfa bunu söyler.
-- Saf mantık: `Logic.MissingRecipes`, `Logic.MissingFilter`, `RecipeVendors.Remember`. Test: `tests/missing_spec.lua`.
+- **Görülen satıcılar:** Merchant's Favor (Forever'ın para birimi, 3402) ile alınan tarifler QuestieDB'de ve istemci tablolarında yok. `Tarif satıcılarını hatırla` açıksa (varsayılan kapalı, ADR-044) satıcı penceresi açılınca orada satılan tarifler, satıcının adı, oyuncunun o anki yeri (`Compat.GetPlayerMapPosition`; önbellekteki konum değil, kullanıcı raporu: hiçbir şey hatırlanmıyordu) ve fiyatı (para veya Merchant's Favor gibi bedeller) `CraftBuddyDB.global.recipeVendors` içine yazılır; sohbete bir kez "X'in sattığı N tarif hatırlandı". CraftBuddy'nin verisinde olmayan bir tarif de adı ve mesleğiyle (tarif eşyasının alt sınıfı) saklanır ve listede çıkar; karakter onu biliyorsa (adı "Recipe: " gibi önekten sonra bilinen bir tarifin adıysa) çıkmaz. Kapalıyken olay dinlenmez (ADR-072). Görülen satıcı listede ilk sırada.
+- Sekmeler: Hepsi, Eğitmen, Satıcı, Düşen, Görev (sayılarıyla; sayılar `Sadece şimdi öğrenebileceklerim` anahtarına uyar, `Logic.MissingCounts`). Sıra: rütbe, şimdi öğrenilebilenler, sonra beceri düzeyi.
+- Her satırın sağında GPS düğmesi: en yakın yere (eğitmenlerde aynı kıtadaki en yakını; belli yaratıkların düşürdüğü tariflerde ilk yaratığın yeri) CraftBuddy waypoint'i koyar; yol tarifi açıksa adımlar da gelir. Dünya düşüşlerinde düğme kapalı.
+- Bilinen tarifler meslek penceresi bir kez açılınca öğrenilir; açılmadıysa sekme bunu söyler.
+- Enchanting sayfasının sekmeleri: üretim sekmeleri, `Ayarlar` (Enchant tuşu) ve `Disenchant`; Aşçılık'ınki: üretim sekmeleri ve `Kamp` (`ProfPage.EXTRA`: üretim sekmelerine sonradan eklenen sekme, Eksik tarifler gibi, bunlara da gelir).
+- Saf mantık: `Logic.MissingRecipes`, `Logic.MissingCounts`, `Logic.MissingFilter`, `RecipeVendors.Remember`. Test: `tests/missing_spec.lua`.
 
 ## Komutlar ve kısayollar
 

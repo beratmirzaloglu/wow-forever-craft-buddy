@@ -42,7 +42,7 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Prof:TAILORING", "Prof:FISHING", "Missing", "Characters", "Navigation", "InfoBar", "Conveniences", "Settings", "Support" }
+local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "Navigation", "InfoBar", "Conveniences", "Settings", "Support" }
 
 describe("Sidebar.Pure", function()
   it("puts the modules in their groups by order, leaving hidden modules and empty groups out", function()
@@ -124,7 +124,7 @@ describe("Sidebar", function()
   it("drops a module that is switched off, moving off its page, and brings it back", function()
     MF:Open("InfoBar")
     ns.ModuleManager:SetEnabled("InfoBar", false)
-    expect({ ids()[6], MF:GetPage() }).toEqual({ "Conveniences", "Prof:TAILORING" })
+    expect({ ids()[5], MF:GetPage() }).toEqual({ "Conveniences", "Prof:TAILORING" })
     ns.ModuleManager:SetEnabled("InfoBar", true)
     expect(ids()).toEqual(ALL)
   end)
