@@ -3,7 +3,7 @@
 -- Globals the addon may own (docs/12-COMPATIBILITY.md §2).
 local ALLOWED_GLOBALS = {
   "^CraftBuddy$", "^CraftBuddyDB$", "^CraftBuddyCharDB$", "^SLASH_CRAFTBUDDY%d+$",
-  "^BINDING_HEADER_CRAFTBUDDY", "^BINDING_NAME_CRAFTBUDDY", "^CraftBuddy_OnAddonCompartment",
+  "^BINDING_HEADER_CRAFTBUDDY", "^BINDING_NAME_CRAFTBUDDY", "^BINDING_NAME_CLICK CraftBuddy%u", "^CraftBuddy_OnAddonCompartment",
   "^CraftBuddy%u", -- CraftBuddy-prefixed frame and font object names (CraftBuddyTooltip, CraftBuddyFontBody ...)
 }
 

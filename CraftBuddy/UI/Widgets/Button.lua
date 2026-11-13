@@ -59,14 +59,33 @@ function Methods:SetVariant(variant)
   self:Paint()
 end
 
--- Width = text + padding, at least opts.width.
+-- Width = text + padding, at least opts.width, at most SetMaxWidth's cap: a longer label is cut with "…" (the
+-- client cuts a one-line font string that has a width).
 function Methods:Fit()
-  local width = Widgets.TextWidth(self.label) + 2 * Theme.space[3]
+  if self.capped then
+    self.label:SetWidth(0) -- measure the whole text again
+    self.capped = false
+  end
+  local text = Widgets.TextWidth(self.label)
+  local width = text + 2 * Theme.space[3]
   if self.icon then width = width + Theme.icon.inline + Theme.space[1] + 2 end
-  self.fitWidth = math_max(self.minWidth or 0, width)
-  self:SetWidth(self.fitWidth)
+  width = math_max(self.minWidth or 0, width)
+  if self.maxWidth and width > self.maxWidth then
+    self.label:SetWordWrap(false)
+    self.label:SetWidth(math_max(0, text - (width - self.maxWidth)))
+    self.capped = true
+    width = self.maxWidth
+  end
+  self.fitWidth = width
+  self:SetWidth(width)
 end
 Methods.Relayout = Methods.Fit
+
+-- Caps the width (the room the button has); nil lifts the cap.
+function Methods:SetMaxWidth(width)
+  self.maxWidth = width
+  self:Fit()
+end
 
 -- Static label that follows the language.
 function Methods:SetTextKey(key, args)
@@ -153,6 +172,7 @@ local function syncMacro(b)
     end, "UI.Button.macro")
     return
   end
+  b:SetFrameLevel((b.owner:GetFrameLevel() or 1) + 10) -- stays over the owner when the owner was raised
   b:SetShown(b.owner:IsVisible() and b.wanted ~= false)
 end
 

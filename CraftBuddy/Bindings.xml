@@ -15,4 +15,7 @@
   <Binding name="CRAFTBUDDY_SESSION" category="ADDONS">
     CraftBuddy:ToggleSession()
   </Binding>
+  <!-- The skill-up guide's enchant button (CraftBuddyEnchantButton, a secure macro button): one enchant and its
+       "replace?" answer per press (docs/24 §Toplu enchant). A CLICK binding needs no body. -->
+  <Binding name="CLICK CraftBuddyEnchantButton:LeftButton" category="ADDONS"/>
 </Bindings>

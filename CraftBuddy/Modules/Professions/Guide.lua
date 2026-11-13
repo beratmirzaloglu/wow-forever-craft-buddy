@@ -542,7 +542,80 @@ end
 -- docs/26 §10.9, §12.1: the macro players use on Forever) and how many it did while the window was open.
 Guide.ENCHANTING = 333
 Guide.ENCHANT_NAME = "CraftBuddyEnchantButton"
-local enchanted = 0
+Guide.ENCHANT_DEFAULT, Guide.ENCHANT_MAX = 10, 999
+-- The profession window's own button makes the enchant: the recipe it shows, on the item in its target slot.
+Guide.ENCHANT_CAST = "/run ProfessionsFrame.CraftingPage.CreateButton:Click()"
+local enchanted = 0 -- enchants made since the count was set (UNIT_SPELLCAST_SUCCEEDED of the window's recipe)
+
+-- What one press of the enchant button does (pure): macro text, and the L key of why it does nothing (or nil).
+-- The "replace the enchant?" question is answered with /click in the same press: ReplaceEnchant is protected, so only
+-- a press of the player's own may answer it, one enchant per press (V141). A question already up is answered first.
+--   left: enchants still wanted; popup: index of a shown REPLACE_ENCHANT StaticPopup or nil;
+--   button: Compat.GetCreateButtonState(); free: the StaticPopup index the question will take
+function Guide.EnchantPress(left, popup, button, free)
+  if left <= 0 then return "", "ENCHANT_DONE_ALL" end
+  if popup then return "/click StaticPopup" .. popup .. "Button1" end
+  if button == "missing" or button == "hidden" then return "", "ENCHANT_NO_PAGE" end
+  if button ~= "ready" then return "", "ENCHANT_NOT_READY" end
+  return Guide.ENCHANT_CAST .. "\n/click StaticPopup" .. (free or 1) .. "Button1"
+end
+
+-- How many enchants are wanted (the count picker), kept between sessions.
+local function enchantGoal()
+  local g = tonumber(M().db.guide.enchantCount) or Guide.ENCHANT_DEFAULT
+  return math.max(1, math.min(Guide.ENCHANT_MAX, math.floor(g)))
+end
+
+function Guide:SetEnchantCount(n)
+  M().db.guide.enchantCount = math.max(1, math.min(Guide.ENCHANT_MAX, math.floor(tonumber(n) or Guide.ENCHANT_DEFAULT)))
+  enchanted = 0
+  if open then self:Update() end
+end
+
+function Guide:GetEnchantState()
+  return { goal = enchantGoal(), done = enchanted, left = math.max(0, enchantGoal() - enchanted) }
+end
+
+-- Right before a press (out of combat): the macro for this press, and a word in the chat when it can do nothing.
+local lastWord, lastWordAt
+local function beforePress(button)
+  if Compat.InCombat() then return end -- a secure button's macro is locked in combat; the last one stays
+  local macro, why = Guide.EnchantPress(enchantGoal() - enchanted, Compat.FindPopup("REPLACE_ENCHANT"),
+    Compat.GetCreateButtonState(), Compat.FreePopup())
+  Compat.SetMacroText(button, macro)
+  if why then
+    local now = Compat.GetTime()
+    if why ~= lastWord or not lastWordAt or now - lastWordAt > 1 then Util.Print(L[why]) end -- once per press
+    lastWord, lastWordAt = why, now
+  end
+end
+
+-- Enchanting's own part under DO: [<] 10 [>]  [Enchant all (14)] / [Enchant · 10 left] / how it works.
+local function buildEnchant()
+  local space = Theme.space
+  frame.enchantTitle = fontString(frame, "overline", "text.muted")
+  frame.enchantLess = UI.IconButton:Create(frame, { icon = "back", tooltipKey = "ENCHANT_LESS",
+    onClick = function() Guide:SetEnchantCount(enchantGoal() - (Compat.IsShiftKeyDown() and 10 or 1)) end })
+  frame.enchantCount = fontString(frame, "numeric", "text.primary", "CENTER")
+  frame.enchantCount:SetWidth(Theme.size.control + space[3])
+  frame.enchantMore = UI.IconButton:Create(frame, { icon = "next", tooltipKey = "ENCHANT_MORE",
+    onClick = function() Guide:SetEnchantCount(enchantGoal() + (Compat.IsShiftKeyDown() and 10 or 1)) end })
+  frame.enchantAll = UI.Button:Create(frame, { variant = "secondary", textKey = "ENCHANT_ALL", textArgs = { n = "?" },
+    onClick = function()
+      local id = Compat.GetSelectedRecipe()
+      local n = id and Compat.GetRecipeCraftable(id)
+      if n and n > 0 then Guide:SetEnchantCount(n) end
+    end })
+  frame.enchantHint = fontString(frame, "caption", "text.muted")
+  frame.enchantHint:SetWordWrap(true)
+  if not Compat.InCombat() then
+    frame.enchant = UI.Button:CreateMacro(frame, { name = Guide.ENCHANT_NAME, textKey = "ENCHANT_BUTTON", variant = "primary" })
+    if frame.enchant then
+      Compat.SetMacroText(frame.enchant, "")
+      frame.enchant:HookScript("PreClick", function(self) Util.SafeCallAs("professions:guide", beforePress, self) end)
+    end
+  end
+end
 
 function Guide.PaintActions(y)
   local space = Theme.space
@@ -557,14 +630,22 @@ function Guide.PaintActions(y)
     frame.queueNote = fontString(frame, "caption", "text.muted")
   end
   local enchanting = shownLine == Guide.ENCHANTING
-  if enchanting and not frame.enchant and not Compat.InCombat() then
-    frame.enchant = UI.Button:CreateMacro(frame, { name = Guide.ENCHANT_NAME, textKey = "ENCHANT_BUTTON", variant = "secondary" })
-    if frame.enchant then Compat.SetMacroText(frame.enchant, UI.Lab.ENCHANT_MACRO) end
+  if enchanting and not frame.enchantTitle then buildEnchant() end
+  if enchanting and frame.enchantTitle and not frame.enchant and not Compat.InCombat() then -- built in combat at first
+    frame.enchant = UI.Button:CreateMacro(frame, { name = Guide.ENCHANT_NAME, textKey = "ENCHANT_BUTTON", variant = "primary" })
+    if frame.enchant then
+      Compat.SetMacroText(frame.enchant, "")
+      frame.enchant:HookScript("PreClick", function(self) Util.SafeCallAs("professions:guide", beforePress, self) end)
+    end
   end
   local any = e ~= nil or enchanting
   frame.actionsTitle:SetShown(any)
   frame.craftNext:SetShown(e ~= nil)
   frame.queueNote:SetShown(e ~= nil)
+  if frame.enchantTitle then
+    for _, region in ipairs({ frame.enchantTitle, frame.enchantLess, frame.enchantCount, frame.enchantMore,
+      frame.enchantAll, frame.enchantHint }) do region:SetShown(enchanting) end
+  end
   if frame.enchant then frame.enchant:SetWanted(enchanting) end
   if not any then return y end
   y = y + space[2]
@@ -572,6 +653,7 @@ function Guide.PaintActions(y)
   put(frame.actionsTitle, y)
   y = y + Widgets.TextHeight(frame.actionsTitle) + space[2]
   if e then
+    frame.craftNext:SetMaxWidth(Theme.size.guideWidth - 2 * space[3]) -- a long recipe name is cut, not past the window
     frame.craftNext:SetTextKey("QUEUE_CRAFT_NEXT", { name = e.name or "?", n = e.count })
     frame.craftNext:ClearAllPoints()
     frame.craftNext:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
@@ -581,15 +663,52 @@ function Guide.PaintActions(y)
     put(frame.queueNote, y)
     y = y + Widgets.TextHeight(frame.queueNote) + space[2]
   end
-  if enchanting and frame.enchant then
-    frame.enchant.label:SetText(enchanted > 0 and L:F("ENCHANT_BUTTON_COUNT", { n = enchanted }) or L.ENCHANT_BUTTON)
+  if enchanting then y = Guide.PaintEnchant(y) end
+  return y
+end
+
+-- Enchanting under DO: the count, "Enchant all (n)", the press button and how it works; returns the height so far.
+function Guide.PaintEnchant(y)
+  local space = Theme.space
+  local inner = Theme.size.guideWidth - 2 * space[3]
+  local goal, left = enchantGoal(), math.max(0, enchantGoal() - enchanted)
+  y = y + space[1]
+  UI.Text.SetUpper(frame.enchantTitle, "ENCHANT_TITLE")
+  put(frame.enchantTitle, y)
+  y = y + Widgets.TextHeight(frame.enchantTitle) + space[2]
+  local rowH = Theme.size.control
+  frame.enchantLess:ClearAllPoints()
+  frame.enchantLess:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -(y + (rowH - Theme.size.iconButton) / 2))
+  frame.enchantCount:ClearAllPoints()
+  frame.enchantCount:SetPoint("LEFT", frame.enchantLess, "RIGHT", 0, 0)
+  frame.enchantCount:SetText(Util.FormatNumber(goal))
+  frame.enchantMore:ClearAllPoints()
+  frame.enchantMore:SetPoint("LEFT", frame.enchantCount, "RIGHT", 0, 0)
+  frame.enchantLess:SetEnabled(goal > 1)
+  frame.enchantMore:SetEnabled(goal < Guide.ENCHANT_MAX)
+  local id = Compat.GetSelectedRecipe()
+  local most = id and Compat.GetRecipeCraftable(id)
+  frame.enchantAll:SetMaxWidth(inner - 2 * Theme.size.iconButton - frame.enchantCount:GetWidth() - space[2])
+  frame.enchantAll:SetTextKey("ENCHANT_ALL", { n = most and Util.FormatNumber(most) or "?" })
+  frame.enchantAll:SetEnabled(most ~= nil and most > 0)
+  frame.enchantAll:ClearAllPoints()
+  frame.enchantAll:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -space[3], -y)
+  y = y + rowH + space[2]
+  local key, args = "ENCHANT_BUTTON_LEFT", { n = Util.FormatNumber(left) }
+  if left == 0 then key, args = "ENCHANT_BUTTON_DONE", { n = Util.FormatNumber(goal) } end
+  if frame.enchant then
+    frame.enchant.label:SetText(L:F(key, args))
     if not Compat.InCombat() then -- a secure button does not move in combat
-      frame.enchant:SetTextKey(enchanted > 0 and "ENCHANT_BUTTON_COUNT" or "ENCHANT_BUTTON", { n = enchanted })
+      frame.enchant:SetTextKey(key, args)
+      frame.enchant:SetWidth(inner)
       frame.enchant:ClearAllPoints()
       frame.enchant:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
     end
     y = y + Theme.size.control + space[1]
   end
+  frame.enchantHint:SetText(L.ENCHANT_HINT)
+  put(frame.enchantHint, y)
+  y = y + Widgets.TextHeight(frame.enchantHint) + space[2]
   return y
 end
 

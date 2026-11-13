@@ -1537,6 +1537,53 @@ function Compat.GetSelectedRecipe()
   return id, type(info.name) == "string" and info.name or nil
 end
 
+-- The profession window's own create button (Forever's ProfessionsFrame, the one the enchant macro clicks), only
+-- read: "missing" (no window), "hidden" (not on the crafting page), "disabled" (the window says no: an empty target
+-- slot, too few reagents, a cast going on), "ready".
+function Compat.GetCreateButtonState()
+  local button = resolve("ProfessionsFrame.CraftingPage.CreateButton")
+  if type(button) ~= "table" or type(button.IsEnabled) ~= "function" then return "missing" end
+  if type(button.IsVisible) == "function" and button:IsVisible() ~= true then return "hidden" end
+  local ok, enabled = pcall(button.IsEnabled, button)
+  if not ok or enabled ~= true then return "disabled" end
+  return "ready"
+end
+
+-- Seconds since the client started (GetTime), 0 when it cannot tell.
+function Compat.GetTime()
+  return number(try(GetTime)) or 0
+end
+
+Compat.POPUPS = 4 -- STATICPOPUP_NUMDIALOGS on every client so far
+
+-- The index of the shown StaticPopup asking `which` ("REPLACE_ENCHANT"), or nil. Only read.
+function Compat.FindPopup(which)
+  for i = 1, Compat.POPUPS do
+    local popup = _G["StaticPopup" .. i]
+    if type(popup) == "table" and type(popup.IsShown) == "function" and popup:IsShown() and popup.which == which then
+      return i
+    end
+  end
+  return nil
+end
+
+-- The index the next StaticPopup will take: the first one not shown.
+function Compat.FreePopup()
+  for i = 1, Compat.POPUPS do
+    local popup = _G["StaticPopup" .. i]
+    if type(popup) ~= "table" or type(popup.IsShown) ~= "function" or not popup:IsShown() then return i end
+  end
+  return Compat.POPUPS
+end
+
+-- How many times the reagents in the bags allow a recipe (the client's numAvailable), or nil when it cannot tell.
+function Compat.GetRecipeCraftable(recipeID)
+  local ui = C_TradeSkillUI
+  if not (ui and type(ui.GetRecipeInfo) == "function") then return nil end
+  local info = try(ui.GetRecipeInfo, recipeID)
+  return type(info) == "table" and number(info.numAvailable) or nil
+end
+
 -- Asks the client to craft a recipe count times (C_TradeSkillUI.CraftRecipe). Must run from a click.
 -- true, or false and why: "missing" (no such call), or the client's error text.
 function Compat.CraftRecipe(recipeID, count)

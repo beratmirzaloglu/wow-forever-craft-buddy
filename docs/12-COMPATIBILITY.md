@@ -20,7 +20,7 @@
 
 | Alan | Kural |
 |---|---|
-| Global isimler | Sadece: `CraftBuddy`, `CraftBuddyDB`, `CraftBuddyCharDB`, `SLASH_CRAFTBUDDY1`, `BINDING_*_CRAFTBUDDY*`, `CraftBuddy_OnAddonCompartment*` ve `CraftBuddy` önekli frame/font adları. Başka global yok |
+| Global isimler | Sadece: `CraftBuddy`, `CraftBuddyDB`, `CraftBuddyCharDB`, `SLASH_CRAFTBUDDY1`, `BINDING_*_CRAFTBUDDY*`, `BINDING_NAME_CLICK CraftBuddy*` (CraftBuddy düğmesine tuş atama), `CraftBuddy_OnAddonCompartment*` ve `CraftBuddy` önekli frame/font adları. Başka global yok |
 | Slash komutları | `/craftbuddy`. Kısa takma ad (`/cbuddy`) sadece `SlashCmdList` içinde başka bir addon kullanmıyorsa kaydedilir |
 | Blizzard frame'leri | Metot ezme, `SetScript` ile script değiştirme, `SetParent`/`ClearAllPoints` ile taşıma, `Hide` ile gizleme **yasak**. Sadece `HookScript` / `hooksecurefunc` |
 | Menüler | CraftBuddy sadece **kendi** bağlam menülerini açar (`MenuUtil.CreateContextMenu`: hızlı menü, sayaç ve çubuk menüleri). 3.0'dan beri (ADR-060) Blizzard'ın ve başka addonların menülerine (minimap dürbünü, dünya haritası filtresi) öğe eklenmez |

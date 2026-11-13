@@ -1113,6 +1113,48 @@ describe("Open with the profession window", function()
   end)
 end)
 
+describe("Bulk enchant press", function()
+  it("answers a question already up, casts and answers in one press when ready, and says why it cannot", function()
+    local t = start()
+    local G = t.P.Guide
+    expect({ G.EnchantPress(3, 2, "ready", 3) }).toEqual({ "/click StaticPopup2Button1" })
+    expect({ G.EnchantPress(3, nil, "ready", 1) }).toEqual({ G.ENCHANT_CAST .. "\n/click StaticPopup1Button1" })
+    expect({ G.EnchantPress(3, nil, "disabled", 1) }).toEqual({ "", "ENCHANT_NOT_READY" })
+    expect({ G.EnchantPress(3, nil, "missing", 1) }).toEqual({ "", "ENCHANT_NO_PAGE" })
+    expect({ G.EnchantPress(0, 1, "ready", 2) }).toEqual({ "", "ENCHANT_DONE_ALL" })
+  end)
+
+  it("shows the count, Enchant all and the press button under the guide on Enchanting", function()
+    local t = start({ saved = { guide = { enabled = true } } })
+    t.s.tradeLine = "Enchanting"
+    t.s.trade = { { "Enchant Bracer - Minor Health", "optimal", made = 0, reagents = { { 10940, 1 } } } }
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    t.ctl.Advance(0.3)
+    local f = t.P.Guide:GetFrame()
+    expect({ f.enchantTitle:IsShown(), f.enchantCount:GetText(), f.enchant.label:GetText(), f.enchantAll:IsEnabled() })
+      .toEqual({ true, "10", "Enchant · 10 left", false }) -- no profession window to ask how many the reagents allow
+    f.enchantMore:GetScript("OnClick")(f.enchantMore, "LeftButton")
+    t.ctl.Advance(0.3)
+    expect({ f.enchantCount:GetText(), f.enchant.label:GetText() }).toEqual({ "11", "Enchant · 11 left" })
+    local before = #t.ctl.chat
+    f.enchant:GetScript("PreClick")(f.enchant, "LeftButton", false) -- no profession window here
+    expect({ f.enchant:GetAttribute("macrotext"), t.ctl.chat[before + 1] })
+      .toEqual({ "", "|cffe8a84aCraftBuddy|r: Open the profession window's crafting page and pick the enchant first." })
+  end)
+
+  it("keeps the count between 1 and the cap, and a new count starts again", function()
+    local t = start()
+    local G = t.P.Guide
+    expect(G:GetEnchantState()).toEqual({ goal = 10, done = 0, left = 10 })
+    G:SetEnchantCount(0)
+    expect(G:GetEnchantState().goal).toBe(1)
+    G:SetEnchantCount(5000)
+    expect(G:GetEnchantState().goal).toBe(G.ENCHANT_MAX)
+    G:SetEnchantCount(14)
+    expect(t.M.db.guide.enchantCount).toBe(14)
+  end)
+end)
+
 describe("Skill-up guide", function()
   local function trade(t)
     t.s.trade = {

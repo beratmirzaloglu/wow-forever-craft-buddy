@@ -28,7 +28,7 @@ Lab.NAME = "CraftBuddyLab"
 Lab.CRAFT_COUNT = 5
 Lab.DISENCHANT = 13262 -- the Disenchant spell
 Lab.VENDOR_LINES = 10
-Lab.ENCHANT_MACRO = "/run ProfessionsFrame.CraftingPage.CreateButton:Click()\n/run StaticPopup1Button1:Click()"
+Lab.ENCHANT_MACRO = "/run ProfessionsFrame.CraftingPage.CreateButton:Click()\n/click StaticPopup1Button1" -- /click: a press may answer the protected question, /run may not
 local OWNER = "UI.Lab"
 
 local frame
