@@ -1,5 +1,31 @@
 # CraftBuddy
 
+## 0.2.0-alpha.4
+
+- **The flight to take glows on the flight map:** when your route says "Fly · Menethil Harbor", Menethil Harbor glows
+  on the flight master's map.
+- **Learn flight paths on the way** (Settings → Waypoint, on): a flight master you do not know yet, a short way off
+  your walk, becomes a step of the route: "Learn the flight path: Sentinel Hill". Only unlearned ones, and only with
+  "Flight points: Mine".
+- **Sessions on the profession pages:** the Mining page starts a mining session, the Fishing page a fishing one; the
+  "Kind" choice is gone there, and the fishing-only switches show only on the Fishing page.
+- Fixed: the route's dots did not show on OpenMap's seamless map; Shift + right-click on a map icon zoomed the map
+  out instead of giving directions.
+- Every route over the travel data is now checked offline, for both factions, from every place to every place.
+
+**Türkçe**
+
+- **Uçulacak yer uçuş haritasında parlar:** rota "Uç · Menethil Harbor" diyorsa uçuş ustasının haritasında Menethil
+  Harbor parlar.
+- **Yoldaki uçuş noktalarını öğren** (Ayarlar → Waypoint, açık): yürüdüğün yoldan az sapan, henüz bilmediğin bir uçuş
+  ustası rotada bir adım olur: "Uçuş yolunu öğren: Sentinel Hill". Sadece öğrenilmemişler ve sadece "Uçuş noktaları:
+  Bildiklerim" seçiliyken.
+- **Meslek sayfalarında oturum:** Madencilik sayfası madencilik, Balıkçılık sayfası balıkçılık oturumu başlatır;
+  oradaki "Tür" seçimi kalktı, sadece balığa özel anahtarlar sadece Balıkçılık sayfasında.
+- Düzeltildi: rotanın noktaları OpenMap'in dikişsiz haritasında görünmüyordu; haritada bir simgeye Shift + sağ tık
+  yol tarifi yerine haritayı uzaklaştırıyordu.
+- Seyahat verisindeki her rota artık iki fraksiyon için her yerden her yere çevrimdışı denetleniyor.
+
 ## 0.2.0-alpha.3
 
 - **Bulk enchant** (Enchanting, in the guide beside the profession window): a count with arrows (Shift: by 10),
