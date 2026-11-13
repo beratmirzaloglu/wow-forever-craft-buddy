@@ -224,6 +224,26 @@ describe("Info Bar", function()
     for _, d in ipairs(bar.dividers) do expect(d:IsShown()).toBe(false) end
   end)
 
+  it("draws its lines as thick as asked, and outlines the text on a clear bar", function()
+    local t = start()
+    t.on()
+    local bar = t.Bar:GetFrame()
+    t.ns.DB:Set("modules.InfoBar.bar.dividers", true)
+    t.ns.DB:Set("modules.InfoBar.bar.dividerWidth", 3)
+    expect({ bar.dividers[1].__width, bar.dividers[1].craftbuddyToken }).toEqual({ 3, "text.muted" }) -- the width set (the stub measures anchors)
+    local value = bar.elements.coords.value
+    value.SetFontObject = function(self, font) self.font = font end -- the stub keeps no font object
+    t.ns.DB:Set("modules.InfoBar.bar.background", 60)
+    expect(value.font == t.ns.UI.Theme.font("numeric")).toBe(true) -- 60% background: no outline
+    t.ns.DB:Set("modules.InfoBar.bar.background", 0)
+    expect(value.font == t.ns.UI.Theme.outlinedFont("numeric")).toBe(true) -- automatic below 40%
+    t.ns.DB:Set("modules.InfoBar.bar.textOutline", "off")
+    expect(value.font == t.ns.UI.Theme.font("numeric")).toBe(true)
+    local L = t.ns.Modules.InfoBar.Logic
+    expect({ L.TextOutline("auto", 39), L.TextOutline("auto", 40), L.TextOutline("on", 100), L.DividerWidth(9), L.DividerWidth(0) })
+      .toEqual({ true, false, true, 4, 1 })
+  end)
+
   it("follows the elements switched on and their order", function()
     local t = start()
     t.on()

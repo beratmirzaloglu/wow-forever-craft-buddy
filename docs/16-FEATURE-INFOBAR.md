@@ -145,6 +145,8 @@ local M = ns.ModuleManager:Register("InfoBar", {
 - [ ] Sürükle, kilitle, `/reload` → aynı yer; Yeri sıfırla → üst orta.
 - [ ] Savaşta gizle açıkken savaşta yok, sonra geri gelir; güvenli modda yok.
 - [ ] "Bilgiler arasında çizgi" açılınca her iki bilgi arasında ince çizgi, kapanınca yok (varsayılan kapalı).
+- [ ] Çizgi `text.muted` %80, kalınlığı 1–4 px (`bar.dividerWidth`, çizgiler açıkken görünen ayar); şeffaf çubukta da görünür (kullanıcı bildirimi 2026-11-13: görünmüyordu).
+- [ ] Yazı kenarlığı (`bar.textOutline`: Otomatik / Açık / Kapalı): Otomatik, arka plan %40'ın altındayken yazıya siyah kenar verir (`Theme.outlinedFont`); açık zeminde şeffaf çubuk okunur.
 - [ ] Gizliyken ticker ve `Position` kullanımı yok (`/craftbuddy debug pos` → `InfoBar` listede değil).
 - [ ] Tüm metinler TR/EN, dil değişimi reload'suz.
 - [ ] `tests/infobar_spec.lua`: `Durability` (boş, tek parça, kırık parça), biçimlendiriciler (TR/EN), `NormalizeOrder`; sahte istemciyle çubuk: öğe aç/kapa, sıra, olaylar, ticker'ın sadece gerekince çalışması.

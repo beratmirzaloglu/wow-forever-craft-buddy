@@ -123,6 +123,23 @@ end
 
 Logic.SCALE_MIN, Logic.SCALE_MAX = 0.7, 1.5
 
+-- Whether the bar's text gets a black outline (user report 2026-11-13: white text on a clear bar is hard to read):
+-- mode "on" | "off" | "auto" (below OUTLINE_BELOW percent of background).
+Logic.OUTLINE_BELOW = 40
+function Logic.TextOutline(mode, background)
+  if mode == "on" then return true end
+  if mode == "off" then return false end
+  return (tonumber(background) or 85) < Logic.OUTLINE_BELOW
+end
+
+-- A divider's width in pixels, 1..4.
+function Logic.DividerWidth(w)
+  w = math.floor(tonumber(w) or 1)
+  if w < 1 then return 1 end
+  if w > 4 then return 4 end
+  return w
+end
+
 function Logic.ClampScale(scale)
   return math_max(Logic.SCALE_MIN, math_min(Logic.SCALE_MAX, tonumber(scale) or 1))
 end

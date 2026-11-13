@@ -422,7 +422,7 @@ local function newElement(id)
   el.icon:SetPoint("LEFT", el, "LEFT", 0, 0)
   Widgets.Paint(el.icon, "text.secondary")
   el.value = el:CreateFontString(nil, "OVERLAY")
-  el.value:SetFontObject(Theme.font("numeric"))
+  el.value:SetFontObject(bar.outlined and Theme.outlinedFont("numeric") or Theme.font("numeric"))
   el.value:SetJustifyH("LEFT")
   el.value:SetWordWrap(false)
   el.value:SetPoint("LEFT", el.icon, "RIGHT", Theme.space[1], 0)
@@ -439,14 +439,15 @@ local function newElement(id)
 end
 
 -- The thin line in the middle of the gap after the i-th element (settings bar.dividers, user request), made once.
+Bar.DIVIDER_ALPHA = 0.8 -- text.muted at this: seen on the window colour and on the game world alike
+
 local function divider(i)
   bar.dividers = bar.dividers or {}
   local d = bar.dividers[i]
   if d then return d end
   d = bar:CreateTexture(nil, "ARTWORK")
   d:SetColorTexture(1, 1, 1, 1)
-  Widgets.Paint(d, "border.strong")
-  d:SetWidth(1)
+  Widgets.Paint(d, "text.muted", Bar.DIVIDER_ALPHA)
   bar.dividers[i] = d
   return d
 end
@@ -455,6 +456,7 @@ end
 local function layout()
   local pad, gap = Theme.space[2], Theme.space[3]
   local lines = M().db.bar.dividers == true
+  local lineWidth = Logic.DividerWidth(M().db.bar.dividerWidth)
   local x = pad
   local shown = 0
   for i, id in ipairs(bar.order) do
@@ -469,6 +471,7 @@ local function layout()
       d:ClearAllPoints()
       d:SetPoint("TOP", bar, "TOPLEFT", x - gap / 2, -Theme.space[2])
       d:SetPoint("BOTTOM", bar, "BOTTOMLEFT", x - gap / 2, Theme.space[2])
+      d:SetWidth(lineWidth)
       d:Show()
       shown = i
     end
@@ -517,6 +520,11 @@ local function applyLook()
   bar:SetScale(Logic.ClampScale(d.scale))
   local alpha = (tonumber(d.background) or 85) / 100
   Widgets.SetSurface(bar, alpha > 0 and "bg.window" or nil, alpha > 0 and "border.strong" or nil, alpha)
+  local outline = Logic.TextOutline(d.textOutline, d.background)
+  bar.outlined = outline
+  for _, el in pairs(bar.elements) do
+    el.value:SetFontObject(outline and Theme.outlinedFont("numeric") or Theme.font("numeric"))
+  end
 end
 
 local function build()

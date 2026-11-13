@@ -277,6 +277,25 @@ function Theme.font(token)
   return font
 end
 
+-- The same font with a black outline (CraftBuddyFont<Token>Outline), made once: text over the game world with no
+-- panel behind it (the Info Bar at a clear background) stays readable on a light ground.
+local outlined = {}
+function Theme.outlinedFont(token)
+  token = type(token) == "string" and token:gsub("^font%.", "") or token
+  local font = outlined[token]
+  if font then return font end
+  local base = Theme.font(token)
+  font = CreateFont("CraftBuddyFont" .. token:sub(1, 1):upper() .. token:sub(2) .. "Outline")
+  local file, size = base:GetFont()
+  local spec = Theme.FONTS[token] or Theme.FONTS.body
+  font:SetFont(file or Theme.FONT_FILE, size or spec.size, "OUTLINE")
+  font:SetShadowOffset(1, -1)
+  font:SetShadowColor(0, 0, 0, 1)
+  font:SetTextColor(Theme.color("text.primary"))
+  outlined[token] = font
+  return font
+end
+
 -- true when an Inter weight could not be loaded and ARIALN stands in (after Theme.font ran).
 function Theme.UsesFallbackFont(weight)
   if weight then return fallback[weight] == true end
