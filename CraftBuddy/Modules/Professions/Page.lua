@@ -389,6 +389,28 @@ local function kindOptions()
   return options
 end
 
+-- The session kind of the profession page on screen (Prof:MINING -> "mining"), or nil off a gathering page: there
+-- the page is the kind, and the card has no "Kind" to pick (user report 2026-11-13).
+function Page.PageKind()
+  local ProfPage = Professions.ProfPage
+  local key = ProfPage and ProfPage:GetShown()
+  if not key then return nil end
+  for kind, prof in pairs(Logic.KIND_PROFESSION) do
+    if prof == key then return kind end
+  end
+  return nil
+end
+
+local function startKind()
+  return Page.PageKind() or M.db.sessions.kind
+end
+
+-- The fishing-only rows: on the Fishing page, or where no page says the kind.
+local function fishingRows()
+  local kind = Page.PageKind()
+  return kind == nil or kind == "fishing"
+end
+
 function Page.ResetPlace()
   Professions.Hud:ResetPlace()
 end
@@ -509,9 +531,10 @@ function Page.Groups()
     { id = "session", titleKey = "SESSION_CARD", section = SESSIONS,
       rows = {
         { type = "select", labelKey = "SESSION_KIND", descKey = "SESSION_KIND_DESC", options = kindOptions(),
-          get = function() return M.db.sessions.kind end, set = write("sessions.kind") },
+          get = function() return M.db.sessions.kind end, set = write("sessions.kind"),
+          visible = function() return Page.PageKind() == nil end },
         { type = "button", labelKey = "SESSION_START_ROW", descKey = "SESSION_START_DESC", buttonKey = "SESSION_START", variant = "primary",
-          onClick = function() Sessions:Start(M.db.sessions.kind) end,
+          onClick = function() Sessions:Start(startKind()) end,
           visible = function() return session() == nil end },
         { type = "value", labelKey = "SESSION_NOW_ROW", value = nowText, visible = function() return session() ~= nil end },
         { type = "button", labelKey = "SESSION_PAUSE_ROW", buttonKey = "SESSION_PAUSE",
@@ -526,9 +549,9 @@ function Page.Groups()
         { type = "toggle", labelKey = "SESSION_HUD", descKey = "SESSION_HUD_DESC",
           get = on("hud", "enabled"), set = write("hud.enabled") },
         { type = "toggle", labelKey = "SESSION_AUTO_START", descKey = "SESSION_AUTO_START_DESC",
-          get = function() return M.db.sessions.autoStart == true end, set = write("sessions.autoStart") },
+          get = function() return M.db.sessions.autoStart == true end, set = write("sessions.autoStart"), visible = fishingRows },
         { type = "toggle", labelKey = "SESSION_AUTO_STOP", descKey = "SESSION_AUTO_STOP_DESC",
-          get = function() return M.db.sessions.autoStop ~= false end, set = write("sessions.autoStop") },
+          get = function() return M.db.sessions.autoStop ~= false end, set = write("sessions.autoStop"), visible = fishingRows },
         { type = "segmented", labelKey = "SESSION_PRICE",
           desc = function()
             return ns.Services.Prices:HasAuction() and L.SESSION_PRICE_DESC_AUCTIONATOR or L.SESSION_PRICE_DESC_VENDOR

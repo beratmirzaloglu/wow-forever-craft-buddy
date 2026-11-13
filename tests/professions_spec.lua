@@ -1467,6 +1467,25 @@ describe("Professions page", function()
       .toEqual({ true, "Fishing · " .. Page.When(t.M.charDb.history[1].started) .. " · 0:00 · 3 items", false })
   end)
 
+  it("has no Kind to pick on a gathering profession's page: the page is the kind", function()
+    MF:Open("Prof:MINING")
+    local prof = t.P.ProfPage:GetPage("MINING")
+    prof:SelectTab("session")
+    local card = prof:GetTabFrame("session"):GetCard("session")
+    expect(shown(card)).toEqual({ "SESSION_START_ROW", "SESSION_HUD", "SESSION_PRICE", "INFOBAR_LOCK", "INFOBAR_SCALE",
+      "INFOBAR_RESET_PLACE" })
+    row(card, "SESSION_START_ROW").control:GetScript("OnClick")(row(card, "SESSION_START_ROW").control)
+    expect(t.Sessions:Get().kind).toBe("mining")
+    t.Sessions:Stop()
+    MF:Open("Prof:FISHING")
+    local fishing = t.P.ProfPage:GetPage("FISHING")
+    fishing:SelectTab("session")
+    local fcard = fishing:GetTabFrame("session"):GetCard("session")
+    expect(shown(fcard)).toContain("SESSION_AUTO_START")
+    expect(shown(fcard)[1]).toBe("SESSION_START_ROW")
+    MF:Open("Professions")
+  end)
+
   it("shows the fish of the area you are in, finds a fish and sets a waypoint to its water", function()
     t.ns.Services.Position.Get = function() return { uiMapID = 1429, x = 0.5, y = 0.5, continentID = 0, wx = 0, wy = 0 } end
     t.ns.Services.Geo.ToWorld = function(_, map, x, y) return map == 1411 and 1 or 0, x * 1000 + map, y * 1000 end
