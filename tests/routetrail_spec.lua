@@ -59,9 +59,13 @@ local function vector(x, y)
   return { x = x, y = y, GetXY = function(self) return self.x, self.y end }
 end
 
-local function start(saved)
+local function start(saved, openMap)
   local state = { x = 0.6, y = 0.69 }
   local env, ctl = T.WoW.NewEnv({ globals = {
+    -- OpenMap's seamless map, zoomed out: the map underneath fills the middle half of the canvas
+    OpenMapAPI = openMap and { major = 1, version = 3, IsStitched = function() return true end,
+      WorldFromMap = function(_, x, y) return x, y end,
+      MapFromWorld = function(_, u, v) return 0.25 + u * 0.5, 0.25 + v * 0.5 end } or nil,
     UnitFactionGroup = function() return "Alliance" end,
     UnitClass = function() return "Localized", "WARRIOR" end,
     IsInInstance = function() return false, "none" end,
@@ -85,6 +89,7 @@ local function start(saved)
   map.ScrollContainer.Child.GetHeight = function() return 1000 end
   map.ScrollContainer.Child.GetScale = function() return 2 end -- zoomed in: dots half as far apart in the canvas
   map.GetMapID = function() return 1453 end
+  if openMap then ctl.loadedAddons.OpenMap = true end
   env.CraftBuddyDB = T.WoW.WithoutModules(saved or { settings = { waypointProvider = "craftbuddy" } })
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   ctl.Fire("ADDON_LOADED", "CraftBuddy")
@@ -126,6 +131,16 @@ describe("RouteTrail", function()
     expect(t.Trail:GetState().map).toBe(10)
     t.map:Hide()
     expect(t.Trail:GetState().map).toBe(0)
+  end)
+
+  it("places the dots through OpenMap on its seamless map", function()
+    local t = start(nil, true)
+    t.ns.Services.Waypoints:Set(NORTH, "Woo Ping")
+    t.ns.Services.Position:Update()
+    t.map:Show()
+    t.Trail:UpdateMap()
+    -- the same 38.8 yd is half as long on OpenMap's zoomed-out canvas: 5 dots and the goal's, not 10
+    expect(t.Trail:GetState().map).toBe(6)
   end)
 
   it("draws nothing with the setting off", function()

@@ -31,6 +31,7 @@ RouteTrail.MAP_INTERVAL = 1 / 10
 RouteTrail.COLORS = { walk = "route.walk", fly = "route.fly", boat = "route.boat", zeppelin = "route.zeppelin",
   airship = "route.zeppelin" }
 local OWNER, MAP_OWNER = "UI.RouteTrail", "UI.RouteTrail.map"
+local onOpenMap -- below
 
 ---------------------------------------------------------------------------
 -- Pure (tests/routetrail_spec.lua)
@@ -43,18 +44,19 @@ RouteTrail.Pure = Pure
 -- route: Routes:Get() or nil; waypoint: Waypoints:GetActive() (c, wx, wy) or nil; pos: a Position snapshot.
 function Pure.Path(pos, route, waypoint)
   if not (pos and pos.continentID and pos.wx) then return nil end
-  local points = { { c = pos.continentID, wx = pos.wx, wy = pos.wy, player = true } }
+  local points = { { c = pos.continentID, wx = pos.wx, wy = pos.wy, m = pos.uiMapID, x = pos.x, y = pos.y, player = true } }
   if route and route.legs and #route.legs > 0 then
     for i, leg in ipairs(route.legs) do
       local to = leg.to
       if not (to and to.c and to.wx) then return nil end
-      points[#points + 1] = { c = to.c, wx = to.wx, wy = to.wy, kind = leg.kind, current = i == 1,
-        stop = i < #route.legs, goal = i == #route.legs }
+      points[#points + 1] = { c = to.c, wx = to.wx, wy = to.wy, m = to.m, x = to.x, y = to.y, kind = leg.kind,
+        current = i == 1, stop = i < #route.legs, goal = i == #route.legs }
     end
     return points
   end
   if waypoint and waypoint.c and waypoint.wx then
-    points[2] = { c = waypoint.c, wx = waypoint.wx, wy = waypoint.wy, kind = "walk", current = true, goal = true }
+    points[2] = { c = waypoint.c, wx = waypoint.wx, wy = waypoint.wy, m = waypoint.m, x = waypoint.x, y = waypoint.y,
+      kind = "walk", current = true, goal = true }
     return points
   end
   return nil
@@ -210,6 +212,14 @@ end
 
 -- World map -----------------------------------------------------------------
 
+RouteTrail.SEAMLESS_MARGIN = 4 -- map widths past the map underneath that OpenMap's seamless map may show
+
+-- Whether OpenMap draws the world map seamless now and can place the path's points.
+onOpenMap = function(MapClick, path)
+  local p = path[1]
+  return p and p.m and MapClick.OpenMapHost(p.m, p.x, p.y) ~= nil or false
+end
+
 local canvasLayer, mapDots, mapDriver
 local mapSince = 0
 local mapHooked = false
@@ -235,12 +245,24 @@ function RouteTrail:UpdateMap()
   if not c or w <= 0 or h <= 0 then return mapDots.hideFrom(1) end
   local scale = (type(child.GetScale) == "function" and child:GetScale()) or 1
   if scale <= 0 then scale = 1 end
+  -- OpenMap's seamless map shows the neighbours around the map underneath, each where OpenMap puts it: a point goes
+  -- there through its API, and the box reaches past the map underneath (user report 2026-11-13: no dots on OpenMap)
+  local MapClick = ns.UI.MapClick
+  local seamless = MapClick and MapClick.OpenMapHost and onOpenMap(MapClick, path)
+  local box = seamless and { -RouteTrail.SEAMLESS_MARGIN * w, -RouteTrail.SEAMLESS_MARGIN * h,
+    (1 + RouteTrail.SEAMLESS_MARGIN) * w, (1 + RouteTrail.SEAMLESS_MARGIN) * h } or { 0, 0, w, h }
   return draw(mapDots, path, function(p)
+    if seamless then
+      if not (p.m and p.x and p.y) then return nil end
+      local hx, hy = MapClick.OpenMapHost(p.m, p.x, p.y)
+      if not hx then return nil end
+      return hx * w, hy * h
+    end
     if p.c ~= c then return nil end
     local x, y = Pure.MapPos(p.wx, p.wy, c00, c10, c01)
     if not x then return nil end
     return x * w, y * h -- canvas pixels, y down
-  end, { 0, 0, w, h }, function(t, x, y)
+  end, box, function(t, x, y)
     t:ClearAllPoints()
     t:SetPoint("CENTER", canvasLayer, "TOPLEFT", x, -y)
   end, scale)

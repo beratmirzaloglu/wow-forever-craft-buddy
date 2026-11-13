@@ -91,6 +91,24 @@ function MapClick.OpenMapAPI()
   return OM
 end
 
+-- Where (x, y) on uiMapID lies on OpenMap's seamless map, as a point on the map underneath (it may lie past 0..1, on a
+-- neighbour the seamless map shows around it): OM.WorldFromMap, then OM.MapFromWorld onto the map underneath, as
+-- Nestie 2.x placed its pins (the route's dots, UI/Pins/RouteTrail). nil while OpenMap is not seamless, the
+-- integration is off, the API is another version or a call fails.
+function MapClick.OpenMapHost(uiMapID, x, y)
+  if not (openMapOn and MapClick.StitchedByOther()) then return nil end
+  local OM = MapClick.OpenMapAPI()
+  local host = type(WorldMapFrame) == "table" and type(WorldMapFrame.GetMapID) == "function" and WorldMapFrame:GetMapID()
+  if not (OM and host and uiMapID and type(OM.WorldFromMap) == "function" and type(OM.MapFromWorld) == "function") then
+    return nil
+  end
+  local ok, u, v = pcall(OM.WorldFromMap, uiMapID, x, y)
+  if not (ok and type(u) == "number" and type(v) == "number") then return nil end
+  local ok2, hx, hy = pcall(OM.MapFromWorld, host, u, v)
+  if not (ok2 and type(hx) == "number" and type(hy) == "number" and hx == hx and hy == hy) then return nil end
+  return hx, hy
+end
+
 local function openMapSpot(OM)
   local u, v = OM.CursorPosition()
   if not u then return nil end
