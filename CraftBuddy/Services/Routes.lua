@@ -232,7 +232,7 @@ end
 local function printSummary()
   local steps = {}
   for i, leg in ipairs(route.legs) do steps[i] = L["ROUTE_KIND_" .. leg.kind:upper()] end
-  Util.Print(L:F("ROUTE_SUMMARY", { time = minutesText(route.seconds), steps = table_concat(steps, " → ") }))
+  Util.Print(L:F("ROUTE_SUMMARY", { time = minutesText(route.seconds), steps = table_concat(steps, " > ") }))
 end
 
 -- The router (Waypoints:SetRouter): a route to the spawn, or nil to let Waypoints place a plain waypoint.

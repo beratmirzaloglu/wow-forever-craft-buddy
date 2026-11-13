@@ -147,7 +147,7 @@ function FlightTimes.TipLines(row, names)
   if #row.hops > 1 then
     local path = { names[row.hops[1][1]] or placeName(row.hops[1][1]) }
     for _, h in ipairs(row.hops) do path[#path + 1] = names[h[2]] or placeName(h[2]) end
-    lines[#lines + 1] = { table_concat(path, " → "), "text.secondary", wrap = true }
+    lines[#lines + 1] = { table_concat(path, " > "), "text.secondary", wrap = true }
     for _, h in ipairs(row.hops) do
       local s = links[h[1]] and links[h[1]][h[2]]
       lines[#lines + 1] = { L:F("FLIGHT_TIP_HOP", { from = names[h[1]] or placeName(h[1]), to = names[h[2]] or placeName(h[2]) }),

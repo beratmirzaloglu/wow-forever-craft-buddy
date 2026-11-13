@@ -262,6 +262,7 @@ ns.Locale:SetPseudo(true)              -- pseudo-loc (§8): kaydedilmez, CRAFTBU
 - **Dosya yüklenirken metni yerel değişkene kopyalamak yasak:** `local TITLE = L.TITLE` dil değişince güncellenmez. Metin her zaman kullanım anında okunur.
 - **Metni parça parça birleştirmek yasak:** `L.LEVEL .. " " .. n` yerine `L:F("LOCK_LEVEL", { level = n })`.
 - **Türkçe ekleri değişkene yapıştırmak yasak:** `"{zone}'de balık tut"` gibi kalıplar adın son ünlüsüne göre bozulur ("Elwynn Forest'te" ama "Durotar'da"). Cümleyi ek gerektirmeyecek şekilde kur: `Bölge: {zone}`, `{zone} · 3 su`.
+- **Ok karakteri (`→`, `←`) ve Inter'de olmayan simgeler yasak:** oyun `→`'yu Inter'de glif olmasına rağmen bazı boyutlarda kutu olarak çizdi (0.2.0-test.8, rehber özeti), `▾` Inter'de hiç yok. Beceri aralığı `47-300` (rehberlerin yazdığı gibi), yol ve menü yolu `Ayarlar > Özellikler`, açılır işaret `edge-arrow` dokusu. Kontrol: `tests/fonts_spec.lua` her locale karakterinin üç Inter dosyasında da olduğuna bakar ve okları reddeder.
 - Kullanıcıya görünen hiçbir string literal Lua dosyalarında bulunmaz (`Locales/` hariç). Kontrol: `tests/locale_spec.lua` + grep (§8).
 
 ## 6. Anında dil değişimi

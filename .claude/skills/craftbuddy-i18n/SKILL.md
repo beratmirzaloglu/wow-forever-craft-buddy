@@ -38,6 +38,7 @@ name:SetText(L:Term("WEAPON_" .. key))                         -- oyun terimi: "
 | `table.sort` ile isim sıralama | Türkçe harf sırası | `ns.Util.Compare` |
 | `LOCALIZED_CLASS_NAMES_MALE[class]` | İstemci hep İngilizce | `L:Term("CLASS_" .. class)` |
 | NPC, bölge, şehir adını çevirmek | Oyuncu haritada aynı ismi görmeli | Oyun verisindeki orijinali kullan |
+| `→` / `←` / `▾` metinde | Oyun kutu çiziyor (`▾` Inter'de yok, `→` bazı boyutlarda) | Aralık `47-300`, yol `A > B`, açılır işaret `edge-arrow` dokusu; `tests/fonts_spec.lua` kontrol eder |
 | Koordinatta virgül | Oyun ve diğer addonlarla uyumsuz | `57.2, 57.6` iki dilde de |
 
 ## Sayı ve mesafe

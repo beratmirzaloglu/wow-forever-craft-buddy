@@ -257,7 +257,7 @@ describe("Info Bar", function()
       "Durability", "All items 41% · weakest 25%", "Iron Chest | 25%", "Click: character panel", "Drag: move · Right-click: more",
     })
     t.s.money = 10000
-    expect(t.hover("money")[2]).toBe("This session: −0.23" .. "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t")
+    expect(t.hover("money")[2]).toBe("This session: -0.23" .. "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t")
     expect(t.hover("coords")).toEqual({ "Coordinates", "Stormwind City · Trade District", "Drag: move · Right-click: more" })
     expect(t.hover("latency")[2]).toBe("Home 45 ms · world 158 ms")
   end)

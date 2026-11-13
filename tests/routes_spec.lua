@@ -249,10 +249,10 @@ describe("Routes", function()
   it("writes the steps to chat when asked, in both languages", function()
     local t = start({ saved = { settings = { language = "enUS", routes = { chat = true } } } })
     t.Waypoints:Set(GOAL, "Thrall")
-    expect(t.ctl.ChatText()).toContain("Route, about 45 min: Walk → Boat → Walk")
+    expect(t.ctl.ChatText()).toContain("Route, about 45 min: Walk > Boat > Walk")
     t.ns.Locale:Set("trTR")
     t.Waypoints:Set(GOAL, "Thrall")
-    expect(t.ctl.ChatText()).toContain("Rota, yaklaşık 45 dk: Yürü → Gemi → Yürü")
+    expect(t.ctl.ChatText()).toContain("Rota, yaklaşık 45 dk: Yürü > Gemi > Yürü")
     expect(t.title()).toBe("Gemiye git · West Dock")
   end)
 end)
@@ -318,9 +318,9 @@ describe("Routes on the Nav Pill and the route card", function()
       if r:IsShown() then rows[i] = { r.title:GetText(), r.sub:GetText(), r.time:GetText(), r.bg:IsShown() } end
     end
     expect(rows).toEqual({
-      { "Fly", "Alpha → Beta", "2 min", true },
-      { "Take the boat", "West Dock → East Dock", "~6 min", false },
-      { "Walk", "East Dock → Thrall", "18 min", false },
+      { "Fly", "Alpha > Beta", "2 min", true },
+      { "Take the boat", "West Dock > East Dock", "~6 min", false },
+      { "Walk", "East Dock > Thrall", "18 min", false },
     })
     local minutes = t.Routes.Pure.Minutes(t.Routes:Get().seconds)
     expect(card.header:GetText()).toBe("ROUTE · ~" .. minutes .. " MIN")

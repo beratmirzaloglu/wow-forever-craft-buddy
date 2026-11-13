@@ -89,3 +89,45 @@ describe("Packaged fonts", function()
     end)
   end
 end)
+
+-- Codepoints of a UTF-8 string.
+local function codepoints(s)
+  local out, i = {}, 1
+  while i <= #s do
+    local c = s:byte(i)
+    local n = c < 0x80 and 1 or c < 0xE0 and 2 or c < 0xF0 and 3 or 4
+    local cp = n == 1 and c or c % (2 ^ (7 - n))
+    for k = 1, n - 1 do cp = cp * 64 + s:byte(i + k) % 64 end
+    out[#out + 1] = cp
+    i = i + n
+  end
+  return out
+end
+
+-- Drawn as a box in the game although Inter has the glyph (0.2.0-test.8: "47 → 300" in the
+-- guide's summary at body size, while the caption size drew it). Ranges are "47-300", paths "A > B".
+local BANNED = { [0x2192] = "→", [0x2190] = "←" }
+
+describe("Locale text and the fonts", function()
+  local fonts = {}
+  for _, name in ipairs(FONTS) do fonts[#fonts + 1] = cmapOf(readFile(DIR .. name)) end
+  for _, file in ipairs({ "enUS.lua", "trTR.lua" }) do
+    it(file .. " only uses characters every Inter weight draws, and no arrows", function()
+      local data = readFile(T.root .. "CraftBuddy/Locales/" .. file)
+      expect(data ~= nil).toBe(true)
+      local missing = {}
+      for line in data:gmatch("[^\n]+") do
+        local text = line:match("^%s*%-%-") and "" or line
+        for _, cp in ipairs(codepoints(text)) do
+          if cp >= 0x80 then
+            if BANNED[cp] then missing[#missing + 1] = BANNED[cp] .. " in: " .. line end
+            for _, glyph in ipairs(fonts) do
+              if glyph(cp) == 0 then missing[#missing + 1] = string.format("U+%04X in: %s", cp, line) break end
+            end
+          end
+        end
+      end
+      expect(missing).toEqual({})
+    end)
+  end
+end)

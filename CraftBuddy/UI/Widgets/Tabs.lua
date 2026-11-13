@@ -47,7 +47,7 @@ function Methods:Refresh()
   if self.more then
     self.more.active = folded
     self.more.underline:SetShown(folded)
-    Widgets.TextColor(self.more.label, folded and "text.primary" or "text.secondary")
+    self.more:Paint(folded and "text.primary" or "text.secondary")
   end
 end
 
@@ -79,6 +79,17 @@ local function newMore(row)
   more.label = more:CreateFontString(nil, "OVERLAY")
   more.label:SetFontObject(Theme.font("strong"))
   more.label:SetPoint("LEFT", more, "LEFT", 0, 0)
+  -- a drawn chevron, not a "▾" in the text: Inter has no glyph for it (the game drew a box)
+  more.chevron = more:CreateTexture(nil, "ARTWORK")
+  more.chevron:SetTexture(Theme.texture("edge-arrow"))
+  more.chevron:SetSize(Theme.size.chevron, Theme.size.chevron)
+  more.chevron:SetRotation(math.pi) -- the edge arrow points up; turned it points down
+  more.chevron:SetPoint("LEFT", more.label, "RIGHT", Theme.space[1], 0)
+  function more:Paint(token)
+    Widgets.TextColor(self.label, token)
+    Widgets.Paint(self.chevron, token)
+  end
+  more:Paint("text.secondary")
   more.underline = more:CreateTexture(nil, "OVERLAY")
   more.underline:SetColorTexture(1, 1, 1, 1)
   Widgets.Paint(more.underline, "accent")
@@ -86,8 +97,8 @@ local function newMore(row)
   more.underline:SetPoint("BOTTOMLEFT", more, "BOTTOMLEFT", 0, 0)
   more.underline:SetPoint("BOTTOMRIGHT", more, "BOTTOMRIGHT", 0, 0)
   more:RegisterForClicks("LeftButtonUp")
-  more:SetScript("OnEnter", function(self) Widgets.TextColor(self.label, "text.primary") end)
-  more:SetScript("OnLeave", function(self) Widgets.TextColor(self.label, self.active and "text.primary" or "text.secondary") end)
+  more:SetScript("OnEnter", function(self) self:Paint("text.primary") end)
+  more:SetScript("OnLeave", function(self) self:Paint(self.active and "text.primary" or "text.secondary") end)
   more:SetScript("OnClick", function(self)
     if not row.flyout then row.flyout = ns.UI.Flyout:Create({ width = 200 }) end
     local items, value = {}, row:GetValue()
@@ -105,7 +116,7 @@ local function newMore(row)
 end
 
 -- Measures every tab for the current language and lays the row out. When the row is too narrow the gaps shrink, then
--- the last tabs go into a "More ▾" menu (0.2.0-test.7: Settings' tabs ran past the window).
+-- the last tabs go into a "More" menu (0.2.0-test.7: Settings' tabs ran past the window).
 function Methods:Relayout()
   local widths = {}
   for i, tab in ipairs(self.tabs) do
@@ -123,7 +134,7 @@ function Methods:Relayout()
   end
   self.more = self.more or newMore(self)
   self.more.label:SetText(L.TABS_MORE)
-  local moreWidth = Widgets.TextWidth(self.more.label)
+  local moreWidth = Widgets.TextWidth(self.more.label) + Theme.space[1] + Theme.size.chevron
   local gap, shown = Tabs.Fit(widths, self:GetWidth() or 0, Theme.space[6], Theme.space[3], moreWidth)
   self.shown = shown
   local x = 0

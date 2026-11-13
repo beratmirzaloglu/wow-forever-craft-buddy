@@ -142,7 +142,7 @@ describe("Flight times window", function()
     local rows = t.FT:GetRows()
     local lines = t.FT.TipLines(rows[3], {})
     expect({ lines[1][1], lines[2][1], lines[3][1], lines[3].right, lines[4].right, lines[5][1], lines[6][1] }).toEqual({
-      "Darkshire", "Stormwind → Lakeshire → Darkshire", "Stormwind → Lakeshire", "~1 min 30 s", "~1 min 10 s",
+      "Darkshire", "Stormwind > Lakeshire > Darkshire", "Stormwind > Lakeshire", "~1 min 30 s", "~1 min 10 s",
       "Cost: " .. t.ns.Compat.CoinText(1250), "Timed when you flew it" })
   end)
 

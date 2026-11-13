@@ -1263,7 +1263,7 @@ describe("Skill-up guide", function()
     local lines = t.P.Guide.UpgradeLines(ups[1])
     expect({ lines[2][1], lines[3][1], lines[5][1] }).toEqual({ "An upgrade for you · Pawn", "You know it",
       "Your bags hold enough for 2 crafts" })
-    expect(t.run("debug guide")).toContain("Tab: upgrades · upgrades from auto → Pawn · upgrades 1 · not known yet 0")
+    expect(t.run("debug guide")).toContain("Tab: upgrades · upgrades from auto > Pawn · upgrades 1 · not known yet 0")
     t.ctl.Fire("BAG_UPDATE_DELAYED")
     t.ctl.Advance(0.3)
     expect(t.s.pawnAsked).toBe(2) -- asked once per open window
@@ -1307,7 +1307,7 @@ describe("Professions module", function()
     local t = start({ mainHand = 6256, bindings = { F = "CRAFTBUDDY_FISHING" } })
     local out = t.run("debug fishing")
     expect(out).toContain("Fishing spell: Fishing (7620) · keys: F · pole in hand: yes · mode: cast")
-    expect(out).toContain("F → SPELL Fishing")
+    expect(out).toContain("F > SPELL Fishing")
   end)
 end)
 
