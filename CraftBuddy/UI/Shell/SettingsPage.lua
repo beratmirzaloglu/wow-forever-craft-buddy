@@ -121,6 +121,8 @@ local function general()
       set = function(shown) ns.DB:Set("settings.minimapButton.hide", not shown) end },
     { type = "toggle", labelKey = "SETTING_BUTTON_BIN", descKey = "SETTING_BUTTON_BIN_DESC",
       get = is("settings.buttonBin.enabled"), set = write("settings.buttonBin.enabled") },
+    { type = "button", labelKey = "BIN_CHOOSE_LABEL", descKey = "BIN_CHOOSE_DESC", buttonKey = "BIN_CHOOSE",
+      visible = is("settings.buttonBin.enabled"), onClick = function() ns.UI.ButtonBin:Choose(true) end },
   } }
 end
 

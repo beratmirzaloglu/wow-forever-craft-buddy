@@ -156,7 +156,8 @@ function MinimapButton:Refresh()
       if hidden then lib:Hide(Launcher.BRAND) else lib:Show(Launcher.BRAND) end
     end
   end
-  local inBin = ns.UI.ButtonBin and ns.UI.ButtonBin:IsOn() -- the bin holds CraftBuddy's own button too
+  -- the bin holds CraftBuddy's own button too, unless it is kept out on the minimap
+  local inBin = ns.UI.ButtonBin and ns.UI.ButtonBin:IsOn() and ns.UI.ButtonBin.Holds(Launcher.BRAND)
   local own = not hidden and not viaLibrary and not inBin and not ns.Integrations:IsSafeMode() and type(Minimap) == "table"
   if own then
     if not button then create() end
@@ -166,6 +167,9 @@ function MinimapButton:Refresh()
     button:Hide()
   end
 end
+
+-- Whether LibDBIcon draws CraftBuddy's button (the "libdbicon" integration).
+function MinimapButton.ViaLibrary() return viaLibrary end
 
 -- "own" | "library" | nil: which button is on the minimap (tests, /craftbuddy debug).
 function MinimapButton:GetKind()
