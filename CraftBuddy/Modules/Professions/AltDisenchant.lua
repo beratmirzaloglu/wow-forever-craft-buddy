@@ -54,6 +54,14 @@ local function eligible(bag, slot)
   return list[1]
 end
 
+-- Whether this tooltip gets the "Alt + click: disenchant · ≈ value" line (then the tooltips feature leaves out its own
+-- disenchant line: one line, user report 2026-11-13).
+function AltDisenchant:AddsLine(tooltip)
+  if not on() or Compat.InCombat() or type(tooltip) ~= "table" or not tooltip.GetOwner then return false end
+  local bag, slot = Compat.BagSlotOf(tooltip:GetOwner())
+  return bag ~= nil and eligible(bag, slot) ~= nil
+end
+
 local function onTooltip(tooltip, itemID)
   if not on() or Compat.InCombat() or type(tooltip) ~= "table" or not tooltip.GetOwner then return end
   local owner = tooltip:GetOwner()

@@ -576,6 +576,29 @@ function Page.Groups()
           onClick = function() Sessions:ClearHistory() end,
           visible = function() return #(M.charDb.history or {}) > 0 end },
       } },
+    -- The enchant button's key (Guide.lua; user request 2026-11-13), on the Enchanting page only.
+    { id = "enchantKey", titleKey = "ENCHANT_KEY_CARD", descKey = "ENCHANT_KEY_CARD_DESC", icon = "bolt",
+      section = "PROF_SECTION_SKILL",
+      visible = function()
+        local ProfPage = Professions.ProfPage
+        return ProfPage ~= nil and ProfPage:GetShown() == "ENCHANTING"
+      end,
+      rows = {
+        { type = "value", labelKey = "ENCHANT_KEY",
+          value = function()
+            if Fishing:IsCapturing() then return L.FISHING_KEY_WAITING end
+            local key = Professions.Guide.EnchantKey()
+            return key and Compat.GetBindingText(key) or L.FISHING_KEY_NONE
+          end },
+        { type = "button", labelKey = "ENCHANT_SET_KEY", descKey = "ENCHANT_SET_KEY_DESC", buttonKey = "FISHING_SET_KEY_BUTTON",
+          onClick = function()
+            Fishing:CaptureKey(relayout, function(key) return Professions.Guide:SetEnchantKey(key) end)
+            relayout()
+          end },
+        { type = "button", labelKey = "ENCHANT_CLEAR_KEY", descKey = "ENCHANT_CLEAR_KEY_DESC", buttonKey = "ACTION_REMOVE",
+          onClick = function() Professions.Guide:SetEnchantKey(nil); relayout() end,
+          visible = function() return Professions.Guide.EnchantKey() ~= nil end },
+      } },
     { id = "guide", titleKey = "GUIDE_CARD", descKey = "GUIDE_DESC", icon = "flask", section = "PROF_SECTION_SKILL",
       switch = { get = on("guide", "enabled"), set = write("guide.enabled") },
       rows = {

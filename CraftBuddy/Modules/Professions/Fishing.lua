@@ -621,7 +621,8 @@ end
 local function take(key)
   local full = Logic.KeyString(key, IsAltKeyDown(), IsControlKeyDown(), IsShiftKeyDown())
   if not full then return end
-  local ok, set = Util.SafeCallAs("professions:key", Fishing.SetKey, Fishing, full)
+  local setter = capture.set or function(k) return Fishing:SetKey(k) end
+  local ok, set = Util.SafeCallAs("professions:key", setter, full)
   endCapture(ok and set and full or nil)
 end
 
@@ -633,7 +634,8 @@ end
 -- Waits for one key or mouse button press (Esc or a left/right click cancels) and binds it; onDone(key or
 -- nil) after. The capture covers the screen so a mouse button is heard wherever the pointer is; the wheel
 -- passes through (the page still scrolls).
-function Fishing:CaptureKey(onDone)
+-- set(key) -> true: what to do with the key (the fishing key by default; the enchant key passes its own).
+function Fishing:CaptureKey(onDone, set)
   if Compat.InCombat() then
     Util.Print(L.FISHING_KEY_COMBAT)
     return false
@@ -662,6 +664,7 @@ function Fishing:CaptureKey(onDone)
     end)
   end
   capture.onDone = onDone
+  capture.set = set
   capture:Show()
   -- The keyboard is taken while capturing: a fight gives it back.
   ns.Events:On("PLAYER_REGEN_DISABLED", function() endCapture(nil) end, CAPTURE_OWNER)

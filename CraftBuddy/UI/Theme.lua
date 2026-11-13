@@ -156,7 +156,7 @@ Theme.size = {
   arrowHud = 24, navPillWidth = 260, navPillHeight = 36, -- Nav Pill (04 §4.6b, 14)
   routeGlyph = 18, routeCard = 300, routeStep = 30, routeMark = 17, -- route steps (22 §Nav Pill, mockup 3k)
   infoBarHeight = 24, infoBarIcon = 14, -- Info Bar (16)
-  labWidth = 340, labHeight = 420, labSection = 92, labButton = 150, -- the experimental test window (UI/Dev/Lab.lua)
+  labWidth = 340, labHeight = 328, labSection = 92, labButton = 150, -- the experimental test window (UI/Dev/Lab.lua)
   gearArrow = 14, -- the upgrade arrow on an item button (P15)
   sessionWidth = 248, sessionHeader = 24, sessionItem = 22, -- the gathering session window (24)
   guideWidth = 280, guideArrow = 10, -- the skill-up guide next to the profession window (24); an upgrade's arrow (P35)

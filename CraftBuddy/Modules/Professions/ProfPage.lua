@@ -42,7 +42,7 @@ ProfPage.TABS = {
   SKINNING = { SESSION, { id = "corpses", labelKey = "PROFPAGE_TAB_CORPSES", cards = { "skinning" } } },
 }
 ProfPage.CRAFT_TABS = {
-  { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", cards = { "guide" } },
+  { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", cards = { "guide", "enchantKey" } },
 }
 
 local views = {} -- id -> { create, onShow, onHide }

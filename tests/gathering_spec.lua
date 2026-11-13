@@ -111,6 +111,11 @@ describe("Disenchant value on tooltips", function()
       P.Tooltips.DisenchantValue(4) }).toEqual({ 1850 })
     local lines = P.Tooltips.Lines(1)
     expect(lines[#lines]).toContain("Disenchant: ≈ 18")
+    expect(#P.Tooltips.Lines(1, true)).toBe(#lines - 1) -- Alt + click's line says it already
+    -- the Lesser Magic Wand: green, a weapon, but the game does not disenchant it
+    items[11287] = { 2, 2 }
+    expect({ ns.Data.NoDisenchant[11287], P.Tooltips.DisenchantValue(11287), D.CanDisenchant(1) }).toEqual({ true, nil, true })
+    expect(#D.List({ { itemID = 11287, quality = 2 }, { itemID = 1, quality = 2 } }, C.GetItemClass)).toBe(1)
     C.GetItemDisplay, C.GetItemClass, D.Value = display, class, value
   end)
 end)

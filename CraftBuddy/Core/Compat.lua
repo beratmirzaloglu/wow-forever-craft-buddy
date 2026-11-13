@@ -1640,6 +1640,27 @@ function Compat.GetCreateButtonState()
   return "ready"
 end
 
+-- Whether the enchant picked in the profession window waits for an item in its target slot: true (empty), false (an
+-- item is in it, or the recipe takes none), nil when the window does not say (no page, another client).
+function Compat.EnchantTargetEmpty()
+  local form = resolve("ProfessionsFrame.CraftingPage.SchematicForm")
+  if type(form) ~= "table" then return nil end
+  local tx = form.transaction
+  if type(tx) ~= "table" and type(form.GetTransaction) == "function" then
+    local ok, got = pcall(form.GetTransaction, form)
+    tx = ok and got or nil
+  end
+  if type(tx) ~= "table" or type(tx.GetEnchantAllocation) ~= "function" then return nil end
+  local enchantType = Enum and Enum.TradeskillRecipeType and Enum.TradeskillRecipeType.Enchant
+  if enchantType and type(tx.IsRecipeType) == "function" then
+    local ok, is = pcall(tx.IsRecipeType, tx, enchantType)
+    if ok and is == false then return false end
+  end
+  local ok, allocation = pcall(tx.GetEnchantAllocation, tx)
+  if not ok then return nil end
+  return allocation == nil
+end
+
 -- Restarts the game's sound system (Sound_GameSystem_RestartSoundSystem): it then plays on the computer's default
 -- output device again (the game keeps the one it started with). true when the client took the call.
 function Compat.RestartSound()

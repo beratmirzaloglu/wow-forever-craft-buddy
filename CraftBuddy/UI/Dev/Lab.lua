@@ -5,15 +5,14 @@
 --   ┌ EXPERIMENTAL TESTS ─────────────────────── ✕ ┐
 --   │ BULK CRAFT                                    │  C_TradeSkillUI.CraftRecipe(selected, 5)
 --   │ Selected: Simple Chest           [Craft 5]    │
---   │ ENCHANT WITHOUT THE PROMPT                    │  a secure macro button: the Create button, then
---   │ Select the enchant, …   [Enchant + confirm]   │  the "replace the enchant?" prompt's Yes
 --   │ DISENCHANT                                    │  a secure macro button: /cast Disenchant, /use bag slot
 --   │ Next: Gnarled Staff       [Disenchant next]   │
---   │ VENDOR PRICES                                 │  prints the open vendor's items, price and stock
+--   │ VENDOR PRICES                                 │  prints all the open vendor's items, price and stock
 --   │ Open a vendor …           [Read this vendor]  │
 --   └───────────────────────────────────────────────┘
 --
--- Results go to the chat, so they can be copied. Nothing listens while the window is closed.
+-- Results go to the chat, so they can be copied. Nothing listens while the window is closed. The enchant test went
+-- into the guide's Enchant button (user report 2026-11-13: that one works).
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -27,8 +26,6 @@ UI.Lab = Lab
 Lab.NAME = "CraftBuddyLab"
 Lab.CRAFT_COUNT = 5
 Lab.DISENCHANT = 13262 -- the Disenchant spell
-Lab.VENDOR_LINES = 10
-Lab.ENCHANT_MACRO = "/run ProfessionsFrame.CraftingPage.CreateButton:Click()\n/click StaticPopup1Button1" -- /click: a press may answer the protected question, /run may not
 local OWNER = "UI.Lab"
 
 local frame
@@ -134,7 +131,6 @@ function Lab:ReadVendor()
   local items = Compat.GetMerchantItems()
   say("LAB_RESULT", { name = L.LAB_VENDOR, result = L:F("LAB_VENDOR_COUNT", { n = #items }) })
   for i, item in ipairs(items) do
-    if i > Lab.VENDOR_LINES then break end
     local stock = item.available == -1 and L.LAB_VENDOR_UNLIMITED
       or item.available and L:F("LAB_VENDOR_LIMITED", { n = item.available }) or "?"
     say("LAB_VENDOR_LINE", { item = item.name, price = Compat.CoinText(item.price), stock = stock })
@@ -183,16 +179,12 @@ local function build()
   frame.close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -Theme.space[3], -Theme.space[3])
 
   frame.craft = UI.Button:Create(frame, { variant = "primary", textKey = "LAB_CRAFT_BUTTON", onClick = function() Lab:Craft() end })
-  frame.enchant = macroButton("CraftBuddyLabEnchant", "LAB_ENCHANT_BUTTON")
-  if frame.enchant then Compat.SetMacroText(frame.enchant, Lab.ENCHANT_MACRO) end
   frame.disenchant = macroButton("CraftBuddyLabDisenchant", "LAB_DISENCHANT_BUTTON")
   frame.vendor = UI.Button:Create(frame, { variant = "secondary", textKey = "LAB_VENDOR_BUTTON", onClick = function() Lab:ReadVendor() end })
 
   local step = Theme.size.labSection
   local y = pad + Theme.space[6] + Theme.space[2]
   frame.craftNote = section(y, "LAB_CRAFT", nil, frame.craft)
-  y = y + step
-  section(y, "LAB_ENCHANT", "LAB_ENCHANT_HOW", frame.enchant)
   y = y + step
   frame.deNote = section(y, "LAB_DISENCHANT", nil, frame.disenchant)
   y = y + step

@@ -33,11 +33,17 @@ function Disenchant.List(items, classOf, skip)
   local out = {}
   for _, item in ipairs(items or {}) do
     local q = item.quality
-    if q and q >= 2 and q <= 4 and not item.locked and not (skip and skip[item.itemID]) then
+    if q and q >= 2 and q <= 4 and not item.locked and not (skip and skip[item.itemID]) and Disenchant.CanDisenchant(item.itemID) then
       if Disenchant.GEAR[classOf(item.itemID) or -1] then out[#out + 1] = item end
     end
   end
   return out
+end
+
+-- Whether the game lets an item be disenchanted at all (Data/NoDisenchant.lua: the enchanting wands, PvP rewards...).
+function Disenchant.CanDisenchant(itemID)
+  local no = ns.Data.NoDisenchant
+  return not (type(no) == "table" and no[itemID])
 end
 
 -- What disenchanting an item is worth on average (Logic.DisenchantYield at the cheapest prices), or nil.

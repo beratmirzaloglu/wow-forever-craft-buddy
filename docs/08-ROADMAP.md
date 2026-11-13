@@ -46,7 +46,7 @@
 | [~] | C3-4 | Kuyruk: her yerden ekle; meslek penceresi panelinde tek düğme, bir tık bir satır | C2-1 |
 | [~] | C3-5 | Meslek penceresi paneli yeni tasarımda: Sıradaki · Alışveriş · Kuyruk · Yükseltme | C3-1, C3-4 |
 | [~] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor; yeşil–mor ekipmanda ortalama disenchant değeri, kullanıcı isteği 2026-11-13) | C2-1, C3-2 |
-| [~] | C3-7 | Toplu enchant paneli (güvenli makro düğmesi, sayaç) | — |
+| [x] | C3-7 | Enchant düğmesi (güvenli makro düğmesi, kendi tuşu; toplu enchant mümkün değil, 2026-11-13) | — |
 | [~] | C3-8 | Disenchant penceresi (sıradakini boz, boz/sat önerisi) | C2-2 |
 
 ## C4 · Toplama ve balık

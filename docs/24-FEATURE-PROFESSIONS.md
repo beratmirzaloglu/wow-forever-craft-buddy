@@ -171,11 +171,12 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - **Ayar:** Meslekler → Beceri rehberi kartında `Yükseltmelerin kaynağı` (`Otomatik`, ForeverGear, Pawn, CraftBuddy (Ekipman)); şu an olmayan seçilemez, açıklama şu an hangisinin kullanıldığını söyler (`modules.Professions.guide.upgrades`). Pawn ve ForeverGear Ayarlar → Uyumluluk'ta kapatılabilir.
 - `/craftbuddy debug guide` üçüncü satır: sekme, seçilen ve kullanılan kaynak, yükseltme sayısı, henüz bilinmeyen.
 
-## Toplu enchant (`Guide.lua`, kullanıcı isteği, V141)
+## Enchant düğmesi (`Guide.lua`, kullanıcı isteği, V141; 2026-11-13 sadeleşti)
 
-- Rehberin "Yap" bölümünde, sadece Enchanting'de: `[◀] 10 [▶]` sayı seçici (1–999, Shift ±10, `guide.enchantCount`), `Hepsini enchantla (n)` (n: seçili tarifin malzemesinin yettiği sayı, `numAvailable`; sayıyı n yapar) ve tam genişlikte `Enchantla · 7 kaldı` güvenli makro düğmesi (`CraftBuddyEnchantButton`, Tuş Atamaları > CraftBuddy ile tuş atanabilir).
-- **Bir basış = bir enchant.** "Eski enchantın yerine geçsin mi?" sorusunu cevaplayan `ReplaceEnchant` korumalı: sadece oyuncunun kendi basışı cevaplayabilir, bu yüzden tek tıkla N enchant mümkün değil. Basış soruyu açmadan geçer: makronun ikinci satırı `/click StaticPopup<n>Button1` (güvenli; eski `/run …:Click()` korumalı çağrıyı geçemiyordu).
-- Her basıştan hemen önce (`PreClick`, savaş dışında) o basışın makrosu kurulur (`Guide.EnchantPress`, saf): soru zaten açıksa sadece onu cevaplar; meslek penceresinin Enchant düğmesi hazırsa (`Compat.GetCreateButtonState`) `/run ProfessionsFrame.CraftingPage.CreateButton:Click()` + `/click`; değilse boş makro ve sohbete neden (sayfa açık değil / hedef yuvası boş ya da malzeme yok / sayı bitti). Sayaç seçili tarifin `UNIT_SPELLCAST_SUCCEEDED`'iyle ilerler; yeni sayı sayacı sıfırlar.
+- Rehberin "Yap" bölümünde, sadece Enchanting'de: tam genişlikte `Enchantla · E` güvenli makro düğmesi (`CraftBuddyEnchantButton`). Sayı seçici ve "Hepsini enchantla" kaldırıldı (kullanıcı raporu: toplu enchant zaten mümkün değil).
+- **Tuş:** CraftBuddy'nin kendi ayarı (`guide.enchantKey`, seçilmediyse `E`; `false`: tuş yok), Enchanting sayfasının Rehber sekmesindeki `Enchant tuşu` kartından seçilir. Oyunun tuş atamalarına yazılmaz: düğme görünürken (`OnShow`) `SetOverrideBindingClick` ile tuş düğmeye basar, düğme gizlenince (`OnHide`) bırakılır; savaşa girerken (`PLAYER_REGEN_DISABLED`) bırakılır, savaş bitince düğme hâlâ görünüyorsa geri konur. Başka her yerde tuş oyuncunun atadığı şeyi yapar (balık tuşu gibi, ADR-070). Tuş Atamaları'ndaki eski `CLICK` bağlaması kaldırıldı.
+- **Bir basış = bir enchant.** "Eski enchantın yerine geçsin mi?" sorusunu cevaplayan `ReplaceEnchant` korumalı: sadece oyuncunun kendi basışı cevaplayabilir. Basış soruyu açmadan geçer: makronun ikinci satırı `/click StaticPopup<n>Button1`.
+- Her basıştan hemen önce (`PreClick`, savaş dışında) o basışın makrosu kurulur (`Guide.EnchantPress`, saf): soru açıksa sadece onu cevaplar; hedef yuvası boşsa (`Compat.EnchantTargetEmpty`: `SchematicForm` işleminin `GetEnchantAllocation`'ı, doğrulanmadı) boş makro ve sohbete "önce eşyayı hedef yuvasına koy"; meslek penceresinin Enchant düğmesi hazırsa `/run …CreateButton:Click()` + `/click`; değilse boş makro ve sohbete neden.
 
 ## Meslek penceresiyle aç (`AutoOpen.lua`, kullanıcı isteği)
 

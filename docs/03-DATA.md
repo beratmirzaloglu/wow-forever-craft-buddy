@@ -20,6 +20,7 @@ CraftBuddy 3.0'dan beri **NPC veritabanı taşımaz** (ADR-060): eğitmen, satı
 | `Data/Fishing/Generated.lua` | üretilen | Nerede balık tutulur | `24-FEATURE-PROFESSIONS.md` §Nerede tutulur |
 | `Data/Recipes/Generated.lua` | üretilen | Meslek yol planı | `24-FEATURE-PROFESSIONS.md` §Yol planı |
 | `Data/Recipes/Sources.lua` | üretilen | Eksik tarifler (satıcı, düşüş, görev, eğitmen) | `24-FEATURE-PROFESSIONS.md` §Eksik tarifler |
+| `Data/NoDisenchant.lua` | üretilen | Disenchant (bozulamayan yeşil-mor eşyalar: büyücülük asaları, PvP ödülleri) | `24-FEATURE-PROFESSIONS.md` §Enchant düğmesi, Disenchant sekmesi |
 | `Data/Travel/Generated.lua`, `Data/Travel/Paths.lua` | üretilen | Yol tarifi | `22-FEATURE-ROUTES.md` §Veri |
 
 ## 2. Ortak sabitler (`Data/Enums.lua`)
@@ -156,6 +157,7 @@ tools/build-data/
 ├─ cmangos-recipes.js        -- CMaNGOS dökümünden tarif kaynakları → cmangos/recipes.lua
 ├─ build-recipes.lua         -- istemcinin tarif tabloları + cmangos/recipes.lua → Data/Recipes/Generated.lua (24)
 ├─ build-recipe-sources.lua  -- QuestieDB (Forever) → Data/Recipes/Sources.lua: tarifin satıcı/düşüş/nesne/görev/eğitmen yerleri (24)
+├─ build-no-disenchant.js   -- wago.tools ItemSparse (Flags_0 0x8000) → Data/NoDisenchant.lua (24)
 ├─ forever-tables.js         -- wago.tools'tan Forever istemci tabloları → forever/*.csv (http.js ile)
 ├─ build-travel.lua          -- forever/*.csv (uçuş, gemi, zeplin) → Data/Travel/Generated.lua (22 §Veri)
 ├─ travel.lua, travel_manual.lua, csv.lua, literal.lua

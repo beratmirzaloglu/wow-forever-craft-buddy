@@ -58,8 +58,8 @@ function Tooltips.Needs()
   return needs
 end
 
--- The lines for an item (pure enough to test): { text, ... }.
-function Tooltips.Lines(itemID)
+-- The lines for an item (pure enough to test): { text, ... }. noDisenchant: Alt + click's line already says the value.
+function Tooltips.Lines(itemID, noDisenchant)
   local lines = {}
   for _, need in ipairs(Tooltips.Needs()[itemID] or {}) do
     lines[#lines + 1] = L:F("TOOLTIP_GUIDE_NEEDS", { profession = L:Term("PROF_" .. need.key), n = need.n })
@@ -75,7 +75,7 @@ function Tooltips.Lines(itemID)
     lines[#lines + 1] = #who > 0 and L:F("TOOLTIP_KNOWN_BY", { names = table.concat(who, L.LIST_SEPARATOR) })
       or L.TOOLTIP_KNOWN_BY_NONE
   end
-  local value = Tooltips.DisenchantValue(itemID)
+  local value = not noDisenchant and Tooltips.DisenchantValue(itemID)
   if value then lines[#lines + 1] = L:F("TOOLTIP_DISENCHANT", { value = Compat.CoinText(value) }) end
   return lines
 end
@@ -88,14 +88,15 @@ function Tooltips.DisenchantValue(itemID)
   if not Disenchant then return nil end
   local _, quality = Compat.GetItemDisplay(itemID)
   if not (quality and quality >= 2 and quality <= 4) then return nil end
-  if not Disenchant.GEAR[Compat.GetItemClass(itemID) or -1] then return nil end
+  if not Disenchant.GEAR[Compat.GetItemClass(itemID) or -1] or not Disenchant.CanDisenchant(itemID) then return nil end
   local value = Disenchant.Value(itemID, quality)
   return value and value > 0 and value or nil
 end
 
 local function add(tooltip, itemID)
   if not on() or type(tooltip) ~= "table" or not tooltip.AddLine then return end
-  for _, line in ipairs(Tooltips.Lines(itemID)) do
+  local alt = Professions.AltDisenchant
+  for _, line in ipairs(Tooltips.Lines(itemID, alt and alt:AddsLine(tooltip))) do
     local r, g, b = Theme.color("accent")
     tooltip:AddLine(L:F("TOOLTIP_PREFIX", { text = line }), r, g, b, true)
   end

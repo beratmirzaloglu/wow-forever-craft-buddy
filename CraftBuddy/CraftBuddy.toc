@@ -53,6 +53,7 @@ Services\Features.lua
 Services\Recipes.lua
 Services\Characters.lua
 Data\VendorPrices.lua
+Data\NoDisenchant.lua
 
 UI\Theme.lua
 UI\Text.lua
