@@ -114,6 +114,7 @@ UI\Integrations\GameOptions.lua
 Modules\Conveniences\Logic.lua
 Modules\Conveniences\Module.lua
 Modules\Conveniences\Social.lua
+Modules\Conveniences\Audio.lua
 Modules\Conveniences\Food.lua
 Modules\Conveniences\Rewards.lua
 Modules\Conveniences\Page.lua

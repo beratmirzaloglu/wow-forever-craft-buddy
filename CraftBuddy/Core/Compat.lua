@@ -1561,6 +1561,19 @@ function Compat.GetCreateButtonState()
   return "ready"
 end
 
+-- Restarts the game's sound system (Sound_GameSystem_RestartSoundSystem): it then plays on the computer's default
+-- output device again (the game keeps the one it started with). true when the client took the call.
+function Compat.RestartSound()
+  if type(Sound_GameSystem_RestartSoundSystem) ~= "function" then return false end
+  return (pcall(Sound_GameSystem_RestartSoundSystem))
+end
+
+-- Whether the game's output device is "System Default" (Sound_OutputDriverIndex 0, the first in its list).
+function Compat.SoundFollowsSystem()
+  local index = Compat.GetCVar("Sound_OutputDriverIndex")
+  return index == nil or tostring(index) == "0"
+end
+
 -- Seconds since the client started (GetTime), 0 when it cannot tell.
 function Compat.GetTime()
   return number(try(GetTime)) or 0

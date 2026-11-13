@@ -122,7 +122,7 @@ end
 
 -- Every card in page order.
 function Page.Groups()
-  local VENDOR, LOOT, SOCIAL = "CONV_SECTION_VENDOR", "CONV_SECTION_LOOT", "CONV_SECTION_SOCIAL"
+  local VENDOR, LOOT, SOCIAL, GAME = "CONV_SECTION_VENDOR", "CONV_SECTION_LOOT", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME"
   return {
     { id = "repair", titleKey = "CONV_REPAIR_TITLE", descKey = "CONV_REPAIR_DESC", icon = "hammer", section = VENDOR,
       switch = { get = function() return M:Settings().repair.enabled == true end, set = write("repair.enabled") },
@@ -200,6 +200,16 @@ function Page.Groups()
     { id = "resurrect", titleKey = "CONV_RESURRECT_TITLE", descKey = "CONV_RESURRECT_DESC", icon = "spark", section = SOCIAL,
       switch = { get = function() return M:Settings().resurrect.enabled == true end, set = write("resurrect.enabled") },
       rows = {} },
+    -- The sound follows the computer's output device (Audio.lua)
+    { id = "audio", titleKey = "CONV_AUDIO_TITLE", descKey = "CONV_AUDIO_DESC", icon = "sound", section = GAME,
+      switch = { get = function() return M:Settings().audio.enabled == true end, set = write("audio.enabled") },
+      rows = {
+        otherRow("audio", "CONV_OTHER_AUDIO"),
+        { type = "info", labelKey = "CONV_AUDIO_SYSTEM", descKey = "CONV_AUDIO_SYSTEM_DESC",
+          visible = function() return not Compat.SoundFollowsSystem() end },
+        { type = "button", labelKey = "CONV_AUDIO_NOW", descKey = "CONV_AUDIO_NOW_DESC", buttonKey = "CONV_AUDIO_NOW_BUTTON",
+          onClick = function() Conveniences.Audio:RestartNow() end },
+      } },
     { id = "general", titleKey = "SETTINGS_GENERAL", section = "SETTINGS_GENERAL", rows = {
         { type = "toggle", labelKey = "CONV_PER_CHAR", descKey = "CONV_PER_CHAR_DESC",
           get = function() return M:IsOwn() end, set = function(value) M:SetOwn(value) end },

@@ -184,7 +184,8 @@ describe("Automation switches in the quick menu", function()
     local names = {}
     for i, item in ipairs(list) do names[i] = item.text end
     expect(names).toEqual({ "Auto-repair", "Auto-sell junk", "Fast loot", "Best food at vendors", "Decline duels",
-      "Accept group invites", "Accept resurrection", "Confirm bind-on-pickup loot", "Best quest reward" })
+      "Accept group invites", "Accept resurrection", "Confirm bind-on-pickup loot", "Best quest reward",
+      "Sound follows your output device" })
   end)
 
   it("turn a feature on and off from the menu", function()
@@ -296,5 +297,39 @@ describe("Best food at a vendor", function()
     t.set("food.enabled", true)
     local _, title, text = open(t)
     expect({ title, text }).toEqual({ "Seviye 20 için buradaki en iyi", "Yiyecek: Moist Cornbread · 500c" })
+  end)
+end)
+
+describe("Sound follows the output device", function()
+  local Audio
+  it("restarts on System Default, out of combat, and never on its own restart's echo", function()
+    local _, _, ns = T.WoW.Boot()
+    Audio = ns.Modules.Conveniences.Audio
+    expect(Audio.ShouldRestart(100, nil, true, false)).toBe(true)
+    expect(Audio.ShouldRestart(100, 98, true, false)).toBe(false) -- 2 s after a restart: its own event
+    expect(Audio.ShouldRestart(100, 90, true, false)).toBe(true)
+    expect(Audio.ShouldRestart(100, nil, false, false)).toBe(false) -- a chosen device
+    expect(Audio.ShouldRestart(100, nil, true, true)).toBe(false) -- in combat
+  end)
+
+  it("hears nothing while off, and one burst of device events makes one restart", function()
+    local restarts = 0
+    local env, ctl, ns = T.WoW.Boot({ globals = {
+      Sound_GameSystem_RestartSoundSystem = function() restarts = restarts + 1 end,
+    } })
+    Audio = ns.Modules.Conveniences.Audio
+    expect({ Audio:GetState().running, ns.Events:Has("SOUND_DEVICE_UPDATE") }).toEqual({ false, false })
+    ns.DB:Set("modules.Conveniences.audio.enabled", true)
+    expect(Audio:GetState().running).toBe(true)
+    ctl.Fire("SOUND_DEVICE_UPDATE")
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
+    ctl.Fire("SOUND_DEVICE_UPDATE")
+    ctl.Advance(1)
+    expect(restarts).toBe(1)
+    ctl.Fire("SOUND_DEVICE_UPDATE") -- the restart's own echo
+    ctl.Advance(1)
+    expect(restarts).toBe(1)
+    ns.DB:Set("modules.Conveniences.audio.enabled", false)
+    expect(ns.Events:Has("SOUND_DEVICE_UPDATE")).toBe(false)
   end)
 end)

@@ -235,6 +235,11 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - Hızlı yağmanın (§Hızlı yağma) "BoP onayı kendiliğinden geçilmez" kuralı değişmedi: o, hızlı yağmanın kendisi için; bu kart ayrı ve isteğe bağlı.
 - Leatrix Plus da düello/davet/diriltme otomasyonu sunar; ikisi birlikte açıksa ilk cevaplayan kazanır, ikinci çağrı boşa gider, hata olmaz (12 §4).
 
+## Ses cihazı (`Audio.lua`, kullanıcı isteği 2026-11-13)
+
+- Oyun, çıkışı "System Default" olsa bile açıldığı ses cihazında kalır. Anahtar (`audio.enabled`, varsayılan kapalı, Oyun bölümü): cihazlar değişince oyunun ses sistemi yeniden başlatılır (`Sound_GameSystem_RestartSoundSystem`), böylece bilgisayarın varsayılan cihazına geçer. Leatrix Plus ve AudioDeviceSync aynı işi yapar; yüklüyse kartta sarı bant.
+- Olay belgelenmemiş (V143): `SOUND_DEVICE_UPDATE` ve `VOICE_CHAT_OUTPUT_DEVICES_UPDATED` ikisi de dinlenir. Bir olay patlaması 1 sn sonra tek yeniden başlatma; yeniden başlatmadan sonraki 5 sn'deki olaylar onun yankısıdır, yok sayılır (döngü yok). Çıkış seçili bir cihazsa (`Sound_OutputDriverIndex` ≠ 0), savaşta ve güvenli modda bir şey yapılmaz; kartta "Sistem Varsayılanı gerekli" satırı. `Sesi yeniden başlat` düğmesi bir kez elle yapar.
+
 ## Karakter başına ayar (P22-4)
 
 - Genel kartında `Bu karakter için ayrı ayarlar` (karakterde `CraftBuddyCharDB.modules.Conveniences.own`, varsayılan kapalı).

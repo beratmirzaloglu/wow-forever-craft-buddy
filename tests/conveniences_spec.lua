@@ -58,6 +58,7 @@ describe("Conveniences module", function()
     expect(t.env.CraftBuddyDB.modules.Conveniences).toEqual({
       enabled = true,
       repair = { enabled = false, source = "guildFirst", keep = 0 },
+      audio = { enabled = false },
       junk = { enabled = false, buybackSafe = true, never = {}, always = {} },
       loot = { enabled = false },
       duel = { enabled = false }, invite = { enabled = false, from = "both" }, resurrect = { enabled = false },

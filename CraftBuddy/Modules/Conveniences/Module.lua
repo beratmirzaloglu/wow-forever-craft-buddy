@@ -38,6 +38,7 @@ local M = ns.ModuleManager:Register("Conveniences", {
     invite = { enabled = false, from = "both" }, -- accept group invites: "friends" | "guild" | "both"
     resurrect = { enabled = false }, -- accept a resurrection from someone out of combat
     bop = { enabled = false }, -- confirm bind-on-pickup loot while not in a group
+    audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink at a vendor, in a toast
     rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)
@@ -135,7 +136,8 @@ end
 -- it never reads or changes their settings. folder: the AddOns folder name.
 Conveniences.OTHER_ADDONS = {
   { name = "Scrap", folder = "Scrap", repair = true, junk = true },
-  { name = "Leatrix Plus", folder = "Leatrix_Plus", repair = true, junk = true, loot = true },
+  { name = "Leatrix Plus", folder = "Leatrix_Plus", repair = true, junk = true, loot = true, audio = true },
+  { name = "AudioDeviceSync", folder = "AudioDeviceSync", audio = true },
   { name = "ElvUI", folder = "ElvUI", repair = true, junk = true },
   { name = "AutoVendor", folder = "AutoVendor", repair = true, junk = true },
   { name = "SpeedyAutoLoot", folder = "SpeedyAutoLoot", loot = true },
@@ -353,6 +355,7 @@ M.FEATURES = {
   { "bop", "CONV_BOP_TITLE", "CONV_BOP_DESC", "lock" }, { "duel", "CONV_DUEL_TITLE", "CONV_DUEL_DESC", "sword" },
   { "rewards", "CONV_REWARDS_TITLE", "CONV_REWARDS_DESC", "quest" },
   { "invite", "CONV_INVITE_TITLE", "CONV_INVITE_DESC", "chat" }, { "resurrect", "CONV_RESURRECT_TITLE", "CONV_RESURRECT_DESC", "spark" },
+  { "audio", "CONV_AUDIO_TITLE", "CONV_AUDIO_DESC", "sound" },
 }
 
 function M:OnEnable()
@@ -378,6 +381,7 @@ function M:OnEnable()
   -- The social answers (Social.lua) and the vendor food note (Food.lua) follow their settings and safe mode;
   -- switching to this character's own settings changes all of them.
   Conveniences.Social:Refresh()
+  Conveniences.Audio:Refresh()
   Conveniences.Food:Refresh()
   Conveniences.Rewards:Refresh()
   self:AddSwitches()
@@ -388,11 +392,13 @@ function M:OnEnable()
     if own or key:match("^duel") or key:match("^invite") or key:match("^resurrect") or key:match("^bop") then
       Conveniences.Social:Refresh()
     end
+    if own or key:match("^audio") then Conveniences.Audio:Refresh() end
     if own or key:match("^food") then Conveniences.Food:Refresh() end
     if own or key:match("^rewards") then Conveniences.Rewards:Refresh() end
   end)
   self:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function()
     Conveniences.Social:Refresh()
+    Conveniences.Audio:Refresh()
     Conveniences.Food:Refresh()
     Conveniences.Rewards:Refresh()
   end)
@@ -410,6 +416,7 @@ M.SWITCHES = {
   { key = "resurrect.enabled", labelKey = "CONV_RESURRECT_TITLE" },
   { key = "bop.enabled", labelKey = "CONV_BOP_TITLE" },
   { key = "rewards.enabled", labelKey = "CONV_REWARDS_TITLE" },
+  { key = "audio.enabled", labelKey = "CONV_AUDIO_TITLE" },
 }
 
 function M:AddSwitches()
@@ -427,6 +434,7 @@ end
 -- Switched off mid-visit: selling stops, late timers find the visit closed and stay silent.
 function M:OnDisable()
   Conveniences.Social:Stop()
+  Conveniences.Audio:Stop()
   Conveniences.Food:Stop()
   ns.UI.QuickMenu:RemoveSwitches(self.name)
   local v = visit
