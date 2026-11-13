@@ -23,12 +23,25 @@ local OWNER = "UI.MapClick"
 local LIVE_OWNER = "UI.MapClick.live" -- the modifier listener while the map is open
 MapClick.LEVEL = 1000 -- frame levels over the scroll container: above the map's pins
 
+-- The catcher sits one strata over the world map: a pin with a higher frame level (Blizzard's or another addon's,
+-- which may also take a strata of its own) would get the right click first and hand it to the map, which zooms out
+-- (user report 2026-11-13: Shift + right-click on an icon zoomed out, on an empty spot it gave directions).
+MapClick.STRATA = { "BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG" }
+
 ---------------------------------------------------------------------------
 -- Pure (tests/mapclick_spec.lua)
 ---------------------------------------------------------------------------
 
 local Pure = {}
 MapClick.Pure = Pure
+-- The strata one above a frame's (at most FULLSCREEN_DIALOG: never over tooltips).
+function Pure.StrataAbove(strata)
+  local list = MapClick.STRATA
+  for i, s in ipairs(list) do
+    if s == strata then return list[math.min(i + 1, #list)] end
+  end
+  return "DIALOG"
+end
 
 -- Whether the catcher shows: Shift alone, the setting on, not in safe mode.
 function Pure.Wanted(shift, ctrl, alt, enabled)
@@ -166,6 +179,9 @@ local function update()
   passThrough()
   local want = catcher.passing and WorldMapFrame:IsShown()
     and Pure.Wanted(keyDown(IsShiftKeyDown), keyDown(IsControlKeyDown), keyDown(IsAltKeyDown), enabled())
+  if want and type(WorldMapFrame.GetFrameStrata) == "function" then
+    catcher:SetFrameStrata(Pure.StrataAbove(WorldMapFrame:GetFrameStrata())) -- the map may change its strata
+  end
   catcher:SetShown(want == true)
 end
 

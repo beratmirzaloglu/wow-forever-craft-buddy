@@ -94,6 +94,14 @@ describe("MapClick", function()
     expect(t.shown()).toBe(true)
     local c = t.MapClick:GetCatcher()
     expect({ c:GetParent(), c:GetFrameLevel(), c.passing }).toEqual({ t.map().ScrollContainer, 5 + t.MapClick.LEVEL, true })
+    -- one strata over the map, so a map icon under the cursor never takes the right click (and zooms out)
+    t.map().GetFrameStrata = function() return "HIGH" end
+    c.SetFrameStrata = function(self, strata) self.strata = strata end
+    t.shift(false)
+    t.shift(true)
+    expect(c.strata).toBe("DIALOG")
+    expect({ t.MapClick.Pure.StrataAbove("HIGH"), t.MapClick.Pure.StrataAbove("FULLSCREEN_DIALOG"),
+      t.MapClick.Pure.StrataAbove("TOOLTIP") }).toEqual({ "DIALOG", "FULLSCREEN_DIALOG", "DIALOG" })
     t.shift(false)
     expect(t.shown()).toBe(false)
     t.state.ctrl = true
