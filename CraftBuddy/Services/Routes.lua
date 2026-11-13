@@ -114,6 +114,28 @@ function Pure.Steps(route)
   return steps, current
 end
 
+-- When a transport comes (user request 2026-11-13): the data knows each transport's legs and its whole round
+-- (cycle), not where it is now. Getting off at a dock tells that: the transport was at that stop then (server time,
+-- CraftBuddyDB.routes.docked[id] = { stop, at }). From it the next call at any of its stops follows. A sighting older
+-- than DOCKED_FRESH is not used (a realm restart may move the timetable); the next ride learns it again.
+Pure.DOCKED_FRESH = 24 * 3600
+
+-- Seconds from the transport's call at stop 1 to its call at stop k (the legs between).
+function Pure.StopOffset(t, k)
+  local s = 0
+  for i = 1, (k or 1) - 1 do s = s + (t.legs[i] or 0) end
+  return s
+end
+
+-- Seconds until transport t next calls at `stop`, from a sighting { stop, at } and the time now; nil without a
+-- fresh sighting.
+function Pure.NextArrival(t, seen, stop, now)
+  if not (t and seen and seen.at and seen.stop and now and t.cycle and t.cycle > 0) then return nil end
+  if now < seen.at or now - seen.at > Pure.DOCKED_FRESH then return nil end
+  local at = seen.at + Pure.StopOffset(t, stop) - Pure.StopOffset(t, seen.stop)
+  return (at - now) % t.cycle
+end
+
 ---------------------------------------------------------------------------
 -- Service
 ---------------------------------------------------------------------------
@@ -210,6 +232,7 @@ local function progress(reason)
   if not (pos and pos.live and pos.continentID and pos.wx) then return end
   local leg = route.legs[1]
   if Pure.Reached(leg, pos, #route.legs == 1, reason == "arrived") then
+    if Pure.IsRide(leg) then Routes:Docked(leg.t, leg.to.stop) end -- the transport is at this stop now
     local ended = table_remove(route.legs, 1)
     local before = route.done[#route.done]
     if not (before and before.kind == ended.kind and Pure.SamePlace(before.to, ended.to)) then -- once behind
@@ -361,6 +384,31 @@ local function measured()
   return m
 end
 Routes.Measured = measured
+
+local function docked()
+  if not ns.DB:IsReady() then return {} end
+  ns.DB.global.routes = ns.DB.global.routes or {}
+  local d = ns.DB.global.routes.docked
+  if type(d) ~= "table" then
+    d = {}
+    ns.DB.global.routes.docked = d
+  end
+  return d
+end
+
+-- The transport t is at its stop k now (the player got off there).
+function Routes:Docked(t, k)
+  local now = Compat.GetServerTime()
+  if not (t and t.id and k and now) then return end
+  docked()[t.id] = { stop = k, at = now }
+end
+
+-- For a ride leg: seconds until its transport calls at the dock it leaves from (nil while not known), and its round.
+function Routes:NextCall(leg)
+  local t = leg and leg.t
+  if not (t and leg.from and leg.from.stop) then return nil end
+  return Pure.NextArrival(t, docked()[t.id], leg.from.stop, Compat.GetServerTime()), t.cycle
+end
 
 local function onTakeTaxi(slot)
   local here, slots = Compat.TaxiNodeSlots()

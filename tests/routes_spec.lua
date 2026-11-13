@@ -44,6 +44,17 @@ describe("Routes.Pure", function()
     expect(Pure.Arrival({ kind = "fly", to = dock })).toBeNil()
   end)
 
+  it("works out the transport's next call at a stop from where it was seen", function()
+    local P = Pure
+    local t = { cycle = 200, legs = { 80, 120 } }
+    expect({ P.StopOffset(t, 1), P.StopOffset(t, 2) }).toEqual({ 0, 80 })
+    local seen = { stop = 2, at = 1000 }
+    expect(P.NextArrival(t, seen, 2, 1050)).toBe(150) -- back at stop 2 at 1200
+    expect(P.NextArrival(t, seen, 1, 1010)).toBe(110) -- at stop 1 at 920, 1120, ...
+    expect(P.NextArrival(t, seen, 2, 1000 + P.DOCKED_FRESH + 1)).toBeNil()
+    expect(P.NextArrival(t, nil, 2, 1000)).toBeNil()
+  end)
+
   it("rounds to whole minutes, at least one", function()
     expect(Pure.Minutes(20)).toBe(1)
     expect(Pure.Minutes(150)).toBe(3)
@@ -86,6 +97,7 @@ local function start(state)
     UnitClass = function() return "Localized", "WARRIOR" end,
     UnitLevel = function() return 20 end,
     UnitOnTaxi = function() return state.taxi == true end,
+    GetServerTime = function() return state.server or 1000000 end,
     GetTaxiMapID = function() return 1415 end,
     C_TaxiMap = { GetAllTaxiNodes = function() return state.taxiNodes end },
     C_Map = {
@@ -307,7 +319,7 @@ describe("Routes on the Nav Pill and the route card", function()
     expect(texts(t)[2]).toContain("Dock: West Dock · ")
     expect(f.glyph).toBe("boat")
     t.move(100, 0.9, 0.2)
-    expect(texts(t)[2]).toBe("Board when the boat docks")
+    expect(texts(t)[2]).toBe("Board when the boat docks · one every ~3 min") -- not seen yet: its round
     t.move(100, 0.5, 0.2) -- sailing away from the dock
     expect(texts(t)[2]).toBe("On board · ~1 min")
 
@@ -318,6 +330,24 @@ describe("Routes on the Nav Pill and the route card", function()
     t.move(200, 0.5, 0.5)
     expect(t.ns.UI.NavPill:IsArriving()).toBe(true)
     expect(texts(t)[1]).toBe("You've arrived")
+  end)
+
+  it("learns the boat's timetable from a ride and says when it comes back", function()
+    local t = start({})
+    t.state.server = 1000
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.move(100, 0.9, 0.2) -- West Dock
+    t.move(200, 0.1, 0.1) -- off the boat at East Dock (stop 2) at 1000
+    expect(t.env.CraftBuddyDB.routes.docked[9]).toEqual({ stop = 2, at = 1000 })
+    t.Waypoints:Set({ m = 100, x = 0.5, y = 0.5 }, "Home") -- and back: the boat leaves East Dock again at 1200, 1400 ...
+    t.state.server = 1170
+    t.move(200, 0.1, 0.1)
+    t.ctl.Advance(1) -- the pill's own tick
+    expect(texts(t)[2]).toBe("Board when the boat docks · Boat in ~30 s")
+    t.state.server = 1000 + 24 * 3600 + 1 -- a day later: not trusted any more
+    t.move(200, 0.1, 0.1001)
+    t.ctl.Advance(1)
+    expect(texts(t)[2]).toBe("Board when the boat docks · one every ~3 min")
   end)
 
   it("opens the route card on a click: every step with its time, and plans again", function()

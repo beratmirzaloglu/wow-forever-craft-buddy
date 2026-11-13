@@ -987,6 +987,8 @@ ns.Locale:Register("enUS", {
   ROUTE_WAIT_ZEPPELIN = "Board when the zeppelin arrives",
   ROUTE_WAIT_AIRSHIP = "Board when the airship arrives",
   ROUTE_ON_BOARD = "On board · {time}",
+  ROUTE_CALL_IN = "{text} · {transport} in {time}",
+  ROUTE_CALL_EVERY = "{text} · one every {time}",
   ROUTE_CARD_TITLE = "Route · {time}",
   ROUTE_CARD_SUB = "{from} > {to}",
   SETTING_ROUTE_TRAIL = "Dotted route on the maps",

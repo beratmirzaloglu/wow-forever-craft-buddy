@@ -988,6 +988,8 @@ ns.Locale:Register("trTR", {
   ROUTE_WAIT_ZEPPELIN = "Zeplin gelince bin",
   ROUTE_WAIT_AIRSHIP = "Hava gemisi gelince bin",
   ROUTE_ON_BOARD = "Yolda · {time}",
+  ROUTE_CALL_IN = "{text} · {transport} {time} sonra",
+  ROUTE_CALL_EVERY = "{text} · sefer aralığı {time}",
   ROUTE_CARD_TITLE = "Rota · {time}",
   ROUTE_CARD_SUB = "{from} > {to}",
   SETTING_ROUTE_TRAIL = "Haritalarda noktalı yol",

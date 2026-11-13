@@ -1574,6 +1574,11 @@ function Compat.SoundFollowsSystem()
   return index == nil or tostring(index) == "0"
 end
 
+-- The realm's time in seconds (GetServerTime), or nil: the same clock on every login, for what must outlast one.
+function Compat.GetServerTime()
+  return number(try(GetServerTime))
+end
+
 -- Seconds since the client started (GetTime), 0 when it cannot tell.
 function Compat.GetTime()
   return number(try(GetTime)) or 0

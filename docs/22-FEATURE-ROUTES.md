@@ -109,6 +109,11 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. CraftBuddy'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
 - Haritanın altında bir kez ipucu yok: ipucu Ayarlar'da ve ilk rota kurulduğunda sohbette bir kez (`hints.routes`).
 
+## Gemi ne zaman gelir (`Services/Routes.lua`, kullanıcı isteği 2026-11-13)
+
+- Veride her seferin bacak süreleri (`legs`) ve turu (`cycle`) var, şu an nerede olduğu yok. Rotada bir sefer bacağı bir iskelede bitince (gemiden inince) sefer o anda o duraktadır: `CraftBuddyDB.routes.docked[id] = { stop, at }` (`GetServerTime`, hesap başına). Sonraki uğrayış `Pure.NextArrival`: `(at + ofs(durak) − ofs(görülen durak) − şimdi) mod tur`; `ofs(k)` = 1. duraktan k'ya bacakların toplamı. 24 saatten eski görülme kullanılmaz (sunucu yeniden başlayınca tarife kayabilir); bir sonraki yolculuk yeniden öğretir.
+- Nav Pill: iskelede beklerken `Gemi yanaşınca bin · Gemi ~30 sn sonra`, iskeleye yürürken `İskele: X · 120 yd · Gemi ~2 dk sonra`; görülmemişse `· sefer aralığı ~3 dk`. Geri sayım varken pill saniyede bir yenilenir (yerinde dururken konum değişmez).
+
 ## Noktalı yol (`UI/Pins/RouteTrail.lua`, kullanıcı isteği 2026-11-13)
 
 > "Tarif alınca hem minimapte hem büyük mapte her bir adım için hedefe giden nokta nokta işaret olsun, GPS gibi."

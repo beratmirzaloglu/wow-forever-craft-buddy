@@ -107,6 +107,16 @@ end
 Pure.GLYPHS = { walk = "walk", fly = "flight", boat = "boat", zeppelin = "zeppelin", airship = "zeppelin" }
 Pure.AT_DOCK = 100 -- yards from the dock where waiting for a transport turns into being on board
 
+-- A ride's line with when the transport comes: "… · boat in ~2 min" once a ride taught it (Routes:NextCall), else
+-- "… · every ~6 min" from its round; as it was without either.
+function Pure.WithCall(text, kind, seconds, cycle)
+  if seconds then
+    return L:F("ROUTE_CALL_IN", { text = text, transport = L["ROUTE_KIND_" .. kind:upper()], time = Pure.Eta(seconds) })
+  end
+  if cycle then return L:F("ROUTE_CALL_EVERY", { text = text, time = aboutMinutes(cycle) }) end
+  return text
+end
+
 -- The pill for a route's leg w: name, detail, the step's glyph texture and whether the small arrow points.
 -- ctx = { pos (Position snapshot), onTaxi }.
 function Pure.RouteLines(route, state, w, names, ctx)
@@ -125,6 +135,7 @@ function Pure.RouteLines(route, state, w, names, ctx)
     local where = L:F("ROUTE_BOARD_" .. step.kind:upper(), { place = leg.to.name or "?" })
     detail = state.kind == "near"
       and L:F("ROUTE_DETAIL", { text = where, distance = ns.Services.Display.Distance(state.distance) }) or where
+    if ctx.call and step.main ~= leg then detail = Pure.WithCall(detail, step.main.kind, ctx.call(step.main)) end
   elseif leg.kind == "fly" then
     detail = ctx.onTaxi and L:F("ROUTE_IN_FLIGHT", { time = aboutMinutes(leg.seconds) }) or L.ROUTE_TALK_FLIGHT_MASTER
   else
@@ -133,6 +144,7 @@ function Pure.RouteLines(route, state, w, names, ctx)
       and ns.Services.Geo.Pure.Distance(pos.wx, pos.wy, from.wx, from.wy) <= Pure.AT_DOCK
     detail = atDock and L["ROUTE_WAIT_" .. leg.kind:upper()]
       or L:F("ROUTE_ON_BOARD", { time = aboutMinutes(leg.seconds - (leg.wait or 0)) })
+    if atDock and ctx.call then detail = Pure.WithCall(detail, leg.kind, ctx.call(leg)) end
   end
   return name, detail, Pure.GLYPHS[step.kind], leg.kind == "walk" and state.kind == "near"
 end
@@ -202,6 +214,8 @@ local function routeOf(w)
   return ns.Services.Routes:Get()
 end
 
+local tick -- below: one more render in a second, while a transport's countdown shows
+
 -- Fills the pill for its waypoint and where the player is now.
 local function render()
   if not (pill and shownFor) then return end
@@ -209,8 +223,15 @@ local function render()
   local route = routeOf(shownFor)
   local name, detail, glyph, pointing
   if route then
+    local counting = false
     name, detail, glyph, pointing = Pure.RouteLines(route, state, shownFor, names,
-      { pos = ns.Services.Position:Get(), onTaxi = Compat.IsOnTaxi() })
+      { pos = ns.Services.Position:Get(), onTaxi = Compat.IsOnTaxi(),
+        call = function(leg)
+          local seconds, cycle = ns.Services.Routes:NextCall(leg)
+          counting = counting or seconds ~= nil
+          return seconds, cycle
+        end })
+    if counting then tick() end -- standing on the pier moves nothing, the clock does
   else
     name, detail = Pure.Lines(state, shownFor, names)
   end
@@ -335,6 +356,16 @@ end
 ---------------------------------------------------------------------------
 
 local function refresh() Util.SafeCallAs("navpill:render", render) end
+
+local ticking = false
+function tick()
+  if ticking then return end
+  ticking = true
+  C_Timer.After(1, function()
+    ticking = false
+    if pill and pill:IsShown() then refresh() end
+  end)
+end
 
 -- Listeners while shown; position updates only when the text can change with them (not while
 -- "You've arrived" is up, not for a waypoint without a world position).
