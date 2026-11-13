@@ -75,7 +75,7 @@ local M = ns.ModuleManager:Register("InfoBar", {
   icon = "Interface\\Icons\\INV_Misc_Note_01", navIcon = "bars", group = "utility",
   defaults = {
     -- the bar itself; the module's own `enabled` keeps the page in the sidebar
-    bar = { enabled = false, scale = 1.0, background = 85, hideInCombat = false },
+    bar = { enabled = false, scale = 1.0, background = 85, hideInCombat = false, dividers = false }, -- dividers: her iki bilgi arasında 1 px border.strong çizgi (kullanıcı isteği, varsayılan kapalı)
     elements = { order = { "coords", "money", "durability", "bags", "latency", "fps", "clock" },
                  shown = { coords = true, money = true, durability = true, latency = true, fps = true } },
     durabilityMode = "overall", moneyGoldOnly = false, clock24 = true,
@@ -144,6 +144,7 @@ local M = ns.ModuleManager:Register("InfoBar", {
 - [ ] Öğeleri gizle ve sırala → çubuk anında değişir, `/reload` sonrası aynı.
 - [ ] Sürükle, kilitle, `/reload` → aynı yer; Yeri sıfırla → üst orta.
 - [ ] Savaşta gizle açıkken savaşta yok, sonra geri gelir; güvenli modda yok.
+- [ ] "Bilgiler arasında çizgi" açılınca her iki bilgi arasında ince çizgi, kapanınca yok (varsayılan kapalı).
 - [ ] Gizliyken ticker ve `Position` kullanımı yok (`/craftbuddy debug pos` → `InfoBar` listede değil).
 - [ ] Tüm metinler TR/EN, dil değişimi reload'suz.
 - [ ] `tests/infobar_spec.lua`: `Durability` (boş, tek parça, kırık parça), biçimlendiriciler (TR/EN), `NormalizeOrder`; sahte istemciyle çubuk: öğe aç/kapa, sıra, olaylar, ticker'ın sadece gerekince çalışması.

@@ -592,6 +592,8 @@ ns.Locale:Register("trTR", {
   INFOBAR_SCALE = "Ölçek",
   INFOBAR_BACKGROUND = "Arka plan",
   INFOBAR_HIDE_IN_COMBAT = "Savaşta gizle",
+  INFOBAR_DIVIDERS = "Bilgiler arasında çizgi",
+  INFOBAR_DIVIDERS_DESC = "Çubuktaki her iki bilginin arasına ince bir çizgi.",
   INFOBAR_RESET_PLACE = "Yeri sıfırla",
   INFOBAR_RESET_PLACE_DESC = "Ekranın üstüne geri döner.",
   INFOBAR_ELEMENTS_TITLE = "Öğeler",

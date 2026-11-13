@@ -438,17 +438,43 @@ local function newElement(id)
   return el
 end
 
--- Lays the shown elements out from the left and sizes the bar.
+-- The thin line in the middle of the gap after the i-th element (settings bar.dividers, user request), made once.
+local function divider(i)
+  bar.dividers = bar.dividers or {}
+  local d = bar.dividers[i]
+  if d then return d end
+  d = bar:CreateTexture(nil, "ARTWORK")
+  d:SetColorTexture(1, 1, 1, 1)
+  Widgets.Paint(d, "border.strong")
+  d:SetWidth(1)
+  bar.dividers[i] = d
+  return d
+end
+
+-- Lays the shown elements out from the left and sizes the bar; with dividers on, a line between every two.
 local function layout()
   local pad, gap = Theme.space[2], Theme.space[3]
+  local lines = M().db.bar.dividers == true
   local x = pad
-  for _, id in ipairs(bar.order) do
+  local shown = 0
+  for i, id in ipairs(bar.order) do
     local el = bar.elements[id]
     local width = Theme.size.infoBarIcon + Theme.space[1] + Widgets.TextWidth(el.value)
     el:SetWidth(width)
     el:ClearAllPoints()
     el:SetPoint("LEFT", bar, "LEFT", x, 0)
     x = x + width + gap
+    if lines and i < #bar.order then
+      local d = divider(i)
+      d:ClearAllPoints()
+      d:SetPoint("TOP", bar, "TOPLEFT", x - gap / 2, -Theme.space[2])
+      d:SetPoint("BOTTOM", bar, "BOTTOMLEFT", x - gap / 2, Theme.space[2])
+      d:Show()
+      shown = i
+    end
+  end
+  for i, d in ipairs(bar.dividers or {}) do
+    if i > shown then d:Hide() end
   end
   bar:SetWidth(x - gap + pad)
 end
@@ -600,6 +626,7 @@ function Bar:Refresh()
   goLive(order)
   bar:ApplyPlace()
   updateAll()
+  layout() -- a look setting (the dividers) changes no text
   bar:Show()
 end
 

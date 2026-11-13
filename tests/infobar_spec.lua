@@ -211,6 +211,19 @@ describe("Info Bar", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("draws a line between every two items only when asked", function()
+    local t = start()
+    t.on()
+    local bar = t.Bar:GetFrame()
+    expect(bar.dividers).toBeNil() -- off by default: none made
+    t.ns.DB:Set("modules.InfoBar.bar.dividers", true)
+    local shown = 0
+    for _, d in ipairs(bar.dividers) do if d:IsShown() then shown = shown + 1 end end
+    expect(shown).toBe(5) -- six items, five gaps
+    t.ns.DB:Set("modules.InfoBar.bar.dividers", false)
+    for _, d in ipairs(bar.dividers) do expect(d:IsShown()).toBe(false) end
+  end)
+
   it("follows the elements switched on and their order", function()
     local t = start()
     t.on()

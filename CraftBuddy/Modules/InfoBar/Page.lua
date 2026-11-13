@@ -107,6 +107,8 @@ function Page.Groups()
           set = function(percent) ns.DB:Set(PATH .. "bar.scale", percent / 100) end },
         { type = "range", labelKey = "INFOBAR_BACKGROUND", min = 0, max = 100, step = 5, format = UI.Slider.Percent,
           get = function() return tonumber(M.db.bar.background) or 85 end, set = write("bar.background") },
+        { type = "toggle", labelKey = "INFOBAR_DIVIDERS", descKey = "INFOBAR_DIVIDERS_DESC",
+          get = function() return M.db.bar.dividers == true end, set = write("bar.dividers") },
         { type = "toggle", labelKey = "INFOBAR_HIDE_IN_COMBAT",
           get = function() return M.db.bar.hideInCombat == true end, set = write("bar.hideInCombat") },
         { type = "button", labelKey = "INFOBAR_RESET_PLACE", descKey = "INFOBAR_RESET_PLACE_DESC", buttonKey = "ACTION_RESET",

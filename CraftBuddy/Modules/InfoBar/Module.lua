@@ -22,7 +22,7 @@ local M = ns.ModuleManager:Register("InfoBar", {
   group = "utility",
   defaults = {
     -- the bar itself; the module's own `enabled` keeps the page in the sidebar
-    bar = { enabled = false, scale = 1.0, background = 85, hideInCombat = false },
+    bar = { enabled = false, scale = 1.0, background = 85, hideInCombat = false, dividers = false },
     place = { point = "TOP", relPoint = "TOP", x = 0, y = -4, locked = false }, -- UI.Movable
     elements = { shown = { coords = true, money = true, durability = true, latency = true, fps = true, xp = true } },
     durabilityMode = "overall", -- "overall" | "lowest"

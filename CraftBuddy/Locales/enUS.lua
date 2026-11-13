@@ -591,6 +591,8 @@ ns.Locale:Register("enUS", {
   INFOBAR_SCALE = "Scale",
   INFOBAR_BACKGROUND = "Background",
   INFOBAR_HIDE_IN_COMBAT = "Hide in combat",
+  INFOBAR_DIVIDERS = "Lines between items",
+  INFOBAR_DIVIDERS_DESC = "A thin line between every two items on the bar.",
   INFOBAR_RESET_PLACE = "Reset position",
   INFOBAR_RESET_PLACE_DESC = "Back to the top of the screen.",
   INFOBAR_ELEMENTS_TITLE = "Elements",
