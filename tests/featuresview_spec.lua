@@ -48,6 +48,14 @@ describe("Settings → Features", function()
     expect(view:GetCell("conveniences.repair").label:GetText()).toBe("Auto-repair")
   end)
 
+  it("wraps a description to two lines and shows all of it on hover", function()
+    local cell = view:GetCell("conveniences.repair")
+    expect(cell.def.id).toBe("conveniences.repair")
+    expect(ns.UI.FeaturesView.TipLines(cell.def)).toEqual({ { "Auto-repair", "text.primary" },
+      { ns.L.CONV_REPAIR_DESC, "text.secondary", wrap = true } })
+    expect(type(cell.craftbuddyTooltip)).toBe("function")
+  end)
+
   it("opens a feature's own settings from its gear: the trade window panel's, with Pawn or ForeverGear", function()
     local cell = view:GetCell("professions.guide")
     expect({ cell.more:IsShown(), cell.page }).toEqual({ true, "Professions" })

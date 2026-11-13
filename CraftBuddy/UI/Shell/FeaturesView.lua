@@ -65,6 +65,14 @@ local function fontString(parent, token, color, wrap)
   return fs
 end
 
+FeaturesView.DESC_LINES = 2
+
+-- A feature's hover: its name and its whole description (nil without one).
+function FeaturesView.TipLines(f)
+  if not (f and f.descKey) then return nil end
+  return { { L[f.labelKey], "text.primary" }, { L[f.descKey], "text.secondary", wrap = true } }
+end
+
 local function newCell(view)
   local cell = CreateFrame("Button", nil, view.child)
   cell.toggle = UI.Toggle:Create(cell, {
@@ -78,7 +86,9 @@ local function newCell(view)
     onClick = function() if cell.page then UI.MainFrame:Open(cell.page) end end })
   cell.more:SetPoint("TOPRIGHT", cell, "TOPRIGHT", 0, 2)
   cell.label:SetPoint("RIGHT", cell.more, "LEFT", -Theme.space[1], 0)
-  cell.desc = fontString(cell, "caption", "text.muted")
+  -- two lines, then "…"; the whole description on hover (user report 2026-11-13: it was cut at one line)
+  cell.desc = fontString(cell, "caption", "text.muted", true)
+  if cell.desc.SetMaxLines then cell.desc:SetMaxLines(FeaturesView.DESC_LINES) end
   cell.desc:SetPoint("TOPLEFT", cell.label, "BOTTOMLEFT", 0, -2)
   cell.desc:SetPoint("RIGHT", cell.more, "LEFT", -Theme.space[1], 0)
   -- the words switch too
@@ -86,6 +96,7 @@ local function newCell(view)
   cell:SetScript("OnEnter", function() Widgets.TextColor(cell.label, "accent") end)
   cell:SetScript("OnLeave", function() Widgets.TextColor(cell.label, "text.primary") end)
   cell:SetScript("OnMouseWheel", function(_, delta) view:ScrollBy(-delta * WHEEL_STEP) end)
+  UI.Tooltip:Attach(cell, function() return FeaturesView.TipLines(cell.def) end)
   return cell
 end
 
@@ -182,7 +193,7 @@ function Methods:Relayout()
       for i, f in ipairs(features) do
         local cell = s.cells[i] or newCell(self)
         s.cells[i] = cell
-        cell.id = f.id
+        cell.id, cell.def = f.id, f
         cell.page = f.page ~= "Settings" and f.page or nil
         cell.more:SetShown(cell.page ~= nil)
         UI.Text.Set(cell.label, f.labelKey)
