@@ -84,6 +84,11 @@ Theme.colors = {
   ["skill.trivial"] = { 0.502, 0.502, 0.502, 1 },
   -- An upgrade (the skill-up guide's arrow, docs/24 §Sekmeler ve yükseltmeler)
   ["gear.up"] = { 0.373, 0.851, 0.373, 1 },
+  -- The route's dots (UI/Pins/RouteTrail, 22 §Noktalı yol): one hue per kind of leg
+  ["route.walk"] = { 0.949, 0.706, 0.361, 1 }, -- the accent
+  ["route.fly"] = { 0.400, 0.639, 0.949, 1 },
+  ["route.boat"] = { 0.322, 0.737, 0.824, 1 },
+  ["route.zeppelin"] = { 0.933, 0.478, 0.408, 1 }, -- zeppelins and airships
 }
 
 local MISSING = { 1, 0, 1, 1 } -- loud magenta: a token that does not exist

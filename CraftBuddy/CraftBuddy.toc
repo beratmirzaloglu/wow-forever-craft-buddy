@@ -98,6 +98,7 @@ UI\Dev\Diagnostics.lua
 UI\Dev\Lab.lua
 UI\Pins\MinimapPins.lua
 UI\Pins\MinimapTrail.lua
+UI\Pins\RouteTrail.lua
 UI\Nav\NavPill.lua
 UI\Nav\RouteCard.lua
 UI\Nav\MapClick.lua

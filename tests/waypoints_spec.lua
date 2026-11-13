@@ -347,7 +347,7 @@ describe("Waypoints without TomTom", function()
     expect(state.user).toBeNil()
     expect(ctl.ChatText()).never.toContain("Can't set")
     expect({ Waypoints:GetActive().provider, Waypoints:GetActive().c }).toEqual({ "CraftBuddy", 0 })
-    expect(ns.Services.Position:GetUsers()).toEqual({ "UI.NavPill", "Waypoints" }) -- the Nav Pill shows it too
+    expect(ns.Services.Position:GetUsers()).toEqual({ "UI.NavPill", "UI.RouteTrail", "Waypoints" }) -- the Nav Pill and the route dots show it too
     expect(state.sounds).toBe(1)
   end)
 
@@ -478,7 +478,7 @@ describe("Waypoints arrival", function()
     local state = { x = 0.6, y = 0.5 }
     local Waypoints, ns, _, _, move = start(state)
     Waypoints:Set(SPAWN, "Woo Ping")
-    expect(ns.Services.Position:GetUsers()).toEqual({ "UI.NavPill", "Waypoints" })
+    expect(ns.Services.Position:GetUsers()).toEqual({ "UI.NavPill", "UI.RouteTrail", "Waypoints" })
     move(0.511, 0.5) -- 11 yards
     expect(Waypoints:GetActive() ~= nil).toBe(true)
     move(0.509, 0.5) -- 9 yards

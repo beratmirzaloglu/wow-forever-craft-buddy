@@ -988,6 +988,8 @@ ns.Locale:Register("trTR", {
   ROUTE_ON_BOARD = "Yolda · {time}",
   ROUTE_CARD_TITLE = "Rota · {time}",
   ROUTE_CARD_SUB = "{from} > {to}",
+  SETTING_ROUTE_TRAIL = "Haritalarda noktalı yol",
+  SETTING_ROUTE_TRAIL_DESC = "Minimapte ve büyük haritada hedefe giden her adım boyunca noktalar, GPS gibi: yürüme, uçuş ve gemi için ayrı renk.",
   ROUTE_CARD_AGAIN = "Yeniden hesapla",
   ROUTE_NO_FLIGHTS = "Henüz uçuş yok: uçuş noktalarını öğrenmek için bir uçuş ustasıyla konuş.",
   ROUTE_HINT = "Tık: bütün adımlar",

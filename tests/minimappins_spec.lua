@@ -151,7 +151,7 @@ describe("MinimapPins waypoint pin", function()
     local _, _, _, x, y = f:GetPoint(1)
     expect(x).toBeCloseTo(-0.63, 1e-6) -- 0.9 yd east, 38.8 yd north at 0.7 px/yd
     expect(y).toBeCloseTo(27.16, 1e-6)
-    expect(t.ns.Services.Position:GetUsers()).toEqual({ "MinimapPins", "UI.NavPill", "Waypoints" })
+    expect(t.ns.Services.Position:GetUsers()).toEqual({ "MinimapPins", "UI.NavPill", "UI.RouteTrail", "Waypoints" })
     t.ns.Services.Waypoints:Clear()
     expect({ t.Pins:GetWaypointFrame(), f:IsShown() }).toEqual({ nil, false })
     expect(t.ns.Services.Position:GetUsers()).toEqual({})

@@ -109,6 +109,16 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. CraftBuddy'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
 - Haritanın altında bir kez ipucu yok: ipucu Ayarlar'da ve ilk rota kurulduğunda sohbette bir kez (`hints.routes`).
 
+## Noktalı yol (`UI/Pins/RouteTrail.lua`, kullanıcı isteği 2026-11-13)
+
+> "Tarif alınca hem minimapte hem büyük mapte her bir adım için hedefe giden nokta nokta işaret olsun, GPS gibi."
+
+- Oyuncudan kalan her bacağın sonuna, oradan hedefe noktalar; rota yoksa düz CraftBuddy waypoint'ine tek yürüme çizgisi. Renk bacağın türünden (`route.walk` accent, `route.fly` mavi, `route.boat` turkuaz, `route.zeppelin` zeplin ve hava gemisi); şimdiki bacak tam, sonrakiler %45. Bir bacağın bittiği yerde (uçuş ustası, iskele) bir sonraki bacağın renginde büyük nokta, hedefte accent büyük nokta.
+- Noktalar dünyaya sabittir: her bacağın sonundan geriye sayılır, yürürken kaymazlar. Ekranda 9 px aralık, 4 px nokta (büyük 8 px), toplam en çok 600. Bacak önce görünen kutuya kırpılır (Liang-Barsky), 3.000 yd'lik bacak sadece görünen noktaları kadar iş yapar. İki kıta arasındaki bacağın (gemi, zeplin) çizgisi yok, iskeleleri var.
+- **Minimap:** Minimap'te kendi adsız katmanı (MinimapTrail gibi), saniyede en çok 15 güncelleme, dönen minimap ve yuvarlak/kare şekil okunur. **Dünya haritası:** haritanın tuvalinde (`WorldMapFrame.ScrollContainer.Child`) kendi katmanı, MapClick gibi haritanın hiçbir şeyine dokunmaz, data provider yok; sadece harita açıkken saniyede 10 güncelleme; boyut ve aralık tuvalin ölçeğine bölünür (yakınlaştırınca da 9 px). Haritanın dünya kutusu üç köşesinden (`Geo:ToWorld`, önbellekli), rotanın kıtasındaki her haritada çalışır.
+- Sadece rota ya da waypoint varken çalışır (konum güncellemesi o sürede alınır); ayar `settings.routes.trail` (Ayarlar → Waypoint, varsayılan açık) ve güvenli mod kapatır.
+- Test: `tests/routetrail_spec.lua`.
+
 ## Uçuş süreleri (`UI/Nav/FlightTimes.lua`, P32, ADR-066)
 
 Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakikada gidildiği görünsün.
@@ -137,6 +147,7 @@ Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakika
 | `settings.routes.flights` | `known` | Uçuş noktaları: Bildiklerim / Fraksiyonumun hepsi |
 | `settings.routes.mapClick` | açık | Haritada Shift + sağ tık |
 | `settings.routes.chat` | kapalı | Rota kurulunca sohbete özet |
+| `settings.routes.trail` | açık | Haritalarda noktalı yol (§Noktalı yol) |
 | `settings.routes.flightTimes` | kapalı | Uçuş haritasının yanında uçuş süreleri (§Uçuş süreleri) |
 | `CraftBuddyCharDB.routes.known` | `{}` | Karakterin bildiği uçuş noktaları (`TaxiNodes.ID → true`) |
 

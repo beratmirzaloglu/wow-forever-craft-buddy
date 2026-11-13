@@ -987,6 +987,8 @@ ns.Locale:Register("enUS", {
   ROUTE_ON_BOARD = "On board · {time}",
   ROUTE_CARD_TITLE = "Route · {time}",
   ROUTE_CARD_SUB = "{from} > {to}",
+  SETTING_ROUTE_TRAIL = "Dotted route on the maps",
+  SETTING_ROUTE_TRAIL_DESC = "Dots along every step to the destination on the minimap and the world map, like a GPS: one colour per walk, flight and boat.",
   ROUTE_CARD_AGAIN = "Plan again",
   ROUTE_NO_FLIGHTS = "No flights yet: talk to a flight master to learn your flight points.",
   ROUTE_HINT = "Click: all steps",
