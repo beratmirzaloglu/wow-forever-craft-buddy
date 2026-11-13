@@ -1,5 +1,47 @@
 # CraftBuddy
 
+## 0.2.0-alpha.3
+
+- **Bulk enchant** (Enchanting, in the guide beside the profession window): a count with arrows (Shift: by 10),
+  "Enchant all (n)" for what your reagents allow, and an "Enchant · 7 left" button. Each press enchants the item in
+  the window's target slot once and answers "replace the enchant?" without a popup; the game lets only your own press
+  answer it, so it is one enchant per press. Bind a key to it under Key Bindings → CraftBuddy. When it cannot enchant,
+  it says why in the chat.
+- **Open with the profession window** (Settings → Features, off by default): CraftBuddy opens on that profession's
+  page and closes with the window, unless you had it open already.
+- **Dotted route on the maps** (Settings → Waypoint, on): dots along every step to your destination on the minimap
+  and the world map, one colour per walk, flight and boat.
+- **When the boat comes:** after one ride CraftBuddy knows a boat's or zeppelin's timetable; at the dock the Nav Pill
+  says "Boat in ~30 s", before that "one every ~3 min".
+- **Sound follows your output device** (QoL → Game, off by default): switch speakers or headset and the game's sound
+  switches with them (the game's output must be System Default).
+- **Lines between Info Bar items** (Info Bar page, off by default).
+- The Conveniences page is called **QoL** in English.
+- Fixed: the arrow and some symbols drew as boxes (skill ranges now read "47-300", paths "Settings > Features"); the
+  guide's craft button ran past the window; a guide row click did not show the recipe on Tailoring, First Aid or
+  Cooking; waiting near a pier filled the route card with the same walk again and again.
+
+**Türkçe**
+
+- **Toplu enchant** (Enchanting, meslek penceresinin yanındaki rehberde): oklu sayı seçici (Shift: 10'ar), malzemenin
+  yettiği kadar "Hepsini enchantla (n)" ve "Enchantla · 7 kaldı" düğmesi. Her basış, pencerenin hedef yuvasındaki eşyayı
+  bir kez enchantlar ve "eski enchantın yerine geçsin mi?" sorusunu pencere açmadan cevaplar; oyun bunu sadece senin
+  basışına izin verdiği için her basış bir enchant. Tuş atamak için: Tuş Atamaları → CraftBuddy. Enchantlayamazsa
+  nedenini sohbete yazar.
+- **Meslek penceresiyle aç** (Ayarlar → Özellikler, varsayılan kapalı): CraftBuddy o mesleğin sayfasında açılır ve
+  pencereyle kapanır; sen zaten açtıysan açık kalır.
+- **Haritalarda noktalı yol** (Ayarlar → Waypoint, açık): minimapte ve büyük haritada hedefe giden her adım boyunca
+  noktalar; yürüme, uçuş ve gemi için ayrı renk.
+- **Gemi ne zaman gelir:** bir yolculuktan sonra CraftBuddy gemi ya da zeplinin tarifesini bilir; iskelede Nav Pill
+  "Gemi ~30 sn sonra" der, öncesinde "sefer aralığı ~3 dk".
+- **Ses çıkış cihazını izlesin** (Kolaylıklar → Oyun, varsayılan kapalı): hoparlör ya da kulaklığı değiştirince oyunun
+  sesi de onlarla değişir (oyunun çıkışı Sistem Varsayılanı olmalı).
+- **Bilgi çubuğunda bilgiler arasında çizgi** (Bilgi çubuğu sayfası, varsayılan kapalı).
+- İngilizce arayüzde Kolaylıklar sayfasının adı artık **QoL**.
+- Düzeltildi: ok ve bazı simgeler kutu olarak çiziliyordu (beceri aralıkları artık "47-300", yollar
+  "Ayarlar > Özellikler"); rehberdeki yapım düğmesi pencereden taşıyordu; Terzilik, İlk Yardım ve Aşçılıkta rehber
+  satırına tıklamak tarifi göstermiyordu; iskele yakınında beklerken rota kartı aynı yürüyüşle doluyordu.
+
 ## 0.2.0-alpha.2
 
 - **Best quest reward** (Conveniences, off by default): the biggest upgrade among a quest's rewards glows; with no
