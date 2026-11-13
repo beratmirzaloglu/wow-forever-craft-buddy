@@ -75,7 +75,22 @@ function Tooltips.Lines(itemID)
     lines[#lines + 1] = #who > 0 and L:F("TOOLTIP_KNOWN_BY", { names = table.concat(who, L.LIST_SEPARATOR) })
       or L.TOOLTIP_KNOWN_BY_NONE
   end
+  local value = Tooltips.DisenchantValue(itemID)
+  if value then lines[#lines + 1] = L:F("TOOLTIP_DISENCHANT", { value = Compat.CoinText(value) }) end
   return lines
+end
+
+-- What disenchanting a green, blue or purple weapon or armor brings on average (the Disenchant tab's own sum: the
+-- materials its item level gives, at their cheapest price), or nil: other items, or no price for the materials
+-- (user request 2026-11-13: Auctionator shows vendor and auction, not this).
+function Tooltips.DisenchantValue(itemID)
+  local Disenchant = Professions.Disenchant
+  if not Disenchant then return nil end
+  local _, quality = Compat.GetItemDisplay(itemID)
+  if not (quality and quality >= 2 and quality <= 4) then return nil end
+  if not Disenchant.GEAR[Compat.GetItemClass(itemID) or -1] then return nil end
+  local value = Disenchant.Value(itemID, quality)
+  return value and value > 0 and value or nil
 end
 
 local function add(tooltip, itemID)

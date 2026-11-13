@@ -98,6 +98,23 @@ describe("Tooltips", function()
   end)
 end)
 
+describe("Disenchant value on tooltips", function()
+  it("is there for green to purple weapons and armor with priced materials, and for nothing else", function()
+    local C, D = ns.Compat, P.Disenchant
+    local display, class, value = C.GetItemDisplay, C.GetItemClass, D.Value
+    local items = { [1] = { 2, 4 }, [2] = { 1, 2 }, [3] = { 3, 7 }, [4] = { 3, 2 } } -- quality, class
+    C.GetItemDisplay = function(id) return "x", items[id] and items[id][1] end
+    C.GetItemClass = function(id) return items[id] and items[id][2] end
+    D.Value = function(id) return id ~= 4 and 1850 or nil end -- 4: no price for its materials
+    -- a green chest piece; a white weapon (the Mining Pick); a blue trade good; a blue weapon without prices
+    expect({ P.Tooltips.DisenchantValue(1), P.Tooltips.DisenchantValue(2), P.Tooltips.DisenchantValue(3),
+      P.Tooltips.DisenchantValue(4) }).toEqual({ 1850 })
+    local lines = P.Tooltips.Lines(1)
+    expect(lines[#lines]).toContain("Disenchant: ≈ 18")
+    C.GetItemDisplay, C.GetItemClass, D.Value = display, class, value
+  end)
+end)
+
 describe("Disenchant yield", function()
   it("gives dust and essence for green armor, the shard for blue, Nexus Crystal for high purple", function()
     local y = Logic.DisenchantYield(28, 2, false)
