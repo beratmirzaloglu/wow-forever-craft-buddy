@@ -1192,6 +1192,7 @@ ns.Locale:Register("enUS", {
   -- /craftbuddy debug skinning (V130–V132)
   DEBUG_SKINNING_STATE = "Skinning mark: running {on} · skill {skill} · combat {fighting} · interact key {interact} (held: {reach}) · corpse nameplate option {plate} · marks {marks}",
   DEBUG_SKINNING_TARGET = "Soft interact target: {guid} · dead {dead} · tooltip {line} · cursor {cursor} · level {level} · needs {need} · verdict {verdict} · nameplate {plate}",
+  DEBUG_GLOWS = "Glows: running {on} · in front {guid} · cursor {cursor} · kind {kind} · nameplate {plate} (option {option}) · glow {beacon}",
   DEBUG_CVARS_NONE = "CraftBuddy holds no game options.",
   DEBUG_CVARS_ENTRY = "{name}: {owner} · was {original} · set {value} · now {current}",
   DEBUG_CVARS_RELEASED = "released, waiting",

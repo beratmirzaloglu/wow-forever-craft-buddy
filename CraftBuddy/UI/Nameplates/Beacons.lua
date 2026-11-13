@@ -6,6 +6,8 @@
 --
 --   ns.UI.NameplateBeacons:Set("nameplate3", { icon = "pelt", token = "skin.ready", glow = "skin.glow" })
 --   ns.UI.NameplateBeacons:Set("nameplate3", { icon = "pelt", token = "skin.low", glow = "skin.low", calm = true })
+--   scale: the whole beacon this many times (an ore vein's, Professions/Glows.lua); strong: a second, wider halo
+--   under the glow and a brighter breath, for a big object the game already brightens
 --                                                          -- false when the unit has no nameplate
 --   ns.UI.NameplateBeacons:Clear("nameplate3")   :ClearAll()   :Get(unit)   :Count()
 --
@@ -35,6 +37,7 @@ Beacons.SPARKS = {
 }
 -- The glow's alpha: breathing between low and high; still at rest (reduced motion) or calm.
 Beacons.GLOW = { low = 0.4, high = 0.85, rest = 0.65, calm = 0.3 }
+Beacons.STRONG = { low = 0.7, high = 1, rest = 0.9, halo = 0.55, haloSize = 2 } -- a strong beacon: its glow, its halo
 Beacons.GLYPH_CALM = Theme.alpha.locked -- a calm beacon's hide
 Beacons.SPARK_REST = 0.7 -- a spark while motion is reduced
 
@@ -59,10 +62,10 @@ local function alpha(group, from, to, duration, order, delay, smoothing)
 end
 
 -- The glow breathes in and out.
-local function pulse(glow)
+local function pulse(glow, strong)
   local group = animate(glow)
   if not group then return false end
-  local G = Beacons.GLOW
+  local G = strong and Beacons.STRONG or Beacons.GLOW
   alpha(group, G.low, G.high, Theme.motion.beaconPulse, 1, nil, "IN_OUT")
   group:SetLooping("BOUNCE")
   return group
@@ -95,6 +98,12 @@ local function newBeacon()
   b.glow:SetTexture(Theme.texture("glow"))
   b.glow:SetBlendMode("ADD")
   b.glow:SetAllPoints(b)
+  b.halo = b:CreateTexture(nil, "BORDER")
+  b.halo:SetTexture(Theme.texture("glow"))
+  b.halo:SetBlendMode("ADD")
+  b.halo:SetSize(size.beaconGlow * Beacons.STRONG.haloSize, size.beaconGlow * Beacons.STRONG.haloSize)
+  b.halo:SetPoint("CENTER", b, "CENTER", 0, 0)
+  b.halo:Hide()
   b.shadow = b:CreateTexture(nil, "OVERLAY", nil, 0)
   b.shadow:SetSize(size.beaconGlyph, size.beaconGlyph)
   b.shadow:SetPoint("CENTER", b, "CENTER", 1, -1)
@@ -118,7 +127,10 @@ end
 -- Starts or stops the motion to match the beacon and the motion setting; still regions get their rest alpha.
 local function setMotion(b, moving)
   if moving then
-    if b.pulse == nil then b.pulse = pulse(b.glow) end
+    if b.pulse == nil or b.pulseStrong ~= b.strong then
+      if b.pulse then b.pulse:Stop() end
+      b.pulse, b.pulseStrong = pulse(b.glow, b.strong), b.strong
+    end
     if b.twinkles == nil then
       b.twinkles = {}
       for i, spark in ipairs(b.sparks) do
@@ -138,13 +150,17 @@ local function setMotion(b, moving)
     spark:SetAlpha((moving or b.calm) and 0 or Beacons.SPARK_REST)
     spark:SetShown(not b.calm)
   end
-  local G = Beacons.GLOW
-  b.glow:SetAlpha(b.calm and G.calm or (moving and G.low or G.rest))
+  local G = b.strong and Beacons.STRONG or Beacons.GLOW
+  b.glow:SetAlpha(b.calm and Beacons.GLOW.calm or (moving and G.low or G.rest))
   b.moving = moving
 end
 
 local function paint(b, spec)
   b.calm = spec.calm == true
+  b.strong = spec.strong == true and not b.calm
+  b:SetScale(spec.scale or 1)
+  b.halo:SetShown(b.strong)
+  Widgets.Paint(b.halo, spec.glow or spec.token or "accent", Beacons.STRONG.halo)
   b.icon = spec.icon
   b.glyph:SetTexture(Theme.texture(spec.icon or "spark"))
   b.shadow:SetTexture(Theme.texture(spec.icon or "spark"))
@@ -181,7 +197,8 @@ function Beacons:Set(unit, spec)
     active[unit] = b
   end
   local key = (spec.icon or "") .. "|" .. (spec.token or "") .. "|" .. (spec.glow or "") .. "|"
-    .. tostring(spec.calm == true) .. "|" .. tostring(Theme.motion.enabled)
+    .. tostring(spec.calm == true) .. "|" .. tostring(Theme.motion.enabled) .. "|" .. tostring(spec.scale or 1) .. "|"
+    .. tostring(spec.strong == true)
   local ok = Util.SafeCallAs("nameplates:beacon", function()
     if b.plate ~= plate then
       attach(b, plate)

@@ -43,6 +43,27 @@ describe("Glows", function()
     expect({ K("questinteract") }).toEqual({ "quest", false })
     expect({ K("Interface\\Cursor\\Pickup") }).toEqual({ "chest", false })
     expect(K("Interface\\Cursor\\Point")).toBeNil()
+    -- Forever gives file IDs (interface/cursor/*.blp)
+    expect({ K(131025) }).toEqual({ "ore", false })
+    expect({ K(131052) }).toEqual({ "ore", true })
+    expect({ K(131018) }).toEqual({ "herb", false })
+    expect({ K(1006596) }).toEqual({ "quest", false })
+    expect({ K(131027) }).toEqual({ "chest", false })
+    expect({ K(131035), (K("uicursorgather2x")) }).toEqual({ nil, "herb" }) -- the skinning knife is no node
+  end)
+
+  it("hangs a big, strong beacon on the vein in front", function()
+    local B = ns.UI.NameplateBeacons
+    local plate = env.CreateFrame("Frame", nil, env.UIParent)
+    local getPlate = ns.Compat.GetNamePlate
+    ns.Compat.GetNamePlate = function() return plate end
+    expect(B:Set("softinteract", P.Glows.LOOK.ore)).toBe(true)
+    local b = B:Get("softinteract")
+    expect({ b:GetScale(), b.halo:IsShown(), b.strong }).toEqual({ P.Glows.SCALE, true, true })
+    B:Set("softinteract", P.Glows.LOOK.low)
+    expect({ b.halo:IsShown(), b.strong }).toEqual({ false, false })
+    B:Clear("softinteract")
+    ns.Compat.GetNamePlate = getPlate
   end)
 
   it("runs only while switched on", function()

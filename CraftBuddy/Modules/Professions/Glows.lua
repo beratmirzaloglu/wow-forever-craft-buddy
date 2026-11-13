@@ -8,6 +8,10 @@
 -- both let go). What the object is comes from the game's own cursor over it (mine, herbs, quest, loot; "unable"
 -- when the skill is too low). Only one object at a time: the one in front (the game's soft target), as Lueur.
 -- Good neighbour: with Lueur or Sparkles loaded, the glows do not start (the card says so).
+-- The cursor comes as a file ID on Forever (user report 2026-11-13: no glow, only the game's own brightening of the
+-- object in front), so Glows.CURSOR_FILES knows the cursors by ID (interface/cursor/*.blp, wago.tools' file list);
+-- a path or an atlas name is read by its words. A node's beacon is Glows.SCALE times a corpse's: a vein or a bush
+-- is bigger than a corpse, and the game already brightens it.
 local ADDON_NAME, ns = ...
 
 local Compat, Util, Events = ns.Compat, ns.Util, ns.Events
@@ -24,12 +28,25 @@ Glows.REACH_OWNER = "Professions.glows"
 Glows.GATE_OWNER = "Professions.glows.plate"
 local OWNER = "Professions.Glows"
 
+Glows.SCALE = 1.8
 Glows.LOOK = {
-  ore = { icon = "spark", token = "glow.ore", glow = "glow.ore" },
-  herb = { icon = "spark", token = "glow.herb", glow = "glow.herb" },
-  quest = { icon = "quest", token = "glow.quest", glow = "glow.quest" },
-  chest = { icon = "bag", token = "glow.chest", glow = "glow.chest" },
-  low = { icon = "spark", token = "skin.low", glow = "skin.low", calm = true },
+  ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
+  herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
+  quest = { icon = "quest", token = "glow.quest", glow = "glow.quest", scale = Glows.SCALE, strong = true },
+  chest = { icon = "bag", token = "glow.chest", glow = "glow.chest", scale = Glows.SCALE, strong = true },
+  low = { icon = "spark", token = "skin.low", glow = "skin.low", calm = true, scale = Glows.SCALE },
+}
+
+-- The game's cursors over an object, by file ID: kind, and whether the skill is too low (the "unable" one).
+Glows.CURSOR_FILES = {
+  [131025] = { "ore" }, [131052] = { "ore", true }, [7958147] = { "ore" }, -- mine, unablemine, uicursormine2x
+  [131018] = { "herb" }, [131045] = { "herb", true }, [7958141] = { "herb" }, -- gatherherbs, unable..., uicursorgather2x
+  [131030] = { "quest" }, [131057] = { "quest", true }, [1006596] = { "quest" }, [1006597] = { "quest", true },
+  [6009167] = { "quest" }, [5196721] = { "quest" }, -- quest, questinteract and their 2x cursors
+  [131027] = { "chest" }, [131054] = { "chest", true }, [131023] = { "chest" }, [131050] = { "chest", true }, -- pickup, lootall
+  [462987] = { "chest" }, [464971] = { "chest", true }, [463850] = { "chest" }, [464972] = { "chest", true }, -- openhand(glow)
+  [131026] = { "chest" }, [131053] = { "chest", true }, -- picklock: a locked chest
+  [5159888] = { "chest" }, [5196718] = { "chest" }, [5224859] = { "chest" }, [5008300] = { "chest" }, [6075457] = { "chest" },
 }
 Glows.OTHER_ADDONS = { { name = "Lueur", folder = "Lueur" }, { name = "Sparkles", folder = "Sparkles" },
   { name = "Forever Loot Sparkles", folder = "ForeverLootSparkles" } }
@@ -38,13 +55,19 @@ local running, fighting = false, false
 
 -- What a cursor over an object says (pure): kind ("ore", "herb", "quest", "chest") and whether the skill is too low.
 function Glows.KindOf(file)
+  if type(file) == "number" then
+    local known = Glows.CURSOR_FILES[file]
+    if known then return known[1], known[2] == true end
+    return nil
+  end
   if type(file) ~= "string" then return nil end
   local name = file:lower()
   local low = name:find("unable", 1, true) ~= nil
   if name:find("mine", 1, true) then return "ore", low end
-  if name:find("herb", 1, true) then return "herb", low end
+  if name:find("herb", 1, true) or name:find("gather", 1, true) then return "herb", low end
   if name:find("quest", 1, true) then return "quest", low end
-  if name:find("pickup", 1, true) or name:find("openhand", 1, true) or name:find("loot", 1, true) then return "chest", low end
+  if name:find("pickup", 1, true) or name:find("openhand", 1, true) or name:find("loot", 1, true)
+    or name:find("picklock", 1, true) then return "chest", low end
   return nil
 end
 
@@ -125,3 +148,19 @@ function Glows:Refresh()
 end
 
 function Glows:IsRunning() return running end
+
+-- /craftbuddy debug glows: what the object in front is, by the game's cursor, and whether it has a nameplate.
+ns.Slash:RegisterDebug("glows", function()
+  local L = ns.L
+  local guid = Compat.GetSoftInteractGUID()
+  local cursor = Compat.UnitCursorTexture(Glows.SOFT)
+  local kind, low = Glows.KindOf(cursor)
+  Util.Print(L:F("DEBUG_GLOWS", {
+    on = running and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO, guid = guid or L.DEBUG_VALUE_NONE,
+    cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE,
+    kind = kind and (kind .. (low and " (low)" or "")) or L.DEBUG_VALUE_NONE,
+    plate = Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
+    option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")), beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
+      and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
+  }))
+end)

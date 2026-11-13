@@ -201,6 +201,13 @@ Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInve
 - **Tıklayınca açılır** (kullanıcı isteği 2026-11-13, BuffGlow'daki gibi; ADR-079): her ikonun üstünde oyunun güvenli eylem düğmesi (`Compat.CreateSpellButton`, `type = spell`, büyünün adı ya da ID'si), savaş dışında yapılır. Güvenli düğme savaşta gizlenemez ve taşınamaz: hatırlatıcı `PLAYER_REGEN_DISABLED`'ın kendisinde (kilit başlamadan) gider, savaş boyunca çizilmez, savaş bitince geri gelir. Taşırken düğmeler fareyi geçirir. İpucu: büyünün adı ve `Tık: aç`.
 - Test: `tests/tracking_spec.lua`.
 
+## Işıltılar (`Glows.lua`, C4-3, docs/26 §10.7)
+
+- Öndeki maden, bitki, görev nesnesi ya da sandık (oyunun yumuşak etkileşim hedefi, `softinteract`) parlar: nameplate'inin altında `UI.NameplateBeacons` ışığı. Ne olduğu oyunun onun üstündeki imlecinden okunur.
+- **Forever imleci dosya ID'si olarak verir** (kullanıcı raporu 2026-11-13: madende ışık yoktu, sadece oyunun kendi parlatması): `Glows.CURSOR_FILES` `interface/cursor/*.blp` ID'lerini tanır (mine 131025, gatherherbs 131018, quest/questinteract, pickup/lootall/openhand/picklock, "unable" ve 2x sürümleri; wago.tools dosya listesi). Yol ya da atlas adı gelirse kelimelerinden okunur.
+- Düğüm ışığı cesetinkinin `Glows.SCALE` (1,8) katı ve güçlü: altında iki kat geniş ikinci bir hale, daha parlak nefes (`strong`). Beceri yetmiyorsa gri ve sakin.
+- `/craftbuddy debug glows`: öndeki nesne, imleç (ID), tür, nameplate var mı ve ışık takılı mı.
+
 ## Deri yüzülebilir ceset (`Skinning.lua`, P31, ADR-065)
 
 Kullanıcının isteği (2026-11-06): oyuncu Skinning biliyorsa yerdeki ceset deri yüzülebilirse parlasın, bir işaret çıksın; göze güzel ve sade olsun, ayarlardan açılıp kapansın. Araştırma: Forever'da bunu yapan hazır bir addon yok. En yakını **Forever Loot Sparkles** (conoar; içinde ganimeti kalan cesetlere ve maden/bitkiye ışıltı, Lueur'dan uyarlama): yöntemi Forever istemcisinde denenmiş (oyunun etkileşim hedefi ve onun nameplate'i). Retail'deki **There They Are** canlı canavarlar için "yüksek değerli deri" ünlemi koyuyor; **MySkinningReminder** ekranın ortasında bir ikon, **SkinningTooltip** tooltip'te deri listesi gösteriyor. Hiçbiri cesedin üstünde değil.
