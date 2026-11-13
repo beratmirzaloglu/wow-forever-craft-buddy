@@ -146,3 +146,29 @@ describe("MainFrame", function()
     ns.DB:Set("settings.sounds", true)
   end)
 end)
+
+describe("MainFrame in combat", function()
+  it("opens after the fight when the game would refuse it, and says so", function()
+    local MF = ns.UI.MainFrame
+    MF:Close()
+    local window = MF:GetWindow()
+    local combat = true
+    env.InCombatLockdown = function() return combat end
+    window.IsProtected = function() return true end
+    local before = #ctl.chat
+    expect(MF:Open("Settings")).toBe(false)
+    expect({ window:IsShown(), ctl.chat[before + 1] }).toEqual({ false,
+      "|cffe8a84aCraftBuddy|r: The game does not let CraftBuddy open during combat; it opens when the fight ends." })
+    combat = false
+    ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect({ window:IsShown(), MF:GetPage() }).toEqual({ true, "Settings" })
+    combat = true
+    MF:Close()
+    expect(window:IsShown()).toBe(true) -- the game would refuse: it stays, the chat says why
+    combat = false
+    MF:Close()
+    expect(window:IsShown()).toBe(false)
+    window.IsProtected = nil
+    env.InCombatLockdown = nil
+  end)
+end)

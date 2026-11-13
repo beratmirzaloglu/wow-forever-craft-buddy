@@ -20,7 +20,7 @@
 -- There is no Overview (docs/26 §11): the window opens on the last page, else the first profession.
 local ADDON_NAME, ns = ...
 
-local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
+local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
 local L = ns.L
 local UI = ns.UI
 local ipairs, pairs, type, tonumber = ipairs, pairs, type, tonumber
@@ -80,6 +80,7 @@ local registered = {} -- id -> page definition (core pages)
 local built = {} -- id -> { def, frame }
 local currentPage
 local hiddenForCombat = false
+local afterCombat -- { page } the window waits to open at the end of a fight, or nil
 local skipPageShow = false -- Open is about to switch pages: the old one is not shown on the way
 
 local function saved()
@@ -437,6 +438,11 @@ local function build()
       hiddenForCombat = false
       window:Show()
     end
+    if afterCombat then
+      local wait = afterCombat
+      afterCombat = nil
+      MainFrame:Open(wait.page)
+    end
   end, OWNER)
 end
 
@@ -445,9 +451,23 @@ end
 ---------------------------------------------------------------------------
 
 -- Opens the window on a page (nil: the current or last remembered one).
+-- Whether the game would refuse to show or hide the window now: in a fight, while a secure button sits on it (the
+-- Disenchant tab's; anchoring makes the window protected too). User report 2026-11-13: "action failed because of an
+-- AddOn" when opening in combat.
+function MainFrame:Locked()
+  if not (window and Compat.InCombat()) then return false end
+  local ok, protected = pcall(window.IsProtected, window)
+  return ok and protected == true
+end
+
 function MainFrame:Open(pageId)
   if not ns.DB:IsReady() then return false end
   if not window then build() end
+  if not window:IsShown() and self:Locked() then -- opens when the fight ends
+    if not afterCombat then Util.Print(L.MAIN_AFTER_COMBAT) end
+    afterCombat = { page = pageId }
+    return false
+  end
   hiddenForCombat = false
   local target = pageId or currentPage or saved().page
   if pageId == nil and not pageDef(target) then target = self:DefaultPage() end
@@ -465,13 +485,24 @@ function MainFrame:Open(pageId)
 end
 
 function MainFrame:Close()
-  if window then window:Hide() end
+  afterCombat = nil
+  if window and window:IsShown() then
+    if self:Locked() then
+      Util.Print(L.MAIN_LOCKED_COMBAT)
+      return
+    end
+    window:Hide()
+  end
 end
 
 -- Returns true when the window is now shown.
 function MainFrame:Toggle()
   if window and window:IsShown() then
-    window:Hide()
+    self:Close()
+    return window:IsShown()
+  end
+  if afterCombat then -- a second press takes the wait back
+    afterCombat = nil
     return false
   end
   return self:Open()

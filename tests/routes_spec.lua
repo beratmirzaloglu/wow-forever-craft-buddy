@@ -449,6 +449,8 @@ describe("Routes on the Nav Pill and the route card", function()
     expect(card.header:GetText()).toBe("ROUTE · ~" .. minutes .. " MIN")
     expect(card.note:IsShown()).toBe(false)
     expect(card:GetParent()).toBe(pill(t))
+    local tip = card.rows[2].craftbuddyTooltip()
+    expect({ tip[1][1], tip[2][1], tip[3][1] }).toEqual({ "Take the boat", "West Dock > East Dock", "~6 min" }) -- in full
 
     t.move(100, 0.1, 0.1) -- the first walk is behind: the step stays current until the flight ends
     expect(card.rows[1].bg:IsShown()).toBe(true)

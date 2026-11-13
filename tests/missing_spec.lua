@@ -166,3 +166,22 @@ describe("Missing recipes tab", function()
     C.GetMerchantRecipeOffers, C.IsMerchantOpen = offers, open
   end)
 end)
+
+describe("Missing recipes: what the game says of an item", function()
+  it("reads the skill a recipe asks for from its tooltip", function()
+    env.C_TooltipInfo = { GetItemByID = function(id)
+      return { lines = { { leftText = "Pattern: Moonweave Robe" }, { leftText = "Requires Tailoring (250)" } } }
+    end }
+    env.ITEM_MIN_SKILL = "Requires %s (%d)"
+    expect(ns.Compat.GetItemRequiredSkill(900)).toBe(250)
+    env.C_TooltipInfo = { GetItemByID = function() return { lines = { { leftText = "Linen Cloth" } } } end }
+    expect(ns.Compat.GetItemRequiredSkill(2589)).toBeNil()
+    env.C_TooltipInfo, env.ITEM_MIN_SKILL = nil, nil
+  end)
+
+  it("gives Fishing a Next rank tab", function()
+    local found
+    for _, t in ipairs(P.ProfPage.TabsFor("FISHING")) do if t.id == "missing" then found = t end end
+    expect({ found.view, found.labelKey }).toEqual({ "missing", "PROFPAGE_TAB_RANK" })
+  end)
+end)

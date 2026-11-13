@@ -64,6 +64,7 @@ local function turkishFonts(tt)
 end
 
 function Tooltip:Show(owner, anchor, lines)
+  if type(anchor) == "table" then anchor, lines = lines, anchor end -- (owner, lines, anchor) works too
   local tt = self:Get()
   tt:SetOwner(owner, anchor or "ANCHOR_RIGHT")
   tt:ClearLines()
@@ -89,6 +90,32 @@ function Tooltip:ShowSpell(owner, anchor, spellID, lines, fallback)
   tt:Show()
   return tt
 end
+
+-- The game's own tooltip of an item under CraftBuddyTooltip (the Missing recipes rows: the item's name, stats, level
+-- and what other addons add to item tooltips, Pawn or ForeverGear's upgrades; user request 2026-11-13). A second
+-- GameTooltip of CraftBuddy's own, so the shared GameTooltip is left alone; it goes with CraftBuddyTooltip.
+local ITEM_NAME = "CraftBuddyItemTooltip"
+local itemTip
+function Tooltip:ShowItemUnder(itemID)
+  if not (frame and frame:IsShown() and itemID) then return nil end
+  if not itemTip then
+    itemTip = CreateFrame("GameTooltip", ITEM_NAME, UIParent, "GameTooltipTemplate")
+    itemTip:SetClampedToScreen(true)
+    frame:HookScript("OnHide", function() itemTip:Hide() end)
+  end
+  itemTip:SetOwner(frame, "ANCHOR_NONE")
+  itemTip:ClearAllPoints()
+  itemTip:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -Theme.space[1])
+  local ok = type(itemTip.SetItemByID) == "function" and pcall(itemTip.SetItemByID, itemTip, itemID)
+  if not ok or (itemTip:NumLines() or 0) == 0 then
+    itemTip:Hide()
+    return nil
+  end
+  itemTip:Show()
+  return itemTip
+end
+
+function Tooltip:GetItemTooltip() return itemTip end
 
 function Tooltip:Hide()
   if frame then frame:Hide() end

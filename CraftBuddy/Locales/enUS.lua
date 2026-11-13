@@ -321,6 +321,7 @@ ns.Locale:Register("enUS", {
   PROFPAGE_TAB_DISENCHANT = "Disenchant",
   PROFPAGE_TAB_SETTINGS = "Settings",
   PROFPAGE_TAB_MISSING = "Missing recipes",
+  PROFPAGE_TAB_RANK = "Next rank",
   DE_BUTTON = "Disenchant {name}",
   DE_BUTTON_NONE = "Nothing to disenchant",
   DE_NONE = "No green, blue or purple weapon or armor in your bags.",
@@ -1310,4 +1311,6 @@ ns.Locale:Register("enUS", {
   GUIDE_UPGRADES_SOURCE_NONE = "The guide's Upgrades tab needs Pawn or ForeverGear. Neither is there now.",
   GUIDE_UPGRADES_SOURCE_OFF = "Not there now: the addon is not loaded or is off in Settings > Compatibility.",
   GUIDE_UPGRADES_AUTO = "Automatic",
+  MAIN_AFTER_COMBAT = "The game does not let CraftBuddy open during combat; it opens when the fight ends.",
+  MAIN_LOCKED_COMBAT = "The game does not let CraftBuddy close during combat; close it when the fight ends.",
 })

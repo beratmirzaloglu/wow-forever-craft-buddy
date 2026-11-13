@@ -154,7 +154,7 @@ Theme.size = {
   buttonLarge = 40, welcomeWidth = 360, welcomePresets = 420, -- WelcomeDialog (04 §4.8, 25 §7)
   exportWidth = 560, exportHeight = 400, copyHeight = 184, -- ExportDialog (04 §4.9); compact: one line to copy
   arrowHud = 24, navPillWidth = 260, navPillMaxWidth = 400, navPillHeight = 36, -- Nav Pill (04 §4.6b, 14)
-  routeGlyph = 18, routeCard = 300, routeStep = 30, routeMark = 17, -- route steps (22 §Nav Pill, mockup 3k)
+  routeGlyph = 18, routeCard = 300, routeCardMax = 440, routeStep = 30, routeMark = 17, -- route steps (22 §Nav Pill, mockup 3k)
   infoBarHeight = 24, infoBarIcon = 14, -- Info Bar (16)
   labWidth = 340, labHeight = 328, labSection = 92, labButton = 150, -- the experimental test window (UI/Dev/Lab.lua)
   gearArrow = 14, -- the upgrade arrow on an item button (P15)

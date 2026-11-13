@@ -162,6 +162,25 @@ function Compat.GetPlayerMapPosition()
   return mapID, x, y
 end
 
+-- The skill an item asks for ("Requires Tailoring (250)" in its tooltip: the client's ITEM_MIN_SKILL), or nil. A recipe
+-- seen at a vendor that CraftBuddy's data does not have (the Missing recipes tab).
+function Compat.GetItemRequiredSkill(itemID)
+  if not (C_TooltipInfo and C_TooltipInfo.GetItemByID) then return nil end
+  local data = try(C_TooltipInfo.GetItemByID, itemID)
+  if type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+  local fmt = type(ITEM_MIN_SKILL) == "string" and ITEM_MIN_SKILL or "Requires %s (%d)"
+  local pattern = fmt:gsub("%%s", "\1"):gsub("%%d", "\2"):gsub("[%(%)%.%-%+%[%]%^%$%?%*%%]", "%%%0")
+  pattern = "^" .. pattern:gsub("\1", "(.+)"):gsub("\2", "(%%d+)") .. "$"
+  for _, line in ipairs(data.lines) do
+    local text = line.leftText
+    if type(text) == "string" and not Compat.IsSecret(text) then
+      local _, n = text:match(pattern)
+      if n then return tonumber(n) end
+    end
+  end
+  return nil
+end
+
 -- The mouse pointer in UIParent's units (bottom left 0, 0), or nil (the mouse circle, Conveniences/Cursor.lua).
 function Compat.GetCursorPosition()
   if type(GetCursorPosition) ~= "function" then return nil end

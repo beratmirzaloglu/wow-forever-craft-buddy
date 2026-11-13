@@ -292,9 +292,17 @@ end
 local function startMap()
   if not (active and canvasLayer and mapShown()) then return end
   canvasLayer:Show()
+  local child = WorldMapFrame.ScrollContainer and WorldMapFrame.ScrollContainer.Child
+  local lastScale
   mapDriver:SetScript("OnUpdate", function(_, elapsed)
     mapSince = mapSince + elapsed
-    if mapSince < RouteTrail.MAP_INTERVAL then return end
+    -- while the map zooms the canvas scale changes every frame, and the dots (placed in the scroll frame's units:
+    -- canvas pixels times its scale) follow it every frame too, not a moment later (user report 2026-11-13: they
+    -- shook for a second on OpenMap's zoom)
+    local scale = child and child.GetScale and child:GetScale() or nil
+    local zooming = scale ~= lastScale
+    lastScale = scale
+    if not zooming and mapSince < RouteTrail.MAP_INTERVAL then return end
     mapSince = 0
     Util.SafeCallAs("routetrail:map", RouteTrail.UpdateMap, RouteTrail)
   end)
@@ -317,6 +325,9 @@ local function installMap()
   local container = WorldMapFrame.ScrollContainer
   canvasLayer = CreateFrame("Frame", nil, container)
   canvasLayer:SetAllPoints(container)
+  -- the dots never pass the map's edge, whatever map addon draws it (user report 2026-11-13: OpenMap showed them under
+  -- the map frame)
+  if canvasLayer.SetClipsChildren then canvasLayer:SetClipsChildren(true) end
   canvasLayer:SetFrameLevel(math.min(RouteTrail.MAP_LEVEL_MAX, (child:GetFrameLevel() or 1) + RouteTrail.MAP_LEVEL))
   canvasLayer:Hide()
   mapDots = pool(canvasLayer)

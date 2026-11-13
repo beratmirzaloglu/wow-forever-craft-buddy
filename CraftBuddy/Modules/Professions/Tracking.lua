@@ -76,8 +76,8 @@ function Tracking.Clickable(tile, spellID, editing)
     tile.cast:SetFrameLevel(tile:GetFrameLevel() + 2)
     tile.cast:HookScript("OnEnter", function(self)
       if self.spellID then
-        UI.Tooltip:Show(self, { { Compat.GetSpellName(self.spellID) or "?", "text.primary" },
-          { ns.L.TRACKING_CLICK, "text.muted" } }, "ANCHOR_BOTTOM")
+        UI.Tooltip:Show(self, "ANCHOR_BOTTOM", { { Compat.GetSpellName(self.spellID) or "?", "text.primary" },
+          { ns.L.TRACKING_CLICK, "text.muted" } })
       end
     end)
     tile.cast:HookScript("OnLeave", function(self) if UI.Tooltip:IsOwnedBy(self) then UI.Tooltip:Hide() end end)

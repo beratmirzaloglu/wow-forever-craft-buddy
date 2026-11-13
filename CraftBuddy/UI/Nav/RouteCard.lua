@@ -4,7 +4,8 @@
 -- "Plan again" (Routes:Recalculate). A child of the pill, so it moves, scales and hides with it.
 --
 -- Built the first time it opens; while open it follows CRAFTBUDDY_ROUTE_CHANGED and CRAFTBUDDY_LANGUAGE_CHANGED, while
--- closed it hears nothing.
+-- closed it hears nothing. As wide as its longest step (routeCard to routeCardMax); a step cut even so shows in full in
+-- its row's tooltip (user report 2026-11-13: long steps were cut with no way to read them).
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Bus = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Bus
@@ -93,11 +94,18 @@ local function buildRow(parent)
   r.sub = text(r, "caption", "text.muted")
   r.sub:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -2)
   r.sub:SetPoint("RIGHT", r, "RIGHT", -space[2], 0)
+  r:EnableMouse(true)
+  UI.Tooltip:Attach(r, function()
+    local row = r.row
+    if not row then return nil end
+    return { { row.title, "text.primary" }, { row.sub, "text.secondary", wrap = true }, { row.time, "text.muted" } }
+  end, "ANCHOR_RIGHT")
   return r
 end
 
 -- Paints a row for its state: a check on green behind, the glyph on the accent now, the glyph on grey to come.
 local function bindRow(r, row)
+  r.row = row
   r.title:SetText(row.title)
   r.sub:SetText(row.sub)
   r.time:SetText(row.time)
@@ -164,6 +172,15 @@ local function render()
     y = y - size.routeStep
   end
   for i = #steps + 1, #card.rows do card.rows[i]:Hide() end
+  -- as wide as the longest step: its title and time, or its line under, plus what sits around them
+  local widest = 0
+  for i = 1, #steps do
+    local r = card.rows[i]
+    widest = math.max(widest, Widgets.TextWidth(r.title) + space[2] + Widgets.TextWidth(r.time), Widgets.TextWidth(r.sub))
+  end
+  local around = 2 * space[1] + space[2] + size.routeMark + space[2] + 2 + space[2]
+  card:SetWidth(math.max(size.routeCard, math.min(size.routeCardMax, widest + around)))
+  card.note:SetWidth(card:GetWidth() - 2 * space[3])
   card.note:SetShown(route.noFlights == true)
   if route.noFlights then
     card.note:SetText(L.ROUTE_NO_FLIGHTS)

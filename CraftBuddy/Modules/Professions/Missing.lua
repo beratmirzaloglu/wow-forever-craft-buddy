@@ -144,9 +144,14 @@ function Missing:Entries(key)
   local entry = ns.Services.Player:GetProfession(key)
   if not (prof and entry) then return {}, Logic.MissingCounts({}, false), nil end
   local known = ns.Services.Characters:KnownSet(prof.skillLine)
+  -- a recipe seen at a vendor that the data has not: the skill its tooltip asks for, read once (user report: "?")
+  local seen = Professions.RecipeVendors:Store()
+  for item, s in pairs(seen) do
+    if s.line == prof.skillLine and s.skill == nil then s.skill = Compat.GetItemRequiredSkill(item) end
+  end
   local entries = Logic.MissingRecipes({ rows = M():RecipesFor(prof.skillLine), known = known, rank = entry.rank,
     max = entry.max, line = prof.skillLine, faction = ns.Services.Player:GetFactionCode(), sources = self:Sources(),
-    seen = Professions.RecipeVendors:Store(), knownName = knownNames(known) })
+    seen = seen, knownName = knownNames(known) })
   return entries, Logic.MissingCounts(entries, db().onlyNow == true), known
 end
 
@@ -195,6 +200,11 @@ local function newRow(view)
   row:RegisterForClicks("LeftButtonUp")
   row:SetScript("OnClick", function() if row.entry then Util.SafeCallAs("professions:missing", go, row.entry) end end)
   UI.Tooltip:Attach(row, function() return row.entry and tipLines(row.entry) end)
+  -- and the game's tooltip of what it makes (or of the recipe), stats and upgrade values with it, under ours
+  row:HookScript("OnEnter", function()
+    local e = row.entry
+    if e then UI.Tooltip:ShowItemUnder((e.recipe and e.recipe.item) or e.item) end
+  end)
   view.area:Wheel(row)
   return row
 end
@@ -226,7 +236,9 @@ local function relayout(view)
   local y = 0
   -- what this list cannot tell yet
   local notes = {}
-  if not known then notes[#notes + 1] = L:F("MISSING_OPEN_WINDOW", { profession = L:Term("PROF_" .. key) }) end
+  local prof = ns.Data.ProfessionByKey[key]
+  local hasRecipes = prof and #M():RecipesFor(prof.skillLine) > 0 -- Fishing: its rank only, no window to open
+  if not known and hasRecipes then notes[#notes + 1] = L:F("MISSING_OPEN_WINDOW", { profession = L:Term("PROF_" .. key) }) end
   view.note:SetText(table.concat(notes, Missing.NOTE_GAP))
   view.note:SetShown(#notes > 0)
   if #notes > 0 then
@@ -329,6 +341,8 @@ ProfPage:RegisterView("missing", {
   end,
 })
 ProfPage:AddTab("craft", { id = "missing", labelKey = "PROFPAGE_TAB_MISSING", view = "missing" }, "queue")
+-- Fishing has no recipes, but its Expert book and Artisan quest (user question 2026-11-13: only Cooking and First Aid?)
+ProfPage:AddTab("FISHING", { id = "missing", labelKey = "PROFPAGE_TAB_RANK", view = "missing" })
 
 -- Tests: a profession's tab, once built.
 function Missing:GetView(key) return views[key] end

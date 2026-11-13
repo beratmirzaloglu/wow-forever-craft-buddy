@@ -322,6 +322,7 @@ ns.Locale:Register("trTR", {
   PROFPAGE_TAB_DISENCHANT = "Disenchant",
   PROFPAGE_TAB_SETTINGS = "Ayarlar",
   PROFPAGE_TAB_MISSING = "Eksik tarifler",
+  PROFPAGE_TAB_RANK = "Sıradaki rütbe",
   DE_BUTTON = "Disenchant: {name}",
   DE_BUTTON_NONE = "Bozulacak bir şey yok",
   DE_NONE = "Çantalarında yeşil, mavi ya da mor silah veya zırh yok.",
@@ -1311,4 +1312,6 @@ ns.Locale:Register("trTR", {
   GUIDE_UPGRADES_SOURCE_NONE = "Rehberin Yükseltmeler sekmesi Pawn ya da ForeverGear ister. Şu an ikisi de yok.",
   GUIDE_UPGRADES_SOURCE_OFF = "Şu an yok: addon yüklü değil ya da Ayarlar > Uyumluluk'ta kapalı.",
   GUIDE_UPGRADES_AUTO = "Otomatik",
+  MAIN_AFTER_COMBAT = "Oyun savaşta CraftBuddy'nin açılmasına izin vermiyor; savaş bitince açılacak.",
+  MAIN_LOCKED_COMBAT = "Oyun savaşta CraftBuddy'nin kapanmasına izin vermiyor; savaş bitince kapat.",
 })

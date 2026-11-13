@@ -227,9 +227,9 @@ local function entryTooltip(cell)
   local object = e.object
   if choosing then
     local held = ButtonBin.Holds(e.key)
-    UI.Tooltip:Show(cell, { { cell.entry.name, "text.primary" },
+    UI.Tooltip:Show(cell, "ANCHOR_LEFT", { { cell.entry.name, "text.primary" },
       { held and L.BIN_IN or L.BIN_OUT, held and "accent" or "text.muted" },
-      { held and L.BIN_TIP_OUT or L.BIN_TIP_IN, "text.secondary" } }, "ANCHOR_LEFT")
+      { held and L.BIN_TIP_OUT or L.BIN_TIP_IN, "text.secondary" } })
     return
   end
   if e.loose then -- its own tooltip, moved beside the cell
@@ -239,7 +239,7 @@ local function entryTooltip(cell)
       GameTooltip:ClearAllPoints()
       GameTooltip:SetPoint("BOTTOMRIGHT", cell, "TOPLEFT", 0, 0)
     elseif not enter then
-      UI.Tooltip:Show(cell, { { e.name, "text.primary" } }, "ANCHOR_LEFT")
+      UI.Tooltip:Show(cell, "ANCHOR_LEFT", { { e.name, "text.primary" } })
     end
     return
   end
@@ -250,7 +250,7 @@ local function entryTooltip(cell)
   elseif type(object.OnEnter) == "function" then
     Util.SafeCallKeep("buttonbin:enter", object.OnEnter, cell)
   else
-    UI.Tooltip:Show(cell, { { cell.entry.name, "text.primary" } }, "ANCHOR_LEFT")
+    UI.Tooltip:Show(cell, "ANCHOR_LEFT", { { cell.entry.name, "text.primary" } })
   end
 end
 
@@ -465,7 +465,7 @@ local function create()
   end)
   bin:SetScript("OnEnter", function(self)
     if not self.dragging then
-      UI.Tooltip:Show(self, { { L.BIN_TITLE, "text.primary" }, { L.BIN_HINT, "text.muted" } }, "ANCHOR_LEFT")
+      UI.Tooltip:Show(self, "ANCHOR_LEFT", { { L.BIN_TITLE, "text.primary" }, { L.BIN_HINT, "text.muted" } })
     end
   end)
   bin:SetScript("OnLeave", function(self) if UI.Tooltip:IsOwnedBy(self) then UI.Tooltip:Hide() end end)
