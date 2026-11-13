@@ -142,6 +142,11 @@ describe("Skill-up guide: the route", function()
           -- the client's request to show a recipe in the profession window (V137)
           OpenRecipe = (not opts.noOpen) and function(id) s.opened[#s.opened + 1] = id end or nil,
         },
+        -- Forever's profession window: what it has picked, and its list's own pick (the fallback)
+        ProfessionsFrame = opts.window and { CraftingPage = {
+          SchematicForm = { GetRecipeInfo = function() return s.selected and { recipeID = s.selected } or nil end },
+          RecipeList = { SelectRecipe = function(_, info) s.picked = info.recipeID end },
+        } } or nil,
       },
       savedVariables = { CraftBuddyDB = { modules = { Professions = { guide = { enabled = true, route = opts.route },
         sessions = { price = "vendor" } } } } },
@@ -211,6 +216,27 @@ describe("Skill-up guide: the route", function()
     expect(lines[#lines]).toEqual({ "Click: show it in the profession window", "text.muted" })
     lines = t.Guide.StepLines(t.Guide:GetRoute().steps[1])
     expect(lines[#lines][1]).toBe("Click: show it in the profession window")
+  end)
+
+  it("picks the recipe in the window's list when the client's request did not", function()
+    local t = boot({ window = true })
+    click(t.Guide:GetFrame().rows[1])
+    expect(t.s.picked).toBeNil()
+    t.ctl.Advance(0.3)
+    expect(t.s.picked).toBe(3275)
+    t.s.picked, t.s.selected = nil, 3275
+    click(t.Guide:GetFrame().rows[1]) -- picked this time: the list is left alone
+    t.ctl.Advance(0.3)
+    expect(t.s.picked).toBeNil()
+  end)
+
+  it("asks for the client's own recipe ID: the data's, else the window's one of that name or product", function()
+    local t = boot()
+    local live = { { spell = 70001, name = "Linen Bandage", item = 1251 }, { spell = 70002, name = "Other", item = 2581 } }
+    expect(t.Guide.ClientRecipeID({ spell = 70002 }, live)).toBe(70002)
+    expect(t.Guide.ClientRecipeID({ spell = 3275, name = "Linen Bandage" }, live)).toBe(70001)
+    expect(t.Guide.ClientRecipeID({ spell = 9999, name = "Nope", item = 2581 }, live)).toBe(70002)
+    expect(t.Guide.ClientRecipeID({ spell = 9999, name = "Nope" }, live)).toBe(9999)
   end)
 
   it("stays a plain row on a client that cannot show a recipe", function()

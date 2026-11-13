@@ -120,15 +120,39 @@ local function newArrow(tile)
   return arrow
 end
 
--- The recipe a row shows in the profession window when clicked (its spell, the client's recipe ID), or nil.
+-- The recipe a row shows in the profession window when clicked, or nil.
 local function recipeOf(row)
   local r = (row.entry and row.entry.recipe) or (row.step and row.step.recipe) or (row.up and row.up.recipe)
-  return r and type(r.spell) == "number" and r.spell or nil
+  return r and type(r.spell) == "number" and r or nil
 end
 
--- Shows a recipe in the profession window's list (P37).
-function Guide.Open(recipeID)
-  return Compat.OpenRecipe(recipeID)
+local live = {} -- the open window's recipes (Compat.GetTradeSkillRecipes), read by Update; for a click
+local recipeName -- below
+
+-- The client's recipe ID for a guide recipe (pure but for the name): its own when the window lists it, else the
+-- window's recipe of the same name or product. The data's spell is not always the client's ID (on Forever a click
+-- showed the recipe on Enchanting, not on Tailoring, First Aid or Cooking: 2026-11-13).
+function Guide.ClientRecipeID(recipe, recipes)
+  for _, r in ipairs(recipes) do if r.spell == recipe.spell then return r.spell end end
+  local name = recipe.name or recipeName(recipe)
+  for _, r in ipairs(recipes) do if r.spell and r.name == name then return r.spell end end
+  if recipe.item then
+    for _, r in ipairs(recipes) do if r.spell and r.item == recipe.item then return r.spell end end
+  end
+  return recipe.spell
+end
+
+Guide.SELECT_CHECK = 0.3 -- seconds: then a recipe the client's request did not pick is picked in the list
+
+-- Shows a recipe in the profession window's list (P37): the client's own request first (OpenRecipe); when the
+-- window has not picked it a moment later, its recipe list is asked to (Compat.SelectRecipe).
+function Guide.Open(recipe)
+  local id = Guide.ClientRecipeID(recipe, live)
+  local asked = Compat.OpenRecipe(id)
+  C_Timer.After(Guide.SELECT_CHECK, function()
+    if Compat.GetSelectedRecipe() ~= id then Util.SafeCallAs("professions:guide", Compat.SelectRecipe, id) end
+  end)
+  return asked
 end
 
 -- The tooltip's last line when a click shows the recipe in the profession window, or nil.
@@ -152,8 +176,8 @@ local function clickable(row)
   row:SetScript("OnMouseDown", function() row.dragged = false end)
   row:SetScript("OnMouseUp", function(_, button)
     if button ~= "LeftButton" or row.dragged then return end
-    local recipeID = recipeOf(row)
-    if recipeID then Util.SafeCallAs("professions:guide", Guide.Open, recipeID) end
+    local recipe = recipeOf(row)
+    if recipe then Util.SafeCallAs("professions:guide", Guide.Open, recipe) end
   end)
 end
 
@@ -195,7 +219,7 @@ local function newRow(i)
 end
 
 -- A recipe's name: the client's spell name, else its item's, else its number.
-local function recipeName(r)
+function recipeName(r)
   return Compat.GetSpellName(r.spell) or (r.item and Compat.GetItemDisplay(r.item)) or ("#" .. tostring(r.spell))
 end
 Guide.RecipeName = recipeName
@@ -872,6 +896,7 @@ function Guide:Update()
     return
   end
   shownLine = line
+  live = recipes
   local source = M().db.sessions.price
   local function priceOf(id) return (ns.Services.Prices:Value(id, source)) end
   local filter = filterNow()
