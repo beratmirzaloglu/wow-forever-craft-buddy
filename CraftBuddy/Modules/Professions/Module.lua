@@ -46,6 +46,8 @@ local M = ns.ModuleManager:Register("Professions", {
     minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
     altDisenchant = { enabled = false }, -- Alt + click in the bags disenchants (AltDisenchant.lua)
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
+    recipeVendors = { enabled = false }, -- remember the recipes merchants sell (RecipeVendors.lua, the Missing Recipes page)
+    missing = { kind = "all", onlyNow = false, line = nil }, -- the Missing Recipes page: its tab, switch and profession
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
     glows = { enabled = false, ore = true, herb = true, quest = true, chest = false }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false, profitScope = "known" }, -- the guide's costs (C3-1): "cheapest" | "gather";
@@ -134,6 +136,7 @@ local function refreshAll()
   Professions.FishAlerts:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
+  Professions.RecipeVendors:Refresh()
   if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
 end
 
@@ -161,6 +164,8 @@ function M:OnEnable()
     descKey = "FISH_ALERTS_DESC", icon = "bell", page = "Prof:FISHING" }, M.PATH .. "fishAlerts.enabled")
   Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
     descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING" }, M.PATH .. "altDisenchant.enabled")
+  Features:RegisterPath({ id = "professions.recipeVendors", owner = self.name, order = 12, section = "crafting", labelKey = "MISSING_VENDORS",
+    descKey = "MISSING_VENDORS_DESC", icon = "bag", page = "Missing" }, M.PATH .. "recipeVendors.enabled")
   Features:RegisterPath({ id = "professions.minimapRoute", owner = self.name, order = 7.5, section = "gathering", labelKey = "TRAIL_CARD",
     descKey = "TRAIL_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "minimapRoute.enabled")
   self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
@@ -184,6 +189,7 @@ function M:OnDisable()
   Professions.FishAlerts:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
+  Professions.RecipeVendors:Refresh()
   if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
 end
 

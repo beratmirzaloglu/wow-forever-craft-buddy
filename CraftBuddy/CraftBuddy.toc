@@ -36,6 +36,7 @@ Data\Guides\Crafting.lua
 Data\Travel\Generated.lua
 Data\Fishing\Generated.lua
 Data\Recipes\Generated.lua
+Data\Recipes\Sources.lua
 
 Services\Player.lua
 Services\Geo.lua
@@ -140,6 +141,8 @@ Modules\Professions\Outfit.lua
 Modules\Professions\Analysis.lua
 Modules\Professions\GatherGuide.lua
 Modules\Professions\FishLevel.lua
+Modules\Professions\RecipeVendors.lua
+Modules\Professions\Missing.lua
 Modules\Characters\Module.lua
 Modules\Navigation\Module.lua
 Modules\InfoBar\Logic.lua

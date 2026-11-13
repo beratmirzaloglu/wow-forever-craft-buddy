@@ -122,6 +122,7 @@ end
 --   db.NpcIds() db.Npc(id) -> { id, name, subName, flags, faction, minLevel, maxLevel, rank }
 --   db.NpcSpawns(id) -> { [areaId] = { {x, y} } }
 --   db.ObjectIds() db.Object(id) -> { id, name, spawns }   db.HasFlag(flags, name)   db.UiMapId   db.dungeonAreas
+--   db.Item(id), db.Quest(id), db.Dungeons() (below)
 function Loader.Source(opts)
   local dir = opts.dir:gsub("[/\\]$", "") .. "/"
   local flavorName = opts.flavor or "Forever"
@@ -190,6 +191,26 @@ function Loader.Source(opts)
     local value = assert(npcFlags[name], "unknown npc flag " .. name)
     return math.floor((flags or 0) / value) % 2 == 1
   end
+  -- Items and quests, read on first use (build-recipe-sources.lua): where an item comes from, who gives a quest.
+  --   db.Item(id) -> { id, name, npcDrops, objectDrops, questRewards, vendors }
+  --   db.Quest(id) -> { id, name, npcStarts, objectStarts, requiredLevel }
+  local IK, items, QK, quests
+  function db.Item(id)
+    if not items then IK, items = read("Item") end
+    local row = items[id]
+    if not row then return nil end
+    return { id = id, name = row[IK.name], npcDrops = row[IK.npcDrops], objectDrops = row[IK.objectDrops],
+      questRewards = row[IK.questRewards], vendors = row[IK.vendors] }
+  end
+  function db.Quest(id)
+    if not quests then QK, quests = read("Quest") end
+    local row = quests[id]
+    if not row then return nil end
+    local started = row[QK.startedBy] or {}
+    return { id = id, name = row[QK.name], npcStarts = started[1], objectStarts = started[2],
+      requiredLevel = row[QK.requiredLevel] }
+  end
+  function db.Dungeons() return zones.dungeons end
   return db
 end
 

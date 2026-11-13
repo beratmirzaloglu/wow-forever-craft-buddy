@@ -115,6 +115,20 @@ local function professions()
   return out
 end
 
+-- The pages about every profession, listed under them while the character has one with recipes:
+-- { { id, labelKey, icon } }.
+Sidebar.PROFESSION_PAGES = { { id = "Missing", labelKey = "MISSING_NAV", icon = "flask" } }
+function Sidebar.ProfessionPages()
+  local out = {}
+  local Missing = ns.Modules.Professions and ns.Modules.Professions.Missing
+  local m = ns.ModuleManager:Get("Professions")
+  if not (Missing and m and m.enabled and #Missing.Professions() > 0) then return out end
+  for _, e in ipairs(Sidebar.PROFESSION_PAGES) do
+    if UI.MainFrame:IsRegistered(e.id) then out[#out + 1] = e end
+  end
+  return out
+end
+
 -- The first profession's page id, or nil (MainFrame:DefaultPage).
 function Sidebar.FirstPage()
   local list = professions()
@@ -307,6 +321,7 @@ function Sidebar.Pages()
     out[#out + 1] = { id = p.id, labelKey = "PROF_" .. p.key, term = true, profession = p.key,
       icon = Compat.GetSpellIcon(prof.spell) or prof.iconFallback }
   end
+  for _, e in ipairs(Sidebar.ProfessionPages()) do out[#out + 1] = e end
   for _, e in ipairs(Pure.Entries(ns.ModuleManager:GetGroups(true), ns.ModuleManager.GROUP_ORDER)) do
     if not e.header then out[#out + 1] = e end
   end
@@ -362,6 +377,12 @@ function Sidebar:Refresh()
     local item = table_remove(profPool) or newProfItem(child)
     placeItem(item)
     bindProfession(item, p)
+  end
+  -- the pages about every profession, under them (Missing recipes)
+  for _, e in ipairs(Sidebar.ProfessionPages()) do
+    local item = table_remove(pool) or newItem(child)
+    bind(item, e.id, e.labelKey, e.icon)
+    placeItem(item)
   end
 
   for _, e in ipairs(Pure.Entries(ns.ModuleManager:GetGroups(true), ns.ModuleManager.GROUP_ORDER)) do

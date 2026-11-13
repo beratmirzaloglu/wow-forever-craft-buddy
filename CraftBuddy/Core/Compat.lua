@@ -409,6 +409,49 @@ function Compat.GetMerchantItems()
   return items
 end
 
+-- A unit's name ("npc": the merchant or trainer the window is open for), or nil (none, secret).
+function Compat.GetUnitName(unit)
+  local name = try(UnitName, unit)
+  if type(name) ~= "string" or name == "" or Compat.IsSecret(name) then return nil end
+  return name
+end
+
+-- The recipes the open merchant sells (the Missing Recipes page remembers them, Professions/RecipeVendors.lua):
+-- { { itemID, name, price (copper, 0 when none), costs = { { name, amount } } } }. costs is what else it asks, as
+-- the window shows it: a currency (Forever's Merchant's Favor) or an item (GetMerchantItemCostItem). Read only.
+Compat.ITEM_CLASS_RECIPE = 9
+function Compat.GetMerchantRecipeOffers()
+  local out = {}
+  local count = number(try(GetMerchantNumItems))
+  if not count then return out end
+  for i = 1, count do
+    local id = number(try(GetMerchantItemID, i))
+    if id and Compat.GetItemClass(id) == Compat.ITEM_CLASS_RECIPE then
+      local name, price, extended
+      local info = C_MerchantFrame and C_MerchantFrame.GetItemInfo and try(C_MerchantFrame.GetItemInfo, i)
+      if type(info) == "table" then
+        name, price, extended = info.name, info.price, info.hasExtendedCost
+      elseif type(GetMerchantItemInfo) == "function" then
+        local ok, n, _, p, _, _, _, _, ext = pcall(GetMerchantItemInfo, i)
+        if ok then name, price, extended = n, p, ext end
+      end
+      local costs = {}
+      if extended then
+        for k = 1, number(try(GetMerchantItemCostInfo, i)) or 0 do
+          local ok, _, amount, link, currency = pcall(GetMerchantItemCostItem, i, k)
+          local what = ok and (type(currency) == "string" and currency ~= "" and currency
+            or type(link) == "string" and link:match("%[(.-)%]")) or nil
+          if what and not Compat.IsSecret(what) and number(amount) then costs[#costs + 1] = { name = what, amount = amount } end
+        end
+      end
+      if type(name) == "string" and not Compat.IsSecret(name) then
+        out[#out + 1] = { itemID = id, name = name, price = number(price) or 0, costs = costs }
+      end
+    end
+  end
+  return out
+end
+
 -- The merchant window's item button for a merchant item (GetMerchantItems' index) and its slot on the page shown
 -- (1..MERCHANT_ITEMS_PER_PAGE), or nil: not on this page, the buyback tab, no window. Only found, never changed
 -- (the best food's glow, Conveniences/Food.lua).

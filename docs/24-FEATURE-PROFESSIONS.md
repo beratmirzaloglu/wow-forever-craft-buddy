@@ -187,12 +187,12 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 
 ## Yem hatırlatıcısı (`Fishing.lua`, P21-1)
 
-Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInventoryItemID(16)`, eşya sınıfı 2 / alt sınıf 20) ve oltada geçici büyü yoksa (`GetWeaponEnchantInfo`, V87) ekranda bir not (`UI.Toast`, 8 sn):
+Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInventoryItemID(16)`, eşya sınıfı 2 / alt sınıf 20) ve oltada geçici büyü yoksa (`GetWeaponEnchantInfo`, V87) ekranın ortasındaki uyarı satırında bir not (`Compat.ScreenMessage`, oyunun kendi hata/uyarı satırı; bildirim kutuları ADR-078 ile kaldırıldı):
 
 - Çantada yem varsa: `Oltanda yem yok · Çantanda: Nightcrawlers ×3` (en güçlüsü: Aquadynamic Fish Attractor 100, Bright Baubles 75, Flesh Eating Worm 75, Nightcrawlers 50, Aquadynamic Fish Lens 50, Shiny Bauble 25). Tekrar en erken 2 dakika sonraki atışta (`Logic.LURE_EVERY`).
 - Çantada yem yoksa: bir kez `Çantanda da yem yok`; oltaya yeniden yem takılana kadar tekrar yok.
 - Yemi takmak oyuncunun basışı: addon kodu eşyayı oltaya kullanamaz (korumalı eylem). Tek tuşla balığın tuşu takabilir (§Yemi tuşla takma).
-- Ayar: Meslekler → `Yem hatırlatıcısı` kartının anahtarı (varsayılan kapalı, ADR-044). Kapalıyken, güvenli modda ve oltasız hiçbir şey yok.
+- Ayar: Balıkçılık sayfası → `Yem hatırlatıcısı` kartının anahtarı (varsayılan kapalı, ADR-044). Kapalıyken, güvenli modda ve oltasız hiçbir şey yok.
 
 ## Deri yüzülebilir ceset (`Skinning.lua`, P31, ADR-065)
 
@@ -324,6 +324,18 @@ Tek tuşla balık, ses güçlendirici ve toplama oturumları
 
 - **Benzer addonlar** (`Professions.OTHER_ADDONS`, sadece yüklü olmaları okunur): ForeverOneKeyFishing / BudgetFishing, Fishing-OneKey, Angleur, FishingBuddy. İkisi aynı tuşa override koyarsa en son koyan kazanır; hata olmaz.
 - Güvenli modda bilgi satırı; kartlar çalışmaz.
+
+## Eksik tarifler (`Missing.lua`, `RecipeVendors.lua`, kullanıcı isteği 2026-11-13)
+
+Kenar çubuğunda mesleklerin altında `Eksik tarifler` sayfası: seçilen meslekte henüz bilinmeyen ama öğrenilebilen her tarif, nereden alındığıyla.
+
+- Kaynaklar (`Data/Recipes/Sources.lua`, `tools/build-data/build-recipe-sources.lua`, QuestieDB Forever): tarif eşyasını satan satıcılar, düşüren yaratıklar (8'den fazlaysa "dünya düşüşü", sadece sayı), içinden çıkan nesneler, ödül veren görevler (görevi veren NPC ile) ve meslek eğitmenleri. Her birinin haritada bir yeri var; zindan içindekiler zindan girişini gösterir.
+- Kaynağı bilinmeyen tarifler (öğreten eşyası Forever'da yok) ve meslekle gelen tarifler listelenmez.
+- Merchant's Favor (Forever'ın para birimi, 3402) ile alınan tarifler QuestieDB'de ve istemci tablolarında yok. `Tarif satıcılarını hatırla` açıksa (varsayılan kapalı, ADR-044) satıcı penceresi açılınca orada satılan tarifler, satıcının yeri ve fiyatı (para veya Merchant's Favor gibi bedeller) `CraftBuddyDB.global.recipeVendors` içine yazılır; kapalıyken olay dinlenmez (ADR-072). Görülen satıcı listede ilk sırada çıkar.
+- Sekmeler: Tümü, Eğitmen, Satıcı, Düşüş, Görev (sayılarıyla); `Şimdi öğrenebileceklerim` anahtarı; meslek seçici. Sıra: şimdi öğrenilebilenler önce, sonra beceri düzeyi.
+- Her satırın sağında GPS düğmesi: en yakın yere (eğitmenlerde aynı kıtadaki en yakını) CraftBuddy waypoint'i koyar; yol tarifi açıksa adımlar da gelir. Dünya düşüşlerinde düğme kapalı.
+- Bilinen tarifler meslek penceresi bir kez açılınca öğrenilir; açılmadıysa sayfa bunu söyler.
+- Saf mantık: `Logic.MissingRecipes`, `Logic.MissingFilter`, `RecipeVendors.Remember`. Test: `tests/missing_spec.lua`.
 
 ## Komutlar ve kısayollar
 
