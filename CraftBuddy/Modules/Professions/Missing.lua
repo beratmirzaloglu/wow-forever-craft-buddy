@@ -227,21 +227,13 @@ local function relayout(view)
   -- what this list cannot tell yet
   local notes = {}
   if not known then notes[#notes + 1] = L:F("MISSING_OPEN_WINDOW", { profession = L:Term("PROF_" .. key) }) end
-  local vendorsOn = M().db.recipeVendors and M().db.recipeVendors.enabled
-  if not vendorsOn then notes[#notes + 1] = L.MISSING_VENDORS_OFF end
   view.note:SetText(table.concat(notes, Missing.NOTE_GAP))
   view.note:SetShown(#notes > 0)
-  view.vendorsOn:SetShown(not vendorsOn)
   if #notes > 0 then
     view.note:ClearAllPoints()
     view.note:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", Theme.space[2], -y)
     view.note:SetPoint("RIGHT", view.area.child, "RIGHT", -Theme.space[2], 0)
     y = y + Widgets.TextHeight(view.note) + Theme.space[2]
-    if not vendorsOn then
-      view.vendorsOn:ClearAllPoints()
-      view.vendorsOn:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", Theme.space[2], -y)
-      y = y + Theme.size.control + Theme.space[3]
-    end
   end
 
   view.rows = view.rows or {}
@@ -305,8 +297,6 @@ local function create(parent, key)
   view.area:SetPoint("TOPLEFT", view.tabs, "BOTTOMLEFT", -space[2], -space[3])
   view.area:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", 0, 0)
   view.note = fontString(view.area.child, "caption", "text.secondary", true)
-  view.vendorsOn = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "MISSING_VENDORS_TURN_ON",
-    onClick = function() ns.DB:Set(M().PATH .. "recipeVendors.enabled", true) end })
   view.empty = fontString(view.area.child, "body", "text.muted", true)
   view:SetScript("OnSizeChanged", function() schedule(view) end)
   Widgets.FollowLanguage(view)

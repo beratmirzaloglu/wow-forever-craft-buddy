@@ -1015,3 +1015,10 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Karar:** `Compat.CreateSpellButton` (`SecureActionButtonTemplate`, `type = spell`, snippet yok, öznitelikler sadece savaş dışında). Sadece takip hatırlatıcısının ikonlarında, hatırlatıcı açıkken. Savaşta hiçbir şeyi değişmesin diye hatırlatıcı `PLAYER_REGEN_DISABLED` anında gizlenir ve savaş bitene kadar çizilmez.
 - **Sonuç:** Bir tık Find Minerals / Find Herbs'ü açar. Hatırlatıcı kapalıyken düğme yapılmaz (ADR-072).
 
+## ADR-080 · Tarif satıcılarını hatırlama ayar değil
+
+- **Durum:** Kabul (2026-11-13, kullanıcı kararı: "option olarak sunmayalım, otomatik açık olsun, değişemesin").
+- **Bağlam:** Eksik tarifler, Forever'ın kendi satıcılarını (Merchant's Favor) ancak oyuncu onları açınca öğrenebiliyor (`RecipeVendors.lua`). Anahtar varsayılan kapalıydı (ADR-044); oyuncu bulamadı, liste eksik kaldı.
+- **Karar:** Anahtar kaldırıldı. Meslekler modülü açıkken her zaman çalışır; modül kapalıyken ve güvenli modda `MERCHANT_SHOW` dinlenmez. Sadece oyuncunun açtığı satıcı penceresini okur, oyuna bir şey yazmaz, hesaba (`CraftBuddyDB.global.recipeVendors`) yazar.
+- **Sonuç:** ADR-072'nin ("her şey kapalıyken yüklü değil") bilinçli istisnası: Meslekler modülü açık ama bütün meslek özellikleri kapalıyken de satıcı penceresi açılınca bir olay dinlenir. Modülü kapatınca hiçbir şey kalmaz.
+

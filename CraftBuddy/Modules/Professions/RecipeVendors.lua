@@ -3,7 +3,8 @@
 -- no such vendor, and the client does not say who sells what). So when a merchant window opens, the recipes it sells
 -- are remembered for the account: the vendor's name, where the player stood, the price in gold and what else it
 -- asks (a currency such as Merchant's Favor). The Missing Recipes page lists them with directions there.
--- Switch professions.recipeVendors, off by default (ADR-044); nothing listens while off, nor in safe mode.
+-- Always on while the Professions module is (user decision 2026-11-13: not an option; it only reads the merchant window
+-- the player opened and writes nothing to the game, ADR-080); nothing listens with the module off, nor in safe mode.
 -- Where: the player's own position read when the window opens (not a cached one; user report 2026-11-13: nothing was
 -- remembered). A recipe CraftBuddy's data does not have is kept with its name and its profession (the recipe's item
 -- subclass), so the page lists it too. The chat says how many recipes a vendor had, once per vendor and session.
@@ -28,7 +29,7 @@ local function M() return Professions.Module end
 
 local function on()
   local m = M()
-  return m.enabled and m.db.recipeVendors and m.db.recipeVendors.enabled == true and not ns.Integrations:IsSafeMode()
+  return m.enabled and not ns.Integrations:IsSafeMode()
 end
 
 -- The account's memory: { [recipe item] = { n = vendor, m, x, y (percent), price, costs, at } }.

@@ -100,12 +100,12 @@ describe("Recipe vendors seen in game", function()
     expect(P.RecipeVendors.Remember(store, {}, nil, 1)).toBe(0)
   end)
 
-  it("listens to merchants only while switched on", function()
-    expect(P.RecipeVendors:IsListening()).toBe(false)
-    ns.DB:Set("modules.Professions.recipeVendors.enabled", true)
+  it("listens to merchants always while the module is on, not in safe mode", function()
     expect(P.RecipeVendors:IsListening()).toBe(true)
-    ns.DB:Set("modules.Professions.recipeVendors.enabled", false)
+    ns.Integrations:SetSafeMode(true)
     expect(P.RecipeVendors:IsListening()).toBe(false)
+    ns.Integrations:SetSafeMode(false)
+    expect(P.RecipeVendors:IsListening()).toBe(true)
   end)
 end)
 
@@ -153,7 +153,6 @@ describe("Missing recipes tab", function()
   end)
 
   it("remembers the vendor where the player stands and says so in the chat", function()
-    ns.DB:Set("modules.Professions.recipeVendors.enabled", true)
     local C = ns.Compat
     local offers, open = C.GetMerchantRecipeOffers, C.IsMerchantOpen
     C.GetMerchantRecipeOffers = function() return { { itemID = 700, name = "Pattern: Z", price = 0, costs = {}, subclass = 2 } } end
@@ -165,6 +164,5 @@ describe("Missing recipes tab", function()
       name = "Pattern: Z", line = 197 })
     expect(ctl.chat[before + 1]).toContain("Remembered 1 recipes Kaita Deepforge sells")
     C.GetMerchantRecipeOffers, C.IsMerchantOpen = offers, open
-    ns.DB:Set("modules.Professions.recipeVendors.enabled", false)
   end)
 end)
