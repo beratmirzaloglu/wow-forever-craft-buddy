@@ -141,6 +141,7 @@ Modules\Professions\Analysis.lua
 Modules\Professions\GatherGuide.lua
 Modules\Professions\FishLevel.lua
 Modules\Characters\Module.lua
+Modules\Navigation\Module.lua
 Modules\InfoBar\Logic.lua
 Modules\InfoBar\Module.lua
 Modules\InfoBar\Bar.lua

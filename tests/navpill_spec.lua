@@ -381,12 +381,12 @@ describe("DirectionArrow hud size", function()
   end)
 end)
 
-describe("Settings → Waypoint arrow", function()
+describe("Navigation → Waypoint arrow", function()
   it("is a segmented row that switches the pill at once", function()
     local t = start()
     t.Waypoints:Set(WOO_PING, "Woo Ping")
-    t.ns.UI.MainFrame:Open("Settings")
-    local row = t.ns.UI.SettingsPage:GetPage():GetRow("SETTING_NAV_PILL")
+    t.ns.UI.MainFrame:Open("Navigation")
+    local row = t.ns.Modules.Navigation:GetFrame():FindRow("pill", "SETTING_NAV_PILL")
     local seg = row.control
     local labels = {}
     for i, s in ipairs(seg.segments) do labels[i] = s.label:GetText() end

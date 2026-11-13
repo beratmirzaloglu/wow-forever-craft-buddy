@@ -24,23 +24,23 @@ end)
 describe("Settings page", function()
   local page
 
-  it("is the window's Settings page, built when first shown, in six tabs without module cards", function()
+  it("is the window's Settings page, built when first shown, in five tabs without module cards", function()
     expect(SettingsPage:GetPage()).toBeNil()
     MF:Open("Settings")
     page = SettingsPage:GetPage()
     local ids, tabs = {}, {}
     for _, card in ipairs(SettingsPage.Groups()) do ids[#ids + 1] = card.tab .. ":" .. card.id end
-    expect(ids).toEqual({ "general:general", "general:experimental", "map:map", "map:waypoint", "modules:modules", "compat:compat", "about:data", "about:about" })
+    expect(ids).toEqual({ "general:general", "general:experimental", "modules:modules", "compat:compat", "about:data", "about:about" })
     for i, tab in ipairs(page.tabs.tabs) do tabs[i] = tab.label:GetText() end
-    expect(tabs).toEqual({ "General", "Features", "Map and route", "Modules", "Compatibility", "About" })
-    expect({ page.title:GetText(), page:GetTab(), page.built.general:IsShown(), page.built.map }).toEqual({ "Settings", "general", true, nil })
+    expect(tabs).toEqual({ "General", "Features", "Modules", "Compatibility", "About" }) -- maps and routes: the Navigation page
+    expect({ page.title:GetText(), page:GetTab(), page.built.general:IsShown(), page.built.modules }).toEqual({ "Settings", "general", true, nil })
     expect({ page:GetCard("general").overline:GetText(), page:GetCard("module.Services") }).toEqual({ "GENERAL", nil })
   end)
 
   it("shows a tab's cards from the tab row and remembers the tab", function()
     fire(page.tabs.tabs[3], "OnClick", "LeftButton")
-    expect({ page:GetTab(), page.built.map:IsShown(), page.built.general:IsShown(), ns.DB:Get("window").tabs.Settings })
-      .toEqual({ "map", true, false, "map" })
+    expect({ page:GetTab(), page.built.modules:IsShown(), page.built.general:IsShown(), ns.DB:Get("window").tabs.Settings })
+      .toEqual({ "modules", true, false, "modules" })
     expect(page:Reveal("compat", "SETTING_SAFE_MODE")).toBe(true)
     expect(page:GetTab()).toBe("compat")
     page:SelectTab("general")
@@ -75,13 +75,16 @@ describe("Settings page", function()
       .toEqual({ false, true, true })
   end)
 
-  it("switches the waypoint pin and the minimap button", function()
-    local minimap = page:GetRow("SETTING_PINS_MINIMAP")
+  it("switches the waypoint pin (Navigation) and the minimap button (General)", function()
+    MF:Open("Navigation")
+    local nav = ns.Modules.Navigation:GetFrame()
+    local minimap = nav:FindRow("waypoint", "SETTING_PINS_MINIMAP")
     expect(minimap.label:GetText()).toBe("Waypoint on the minimap")
     fire(minimap.control, "OnClick")
     settle()
     expect(ns.DB:Get("settings.pins.minimap")).toBe(false)
     fire(minimap.control, "OnClick")
+    MF:Open("Settings")
     fire(page:GetRow("SETTING_MINIMAP_BUTTON").control, "OnClick")
     expect({ ns.DB:Get("settings.pins.minimap"), ns.DB:Get("settings.minimapButton.hide") }).toEqual({ true, true })
     expect({ page:GetRow("SETTING_PINS_EDGE"), page:GetRow("SETTING_PINS_COUNT"), page:GetRow("SETTING_PINS_WORLD") })
@@ -89,7 +92,8 @@ describe("Settings page", function()
   end)
 
   it("picks the waypoint provider from a dropdown, TomTom only when it is there", function()
-    local provider = page:GetRow("SETTING_PROVIDER").control
+    MF:Open("Navigation")
+    local provider = ns.Modules.Navigation:GetFrame():FindRow("waypoint", "SETTING_PROVIDER").control
     fire(provider, "OnClick", "LeftButton")
     local rows = provider.menu:GetItemRows()
     local texts = {}
@@ -103,6 +107,7 @@ describe("Settings page", function()
     fire(provider, "OnClick", "LeftButton")
     fire(provider.menu:GetItemRows()[3], "OnClick", "LeftButton")
     expect(ns.DB:Get("settings.waypointProvider")).toBe("blizzard")
+    MF:Open("Settings")
   end)
 
   it("switches modules; their own settings are on their pages now", function()

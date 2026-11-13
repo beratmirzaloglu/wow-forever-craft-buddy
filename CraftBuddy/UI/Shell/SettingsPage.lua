@@ -116,21 +116,6 @@ local function general()
       get = is("settings.hideInCombat"), set = write("settings.hideInCombat") },
     { type = "toggle", labelKey = "SETTING_GAMEPAD", descKey = "SETTING_GAMEPAD_DESC",
       get = is("settings.gamepad"), set = write("settings.gamepad") },
-  } }
-end
-
--- The experimental test window (UI/Dev/Lab.lua, docs/26 §11.4): gone once the tests are done.
-local function experimental()
-  return { id = "experimental", titleKey = "SETTINGS_EXPERIMENTAL", rows = {
-    { type = "button", labelKey = "SETTING_LAB", descKey = "SETTING_LAB_DESC", buttonKey = "LAB_OPEN",
-      onClick = function() UI.Lab:Show() end },
-  } }
-end
-
-local function map()
-  return { id = "map", titleKey = "SETTINGS_MAP", rows = {
-    { type = "toggle", labelKey = "SETTING_PINS_MINIMAP", descKey = "SETTING_PINS_MINIMAP_DESC",
-      get = on("settings.pins.minimap"), set = write("settings.pins.minimap") },
     { type = "toggle", labelKey = "SETTING_MINIMAP_BUTTON",
       get = function() return ns.DB:Get("settings.minimapButton.hide") ~= true end,
       set = function(shown) ns.DB:Set("settings.minimapButton.hide", not shown) end },
@@ -139,58 +124,11 @@ local function map()
   } }
 end
 
--- Five providers do not fit a segmented control (2–4 choices, 04 §3), so the provider is a dropdown.
-local function waypoint()
-  return { id = "waypoint", titleKey = "SETTINGS_WAYPOINT", rows = {
-    { type = "select", labelKey = "SETTING_PROVIDER", descKey = "SETTING_PROVIDER_DESC",
-      options = {
-        { value = "auto", textKey = "SETTING_PROVIDER_AUTO" }, { value = "tomtom", text = "TomTom" },
-        { value = "blizzard", text = "Blizzard" }, { value = "craftbuddy", textKey = "SETTING_PROVIDER_CRAFTBUDDY" },
-        { value = "none", textKey = "SETTING_PROVIDER_OFF" },
-      },
-      get = function() return ns.DB:Get("settings.waypointProvider") or "auto" end,
-      set = write("settings.waypointProvider"),
-      optionEnabled = function(value)
-        if value ~= "tomtom" then return true end
-        return ns.Integrations:GetState("tomtom") == "active", "SETTING_TOMTOM_MISSING"
-      end },
-    { type = "segmented", labelKey = "SETTING_NAV_PILL", descKey = "SETTING_NAV_PILL_DESC",
-      options = {
-        { value = "auto", textKey = "SETTING_NAV_PILL_AUTO" }, { value = "always", textKey = "SETTING_NAV_PILL_ALWAYS" },
-        { value = "off", textKey = "SETTING_NAV_PILL_OFF" },
-      },
-      get = function() return ns.DB:Get("settings.navPill") or "auto" end,
-      set = write("settings.navPill") },
-    { type = "toggle", labelKey = "SETTING_NAV_ETA", descKey = "SETTING_NAV_ETA_DESC",
-      get = function() return ns.DB:Get("settings.navEta") == true end, set = write("settings.navEta") },
-    -- step-by-step routes (docs/22-FEATURE-ROUTES.md §Ayarlar)
-    { type = "toggle", labelKey = "SETTING_ROUTES", descKey = "SETTING_ROUTES_DESC",
-      get = function() return ns.DB:Get("settings.routes.auto") ~= false end,
-      set = write("settings.routes.auto") },
-    { type = "segmented", labelKey = "SETTING_ROUTE_FLIGHTS", descKey = "SETTING_ROUTE_FLIGHTS_DESC",
-      options = {
-        { value = "known", textKey = "SETTING_ROUTE_FLIGHTS_KNOWN" }, { value = "all", textKey = "SETTING_ROUTE_FLIGHTS_ALL" },
-      },
-      get = function() return ns.DB:Get("settings.routes.flights") or "known" end,
-      set = write("settings.routes.flights") },
-    { type = "toggle", labelKey = "SETTING_ROUTE_LEARN", descKey = "SETTING_ROUTE_LEARN_DESC",
-      get = function() return ns.DB:Get("settings.routes.learnFlights") ~= false end,
-      set = write("settings.routes.learnFlights") },
-    { type = "toggle", labelKey = "SETTING_ROUTE_TRAIL", descKey = "SETTING_ROUTE_TRAIL_DESC",
-      get = function() return ns.DB:Get("settings.routes.trail") ~= false end,
-      set = write("settings.routes.trail") },
-    { type = "toggle", labelKey = "SETTING_MAP_CLICK", descKey = "SETTING_MAP_CLICK_DESC",
-      get = function() return ns.DB:Get("settings.routes.mapClick") ~= false end,
-      set = write("settings.routes.mapClick") },
-    { type = "toggle", labelKey = "SETTING_ROUTE_CHAT", descKey = "SETTING_ROUTE_CHAT_DESC",
-      get = function() return ns.DB:Get("settings.routes.chat") == true end,
-      set = write("settings.routes.chat") },
-    -- flight times beside the flight map (docs/22-FEATURE-ROUTES.md §Uçuş süreleri)
-    { type = "toggle", labelKey = "SETTING_FLIGHT_TIMES", descKey = "SETTING_FLIGHT_TIMES_DESC",
-      get = function() return ns.DB:Get("settings.routes.flightTimes") == true end,
-      set = write("settings.routes.flightTimes") },
-    UI.SettingRows.OtherAddons(function() return UI.FlightTimes:OtherAddons() end, "FLIGHT_OTHER",
-      function() ns.DB:Set("settings.routes.flightTimes", false) end),
+-- The experimental test window (UI/Dev/Lab.lua, docs/26 §11.4): gone once the tests are done.
+local function experimental()
+  return { id = "experimental", titleKey = "SETTINGS_EXPERIMENTAL", rows = {
+    { type = "button", labelKey = "SETTING_LAB", descKey = "SETTING_LAB_DESC", buttonKey = "LAB_OPEN",
+      onClick = function() UI.Lab:Show() end },
   } }
 end
 
@@ -245,7 +183,6 @@ Pure.LICENSE = "GPL-3.0" -- the TOC's X-License
 SettingsPage.TABS = {
   { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general(), experimental() } end },
   { id = "features", labelKey = "SETTINGS_TAB_FEATURES", view = function(parent) return UI.FeaturesView:Create(parent) end },
-  { id = "map", labelKey = "SETTINGS_TAB_MAP", cards = function() return { map(), waypoint() } end },
   { id = "modules", labelKey = "SETTINGS_MODULES", cards = function() return { modules() } end },
   { id = "compat", labelKey = "SETTINGS_COMPAT", cards = function() return { compat() } end },
   { id = "about", labelKey = "SETTINGS_TAB_ABOUT", cards = function() return { data(), about() } end },

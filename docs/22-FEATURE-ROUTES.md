@@ -112,7 +112,7 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 ## Yoldaki uçuş noktalarını öğren (`Services/Routes.lua`, kullanıcı isteği 2026-11-13)
 
 - Rotanın her yürüme bacağında (A → B): oyuncunun fraksiyonundan, henüz bilmediği, aynı kıtadaki bir uçuş ustası uğramak en çok `LEARN_DETOUR` (60 sn) yürüyüş ekliyorsa bacak A → P (`learn = true`) → B olur. Adım "Uçuş yolunu öğren · Sentinel Hill"; pill'de uçuş glifi, rota kartında kendi satırı. Her nokta en çok bir kez; zaten yanında durulan (40 yd) eklenmez. `Pure.LearnStops`, saf.
-- Uçuş ustasıyla konuşunca harita açılır (`TAXIMAP_OPENED`), nokta öğrenilir, rota onsuz yeniden kurulur. Sadece "Uçuş noktaları: Bildiklerim"de; ayar `settings.routes.learnFlights` (varsayılan açık, Ayarlar → Waypoint).
+- Uçuş ustasıyla konuşunca harita açılır (`TAXIMAP_OPENED`), nokta öğrenilir, rota onsuz yeniden kurulur. Sadece "Uçuş noktaları: Bildiklerim"de; ayar `settings.routes.learnFlights` (varsayılan açık, Navigasyon sayfası).
 - Rota denetimi (`tests/routeaudit_spec.lua`): gerçek veride iki fraksiyon, bütün ve yarı bilinen uçuş noktalarıyla her yerden her yere binlerce rota: bulunur, bacaklar uç uca, yürüme ve uçuş tek kıtada, sadece fraksiyonun noktaları ve seferleri, süreler sıfırdan büyük ve toplamı tutar, art arda iki yürüme yok, düz yürümekten yavaş değil.
 
 ## Uçuş haritasında hedef (`UI/Nav/TaxiHighlight.lua`, kullanıcı isteği 2026-11-13)
@@ -133,7 +133,7 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - Noktalar dünyaya sabittir: her bacağın sonundan geriye sayılır, yürürken kaymazlar. Ekranda 9 px aralık, 4 px nokta (büyük 8 px), toplam en çok 600. Bacak önce görünen kutuya kırpılır (Liang-Barsky), 3.000 yd'lik bacak sadece görünen noktaları kadar iş yapar. İki kıta arasındaki bacağın (gemi, zeplin) çizgisi yok, iskeleleri var.
 - **Minimap:** Minimap'te kendi adsız katmanı (MinimapTrail gibi), saniyede en çok 15 güncelleme, dönen minimap ve yuvarlak/kare şekil okunur. **Dünya haritası:** haritanın tuvalinde (`WorldMapFrame.ScrollContainer.Child`) kendi katmanı, MapClick gibi haritanın hiçbir şeyine dokunmaz, data provider yok; sadece harita açıkken saniyede 10 güncelleme; boyut ve aralık tuvalin ölçeğine bölünür (yakınlaştırınca da 9 px). Haritanın dünya kutusu üç köşesinden (`Geo:ToWorld`, önbellekli), rotanın kıtasındaki her haritada çalışır.
 - **OpenMap'in dikişsiz haritası** (kullanıcı bildirimi 2026-11-13: noktalar görünmüyordu): OpenMap alttaki haritanın etrafında komşularını kendi yerleştirdiği yerde gösterir. Dikişsizken ve `openmap` entegrasyonu açıkken her nokta OpenMap'in API'siyle konur (`MapClick.OpenMapHost`: `OM.WorldFromMap(harita, x, y)` → `OM.MapFromWorld(alttaki harita, u, v)`, Nestie 2.x'in pin'leri gibi; her çağrı korumalı) ve kutu alttaki haritanın 4 katı ötesine uzanır.
-- Sadece rota ya da waypoint varken çalışır (konum güncellemesi o sürede alınır); ayar `settings.routes.trail` (Ayarlar → Waypoint, varsayılan açık) ve güvenli mod kapatır.
+- Sadece rota ya da waypoint varken çalışır (konum güncellemesi o sürede alınır); ayar `settings.routes.trail` (Navigasyon sayfası, varsayılan açık) ve güvenli mod kapatır.
 - Test: `tests/routetrail_spec.lua`.
 
 ## Uçuş süreleri (`UI/Nav/FlightTimes.lua`, P32, ADR-066)
@@ -154,9 +154,9 @@ Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakika
 - **Süre** (`FlightTimes.Pure.Trip`): o uçuşun bütünü daha önce ölçüldüyse o (`CraftBuddyDB.routes.measured`, P25-4: her uçuş kalkıştan inişe ölçülür); yoksa aktarmaların toplamı (her bacak: ölçülen süresi ya da istemcinin uçuş yolunun uzunluğu, 32 yd/sn); veride olmayan bir bacak kuş uçuşu × 1,15'ten (kaba tahmin, tooltip'te sarı). Farklı kıta veya bilinmeyen nokta `?`.
 - Sıra: en kısa önce, süresi bilinmeyenler sonda. En fazla 15 satır (`flightRows`), fazlası `n yer daha`.
 - Satırın tooltip'i (`CraftBuddyTooltip`): tam ad, aktarmalı rotada duraklar ve her bacağın süresi, ücret (`TaxiNodeCost`), sürenin kaynağı (ölçüldü / uçuş yolundan / kaba).
-- Ayar: Ayarlar → Waypoint → `Uçuş ustasında süreler` (`settings.routes.flightTimes`, varsayılan **kapalı**, ADR-044). Kapalıyken ve güvenli modda harita dinlenmez. **ForeverFlightPath** veya **InFlight** yüklüyse ayarın altında sarı bant (onlar da süre gösteriyor).
+- Ayar: Navigasyon sayfası → `Uçuş ustasında süreler` (`settings.routes.flightTimes`, varsayılan **kapalı**, ADR-044). Kapalıyken ve güvenli modda harita dinlenmez. **ForeverFlightPath** veya **InFlight** yüklüyse ayarın altında sarı bant (onlar da süre gösteriyor).
 
-## Ayarlar (Ayarlar → Waypoint)
+## Ayarlar (Navigasyon sayfası; 0.2.2 öncesi Ayarlar → Harita ve yol)
 
 | Anahtar | Varsayılan | |
 |---|---|---|

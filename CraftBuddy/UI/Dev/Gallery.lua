@@ -328,7 +328,7 @@ function builders.controls(page)
   s:Row({ page.slider }, "slider")
   -- Tabs (the hubs, Settings) and the header's search field.
   page.tabs = UI.Tabs:Create(child, {
-    tabs = { { value = "general", textKey = "SETTINGS_TAB_GENERAL", count = 8 }, { value = "map", textKey = "SETTINGS_TAB_MAP", count = 38 },
+    tabs = { { value = "general", textKey = "SETTINGS_TAB_GENERAL", count = 8 }, { value = "map", textKey = "MODULE_NAVIGATION_NAV", count = 38 },
       { value = "about", textKey = "SETTINGS_TAB_ABOUT" } },
     get = function() return samples.tab or "general" end, set = function(v) samples.tab = v end,
   })

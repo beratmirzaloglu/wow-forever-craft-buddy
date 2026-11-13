@@ -63,7 +63,7 @@ describe("Search", function()
   it("finds settings on card pages and Settings, with their page", function()
     local found = Search:Find("repair")
     expect(texts(found.settings)).toContain("Auto-repair | QoL")
-    expect(texts(Search:Find("waypoint").settings)).toContain("Waypoint | Settings · Map and route")
+    expect(texts(Search:Find("waypoint").settings)).toContain("Waypoint | Navigation")
     expect(found.nearest).toBeNil()
     expect(#Search:Find("r").settings).toBe(0) -- one letter looks nothing up
   end)
@@ -79,7 +79,7 @@ describe("Search", function()
 
   it("finds pages", function()
     expect(texts(Search:Find("info bar").pages)).toContain("Info Bar")
-    expect(texts(Search:Find("map").pages)).toContain("Map and route | Settings")
+    expect(texts(Search:Find("navig").pages)).toContain("Navigation")
   end)
 
   it("lists results under the box as you type, ↑ ↓ choosing and Enter going there", function()
@@ -113,11 +113,11 @@ describe("Search", function()
     expect(box:GetText()).toBe("")
   end)
 
-  it("opens a setting on a Settings tab", function()
+  it("opens a setting on its page", function()
     local entry
     for _, e in ipairs(Search:Find("waypoint").settings) do if e.text == "Waypoint" then entry = e end end
     Search:Go(entry)
-    expect({ MF:GetPage(), ns.UI.SettingsPage:GetPage():GetTab() }).toEqual({ "Settings", "map" })
+    expect(MF:GetPage()).toBe("Navigation")
   end)
 
   it("says when nothing is found", function()
