@@ -105,7 +105,7 @@ ns.Locale:Register("enUS", {
   DEBUG_MERCHANT_NO_GUILD = "Not in a guild.",
   DEBUG_MERCHANT_BAGS = "Bags: {bags} · items: {items} · junk to sell: {junk} ({value}) · prices not loaded yet: {unknown}",
   DEBUG_MERCHANT_BUYBACK = "Buyback tab: {count}/{max}",
-  DEBUG_MERCHANT_SETTINGS = "Conveniences: {module} · auto-repair: {repair} ({source}) · auto-sell junk: {junk}",
+  DEBUG_MERCHANT_SETTINGS = "QoL: {module} · auto-repair: {repair} ({source}) · auto-sell junk: {junk}",
   DEBUG_MERCHANT_HINT = "Open a vendor that repairs, with damaged gear and grey items in your bags, then type the command again.",
   -- /craftbuddy debug loot (V46)
   DEBUG_LOOT_STATE = "Auto Loot option: {autoLoot} · loots by itself now: {now} · fast loot: {fast} · free bag slots: {free}",
@@ -469,8 +469,8 @@ ns.Locale:Register("enUS", {
   LIST_COMMA = ", ",
   ACTION_SHOW_ON_MAP = "Show on map",
   -- Conveniences (docs/13-FEATURE-CONVENIENCES.md)
-  MODULE_CONVENIENCES_TITLE = "Conveniences",
-  MODULE_CONVENIENCES_NAV = "Conveniences", -- sidebar
+  MODULE_CONVENIENCES_TITLE = "QoL",
+  MODULE_CONVENIENCES_NAV = "QoL", -- sidebar (user decision 2026-11-13: QoL in English, Kolaylıklar in Turkish)
   MODULE_CONVENIENCES_DESC = "Auto-repair and junk selling at vendors, fast loot, answers to duels and invites.",
   CONV_SOURCE_GUILD_FIRST = "Guild first",
   CONV_SOURCE_GUILD_ONLY = "Guild only",

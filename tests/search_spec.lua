@@ -62,7 +62,7 @@ describe("Search", function()
 
   it("finds settings on card pages, Settings and Reminders, with their page", function()
     local found = Search:Find("repair")
-    expect(texts(found.settings)).toContain("Auto-repair | Conveniences")
+    expect(texts(found.settings)).toContain("Auto-repair | QoL")
     expect(texts(Search:Find("shown for").settings)).toContain("Shown for | Reminders")
     expect(texts(Search:Find("waypoint").settings)).toContain("Waypoint | Settings · Map and route")
     expect(found.nearest).toBeNil()

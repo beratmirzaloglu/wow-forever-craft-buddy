@@ -196,7 +196,7 @@ bash /tmp/release.sh -d -z -t . -r .release
 | 4 | `04-quests.png` | Quests | Görevler |
 | 5 | `05-screen.png` | Your screen in one place | Ekranın tek yerde |
 | 6 | `06-combat-gear.png` | Threat, reminders and gear | Tehdit, hatırlatmalar ve ekipman |
-| 7 | `07-conveniences.png` | Conveniences | Kolaylıklar |
+| 7 | `07-conveniences.png` | QoL | Kolaylıklar |
 | 8 | `08-reminders.png` | Every reminder in one place | Bütün hatırlatıcılar tek yerde |
 | 9 | `09-layout.png` | Layout mode | Yerleşim modu |
 | 10 | `10-language.png` | English and Turkish, ready in two steps | Türkçe ve İngilizce, iki adımda hazır |

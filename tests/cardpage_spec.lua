@@ -25,7 +25,7 @@ describe("CardPage", function()
   it("keeps the title and subtitle in a header above the scrolling cards", function()
     local p = page({ group("a"), group("b") })
     expect({ p.title:GetText(), p.title:IsShown(), p.subtitle:GetText(), p.scroll:GetObjectType() })
-      .toEqual({ "Conveniences", true, "CraftBuddy handles it at vendors, when you loot and when someone asks", "ScrollFrame" })
+      .toEqual({ "QoL", true, "CraftBuddy handles it at vendors, when you loot and when someone asks", "ScrollFrame" })
     expect({ p.header:GetHeight(), select(5, p.scroll:GetPoint(1)) }).toEqual({ 12 + Theme.space[1] + 12, -(28 + Theme.space[4]) })
     expect({ p.chips, #p.sectionTops }).toEqual({ nil, 0 }) -- no sections, no chips
     expect({ select(5, p:GetCard("b"):GetPoint(1)) }).toEqual({ -(p:GetCard("a"):GetHeight() + Theme.space[3]) })
@@ -65,7 +65,7 @@ describe("CardPage", function()
     local parent = env.CreateFrame("Frame", nil, env.UIParent)
     parent.craftbuddyEmbedded = true
     local p = page({ group("a") }, parent)
-    expect({ p.embedded, p.title:IsShown(), p.title:GetText(), p.header:GetHeight() }).toEqual({ true, false, "Conveniences", 12 })
+    expect({ p.embedded, p.title:IsShown(), p.title:GetText(), p.header:GetHeight() }).toEqual({ true, false, "QoL", 12 })
   end)
 
   it("reveals a row for the search: scrolls to its card and lights the row up for a moment", function()

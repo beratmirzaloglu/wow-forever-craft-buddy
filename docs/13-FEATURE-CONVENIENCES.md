@@ -102,7 +102,7 @@ Tamir tutarı ve kaynağı (lonca + kendi parası ayrı ayrı), tamir edilmediys
 ```lua
 local M = ns.ModuleManager:Register("Conveniences", {
   order = 30,
-  titleKey = "MODULE_CONVENIENCES_TITLE",   -- Kolaylıklar / Conveniences
+  titleKey = "MODULE_CONVENIENCES_TITLE",   -- Kolaylıklar / QoL
   navKey = "MODULE_CONVENIENCES_NAV",
   descKey = "MODULE_CONVENIENCES_DESC",
   icon = 132281,
@@ -266,8 +266,8 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 
 | Anahtar | Türkçe | English |
 |---|---|---|
-| `MODULE_CONVENIENCES_TITLE` | Kolaylıklar | Conveniences |
-| `MODULE_CONVENIENCES_NAV` | Kolaylıklar | Helpers |
+| `MODULE_CONVENIENCES_TITLE` | Kolaylıklar | QoL |
+| `MODULE_CONVENIENCES_NAV` | Kolaylıklar | QoL |
 | `MODULE_CONVENIENCES_DESC` | Satıcıda otomatik tamir ve çöp satışı | Auto-repair and junk selling at vendors |
 | `CONV_SUBTITLE` | Satıcıyla konuşunca CraftBuddy senin yerine halleder | CraftBuddy handles it when you talk to a vendor |
 | `CONV_REPAIR_TITLE` | Otomatik tamir | Auto-repair |

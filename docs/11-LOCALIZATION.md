@@ -147,8 +147,8 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 | `ROUTE_WALK` / `ROUTE_FLY` / `ROUTE_BOAT` / `ROUTE_ZEPPELIN` / `ROUTE_AIRSHIP` | Yürü · Uç · Gemiye bin · Zepline bin · Hava gemisine bin | Walk · Fly · Take the boat · Take the zeppelin · Take the airship |
 | `ROUTE_KIND_*` | Yürü · Uçuş · Gemi · Zeplin · Hava gemisi | Walk · Flight · Boat · Zeppelin · Airship |
 | `ROUTE_STEP_TITLE` | {step} · {place} (yer adı oyundaki gibi, ek almadan) | {step} · {place} |
-| `MODULE_CONVENIENCES_TITLE` | Kolaylıklar | Conveniences |
-| `MODULE_CONVENIENCES_NAV` | Kolaylıklar | Conveniences (2.0'a kadar Helpers) |
+| `MODULE_CONVENIENCES_TITLE` | Kolaylıklar | QoL (kullanıcı kararı 2026-11-13; önce Conveniences) |
+| `MODULE_CONVENIENCES_NAV` | Kolaylıklar | QoL (2.0'a kadar Helpers, sonra Conveniences) |
 | `MODULE_PROFESSIONS_TITLE` (P20) | Meslekler | Professions |
 | `FISHING_CARD` / `FISHING_SOUND_CARD` | Tek tuşla balık / Ses güçlendirici | One-key fishing / Sound enhancer |
 | `SESSION_CARD` / `SESSION_HISTORY_CARD` | Toplama oturumu / Geçmiş | Gathering session / History |

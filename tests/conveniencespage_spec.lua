@@ -60,7 +60,7 @@ describe("Conveniences page", function()
     MF:Open("Conveniences")
     page = Conveniences.Page:GetFrame()
     repair, junk, general = page:GetCard("repair"), page:GetCard("junk"), page:GetCard("general")
-    expect({ page.title:GetText(), page.subtitle:GetText() }).toEqual({ "Conveniences", "CraftBuddy handles it at vendors, when you loot and when someone asks" })
+    expect({ page.title:GetText(), page.subtitle:GetText() }).toEqual({ "QoL", "CraftBuddy handles it at vendors, when you loot and when someone asks" })
     expect({ repair.headTitle:GetText(), repair.headDesc:GetText(), junk.headTitle:GetText(), repair.headIcon.icon })
       .toEqual({ "Auto-repair", "Repairs your gear when you open a vendor.", "Auto-sell junk", "hammer" })
     expect({ general.overline:IsShown(), general.headTitle }).toEqual({ false, nil }) -- the section names it
