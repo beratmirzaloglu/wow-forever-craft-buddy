@@ -125,14 +125,14 @@ function Pure.RouteLines(route, state, w, names, ctx)
   local step, leg = steps[i], route.legs[1]
   local final = i == #steps and step.kind == "walk"
   local what = final and (route.goal.title or "?")
-    or L:F("ROUTE_PILL_" .. step.kind:upper(), { place = step.main.to.name or "?" })
+    or L:F(step.main.learn and "ROUTE_PILL_LEARN" or "ROUTE_PILL_" .. step.kind:upper(), { place = step.main.to.name or "?" })
   local name = L:F("ROUTE_PILL_STEP", { i = i, n = #steps, step = what })
   local detail
   if final then
     local _, line = Pure.Lines(state, w, names)
     detail = line
   elseif leg.kind == "walk" then -- on the way to the flight master or the dock
-    local where = L:F("ROUTE_BOARD_" .. step.kind:upper(), { place = leg.to.name or "?" })
+    local where = L:F(leg.learn and "ROUTE_BOARD_FLY" or "ROUTE_BOARD_" .. step.kind:upper(), { place = leg.to.name or "?" })
     detail = state.kind == "near"
       and L:F("ROUTE_DETAIL", { text = where, distance = ns.Services.Display.Distance(state.distance) }) or where
     if ctx.call and step.main ~= leg then detail = Pure.WithCall(detail, step.main.kind, ctx.call(step.main)) end
@@ -146,7 +146,7 @@ function Pure.RouteLines(route, state, w, names, ctx)
       or L:F("ROUTE_ON_BOARD", { time = aboutMinutes(leg.seconds - (leg.wait or 0)) })
     if atDock and ctx.call then detail = Pure.WithCall(detail, leg.kind, ctx.call(leg)) end
   end
-  return name, detail, Pure.GLYPHS[step.kind], leg.kind == "walk" and state.kind == "near"
+  return name, detail, step.main.learn and Pure.GLYPHS.fly or Pure.GLYPHS[step.kind], leg.kind == "walk" and state.kind == "near"
 end
 
 -- Hover lines: the full name, place and coordinates, the straight-line distance (or why there is

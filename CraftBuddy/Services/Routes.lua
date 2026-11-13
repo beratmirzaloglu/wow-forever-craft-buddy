@@ -51,6 +51,7 @@ end
 
 -- The locale key of a leg's step: what to do to finish it.
 function Pure.StepKey(leg, last)
+  if leg.learn then return "ROUTE_LEARN" end
   if leg.kind == "walk" then
     if not last and leg.to.kind == "flight" then return "ROUTE_GO_FLIGHT" end
     if not last and leg.to.kind == "dock" then return "ROUTE_GO_" .. leg.to.t.kind:upper() end
@@ -136,6 +137,57 @@ function Pure.NextArrival(t, seen, stop, now)
   return (at - now) % t.cycle
 end
 
+-- Flight paths to learn on the way (user request 2026-11-13): a flight master of the player's faction they do not
+-- know yet, close to a walk of the route, becomes a stop of its own: "Learn the flight path · Sentinel Hill". Only
+-- unknown ones; only when stopping by adds at most LEARN_DETOUR seconds of walking; each at most once. The walk
+-- A -> B becomes A -> P (learn = true) -> B. Talking to the flight master opens the flight map, which teaches it
+-- (TAXIMAP_OPENED), and the route is planned again without it.
+Pure.LEARN_DETOUR = 60
+
+local function walkTime(a, b, speed)
+  local Routing = ns.Services.Routing.Pure
+  return math.sqrt((b.wx - a.wx) ^ 2 + (b.wy - a.wy) ^ 2) * Routing.WALK_FACTOR / speed
+end
+
+-- legs with the learn stops put in (a new list; the legs it keeps are the same tables), and the seconds they add.
+-- unknown: flight places ({ kind = "flight", id, c, wx, wy, name }) the player does not know; speed: yards a second.
+function Pure.LearnStops(legs, unknown, speed)
+  if not (unknown and #unknown > 0) then return legs, 0 end
+  local out, used, added = {}, {}, 0
+  for _, leg in ipairs(legs) do
+    if leg.kind ~= "walk" or leg.learn then
+      out[#out + 1] = leg
+    else
+      local a, b = leg.from, leg.to
+      local stops = {}
+      for _, p in ipairs(unknown) do
+        if not used[p.id] and p.c == a.c and p.c == b.c then
+          local toP, fromP = walkTime(a, p, speed), walkTime(p, b, speed)
+          local near = math.sqrt((p.wx - a.wx) ^ 2 + (p.wy - a.wy) ^ 2) <= Pure.REACH.walk -- already there
+          if not near and toP + fromP - leg.seconds <= Pure.LEARN_DETOUR then stops[#stops + 1] = { p = p, at = toP } end
+        end
+      end
+      table.sort(stops, function(x, y) return x.at < y.at end)
+      local here = a
+      for _, s in ipairs(stops) do
+        local seconds = walkTime(here, s.p, speed)
+        out[#out + 1] = { kind = "walk", from = here, to = s.p, seconds = seconds, learn = true }
+        used[s.p.id] = true
+        added = added + seconds
+        here = s.p
+      end
+      if here == a then
+        out[#out + 1] = leg
+      else
+        local seconds = walkTime(here, b, speed)
+        out[#out + 1] = { kind = "walk", from = here, to = b, seconds = seconds }
+        added = added + seconds - leg.seconds
+      end
+    end
+  end
+  return out, added
+end
+
 ---------------------------------------------------------------------------
 -- Service
 ---------------------------------------------------------------------------
@@ -169,9 +221,26 @@ local function findOpts()
   }, all
 end
 
+-- The faction's flight points the character does not know, as route places (built once per known set).
+local unknownKey, unknownList
+local function unknownFlights(opts)
+  if unknownKey == opts.key then return unknownList end
+  unknownKey, unknownList = opts.key, {}
+  local data = ns.Services.Routing:Data()
+  if not data then return unknownList end
+  for _, p in ipairs(ns.Services.Routing.Pure.Places(data, opts.faction, nil)) do
+    if p.kind == "flight" and not opts.known[p.id] then unknownList[#unknownList + 1] = p end
+  end
+  return unknownList
+end
+
 local function plan(pos, goal)
   local opts, all = findOpts()
   local found = ns.Services.Routing:Find({ c = pos.continentID, wx = pos.wx, wy = pos.wy, kind = "start" }, goal, opts)
+  if found and not all and setting("learnFlights") ~= false then
+    local legs, added = Pure.LearnStops(found.legs, unknownFlights(opts), opts.speed)
+    if added > 0 then found = { legs = legs, seconds = found.seconds + added } end -- a plan with a stop is no plain walk
+  end
   return found, not all and next(opts.known) == nil
 end
 

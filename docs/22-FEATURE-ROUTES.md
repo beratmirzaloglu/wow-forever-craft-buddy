@@ -109,6 +109,12 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. CraftBuddy'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
 - Haritanın altında bir kez ipucu yok: ipucu Ayarlar'da ve ilk rota kurulduğunda sohbette bir kez (`hints.routes`).
 
+## Yoldaki uçuş noktalarını öğren (`Services/Routes.lua`, kullanıcı isteği 2026-11-13)
+
+- Rotanın her yürüme bacağında (A → B): oyuncunun fraksiyonundan, henüz bilmediği, aynı kıtadaki bir uçuş ustası uğramak en çok `LEARN_DETOUR` (60 sn) yürüyüş ekliyorsa bacak A → P (`learn = true`) → B olur. Adım "Uçuş yolunu öğren · Sentinel Hill"; pill'de uçuş glifi, rota kartında kendi satırı. Her nokta en çok bir kez; zaten yanında durulan (40 yd) eklenmez. `Pure.LearnStops`, saf.
+- Uçuş ustasıyla konuşunca harita açılır (`TAXIMAP_OPENED`), nokta öğrenilir, rota onsuz yeniden kurulur. Sadece "Uçuş noktaları: Bildiklerim"de; ayar `settings.routes.learnFlights` (varsayılan açık, Ayarlar → Waypoint).
+- Rota denetimi (`tests/routeaudit_spec.lua`): gerçek veride iki fraksiyon, bütün ve yarı bilinen uçuş noktalarıyla her yerden her yere binlerce rota: bulunur, bacaklar uç uca, yürüme ve uçuş tek kıtada, sadece fraksiyonun noktaları ve seferleri, süreler sıfırdan büyük ve toplamı tutar, art arda iki yürüme yok, düz yürümekten yavaş değil.
+
 ## Uçuş haritasında hedef (`UI/Nav/TaxiHighlight.lua`, kullanıcı isteği 2026-11-13)
 
 - Rotanın sıradaki adımı uçuşsa (ya da uçuş ustasına yürüyüş ve ardından uçuş) uçuş haritası açılınca uçulacak nokta parlar: nefes alan accent ışık (`glow`, ADD) ve halka (`pin-ring`). "Uç · Menethil Harbor" → haritada Menethil Harbor.
@@ -157,6 +163,7 @@ Kullanıcı isteği (2026-11-06): uçuş ustasında her yere tahmini kaç dakika
 | `settings.routes.flights` | `known` | Uçuş noktaları: Bildiklerim / Fraksiyonumun hepsi |
 | `settings.routes.mapClick` | açık | Haritada Shift + sağ tık |
 | `settings.routes.chat` | kapalı | Rota kurulunca sohbete özet |
+| `settings.routes.learnFlights` | açık | Yoldaki uçuş noktalarını öğren (§Yoldaki uçuş noktalarını öğren) |
 | `settings.routes.trail` | açık | Haritalarda noktalı yol (§Noktalı yol) |
 | `settings.routes.flightTimes` | kapalı | Uçuş haritasının yanında uçuş süreleri (§Uçuş süreleri) |
 | `CraftBuddyCharDB.routes.known` | `{}` | Karakterin bildiği uçuş noktaları (`TaxiNodes.ID → true`) |

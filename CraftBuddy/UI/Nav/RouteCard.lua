@@ -36,14 +36,15 @@ function Pure.Row(step, route, final)
     local from = main.from and main.from.kind ~= "start" and main.from.name
     sub = from and L:F("ROUTE_CARD_SUB", { from = from, to = route.goal.title or "?" }) or (route.goal.title or "?")
   else
-    title = L["ROUTE_" .. step.kind:upper()]
+    title = main.learn and L.ROUTE_LEARN or L["ROUTE_" .. step.kind:upper()]
     sub = L:F("ROUTE_CARD_SUB", { from = main.from.name or "?", to = main.to.name or "?" })
   end
   local minutes = ns.Services.Routes.Pure.Minutes(step.seconds)
   local ride = step.kind ~= "walk" and step.kind ~= "fly"
   local time = L:F(ride and "ROUTE_MINUTES_ABOUT" or "ROUTE_MINUTES", { n = minutes })
   local state = step.done and "done" or (step.current and "current") or "todo"
-  return { title = title, sub = sub, time = time, state = state, glyph = UI.NavPill.Pure.GLYPHS[step.kind] }
+  local glyph = main.learn and UI.NavPill.Pure.GLYPHS.fly or UI.NavPill.Pure.GLYPHS[step.kind]
+  return { title = title, sub = sub, time = time, state = state, glyph = glyph }
 end
 
 ---------------------------------------------------------------------------
