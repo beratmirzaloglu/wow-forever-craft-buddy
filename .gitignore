@@ -13,6 +13,7 @@ desktop.ini
 
 # Packager output (BigWigs packager, docs/curseforge/PROJECT.md)
 .release/
+CraftBuddy-*.zip
 
 # Python bytecode (tools/gallery/shrink.py)
 __pycache__/
