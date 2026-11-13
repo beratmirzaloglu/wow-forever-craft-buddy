@@ -1,5 +1,21 @@
 # CraftBuddy
 
+## 0.2.4
+
+- **Gathering glows** work on Forever: the game names the cursor over an ore vein or herb by a file ID, which
+  CraftBuddy did not read, so nothing glowed. The vein, herb, quest object or chest in front now glows, bigger and
+  brighter than before. `/craftbuddy debug glows` tells what the object in front is.
+- **Tracking reminder:** a click on the Find Minerals or Find Herbs icon turns it on. The reminder hides as a fight
+  starts and comes back after it.
+
+**Türkçe**
+
+- **Toplama ışıltıları** Forever'da çalışıyor: oyun maden ya da bitki üstündeki imleci bir dosya numarasıyla veriyor,
+  CraftBuddy bunu okumuyordu, bu yüzden hiçbir şey parlamıyordu. Öndeki maden, bitki, görev nesnesi ya da sandık artık
+  parlıyor, öncekinden büyük ve parlak. `/craftbuddy debug glows` öndeki nesnenin ne olduğunu söyler.
+- **Takip hatırlatıcısı:** Find Minerals ya da Find Herbs ikonuna tıklayınca açılır. Hatırlatıcı savaş başlarken
+  kaybolur, bitince geri gelir.
+
 ## 0.2.3
 
 - **Enchanting:** one `Enchant · E` button instead of the count and "Enchant all" (one press is one enchant). Its key
