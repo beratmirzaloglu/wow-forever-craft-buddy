@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.17
+
+- **Quest rewards:** with no upgrade among them, the reward that sells for most gets its gold coin again even when Pawn
+  or ForeverGear does not answer for one of them (it waited for that answer forever).
+
+**Türkçe**
+
+- **Görev ödülleri:** aralarında yükseltme yokken, Pawn ya da ForeverGear birine cevap vermese de en pahalı ödüle altın
+  para yine konuyor (o cevabı sonsuza kadar bekliyordu).
+
 ## 0.2.16
 
 - **Items tab** on Fishing, Mining, Herbalism and Skinning: the gear, lures and glove enchantments that raise the

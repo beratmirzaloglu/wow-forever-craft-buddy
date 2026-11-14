@@ -27,6 +27,9 @@ describe("Conveniences.Logic.BestReward", function()
     expect({ kind, which }).toEqual({ "value", { 2 } })
     local k2, w2, pending = Logic.BestReward({ { upgrade = nil, price = 10 }, { upgrade = false, price = 20 } })
     expect({ k2, w2, pending }).toEqual({ nil, {}, true })
+    -- no more asking: an answer that never came is no upgrade (user report 2026-11-14)
+    local k3, w3, p3 = Logic.BestReward({ { upgrade = nil, price = 10 }, { upgrade = false, price = 20 } }, true)
+    expect({ k3, w3, p3 }).toEqual({ "value", { 2 }, false })
     expect((Logic.BestReward({ { upgrade = false, price = 10 } }))).toBeNil() -- one choice: nothing to compare
     expect((Logic.BestReward({ { upgrade = false, price = 5 }, { upgrade = false, price = 5 } }))).toBeNil() -- a tie
   end)
@@ -62,5 +65,21 @@ describe("Best quest reward on the quest window", function()
     ns.DB:Set("modules.Conveniences.rewards.enabled", false)
     expect(R:MarkOf(buttons[2]):IsShown()).toBe(false)
     expect(ctl.errors).toEqual({})
+  end)
+
+  it("puts the coin on after a few tries when the upgrade addon never answers for a reward", function()
+    local buttons = env.QuestInfoFrame.rewardsFrame.RewardButtons
+    local U = ns.Services.Upgrades
+    local resolve, ask = U.Resolve, U.Ask
+    U.Resolve = function() return "pawn" end
+    U.Ask = function(_, _, link) return nil end -- "not sure", every time
+    ns.DB:Set("modules.Conveniences.rewards.enabled", true)
+    local R = ns.Modules.Conveniences.Rewards
+    env.QuestInfo_Display()
+    expect(R:MarkOf(buttons[2]):IsShown()).toBe(false) -- still asking
+    ctl.Advance(R.RETRY * (R.RETRIES + 1))
+    expect({ R:MarkOf(buttons[2]):IsShown(), R:MarkOf(buttons[2]).coin:IsShown() }).toEqual({ true, true })
+    ns.DB:Set("modules.Conveniences.rewards.enabled", false)
+    U.Resolve, U.Ask = resolve, ask
   end)
 end)

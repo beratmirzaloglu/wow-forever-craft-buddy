@@ -275,11 +275,12 @@ end
 -- number | nil, price = copper | nil, count } }. -> kind ("upgrade" | "value" | nil), { indexes }, pending.
 -- Upgrades win: the biggest when every upgrade has a size, else all of them. Without an upgrade (and none still
 -- unknown), the one that sells for most, when there are two or more and one is ahead. pending: an answer or a price
--- is not known yet (ask again later).
-function Logic.BestReward(choices)
+-- is not known yet (ask again later). final: no more asking; an answer still unknown counts as no upgrade (user
+-- report 2026-11-14: two rewards, neither an upgrade, no coin: Pawn or ForeverGear never answered for one).
+function Logic.BestReward(choices, final)
   local ups, pending, allSized = {}, false, true
   for i, c in ipairs(choices or {}) do
-    if c.upgrade == nil then pending = true end
+    if c.upgrade == nil and not final then pending = true end
     if c.upgrade == true then
       ups[#ups + 1] = i
       if type(c.amount) ~= "number" then allSized = false end

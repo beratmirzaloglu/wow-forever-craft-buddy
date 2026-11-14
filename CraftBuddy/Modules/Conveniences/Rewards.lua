@@ -106,7 +106,7 @@ function Rewards:Update()
   hideAll()
   if not wanted() then return end
   local list = self:Choices()
-  local kind, which, pending = Logic.BestReward(list)
+  local kind, which, pending = Logic.BestReward(list, tries >= Rewards.RETRIES)
   for _, i in ipairs(which) do show(list[i].button, kind) end
   if pending and tries < Rewards.RETRIES then
     tries = tries + 1
