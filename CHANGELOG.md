@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.9
+
+- **Gathering glows:** on Forever the ore vein or herb in front gets no nameplate, so the glow has nothing to hang on.
+  While glows run, the game's own interact icon now marks it (a pick over ore, a flower over herbs). The friendly
+  nameplate options from 0.2.8 are no longer touched. `/craftbuddy debug nameplates` lists the client's nameplate,
+  soft target and outline options with their values.
+
+**Türkçe**
+
+- **Toplama ışıltıları:** Forever'da öndeki maden ya da bitki nameplate almıyor, ışık asılacak yer yok. Işıltılar
+  açıkken artık oyunun kendi etkileşim ikonu onu işaretliyor (madende kazma, bitkide çiçek). 0.2.8'deki dost nameplate
+  ayarlarına artık dokunulmuyor. `/craftbuddy debug nameplates` istemcinin nameplate, soft target ve outline
+  ayarlarını değerleriyle listeler.
+
 ## 0.2.8
 
 - **Gathering glows:** while they run, friendly nameplates are held on (friendly NPCs' off), so the ore vein or herb in
