@@ -1,5 +1,33 @@
 # CraftBuddy
 
+## 0.2.6
+
+- **Opening in combat:** when the game would refuse it, CraftBuddy says so and opens when the fight ends (no more
+  "action failed because of an AddOn").
+- **World map dots** stay inside the map and follow its zoom smoothly (OpenMap).
+- **Route card** grows with its longest step; a step's tooltip shows it in full.
+- **Missing recipes:** the skill a vendor-seen recipe needs is shown; the game's own item tooltip (stats, Pawn and
+  ForeverGear lines) shows under each row's tooltip; Fishing gets a "Next rank" tab (Expert book, Artisan quest).
+  Recipe vendors are always remembered (no switch).
+- **Gathering glows:** objects in front get a nameplate for the glow (as Lueur does).
+- **Tracking reminder:** its tooltip shows, and the icon has a breathing gold glow.
+- **Sound device:** switching devices restarts the sound again; leaving a party does not.
+- **Mouse circle:** no opacity setting.
+
+**Türkçe**
+
+- **Savaşta açma:** oyun izin vermediğinde CraftBuddy bunu söyler ve savaş bitince açılır ("action failed because of
+  an AddOn" hatası yok).
+- **Dünya haritasındaki noktalar** haritanın içinde kalır ve zoom'u düzgün izler (OpenMap).
+- **Rota kartı** en uzun adım kadar genişler; adımın ipucu onu tam gösterir.
+- **Eksik tarifler:** satıcıda görülen tarifin istediği beceri görünür; her satırın ipucunun altında oyunun kendi eşya
+  ipucu (statlar, Pawn ve ForeverGear satırları) çıkar; Balıkçılık'a "Sıradaki rütbe" sekmesi (Uzman kitabı, Usta
+  görevi). Tarif satıcıları her zaman hatırlanır (ayar yok).
+- **Toplama ışıltıları:** öndeki nesne ışık için nameplate alır (Lueur gibi).
+- **Takip hatırlatıcısı:** ipucu görünür, ikonun etrafında nefes alan altın bir ışık var.
+- **Ses cihazı:** cihaz değişince ses yine yeniden başlar; gruptan çıkınca başlamaz.
+- **Fare halkası:** opaklık ayarı yok.
+
 ## 0.2.5
 
 - **Mouse circle** (QoL, off by default): a ring around the mouse pointer, so you find it at a glance. Size, color
