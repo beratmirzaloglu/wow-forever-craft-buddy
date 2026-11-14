@@ -116,7 +116,9 @@ function Glows:Evaluate()
   if not running or fighting then return end
   local look = self:Look()
   if look then
-    ns.UI.NameplateBeacons:Set(Glows.SOFT, look)
+    -- the soft target's own token first, else the nameplate whose unit is that object
+    local plate = Compat.GetNamePlate(Glows.SOFT) or Compat.GetNamePlateByGUID(Compat.GetSoftInteractGUID())
+    ns.UI.NameplateBeacons:Set(Glows.SOFT, look, plate)
   else
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
   end
@@ -164,7 +166,9 @@ ns.Slash:RegisterDebug("glows", function()
     on = running and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO, guid = guid or L.DEBUG_VALUE_NONE,
     cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE,
     kind = kind and (kind .. (low and " (low)" or "")) or L.DEBUG_VALUE_NONE,
-    plate = Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
+    plate = (Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES)
+      or (Compat.GetNamePlateByGUID(guid) and L.DEBUG_GLOWS_BY_GUID) or L.DEBUG_VALUE_NO,
+    plates = Compat.CountNamePlates(),
     option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance")),
     beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
       and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,

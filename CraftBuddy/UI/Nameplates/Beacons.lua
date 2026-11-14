@@ -6,6 +6,7 @@
 --
 --   ns.UI.NameplateBeacons:Set("nameplate3", { icon = "pelt", token = "skin.ready", glow = "skin.glow" })
 --   ns.UI.NameplateBeacons:Set("nameplate3", { icon = "pelt", token = "skin.low", glow = "skin.low", calm = true })
+--   ns.UI.NameplateBeacons:Set("softinteract", spec, plate)  -- on a nameplate found another way (by the unit's GUID)
 --   scale: the whole beacon this many times (an ore vein's, Professions/Glows.lua); strong: a second, wider halo
 --   under the glow and a brighter breath, for a big object the game already brightens
 --                                                          -- false when the unit has no nameplate
@@ -184,8 +185,8 @@ local function attach(b, plate)
 end
 
 -- Puts (or updates) the beacon of a unit; false when the unit has no nameplate we may use.
-function Beacons:Set(unit, spec)
-  local plate = Compat.GetNamePlate(unit)
+function Beacons:Set(unit, spec, plate)
+  plate = plate or Compat.GetNamePlate(unit)
   if not plate then
     self:Clear(unit)
     return false

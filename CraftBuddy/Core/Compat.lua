@@ -751,6 +751,27 @@ function Compat.GetNamePlate(unit)
   return type(plate) == "table" and plate or nil
 end
 
+-- The nameplate of whatever has this GUID, found among the nameplates shown now (C_NamePlate.GetNamePlates and each
+-- one's unit token), and its token; nil when none shows it. An object in front ("softinteract") may have its nameplate
+-- only under its own "nameplateN" token (user report 2026-11-13: the ore's nameplate was not found by "softinteract").
+function Compat.GetNamePlateByGUID(guid)
+  if type(guid) ~= "string" or not (C_NamePlate and C_NamePlate.GetNamePlates) then return nil end
+  local plates = try(C_NamePlate.GetNamePlates, false)
+  if type(plates) ~= "table" then return nil end
+  for _, plate in ipairs(plates) do
+    local unit = type(plate) == "table" and (plate.namePlateUnitToken or (type(plate.UnitFrame) == "table" and plate.UnitFrame.unit))
+    if type(unit) == "string" and Compat.UnitGUID(unit) == guid then return plate, unit end
+  end
+  return nil
+end
+
+-- How many nameplates show now (/craftbuddy debug glows).
+function Compat.CountNamePlates()
+  if not (C_NamePlate and C_NamePlate.GetNamePlates) then return 0 end
+  local plates = try(C_NamePlate.GetNamePlates, false)
+  return type(plates) == "table" and #plates or 0
+end
+
 -- Unit tokens of the nameplates shown now.
 function Compat.GetNamePlateUnits()
   local units = {}

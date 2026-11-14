@@ -66,6 +66,19 @@ describe("Glows", function()
     ns.Compat.GetNamePlate = getPlate
   end)
 
+  it("finds the object's nameplate by its GUID when the soft target's token has none", function()
+    local C = ns.Compat
+    local plate = env.CreateFrame("Frame", nil, env.UIParent)
+    plate.namePlateUnitToken = "nameplate4"
+    env.C_NamePlate = env.C_NamePlate or {}
+    local getPlates, unitGUID = env.C_NamePlate.GetNamePlates, C.UnitGUID
+    env.C_NamePlate.GetNamePlates = function() return { plate } end
+    C.UnitGUID = function(unit) return unit == "nameplate4" and "GameObject-0-1-2-3-1731-ABC" or nil end
+    expect({ C.GetNamePlateByGUID("GameObject-0-1-2-3-1731-ABC") }).toEqual({ plate, "nameplate4" })
+    expect({ C.GetNamePlateByGUID("GameObject-other"), C.CountNamePlates() }).toEqual({ nil, 1 })
+    env.C_NamePlate.GetNamePlates, C.UnitGUID = getPlates, unitGUID
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)
