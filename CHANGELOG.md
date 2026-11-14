@@ -12,6 +12,9 @@
 - **Missing recipes:** beside a weapon's or armor's name, the upgrade percentage Pawn or ForeverGear shows on its
   tooltip, green or red. "Hide upgrade %" at the top takes it away.
 - **Sound follows the output device:** a switch soon after the last one is no longer missed.
+- **Health bars on lootable corpses:** CraftBuddy no longer makes a lootable corpse in front show its empty health
+  bar. The gathering glows don't touch nameplate options any more; the skinning mark only while a corpse to skin is
+  in front.
 
 **Türkçe**
 
@@ -25,6 +28,8 @@
 - **Eksik tarifler:** silah ya da zırhın adının yanında Pawn ya da ForeverGear'ın tooltip'inde gösterdiği yükseltme
   yüzdesi, yeşil ya da kırmızı. Üstteki "Yükseltme %'sini gizle" kaldırır.
 - **Ses çıkış cihazını izler:** bir öncekinden kısa süre sonra yapılan geçiş artık kaçmıyor.
+- **Ganimetli cesetlerde can barı:** CraftBuddy önündeki ganimetli cesedin boş can barını artık göstermiyor. Toplama
+  ışıltıları nameplate ayarlarına artık dokunmuyor; deri yüzme işareti sadece önünde yüzülecek bir ceset varken.
 
 ## 0.2.13
 

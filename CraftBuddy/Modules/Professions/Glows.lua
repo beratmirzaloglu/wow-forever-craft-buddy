@@ -41,8 +41,10 @@ Glows.OBJECT_PLATE_DISTANCE = "40"
 -- the icon shows from afar (user report 2026-11-14: only up close; Lueur raises it to 60, one-key fishing to 50 while
 -- the line is out). The interact key itself still acts only within reach.
 Glows.REACH = "60"
-Glows.PLATE_CVARS = { SoftTargetNameplateInteract = "1", nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE,
-  SoftTargetInteractRange = Glows.REACH, SoftTargetInteractRangeIsHard = "0" }
+-- The nameplate options are not held any more (user report 2026-11-14: a lootable corpse in front showed its health
+-- bar, from SoftTargetNameplateInteract; and Forever gives objects no nameplate whatever is held). A beacon still
+-- hangs on a nameplate the object has, should a client give one.
+Glows.PLATE_CVARS = { SoftTargetInteractRange = Glows.REACH, SoftTargetInteractRangeIsHard = "0" }
 -- The game's icon is the game's: it shows over any object in front, whatever kind (user report 2026-11-14: herbs
 -- switched off, the flower still showed). So the icon options are held under their own owner only while the object in
 -- front is a kind that is switched on, and given back (the player's own value, usually off) for any other: a kind

@@ -4,10 +4,10 @@
 -- the switch is on (default off, ADR-044).
 --
 -- Where: a corpse has no nameplate of its own, so the mark hangs on the ones the game gives interact targets:
--- out of combat, while the mark runs, CVarGuard holds SoftTargetNameplateInteract = 1 (GATE_OWNER), so the
--- corpse in front of the player gets one, and every corpse that keeps one gets the mark: several at once
--- when the client leaves them up (V130, P31-7: Forever Loot Sparkles saw every lootable corpse keep one). It
--- is let go when combat starts (the client locks the option in combat; left on, every corpse would keep a
+-- out of combat, while a corpse to skin is in front, CVarGuard holds SoftTargetNameplateInteract = 1
+-- (GATE_OWNER), so that corpse gets one, and every corpse that keeps one gets the mark (V130, P31-7). Only then:
+-- held all the time, every lootable corpse in front got a nameplate, its empty health bar with it (user report
+-- 2026-11-14). It is let go when no corpse to skin is in front, and when combat starts (the client locks the option in combat; left on, every corpse would keep a
 -- nameplate through the fight) and held again after. The soft targeting itself (SoftTargetInteract, the
 -- game's "Enable Interact Key") is held at 3 while the mark runs (REACH_OWNER), unless the player's own
 -- value already does it.
@@ -140,6 +140,10 @@ end
 -- Lets the nameplate option go; why: "combat" (held again after the fight) or nil (the mark stops).
 local function releasePlates(why)
   if plateHold == "held" then ns.Services.CVarGuard:Release(Skinning.GATE_OWNER) end
+  if why == "idle" then -- no corpse to skin in front: held again for the next one
+    if plateHold == "held" then plateHold = nil end
+    return
+  end
   if why == "combat" then
     if plateHold ~= "lost" then plateHold = "combat" end
   else
@@ -194,6 +198,8 @@ function Skinning:Evaluate()
     watch = true
     softVerdict = self:VerdictOf(Skinning.SOFT)
   end
+  -- the nameplate option only while a corpse to skin is in front (not a lootable one, not a living mob)
+  if shown(softVerdict) then holdPlates() else releasePlates("idle") end
   for unit in pairs(plates) do
     if markPlate(unit) then watch = true end
   end
@@ -243,7 +249,7 @@ end
 local function onPeace()
   fighting = false
   if reach == "pending" then holdReach() end
-  if plateHold == "combat" then holdPlates() end
+  if plateHold == "combat" then plateHold = nil end -- Evaluate holds it again for a corpse to skin
   evaluate()
 end
 
@@ -260,7 +266,6 @@ local function startRunning()
   Events:On("PLAYER_REGEN_DISABLED", onCombat, OWNER)
   Events:On("PLAYER_REGEN_ENABLED", onPeace, OWNER)
   holdReach()
-  holdPlates()
 end
 
 local function stopRunning()
