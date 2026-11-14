@@ -32,7 +32,7 @@ local Pure = {}
 Routes.Pure = Pure
 
 -- yards from a leg's end that count as there: a flight lands on its own; a transport docks off the pier
-Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200 }
+Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200, tram = 40 } -- the tram: its door
 -- arrival yards for the waypoint of a walk to a dock or a flight master (the default 10 for the goal)
 Pure.ARRIVAL = { dock = 40, flight = 20 }
 

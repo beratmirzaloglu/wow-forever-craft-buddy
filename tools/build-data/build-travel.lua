@@ -137,6 +137,27 @@ for _, id in ipairs(transportIds) do
   end
 end
 
+-- Rides by hand (travel_manual.lua fixed): the Deeprun Tram.
+local fixedIds = {}
+for id in pairs(manual.fixed or {}) do fixedIds[#fixedIds + 1] = id end
+table.sort(fixedIds)
+for _, id in ipairs(fixedIds) do
+  local m = manual.fixed[id]
+  local stops = {}
+  for k, s in ipairs(m.stops) do
+    local ui, x, y = Travel.MapPos(assignments, types, s[1], s[2], s[3])
+    if not ui then problem(("fixed ride %d stop %d: on no zone map"):format(id, k)) else stops[k] = { s[1], s[2], s[3], ui, x, y, s[4] } end
+  end
+  if #stops == #m.stops then
+    out.transports[#out.transports + 1] = { id = id, kind = m.kind, f = m.f, cycle = m.cycle, stops = stops, legs = m.legs }
+    report[#report + 1] = ("- **%d** %s (by hand): %s"):format(id, m.kind, table.concat((function()
+      local names = {}
+      for k, s in ipairs(stops) do names[k] = ("%s (%s %.1f, %.1f)"):format(s[7], mapNames[s[4]] or s[4], s[5], s[6]) end
+      return names
+    end)(), " → "))
+  end
+end
+
 out.meta = { client = art.build, built = os.date("%Y-%m-%d"), flights = flightCount, links = linkCount,
   transports = #out.transports }
 
@@ -208,7 +229,8 @@ for _, t in ipairs(out.transports) do if t.id == 292 then theramoreBoat = t end 
 check(theramoreBoat and #theramoreBoat.stops == 2 and theramoreBoat.stops[1][4] == 1437 and theramoreBoat.stops[2][4] == 1445,
   "the Menethil Harbor <-> Theramore boat stops in Wetlands and Dustwallow Marsh")
 check(flightCount >= 60, ("at least 60 flight points (%d)"):format(flightCount))
-check(#out.transports == #transportIds, ("every transport in travel_manual.lua (%d of %d)"):format(#out.transports, #transportIds))
+check(#out.transports == #transportIds + #fixedIds, ("every transport in travel_manual.lua (%d of %d)"):format(#out.transports,
+  #transportIds + #fixedIds))
 check(#text <= MAX_BYTES, ("Generated.lua at most %d KB (%.1f KB)"):format(MAX_BYTES / 1024, #text / 1024))
 
 report[#report + 1] = ""

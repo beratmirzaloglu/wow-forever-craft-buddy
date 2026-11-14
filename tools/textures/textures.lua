@@ -313,6 +313,12 @@ Textures.shapes["zeppelin"] = icon(function(x, y)
     or roundedRect(x, y, 9, 16, 6, 3.5, 1)
 end)
 
+-- The Deeprun Tram (user report 2026-11-14): a car with its windows on two wheels over the rail.
+Textures.shapes["tram"] = icon(function(x, y)
+  return stroke(x, y, { 6, 4, 18, 4, 18, 16, 6, 16, 6, 4 }, 1.8) or roundedRect(x, y, 8.5, 6.5, 7, 4, 1)
+    or disc(x, y, 9, 18.8, 1.6) or disc(x, y, 15, 18.8, 1.6) or stroke(x, y, { 4, 21.5, 20, 21.5 }, 1.4)
+end)
+
 -- Support page (ADR-035): a heart, the classic parametric curve (16 sin³t, 13 cos t − 5 cos 2t − …)
 -- fitted to the grid and drawn as an outline like the other sidebar glyphs.
 local HEART = {}
@@ -538,6 +544,7 @@ Textures.list = {
   { name = "flight", size = SIZE },
   { name = "boat", size = SIZE },
   { name = "zeppelin", size = SIZE },
+  { name = "tram", size = SIZE },
   { name = "heart", size = SIZE },
   { name = "burst", size = SIZE },
   { name = "fish", size = SIZE },

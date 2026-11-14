@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.18
+
+- **Routes take the Deeprun Tram** between Stormwind and Ironforge (Alliance). Stormwind to Loch Modan no longer walks
+  over the mountains: tram to Ironforge, then on.
+- **Route card:** a step from where you stand says "Here", not "?".
+
+**Türkçe**
+
+- **Yol tarifi Deeprun Tram'i kullanıyor**: Stormwind ↔ Ironforge (Alliance). Stormwind'den Loch Modan'a artık dağların
+  üstünden yürümüyor: tram ile Ironforge, sonra devam.
+- **Rota kartı:** bulunduğun yerden başlayan adım "?" değil "Buradan" diyor.
+
 ## 0.2.17
 
 - **Quest rewards:** with no upgrade among them, the reward that sells for most gets its gold coin again even when Pawn

@@ -23,7 +23,8 @@ Bugün CraftBuddy'nin waypoint'i kuş uçuşudur (ADR-009): hedef başka bir kı
 
 | Dahil (P17) | Hariç (sonra) |
 |---|---|
-| Yürüme (kuş uçuşu × yol payı), uçuş (bilinen noktalar, çok duraklı), gemi ve zeplin seferleri | Hearthstone (bağlı handın koordinatı istemciden okunamıyor), büyücü portalları, Deeprun Tram |
+| Yürüme (kuş uçuşu × yol payı), uçuş (bilinen noktalar, çok duraklı), gemi ve zeplin seferleri, Deeprun Tram (Stormwind ↔ Ironforge, Alliance; kullanıcı raporu 2026-11-14: Stormwind'den Loch Modan'a dağların üstünden yürütüyordu) | Hearthstone (bağlı handın koordinatı istemciden okunamıyor), büyücü portalları |
+| Deeprun Tram: `travel_manual.lua` `fixed` (taksi tablolarında yok); kapıları instance'ın oyuncuyu dışarı bıraktığı yerler (CMaNGOS `areatrigger_teleport` 2171, 2166), bir yön ~80 sn (aşağı yürüme, tram, yukarı yürüme), iki tram döndüğü için bekleme kısa (`cycle` 160). Rota kartında başlangıcın adı yoksa "Buradan" | |
 | Forever'ın yeni hatları (Stormwind ↔ Auberdine, Menethil ↔ Southshore ↔ Auberdine, Tanaris ↔ Riverglades, Zephras Isle hatları) | Arazi engelleri (dağlar, sular): yürüme süresi düz çizgi × 1,3 |
 | Bildiğin uçuş noktaları (uçuş haritası açılınca öğrenilir) | Uçuş sürelerini oyunda ölçüp öğrenme (V76 sonrası) |
 | Haritada Shift + sağ tık | Zindan içi rota; Blizzard'ın kendi harita işaretine rota (bacak waypoint'leri Blizzard sağlayıcısında kullanıcının işaretinin yerine geçerdi) |

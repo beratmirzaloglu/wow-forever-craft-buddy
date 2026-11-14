@@ -186,4 +186,13 @@ describe("Routing on the shipped travel data", function()
     r = Routing:Find(flight("Orgrimmar"), flight("Undercity"), { faction = "A", key = "A:all" })
     for _, leg in ipairs(r.legs) do expect(leg.kind ~= "zeppelin").toBe(true) end
   end)
+
+  it("takes the Deeprun Tram from Stormwind to Loch Modan with no flight known, and keeps the Horde off it", function()
+    -- user report 2026-11-14: the route walked over the mountains; tram to Ironforge, then on foot
+    local r = Routing:Find(flight("Stormwind"), flight("Thelsamar"), { faction = "A", known = {}, key = "A:none", speed = 7 })
+    expect(kinds(r)).toEqual({ "walk", "tram", "walk" })
+    expect({ r.legs[2].from.name, r.legs[2].to.name, r.legs[2].t.id }).toEqual({ "Stormwind City", "Ironforge", 900001 })
+    local walk = Routing:Find(flight("Stormwind"), flight("Thelsamar"), { faction = "H", known = {}, key = "H:none", speed = 7 })
+    for _, leg in ipairs(walk and walk.legs or {}) do expect(leg.kind ~= "tram").toBe(true) end
+  end)
 end)

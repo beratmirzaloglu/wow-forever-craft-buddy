@@ -8,6 +8,10 @@
 --          overlap: Ratchet's dock lies in Durotar's box, Theramore's in Thousand Needles')
 --   names  stop index -> place name, for a dock with no flight point nearby (else the zone's name is shown)
 -- }
+-- fixed: rides the taxi tables do not have, by hand: id -> { kind, f, cycle (seconds around), legs, stops = { { continent,
+--   world X, world Y, name } } }. The Deeprun Tram (user report 2026-11-14: Stormwind to Loch Modan walked over the
+--   mountains): its entrances are where its instance lets the player out (CMaNGOS areatrigger_teleport 2171, 2166);
+--   a leg is the walk down, the ride and the walk up, about 80 s; two trams run, so a wait is short.
 -- skipFlights: TaxiNodes IDs that are no place to fly from or to (battlegrounds, raids, test nodes).
 
 return {
@@ -26,6 +30,10 @@ return {
     [11398] = { kind = "airship" },                                         -- Forever: Alterac Mountains <-> Zephras Isle
     [11457] = { kind = "airship", f = "H", maps = { [1] = 1412 } },         -- Forever: Thunder Bluff (Mulgore) <-> Zephras Isle
     [11616] = { kind = "boat", f = "A", maps = { [1] = 1439 } },            -- Forever: Auberdine <-> Stormwind Harbor
+  },
+  fixed = {
+    [900001] = { kind = "tram", f = "A", cycle = 160, legs = { 80, 80 },
+      stops = { { 0, -8354.2, 524.1, "Stormwind City" }, { 0, -4839.5, -1317.7, "Ironforge" } } },
   },
   skipFlights = {
     [1] = "Northshire Abbey: unused", [3] = "Programmer Isle: test", [59] = "Dun Baldar: Alterac Valley",

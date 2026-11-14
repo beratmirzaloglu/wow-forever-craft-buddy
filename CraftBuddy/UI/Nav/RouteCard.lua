@@ -38,7 +38,9 @@ function Pure.Row(step, route, final)
     sub = from and L:F("ROUTE_CARD_SUB", { from = from, to = route.goal.title or "?" }) or (route.goal.title or "?")
   else
     title = main.learn and L.ROUTE_LEARN or L["ROUTE_" .. step.kind:upper()]
-    sub = L:F("ROUTE_CARD_SUB", { from = main.from.name or "?", to = main.to.name or "?" })
+    -- the start has no name: "Here" (user report 2026-11-14: "? > Thorium Point")
+    local from = main.from.name or (main.from.kind == "start" and L.ROUTE_HERE) or "?"
+    sub = L:F("ROUTE_CARD_SUB", { from = from, to = main.to.name or "?" })
   end
   local minutes = ns.Services.Routes.Pure.Minutes(step.seconds)
   local ride = step.kind ~= "walk" and step.kind ~= "fly"

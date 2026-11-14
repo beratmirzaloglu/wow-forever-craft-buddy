@@ -525,3 +525,16 @@ describe("Measured flight times (P25-4)", function()
     expect(ns.Services.Routing:Data().links[2][4]).toBe(60) -- the client said 72
   end)
 end)
+
+describe("Route card rows", function()
+  it("names the start Here, not ?, and a tram ride by its kind", function()
+    local _, _, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
+    local Row = ns.UI.RouteCard.Pure.Row
+    local row = Row({ kind = "walk", seconds = 600, main = { learn = true, kind = "walk", from = { kind = "start" },
+      to = { name = "Thorium Point" } } }, { goal = { title = "Map" } }, false)
+    expect({ row.title, row.sub }).toEqual({ "Learn the flight path", "Here > Thorium Point" }) -- user report 2026-11-14
+    row = Row({ kind = "tram", seconds = 160, main = { kind = "tram", from = { name = "Stormwind City" },
+      to = { name = "Ironforge" } } }, { goal = { title = "Map" } }, false)
+    expect({ row.title, row.sub, row.glyph, row.time }).toEqual({ "Take the Deeprun Tram", "Stormwind City > Ironforge", "tram", "~3 min" })
+  end)
+end)

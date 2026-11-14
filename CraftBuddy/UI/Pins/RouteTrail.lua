@@ -29,7 +29,7 @@ RouteTrail.MAX_DOTS = 600
 RouteTrail.MINIMAP_INTERVAL = 1 / 15
 RouteTrail.MAP_INTERVAL = 1 / 10
 RouteTrail.COLORS = { walk = "route.walk", fly = "route.fly", boat = "route.boat", zeppelin = "route.zeppelin",
-  airship = "route.zeppelin" }
+  airship = "route.zeppelin", tram = "route.boat" }
 local OWNER, MAP_OWNER = "UI.RouteTrail", "UI.RouteTrail.map"
 local onOpenMap -- below
 
