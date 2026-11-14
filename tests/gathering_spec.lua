@@ -174,6 +174,36 @@ describe("Glows", function()
     C.GetSoftInteractGUID, C.UnitCursorTexture, Guard.Apply, Guard.Release = guidOf, cursorOf, apply, release
   end)
 
+  it("tells a quest object by its name in the quest log, whatever the cursor", function()
+    local Q = P.Glows.IsQuestObject
+    local log = { "Gnoll Paw: 3/8", "0/6 Bundle of Wood", "Kill Murlocs: 2/10" }
+    expect({ Q("Gnoll Paw", log), Q("Bundle of Wood", log), Q("Dusty Bundle of Wood", log), Q("Copper Vein", log),
+      Q("", log), Q(nil, log), Q("Gnoll Paw", {}) }).toEqual({ true, true, true, false, false, false, false })
+    local G, C = P.Glows, ns.Compat
+    local guidOf, cursorOf, nameOf, texts = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, C.GetQuestObjectiveTexts
+    C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-3726-ABC" end
+    C.UnitCursorTexture = function() return 131027 end -- the hand that picks up: a chest by the cursor
+    C.GetUnitName = function() return "Gnoll Paw" end
+    C.GetQuestObjectiveTexts = function() return log end
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    expect({ select(2, G:Look()) }).toEqual({ "quest" }) -- user report 2026-11-14: no icon on quest objects
+    C.GetUnitName = function() return "Battered Chest" end
+    expect(G:Look()).toBeNil() -- a chest, and chests are off
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, C.GetQuestObjectiveTexts = guidOf, cursorOf, nameOf, texts
+  end)
+
+  it("picks up a quest object with the quest key, else with the gather key", function()
+    local G = P.Glows
+    ns.DB:Set("modules.Professions.glows.key", "F")
+    expect({ G.KeyFor("ore"), G.KeyFor("quest"), G.KeyFor(nil) }).toEqual({ "F", "F", nil })
+    ns.DB:Set("modules.Professions.glows.questKey", "G")
+    expect({ G.KeyFor("herb"), G.KeyFor("quest") }).toEqual({ "F", "G" })
+    ns.DB:Set("modules.Professions.glows.key", false)
+    expect({ G.KeyFor("ore"), G.KeyFor("quest") }).toEqual({ nil, "G" })
+    ns.DB:Set("modules.Professions.glows.questKey", false)
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)

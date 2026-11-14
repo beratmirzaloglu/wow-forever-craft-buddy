@@ -116,6 +116,7 @@ Sekmeler: **Genel** (Genel) · **Harita ve yol** (Harita, Waypoint) · **Modüll
 
 ### 4.3 İki satırlık açıklama (B3)
 
+- Ayarlar → Özellikler hücresinde açıklama en fazla iki satır, hücre de iki satır kadar yüksek (`FeaturesView.CappedHeight`; istemci gizlenen satırları da ölçüyordu, dar pencerede iki satır geniş boşluğun ortasında kalıyordu, kullanıcı raporu 2026-11-14). 480 px'ten dar alanda tek sütun.
 - Ayar satırının açıklaması en fazla iki satır sarar (`SetMaxLines(2)`); satır yüksekliği ölçülen metinden: tek satır 44, iki satır 58. İki satıra sığmayan metin `…` ve hover'da tam hali.
 - Sayfa genişliği değişince kart sayfası bir kez yeniden düzenlenir.
 

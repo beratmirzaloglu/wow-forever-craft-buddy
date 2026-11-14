@@ -75,6 +75,29 @@ Glows.OTHER_ADDONS = { { name = "Lueur", folder = "Lueur" }, { name = "Sparkles"
 
 local running, fighting = false, false
 
+-- A quest object by its name (pure): the object's name is in an unfinished objective of a quest in the log, or the
+-- objective's thing is in the object's name ("Gnoll Paw: 3/8", "3/8 Gnoll Paw"). The game's cursor alone did not tell
+-- (user report 2026-11-14: no icon on quest objects while veins had one; most show the hand that picks up, read as a
+-- chest, and chests are off by default).
+Glows.QUEST_MIN = 4 -- letters an objective's thing needs before it is matched inside a name
+function Glows.IsQuestObject(name, texts)
+  if type(name) ~= "string" or name == "" then return false end
+  local lname = name:lower()
+  for _, text in ipairs(texts or {}) do
+    local ltext = text:lower()
+    if ltext:find(lname, 1, true) then return true end
+    local thing = ltext:gsub("%d+%s*/%s*%d+", ""):gsub("[:%(%)]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if #thing >= Glows.QUEST_MIN and lname:find(thing, 1, true) then return true end
+  end
+  return false
+end
+
+local objectives -- the quest log's unfinished objective texts, nil until asked (QUEST_LOG_UPDATE forgets them)
+local function questTexts()
+  if not objectives then objectives = Compat.GetQuestObjectiveTexts() end
+  return objectives
+end
+
 -- What a cursor over an object says (pure): kind ("ore", "herb", "quest", "chest") and whether the skill is too low.
 function Glows.KindOf(file)
   if type(file) == "number" then
@@ -152,13 +175,26 @@ end
 -- like the fishing key: CraftBuddy never writes the player's key bindings); otherwise the key does what the player
 -- bound to it. Each press is one gather (the game wants a press per swing, and a held key does not repeat). Let go
 -- before a fight's lockdown (PLAYER_REGEN_DISABLED) and while the glows are off.
+-- The quest key (glows.questKey, none by default; user request 2026-11-14): the same for a quest object in front.
+-- Without one, the gather key takes quest objects too.
 local keyOwner -- the frame the override binding belongs to
 local keyBound -- the key that interacts now, or nil
 
-local function bindKey(want)
+local function keyOf(field)
+  local key = db()[field]
+  return type(key) == "string" and key ~= "" and key or nil
+end
+
+-- The key that interacts with what is in front (pure but for the settings): kind, or nil for nothing.
+function Glows.KeyFor(kind)
+  if not kind then return nil end
+  if kind == "quest" then return keyOf("questKey") or keyOf("key") end
+  return keyOf("key")
+end
+
+local function bindKey(kind)
   if Compat.InCombat() then return end
-  local key = db().key
-  local target = want and type(key) == "string" and key ~= "" and key or nil
+  local target = Glows.KeyFor(kind or nil)
   if target == keyBound then return end
   if not keyOwner then keyOwner = CreateFrame("Frame") end
   Compat.ClearOverrideBindings(keyOwner)
@@ -168,17 +204,18 @@ end
 
 function Glows:GetKeyBinding() return keyBound end
 
--- Sets the gather key (nil: none); says what it does.
-function Glows:SetKey(key)
+-- Sets the gather key, or with quest the quest key (nil: none); says what it does.
+function Glows:SetKey(key, quest)
   local before = key and Compat.GetBindingAction(key)
-  ns.DB:Set(Professions.Module.PATH .. "glows.key", key or false)
+  local prefix = quest and "GLOWS_QUEST_KEY" or "GLOWS_KEY"
+  ns.DB:Set(Professions.Module.PATH .. (quest and "glows.questKey" or "glows.key"), key or false)
   if key then
-    Util.Print(ns.L:F(before and "GLOWS_KEY_SET_KEPT" or "GLOWS_KEY_SET", { key = Compat.GetBindingText(key),
+    Util.Print(ns.L:F(before and (prefix .. "_SET_KEPT") or (prefix .. "_SET"), { key = Compat.GetBindingText(key),
       action = before and (_G["BINDING_NAME_" .. before] or before) or nil }))
   else
-    Util.Print(ns.L.GLOWS_KEY_CLEARED)
+    Util.Print(ns.L[prefix .. "_CLEARED"])
   end
-  bindKey(false)
+  bindKey(nil)
   if running then self:Evaluate() end
   return true
 end
@@ -188,6 +225,10 @@ function Glows:Look()
   local guid = Compat.GetSoftInteractGUID()
   if not guid or not guid:find("^GameObject") then return nil end
   local kind, low = Glows.KindOf(Compat.UnitCursorTexture(Glows.SOFT))
+  -- not a vein or herb: a quest object when the quest log asks for it by name
+  if kind ~= "ore" and kind ~= "herb" and Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), questTexts()) then
+    kind = "quest"
+  end
   if not kind or db()[kind] == false then return nil end
   return low and Glows.LOOK.low or Glows.LOOK[kind], kind
 end
@@ -199,9 +240,10 @@ local function inCombatToo() return db().combat == true end
 
 function Glows:Evaluate()
   if not running or (fighting and not inCombatToo()) then return end
-  local look = self:Look()
+  local look, kind = self:Look()
   showIcon(look ~= nil) -- the game's icon only over a kind switched on
-  bindKey(look ~= nil and not look.calm and not fighting) -- the gather key: only on something the skill allows, never in a fight
+  -- the gather or quest key: only on something the skill allows, never in a fight
+  bindKey(look ~= nil and not look.calm and not fighting and kind or nil)
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
     local plate = Compat.GetNamePlate(Glows.SOFT) or Compat.GetNamePlateByGUID(Compat.GetSoftInteractGUID())
@@ -219,9 +261,10 @@ function Glows:Refresh()
     fighting = Compat.InCombat()
     Events:On("PLAYER_SOFT_INTERACT_CHANGED", evaluate, OWNER)
     Events:On("NAME_PLATE_UNIT_ADDED", evaluate, OWNER)
+    Events:On("QUEST_LOG_UPDATE", function() objectives = nil end, OWNER)
     Events:On("PLAYER_REGEN_DISABLED", function()
       fighting = true
-      bindKey(false)
+      bindKey(nil)
       if inCombatToo() then return end -- the glows stay; only the key lets go
       release()
       ns.UI.NameplateBeacons:Clear(Glows.SOFT)
@@ -236,7 +279,8 @@ function Glows:Refresh()
   elseif not wanted() and running then
     running = false
     Events:OffAll(OWNER)
-    bindKey(false)
+    objectives = nil
+    bindKey(nil)
     release()
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
   elseif running then
@@ -278,6 +322,9 @@ ns.Slash:RegisterDebug("glows", function()
   local kind, low = Glows.KindOf(cursor)
   Util.Print(L:F("DEBUG_GLOWS", {
     on = running and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO, guid = guid or L.DEBUG_VALUE_NONE,
+    name = Compat.GetUnitName(Glows.SOFT) or L.DEBUG_VALUE_NONE,
+    quest = Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), Compat.GetQuestObjectiveTexts()) and L.DEBUG_VALUE_YES
+      or L.DEBUG_VALUE_NO,
     cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE,
     kind = kind and (kind .. (low and " (low)" or "")) or L.DEBUG_VALUE_NONE,
     plate = (Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES)

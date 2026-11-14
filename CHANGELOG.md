@@ -1,5 +1,32 @@
 # CraftBuddy
 
+## 0.2.15
+
+- **Quest objects** get the game's icon: an object a quest in your log asks for is known by its name, not only by
+  the cursor (most showed the pick-up hand and counted as a chest).
+- **Quest key** (Glows card, none by default): a key of your choice picks up the quest object in front. Without one,
+  the gather key does it.
+- **Volume while fishing** goes from 0 to 100%.
+- **Settings → Features:** a description no longer floats in empty space when the window is narrow; a narrow window
+  shows one column.
+- **Combat:** with Enchanting, an open CraftBuddy window steps aside as a fight starts (it could not close in combat:
+  "Interface action failed") and comes back after it.
+- **Alt + click to disenchant** says the value only while "Disenchant value on tooltips" is on.
+- **Missing recipes** shows Artisan's quest too, under Expert's book.
+
+**Türkçe**
+
+- **Görev nesneleri** oyunun ikonunu alıyor: görev günlüğündeki bir görevin istediği nesne sadece imleçten değil,
+  adından da tanınıyor (çoğu "eline al" imlecini gösteriyordu ve sandık sayılıyordu).
+- **Görev tuşu** (Işıltılar kartı, varsayılan yok): seçtiğin tuş önündeki görev nesnesini alır. Görev tuşu yoksa
+  toplama tuşu alır.
+- **Balık tutarken ses** %0 ile %100 arasında.
+- **Ayarlar → Özellikler:** pencere darken açıklama artık boşluğun ortasında kalmıyor; dar pencerede tek sütun.
+- **Savaş:** Enchanting varken açık CraftBuddy penceresi savaş başlarken kenara çekiliyor (savaşta kapanamıyordu:
+  "Interface action failed") ve savaş bitince geri geliyor.
+- **Alt + tıkla disenchant** değeri sadece "Tooltip'te disenchant değeri" açıkken gösteriyor.
+- **Eksik tarifler** Expert kitabının altında Artisan görevini de gösteriyor.
+
 ## 0.2.14
 
 - **Disenchant value on tooltips** has its own switch (Settings → Features), off by default, for every character with

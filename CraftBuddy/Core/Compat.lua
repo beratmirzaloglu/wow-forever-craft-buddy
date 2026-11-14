@@ -1529,6 +1529,43 @@ function Compat.GetSoftInteractGUID()
   return Compat.UnitGUID("softinteract")
 end
 
+-- The texts of the unfinished objectives of the quests in the log ("Gnoll Paw: 3/8"), for the glows to tell a quest
+-- object by its name (C_QuestLog; the old GetNumQuestLogEntries / GetQuestLogLeaderBoard where it is missing).
+-- Read only.
+function Compat.GetQuestObjectiveTexts()
+  local out = {}
+  local function add(text, finished)
+    if type(text) == "string" and text ~= "" and not Compat.IsSecret(text) and finished ~= true then out[#out + 1] = text end
+  end
+  local log = C_QuestLog
+  if log and log.GetNumQuestLogEntries and log.GetInfo and log.GetQuestObjectives then
+    local n = try(log.GetNumQuestLogEntries) or 0
+    for i = 1, (type(n) == "number" and n or 0) do
+      local info = try(log.GetInfo, i)
+      if type(info) == "table" and not info.isHeader and info.questID then
+        for _, o in ipairs(try(log.GetQuestObjectives, info.questID) or {}) do
+          if type(o) == "table" then add(o.text, o.finished) end
+        end
+      end
+    end
+    return out
+  end
+  if type(GetNumQuestLogEntries) == "function" and type(GetQuestLogLeaderBoard) == "function" then
+    local n = try(GetNumQuestLogEntries) or 0
+    for i = 1, (type(n) == "number" and n or 0) do
+      local okTitle, _, _, _, header = pcall(GetQuestLogTitle, i)
+      if okTitle and not header then
+        local count = try(GetNumQuestLeaderBoards, i) or 0
+        for j = 1, (type(count) == "number" and count or 0) do
+          local ok, text, _, finished = pcall(GetQuestLogLeaderBoard, j, i)
+          if ok then add(text, finished) end
+        end
+      end
+    end
+  end
+  return out
+end
+
 ---------------------------------------------------------------------------
 -- Corpses (the skinnable corpse mark, docs/24-FEATURE-PROFESSIONS.md §Deri yüzülebilir ceset, V130–V132).
 -- Read only: what the client says about a unit; nothing here targets, loots or skins.
