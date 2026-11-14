@@ -1,6 +1,10 @@
 -- Material and recipe tooltips (docs/26 §4.3 #3, C3-6), switch professions.tooltips (off by default). On an item's
 -- tooltip, after the game's lines:
 --   CraftBuddy · Tailoring guide: 34 more needed          a reagent the whole way to 300 needs (CraftViews.Compute)
+--   CraftBuddy · Blacksmithing guide: 900 more Copper Bar needed · smelt 900 of these
+--                                                         the ore a needed bar is smelted from (Mining's recipes,
+--                                                         two steps: Bronze Bar -> Copper Bar -> Copper Ore; user
+--                                                         request 2026-11-14)
 --   CraftBuddy · Known by Bren                            a recipe item: which of your characters know it
 --   CraftBuddy · Not known by your characters
 --   CraftBuddy · Disenchant: ≈ 18s 50c                    its own switch, professions.disenchantTip (off by default,
@@ -62,6 +66,52 @@ function Tooltips.Needs()
       end
     end
   end
+  Tooltips.AddSmelting(needs, Tooltips.SmeltRecipes())
+  return needs
+end
+
+-- Mining's smelting recipes by what they make: item -> { made, reagents } (the lowest skill when several make it).
+local smelts
+function Tooltips.SmeltRecipes()
+  if smelts then return smelts end
+  smelts = {}
+  local best = {}
+  for _, r in ipairs(Professions.Module:RecipesFor(186)) do
+    local learn = r.learn or r.yellow or 1
+    if r.item and #r.reagents > 0 and (not best[r.item] or learn < best[r.item]) then
+      best[r.item] = learn
+      smelts[r.item] = { made = r.made or 1, reagents = r.reagents }
+    end
+  end
+  return smelts
+end
+
+Tooltips.SMELT_STEPS = 2 -- Bronze Bar -> Copper Bar -> Copper Ore
+
+-- Adds to needs what the needed bars are smelted from (pure): needs = item -> { { key, n } }, smelt = item -> { made,
+-- reagents }. A reagent's entry: { key, n = how many of the guide's item, via = that item, count = how many of this }.
+function Tooltips.AddSmelting(needs, smelt)
+  local queue = {}
+  for id, list in pairs(needs) do
+    for _, need in ipairs(list) do
+      if not need.via then queue[#queue + 1] = { id = id, key = need.key, n = need.n, via = id, count = need.n, step = 0 } end
+    end
+  end
+  local i = 1
+  while queue[i] do
+    local q = queue[i]
+    i = i + 1
+    local s = smelt[q.id]
+    if s and q.step < Tooltips.SMELT_STEPS then
+      local times = math.ceil(q.count / (s.made or 1))
+      for _, r in ipairs(s.reagents) do
+        local count = times * r.count
+        needs[r.itemID] = needs[r.itemID] or {}
+        table.insert(needs[r.itemID], { key = q.key, n = q.n, via = q.via, count = count })
+        queue[#queue + 1] = { id = r.itemID, key = q.key, n = q.n, via = q.via, count = count, step = q.step + 1 }
+      end
+    end
+  end
   return needs
 end
 
@@ -77,7 +127,14 @@ end
 -- What the guides need of an item and who knows the recipe it teaches, added to lines.
 function Tooltips.KnowledgeLines(itemID, lines)
   for _, need in ipairs(Tooltips.Needs()[itemID] or {}) do
-    lines[#lines + 1] = L:F("TOOLTIP_GUIDE_NEEDS", { profession = L:Term("PROF_" .. need.key), n = need.n })
+    if need.via then
+      local name = Compat.GetItemDisplay(need.via)
+      if not name then Compat.RequestItem(need.via) end
+      lines[#lines + 1] = L:F("TOOLTIP_GUIDE_NEEDS_VIA", { profession = L:Term("PROF_" .. need.key), n = need.n,
+        item = name or ("#" .. need.via), count = need.count })
+    else
+      lines[#lines + 1] = L:F("TOOLTIP_GUIDE_NEEDS", { profession = L:Term("PROF_" .. need.key), n = need.n })
+    end
   end
   local spell = recipeItems()[itemID]
   if spell then

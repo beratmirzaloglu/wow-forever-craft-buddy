@@ -358,6 +358,7 @@ ns.Locale:Register("enUS", {
   DETIP_CARD = "Disenchant value on tooltips",
   DETIP_DESC = "On green, blue and purple gear: what disenchanting it brings on average",
   TOOLTIP_GUIDE_NEEDS = "{profession} guide: {n} more needed",
+  TOOLTIP_GUIDE_NEEDS_VIA = "{profession} guide: {n} more {item} needed · smelt {count} of these",
   TOOLTIP_KNOWN_BY = "Known by {names}",
   TOOLTIP_KNOWN_BY_NONE = "Not known by your characters",
   TOOLTIP_YOU = "you",

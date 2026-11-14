@@ -1,5 +1,16 @@
 # CraftBuddy
 
+## 0.2.20
+
+- **Material tooltips:** the ore a guide's bars are smelted from says so: "Blacksmithing guide: 900 more Copper Bar
+  needed · smelt 900 of these" on Copper Ore, two steps deep (Bronze Bar → Copper and Tin Bar → their ores).
+
+**Türkçe**
+
+- **Malzeme tooltip'leri:** rehberin istediği barların eritildiği cevher bunu söylüyor: Copper Ore'da "Blacksmithing
+  rehberi: 900 tane daha Copper Bar gerekli · bundan 900 tane erit", iki adıma kadar (Bronze Bar → Copper ve Tin Bar →
+  cevherleri).
+
 ## 0.2.19
 
 - **Missing recipes:** plans seen at a vendor (Merchant's Favor and others) show the icon of the item they make and

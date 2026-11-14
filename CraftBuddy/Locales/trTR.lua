@@ -359,6 +359,7 @@ ns.Locale:Register("trTR", {
   DETIP_DESC = "Yeşil, mavi ve mor ekipmanda: bozunca ortalama ne getirdiği",
   TOOLTIP_PREFIX = "CraftBuddy · {text}",
   TOOLTIP_GUIDE_NEEDS = "{profession} rehberi: {n} tane daha gerekli",
+  TOOLTIP_GUIDE_NEEDS_VIA = "{profession} rehberi: {n} tane daha {item} gerekli · bundan {count} tane erit",
   TOOLTIP_KNOWN_BY = "Bilen: {names}",
   TOOLTIP_KNOWN_BY_NONE = "Karakterlerinden kimse bilmiyor",
   TOOLTIP_YOU = "sen",

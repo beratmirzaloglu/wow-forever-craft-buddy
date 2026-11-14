@@ -256,6 +256,21 @@ describe("Tooltips", function()
   end)
 end)
 
+describe("Tooltips: the ore a needed bar comes from", function()
+  it("carries a guide's bar need to the ore, two smelting steps deep", function()
+    local smelt = { [2840] = { made = 1, reagents = { { itemID = 2770, count = 1 } } }, -- Copper Bar <- Copper Ore
+      [2841] = { made = 2, reagents = { { itemID = 2840, count = 1 }, { itemID = 3576, count = 1 } } }, -- Bronze Bar
+      [3576] = { made = 1, reagents = { { itemID = 2771, count = 1 } } } } -- Tin Bar <- Tin Ore
+    local needs = P.Tooltips.AddSmelting({ [2840] = { { key = "BLACKSMITHING", n = 900 } },
+      [2841] = { { key = "BLACKSMITHING", n = 10 } } }, smelt)
+    table.sort(needs[2770], function(x, y) return x.via < y.via end) -- the queue follows pairs()
+    expect(needs[2770]).toEqual({ { key = "BLACKSMITHING", n = 900, via = 2840, count = 900 },
+      { key = "BLACKSMITHING", n = 10, via = 2841, count = 5 } }) -- 10 bronze: 5 smelts, 5 copper bars, 5 ore
+    expect(needs[2771]).toEqual({ { key = "BLACKSMITHING", n = 10, via = 2841, count = 5 } })
+    expect(P.Tooltips.SmeltRecipes()[2840].reagents).toEqual({ { itemID = 2770, count = 1 } }) -- the shipped Smelt Copper
+  end)
+end)
+
 describe("Disenchant value on tooltips", function()
   it("is there for green to purple weapons and armor with priced materials, and for nothing else", function()
     local C, D = ns.Compat, P.Disenchant

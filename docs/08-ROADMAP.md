@@ -45,7 +45,7 @@
 | [~] | C3-3 | Kâr sekmesi: bilinen tarifler kâra göre; maliyet dökümü tooltip'i | C2-2 |
 | [~] | C3-4 | Kuyruk: her yerden ekle; meslek penceresi panelinde tek düğme, bir tık bir satır | C2-1 |
 | [~] | C3-5 | Meslek penceresi paneli yeni tasarımda: Sıradaki · Alışveriş · Kuyruk · Yükseltme | C3-1, C3-4 |
-| [~] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor; yeşil–mor ekipmanda ortalama disenchant değeri, kullanıcı isteği 2026-11-13; değer satırının kendi anahtarı `professions.disenchantTip`, varsayılan kapalı, Enchanting'i olmayan karakterde de, kullanıcı isteği 2026-11-14) | C2-1, C3-2 |
+| [~] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor; yeşil–mor ekipmanda ortalama disenchant değeri, kullanıcı isteği 2026-11-13; değer satırının kendi anahtarı `professions.disenchantTip`, varsayılan kapalı, Enchanting'i olmayan karakterde de, kullanıcı isteği 2026-11-14); barın ihtiyacı eritildiği cevherde de: "900 tane daha Copper Bar gerekli · bundan 900 tane erit", Madencilik'in eritme tarifleriyle iki adıma kadar (`Tooltips.AddSmelting`, kullanıcı isteği 2026-11-14) | C2-1, C3-2 |
 | [x] | C3-7 | Enchant düğmesi (güvenli makro düğmesi, kendi tuşu; toplu enchant mümkün değil, 2026-11-13) | — |
 | [~] | C3-8 | Disenchant penceresi (sıradakini boz, boz/sat önerisi) | C2-2 |
 
