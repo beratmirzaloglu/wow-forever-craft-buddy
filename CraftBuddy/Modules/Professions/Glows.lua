@@ -128,6 +128,42 @@ local function release()
   ns.Services.CVarGuard:Release(Glows.GATE_OWNER)
 end
 
+-- The gather key (glows.key, none by default; user request 2026-11-14): while a vein, herb, quest object or chest the
+-- skill allows is in front, the player's chosen key is the game's interact key (an override binding to INTERACTTARGET,
+-- like the fishing key: CraftBuddy never writes the player's key bindings); otherwise the key does what the player
+-- bound to it. Each press is one gather (the game wants a press per swing, and a held key does not repeat). Let go
+-- before a fight's lockdown (PLAYER_REGEN_DISABLED) and while the glows are off.
+local keyOwner -- the frame the override binding belongs to
+local keyBound -- the key that interacts now, or nil
+
+local function bindKey(want)
+  if Compat.InCombat() then return end
+  local key = db().key
+  local target = want and type(key) == "string" and key ~= "" and key or nil
+  if target == keyBound then return end
+  if not keyOwner then keyOwner = CreateFrame("Frame") end
+  Compat.ClearOverrideBindings(keyOwner)
+  keyBound = nil
+  if target and Compat.SetOverrideAction(keyOwner, target, "INTERACTTARGET") then keyBound = target end
+end
+
+function Glows:GetKeyBinding() return keyBound end
+
+-- Sets the gather key (nil: none); says what it does.
+function Glows:SetKey(key)
+  local before = key and Compat.GetBindingAction(key)
+  ns.DB:Set(Professions.Module.PATH .. "glows.key", key or false)
+  if key then
+    Util.Print(ns.L:F(before and "GLOWS_KEY_SET_KEPT" or "GLOWS_KEY_SET", { key = Compat.GetBindingText(key),
+      action = before and (_G["BINDING_NAME_" .. before] or before) or nil }))
+  else
+    Util.Print(ns.L.GLOWS_KEY_CLEARED)
+  end
+  bindKey(false)
+  if running then self:Evaluate() end
+  return true
+end
+
 -- The look for the object in front now, or nil.
 function Glows:Look()
   local guid = Compat.GetSoftInteractGUID()
@@ -140,6 +176,7 @@ end
 function Glows:Evaluate()
   if not running or fighting then return end
   local look = self:Look()
+  bindKey(look ~= nil and not look.calm) -- the gather key: only on something the skill allows
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
     local plate = Compat.GetNamePlate(Glows.SOFT) or Compat.GetNamePlateByGUID(Compat.GetSoftInteractGUID())
@@ -159,6 +196,7 @@ function Glows:Refresh()
     Events:On("NAME_PLATE_UNIT_ADDED", evaluate, OWNER)
     Events:On("PLAYER_REGEN_DISABLED", function()
       fighting = true
+      bindKey(false)
       release()
       ns.UI.NameplateBeacons:Clear(Glows.SOFT)
     end, OWNER)
@@ -172,6 +210,7 @@ function Glows:Refresh()
   elseif not wanted() and running then
     running = false
     Events:OffAll(OWNER)
+    bindKey(false)
     release()
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
   elseif running then

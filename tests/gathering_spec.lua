@@ -97,6 +97,32 @@ describe("Glows", function()
     expect(P.Module.defaults.glows.wide).toBe(true)
   end)
 
+  it("makes the gather key interact only while a vein it may gather is in front", function()
+    local G, C = P.Glows, ns.Compat
+    local look, overrides = G.Look, {}
+    local set, clear = C.SetOverrideAction, C.ClearOverrideBindings
+    C.SetOverrideAction = function(_, key, action) overrides[key] = action return true end
+    C.ClearOverrideBindings = function() overrides = {} return true end
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    G.SetKey(G, "F")
+    G.Look = function() return G.LOOK.ore, "ore" end
+    G:Evaluate()
+    expect({ G:GetKeyBinding(), overrides.F }).toEqual({ "F", "INTERACTTARGET" })
+    G.Look = function() return G.LOOK.low, "ore" end -- the skill is too low
+    G:Evaluate()
+    expect({ G:GetKeyBinding(), overrides.F }).toEqual({ nil, nil })
+    G.Look = function() return G.LOOK.herb, "herb" end
+    G:Evaluate()
+    ctl.Fire("PLAYER_REGEN_DISABLED") -- a fight: let go before the lockdown
+    expect(G:GetKeyBinding()).toBeNil()
+    ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect(G:GetKeyBinding()).toBe("F")
+    G:SetKey(nil)
+    expect({ G:GetKeyBinding(), ns.DB:Get("modules.Professions.glows.key") }).toEqual({ nil, false })
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    G.Look, C.SetOverrideAction, C.ClearOverrideBindings = look, set, clear
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)

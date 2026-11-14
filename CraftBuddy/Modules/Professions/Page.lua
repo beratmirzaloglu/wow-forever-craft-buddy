@@ -528,6 +528,21 @@ function Page.Groups()
         { type = "toggle", labelKey = "GLOWS_CHEST", get = function() return M.db.glows.chest == true end, set = write("glows.chest") },
         { type = "toggle", labelKey = "GLOWS_WIDE", descKey = "GLOWS_WIDE_DESC",
           get = function() return M.db.glows.wide ~= false end, set = write("glows.wide") },
+        -- the gather key (Glows.lua)
+        { type = "value", labelKey = "GLOWS_KEY", descKey = "GLOWS_KEY_DESC",
+          value = function()
+            if Fishing:IsCapturing() then return L.FISHING_KEY_WAITING end
+            local key = M.db.glows.key
+            return type(key) == "string" and key ~= "" and Compat.GetBindingText(key) or L.FISHING_KEY_NONE
+          end },
+        { type = "button", labelKey = "GLOWS_SET_KEY", descKey = "ENCHANT_SET_KEY_DESC", buttonKey = "FISHING_SET_KEY_BUTTON",
+          onClick = function()
+            Fishing:CaptureKey(relayout, function(key) return Professions.Glows:SetKey(key) end)
+            relayout()
+          end },
+        { type = "button", labelKey = "GLOWS_CLEAR_KEY", buttonKey = "ACTION_REMOVE",
+          onClick = function() Professions.Glows:SetKey(nil); relayout() end,
+          visible = function() local key = M.db.glows.key return type(key) == "string" and key ~= "" end },
         { type = "info", labelKey = "CONV_SAFE_MODE", descKey = "PROFESSIONS_SAFE_MODE_DESC", visible = safe },
       } },
     { id = "session", titleKey = "SESSION_CARD", section = SESSIONS,
