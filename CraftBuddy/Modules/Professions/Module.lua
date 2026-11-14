@@ -48,7 +48,7 @@ local M = ns.ModuleManager:Register("Professions", {
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     missing = { kind = "all", onlyNow = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
-    glows = { enabled = false, ore = true, herb = true, quest = true, chest = false }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
+    glows = { enabled = false, ore = true, herb = true, quest = true, chest = false, wide = true }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false, profitScope = "known" }, -- the guide's costs (C3-1): "cheapest" | "gather";
       -- auctionSale: count auction sales of the products (docs/26 §12.3: off, only the vendor's price is sure)
     hudPlace = { point = "CENTER", relPoint = "CENTER", x = -320, y = 160, locked = false }, -- UI.Movable

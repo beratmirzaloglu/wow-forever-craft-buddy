@@ -1,5 +1,16 @@
 # CraftBuddy
 
+## 0.2.11
+
+- **Gathering glows: Wide angle** (on by default): the ore vein or herb is found beside and behind you too, not only
+  where you look. The interact key then goes to that one as well; turn it off on the Glows card if it picks the wrong
+  one among close nodes.
+
+**Türkçe**
+
+- **Toplama ışıltıları: Geniş açı** (varsayılan açık): maden ya da bitki sadece baktığın yerde değil, yanında ve
+  arkanda da bulunur. Etkileşim tuşu da ona gider; yan yana olanlarda yanlışını seçerse Işıltılar kartından kapat.
+
 ## 0.2.10
 
 - **Gathering glows:** the ore vein or herb in front is found from up to 60 yards while glows run (it was only up

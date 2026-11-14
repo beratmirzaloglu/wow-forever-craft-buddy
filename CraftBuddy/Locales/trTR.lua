@@ -357,6 +357,8 @@ ns.Locale:Register("trTR", {
   GLOWS_HERB = "Bitkiler",
   GLOWS_QUEST = "Görev nesneleri",
   GLOWS_CHEST = "Sandıklar",
+  GLOWS_WIDE = "Geniş açı",
+  GLOWS_WIDE_DESC = "Maden ya da bitki sadece baktığın yerde değil, yanında ve arkanda da bulunur. Etkileşim tuşu da ona gider; yan yana olanlarda yanlışını seçerse bunu kapat.",
   GLOWS_OTHER = "{names} bunu zaten yapıyor; CraftBuddy karışmıyor.",
   FISH_ALERTS_CARD = "Yakalama uyarıları",
   FISH_ALERTS_DESC = "Balık vurunca, kaçınca ya da yeniden atma zamanı gelince ses veya konuşma",

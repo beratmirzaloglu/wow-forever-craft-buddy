@@ -356,6 +356,8 @@ ns.Locale:Register("enUS", {
   GLOWS_HERB = "Herbs",
   GLOWS_QUEST = "Quest objects",
   GLOWS_CHEST = "Chests",
+  GLOWS_WIDE = "Wide angle",
+  GLOWS_WIDE_DESC = "The vein or herb is found beside and behind you too, not only where you look. The interact key then goes to that one as well; turn this off if it picks the wrong one among close ones.",
   GLOWS_OTHER = "{names} already does this, so CraftBuddy leaves it alone.",
   FISH_ALERTS_CARD = "Catch alerts",
   FISH_ALERTS_DESC = "A sound or a voice when a fish bites, gets away, or it is time to cast again",

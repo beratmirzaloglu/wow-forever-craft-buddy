@@ -15,7 +15,7 @@
 local ADDON_NAME, ns = ...
 
 local Compat, Util, Events = ns.Compat, ns.Util, ns.Events
-local ipairs, type = ipairs, type
+local ipairs, pairs, type = ipairs, pairs, type
 
 local Professions = ns.Modules.Professions
 local Logic = Professions.Logic
@@ -101,11 +101,26 @@ function Glows:OtherAddons()
   return names
 end
 
+-- "Wide angle" (glows.wide, on by default; user decision 2026-11-14): the object in front is looked for all around
+-- (SoftTargetInteractArc 2, as one-key fishing holds it for the bobber), not only where the player looks. The interact
+-- key then goes to that object too, which a player gathering among close nodes may not want: the switch turns it off.
+Glows.WIDE_ARC = "2"
+
+-- The options the glows hold now (pure but for the setting).
+function Glows.Options(wide)
+  local out = {}
+  for k, v in pairs(Glows.PLATE_CVARS) do out[k] = v end
+  if wide then out.SoftTargetInteractArc = Glows.WIDE_ARC end
+  return out
+end
+
+local held -- the wide setting the options were held with
 local function hold()
   if Compat.InCombat() then return end
   local reach = Logic.InteractReach(Compat.GetCVar("SoftTargetInteract"))
   if reach then ns.Services.CVarGuard:Apply(Glows.REACH_OWNER, { SoftTargetInteract = reach }) end
-  ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, Glows.PLATE_CVARS)
+  held = db().wide ~= false
+  ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, Glows.Options(held))
 end
 
 local function release()
@@ -160,6 +175,10 @@ function Glows:Refresh()
     release()
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
   elseif running then
+    if not fighting and held ~= (db().wide ~= false) then -- "Wide angle" turned: hold the options again
+      ns.Services.CVarGuard:Release(Glows.GATE_OWNER)
+      hold()
+    end
     evaluate()
   end
 end

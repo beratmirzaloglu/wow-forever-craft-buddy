@@ -90,6 +90,13 @@ describe("Glows", function()
     expect(ns.Compat.FindCVars(P.Glows.DEBUG_WORDS)).toEqual({})
   end)
 
+  it("looks all around with Wide angle, only ahead without it", function()
+    local G = P.Glows
+    expect({ G.Options(true).SoftTargetInteractArc, G.Options(false).SoftTargetInteractArc, G.Options(true).SoftTargetInteractRange })
+      .toEqual({ "2", nil, "60" })
+    expect(P.Module.defaults.glows.wide).toBe(true)
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)
