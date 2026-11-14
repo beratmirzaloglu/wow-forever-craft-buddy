@@ -63,6 +63,7 @@ fi
 step cmangos-fishing "$LUA" tools/build-data/build-cmangos-fishing.lua --source "$cm"
 if [ -n "$dump" ]; then
   step cmangos-recipes node tools/build-data/cmangos-recipes.js --dump "$dump" --source "$cm${zver:+ ($zver)}"
+  step cmangos-profession-items node tools/build-data/cmangos-profession-items.js --dump "$dump" --source "$cm${zver:+ ($zver)}"
 else
   echo "::error title=Data refresh::no Full_DB dump in $CMANGOS"
   failed=1
