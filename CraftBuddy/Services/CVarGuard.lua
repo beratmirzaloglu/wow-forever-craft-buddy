@@ -63,7 +63,7 @@ local function waitForCombatEnd()
   ns.Events:On("PLAYER_REGEN_ENABLED", function()
     ns.Events:Off("PLAYER_REGEN_ENABLED", OWNER)
     waiting = false
-    CVarGuard:Flush()
+    CVarGuard:FlushReleased()
   end, OWNER)
 end
 
@@ -149,7 +149,17 @@ function CVarGuard:Release(owner)
   end
 end
 
--- Puts back everything held, and what waits from an earlier release.
+-- Puts back only what waits from an earlier release (owner gone: a write the client refused in combat). What an owner
+-- holds again by now stays (user report 2026-11-14: after a fight in a mine the glows held their options again at
+-- PLAYER_REGEN_ENABLED and this put them all back, so no icon until a /reload).
+function CVarGuard:FlushReleased()
+  local list = held()
+  for name, entry in pairs(list) do
+    if entry.owner == nil then putBack(list, name, entry) end
+  end
+end
+
+-- Puts back everything held, and what waits from an earlier release (logout, safe mode, login).
 function CVarGuard:Flush()
   local list = held()
   for name, entry in pairs(list) do putBack(list, name, entry) end

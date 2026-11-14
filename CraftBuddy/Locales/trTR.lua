@@ -357,6 +357,8 @@ ns.Locale:Register("trTR", {
   GLOWS_HERB = "Bitkiler",
   GLOWS_QUEST = "Görev nesneleri",
   GLOWS_CHEST = "Sandıklar",
+  GLOWS_COMBAT = "Savaşta da göster",
+  GLOWS_COMBAT_DESC = "Işık ve oyunun ikonu savaşta da kalır. Toplama tuşu savaşta toplamaz.",
   GLOWS_WIDE = "Geniş açı",
   GLOWS_WIDE_DESC = "Maden ya da bitki sadece baktığın yerde değil, yanında ve arkanda da bulunur. Etkileşim tuşu da ona gider; yan yana olanlarda yanlışını seçerse bunu kapat.",
   GLOWS_KEY = "Toplama tuşu",

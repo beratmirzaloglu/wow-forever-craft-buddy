@@ -173,10 +173,15 @@ function Glows:Look()
   return low and Glows.LOOK.low or Glows.LOOK[kind], kind
 end
 
+-- "Show in combat" (glows.combat, off by default; user request 2026-11-14): the glows and the game's icon stay through
+-- a fight (the options stay held); the gather key does not gather in a fight (let go before the lockdown, not bound
+-- again until the fight ends).
+local function inCombatToo() return db().combat == true end
+
 function Glows:Evaluate()
-  if not running or fighting then return end
+  if not running or (fighting and not inCombatToo()) then return end
   local look = self:Look()
-  bindKey(look ~= nil and not look.calm) -- the gather key: only on something the skill allows
+  bindKey(look ~= nil and not look.calm and not fighting) -- the gather key: only on something the skill allows, never in a fight
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
     local plate = Compat.GetNamePlate(Glows.SOFT) or Compat.GetNamePlateByGUID(Compat.GetSoftInteractGUID())
@@ -197,12 +202,13 @@ function Glows:Refresh()
     Events:On("PLAYER_REGEN_DISABLED", function()
       fighting = true
       bindKey(false)
+      if inCombatToo() then return end -- the glows stay; only the key lets go
       release()
       ns.UI.NameplateBeacons:Clear(Glows.SOFT)
     end, OWNER)
     Events:On("PLAYER_REGEN_ENABLED", function()
       fighting = false
-      hold()
+      if not (ns.Services.CVarGuard:IsHeld(Glows.GATE_OWNER)) then hold() end
       evaluate()
     end, OWNER)
     hold()

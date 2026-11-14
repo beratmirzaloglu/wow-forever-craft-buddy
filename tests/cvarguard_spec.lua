@@ -148,6 +148,19 @@ describe("CVarGuard", function()
     expect({ t.s.cvars.SoftTargetInteract, next(t.env.CraftBuddyDB.cvarGuard) }).toEqual({ "1", nil })
   end)
 
+  it("at the end of combat puts back only what was let go, not what an owner holds again", function()
+    local t = start()
+    t.Guard:Apply("glows", { SoftTargetInteract = "3" })
+    t.Guard:Apply("sound", { Sound_MusicVolume = "0" })
+    t.s.lockdown, t.s.refuseInCombat = true, true
+    t.Guard:Release("glows") -- refused in combat: waits
+    t.s.lockdown = false
+    t.Guard:Apply("glows", { SoftTargetInteract = "3" }) -- the owner holds it again as the fight ends
+    t.ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect({ t.s.cvars.SoftTargetInteract, t.Guard:IsHeld("glows"), t.s.cvars.Sound_MusicVolume, t.Guard:IsHeld("sound") })
+      .toEqual({ "3", true, "0", true })
+  end)
+
   it("lists what it holds for /craftbuddy debug cvars", function()
     local t = start()
     t.env.SlashCmdList.CRAFTBUDDY("debug cvars")

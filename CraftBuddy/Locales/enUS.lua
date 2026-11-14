@@ -356,6 +356,8 @@ ns.Locale:Register("enUS", {
   GLOWS_HERB = "Herbs",
   GLOWS_QUEST = "Quest objects",
   GLOWS_CHEST = "Chests",
+  GLOWS_COMBAT = "Show in combat",
+  GLOWS_COMBAT_DESC = "The glow and the game's icon stay during a fight. The gather key does not gather in combat.",
   GLOWS_WIDE = "Wide angle",
   GLOWS_WIDE_DESC = "The vein or herb is found beside and behind you too, not only where you look. The interact key then goes to that one as well; turn this off if it picks the wrong one among close ones.",
   GLOWS_KEY = "Gather key",

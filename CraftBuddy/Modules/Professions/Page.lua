@@ -526,6 +526,8 @@ function Page.Groups()
         { type = "toggle", labelKey = "GLOWS_HERB", get = function() return M.db.glows.herb ~= false end, set = write("glows.herb") },
         { type = "toggle", labelKey = "GLOWS_QUEST", get = function() return M.db.glows.quest ~= false end, set = write("glows.quest") },
         { type = "toggle", labelKey = "GLOWS_CHEST", get = function() return M.db.glows.chest == true end, set = write("glows.chest") },
+        { type = "toggle", labelKey = "GLOWS_COMBAT", descKey = "GLOWS_COMBAT_DESC",
+          get = function() return M.db.glows.combat == true end, set = write("glows.combat") },
         { type = "toggle", labelKey = "GLOWS_WIDE", descKey = "GLOWS_WIDE_DESC",
           get = function() return M.db.glows.wide ~= false end, set = write("glows.wide") },
         -- the gather key (Glows.lua)

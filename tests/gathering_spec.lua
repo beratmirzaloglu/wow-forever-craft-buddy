@@ -123,6 +123,36 @@ describe("Glows", function()
     G.Look, C.SetOverrideAction, C.ClearOverrideBindings = look, set, clear
   end)
 
+  it("stays through a fight with Show in combat, while the gather key never gathers in one", function()
+    local G, C = P.Glows, ns.Compat
+    local look, overrides, combat = G.Look, {}, false
+    local set, clear, inCombat = C.SetOverrideAction, C.ClearOverrideBindings, C.InCombat
+    C.SetOverrideAction = function(_, key, action) overrides[key] = action return true end
+    C.ClearOverrideBindings = function() overrides = {} return true end
+    C.InCombat = function() return combat end
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    ns.DB:Set("modules.Professions.glows.combat", true)
+    G:SetKey("F")
+    G.Look = function() return G.LOOK.ore, "ore" end
+    G:Evaluate()
+    expect(G:GetKeyBinding()).toBe("F")
+    local released = {}
+    local release = ns.Services.CVarGuard.Release
+    ns.Services.CVarGuard.Release = function(self, owner) released[#released + 1] = owner return release(self, owner) end
+    ctl.Fire("PLAYER_REGEN_DISABLED")
+    combat = true
+    G:Evaluate()
+    expect({ G:GetKeyBinding(), released }).toEqual({ nil, {} }) -- the key let go, the options kept
+    ns.Services.CVarGuard.Release = release
+    combat = false
+    ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect(G:GetKeyBinding()).toBe("F")
+    G:SetKey(nil)
+    ns.DB:Set("modules.Professions.glows.combat", false)
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    G.Look, C.SetOverrideAction, C.ClearOverrideBindings, C.InCombat = look, set, clear, inCombat
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)
