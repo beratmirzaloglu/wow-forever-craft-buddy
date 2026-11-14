@@ -193,15 +193,14 @@ describe("Glows", function()
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, C.GetQuestObjectiveTexts = guidOf, cursorOf, nameOf, texts
   end)
 
-  it("picks up a quest object with the quest key, else with the gather key", function()
+  it("gathers veins, herbs and chests with the gather key, never a quest object", function()
     local G = P.Glows
     ns.DB:Set("modules.Professions.glows.key", "F")
-    expect({ G.KeyFor("ore"), G.KeyFor("quest"), G.KeyFor(nil) }).toEqual({ "F", "F", nil })
-    ns.DB:Set("modules.Professions.glows.questKey", "G")
-    expect({ G.KeyFor("herb"), G.KeyFor("quest") }).toEqual({ "F", "G" })
+    -- user decision 2026-11-14: a fight or a skill may be needed around a quest object
+    expect({ G.KeyFor("ore"), G.KeyFor("herb"), G.KeyFor("chest"), G.KeyFor("quest"), G.KeyFor(nil) })
+      .toEqual({ "F", "F", "F", nil, nil })
     ns.DB:Set("modules.Professions.glows.key", false)
-    expect({ G.KeyFor("ore"), G.KeyFor("quest") }).toEqual({ nil, "G" })
-    ns.DB:Set("modules.Professions.glows.questKey", false)
+    expect(G.KeyFor("ore")).toBeNil()
   end)
 
   it("runs only while switched on", function()

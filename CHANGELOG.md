@@ -4,8 +4,8 @@
 
 - **Quest objects** get the game's icon: an object a quest in your log asks for is known by its name, not only by
   the cursor (most showed the pick-up hand and counted as a chest).
-- **Quest key** (Glows card, none by default): a key of your choice picks up the quest object in front. Without one,
-  the gather key does it.
+- **Gather key** works on veins, herbs and chests only, not on quest objects: there may be a fight or a skill to use
+  around one.
 - **Volume while fishing** goes from 0 to 100%.
 - **Settings → Features:** a description no longer floats in empty space when the window is narrow; a narrow window
   shows one column.
@@ -18,8 +18,8 @@
 
 - **Görev nesneleri** oyunun ikonunu alıyor: görev günlüğündeki bir görevin istediği nesne sadece imleçten değil,
   adından da tanınıyor (çoğu "eline al" imlecini gösteriyordu ve sandık sayılıyordu).
-- **Görev tuşu** (Işıltılar kartı, varsayılan yok): seçtiğin tuş önündeki görev nesnesini alır. Görev tuşu yoksa
-  toplama tuşu alır.
+- **Toplama tuşu** sadece maden, bitki ve sandıkta çalışıyor, görev nesnesinde değil: çevresinde savaş ya da
+  kullanılacak bir yetenek olabilir.
 - **Balık tutarken ses** %0 ile %100 arasında.
 - **Ayarlar → Özellikler:** pencere darken açıklama artık boşluğun ortasında kalmıyor; dar pencerede tek sütun.
 - **Savaş:** Enchanting varken açık CraftBuddy penceresi savaş başlarken kenara çekiliyor (savaşta kapanamıyordu:

@@ -175,8 +175,8 @@ end
 -- like the fishing key: CraftBuddy never writes the player's key bindings); otherwise the key does what the player
 -- bound to it. Each press is one gather (the game wants a press per swing, and a held key does not repeat). Let go
 -- before a fight's lockdown (PLAYER_REGEN_DISABLED) and while the glows are off.
--- The quest key (glows.questKey, none by default; user request 2026-11-14): the same for a quest object in front.
--- Without one, the gather key takes quest objects too.
+-- Not on a quest object: there may be a fight or a skill to use around it (user decision 2026-11-14, the quest key
+-- that 0.2.15 had is gone).
 local keyOwner -- the frame the override binding belongs to
 local keyBound -- the key that interacts now, or nil
 
@@ -187,8 +187,7 @@ end
 
 -- The key that interacts with what is in front (pure but for the settings): kind, or nil for nothing.
 function Glows.KeyFor(kind)
-  if not kind then return nil end
-  if kind == "quest" then return keyOf("questKey") or keyOf("key") end
+  if not kind or kind == "quest" then return nil end
   return keyOf("key")
 end
 
@@ -204,16 +203,15 @@ end
 
 function Glows:GetKeyBinding() return keyBound end
 
--- Sets the gather key, or with quest the quest key (nil: none); says what it does.
-function Glows:SetKey(key, quest)
+-- Sets the gather key (nil: none); says what it does.
+function Glows:SetKey(key)
   local before = key and Compat.GetBindingAction(key)
-  local prefix = quest and "GLOWS_QUEST_KEY" or "GLOWS_KEY"
-  ns.DB:Set(Professions.Module.PATH .. (quest and "glows.questKey" or "glows.key"), key or false)
+  ns.DB:Set(Professions.Module.PATH .. "glows.key", key or false)
   if key then
-    Util.Print(ns.L:F(before and (prefix .. "_SET_KEPT") or (prefix .. "_SET"), { key = Compat.GetBindingText(key),
+    Util.Print(ns.L:F(before and "GLOWS_KEY_SET_KEPT" or "GLOWS_KEY_SET", { key = Compat.GetBindingText(key),
       action = before and (_G["BINDING_NAME_" .. before] or before) or nil }))
   else
-    Util.Print(ns.L[prefix .. "_CLEARED"])
+    Util.Print(ns.L.GLOWS_KEY_CLEARED)
   end
   bindKey(nil)
   if running then self:Evaluate() end
@@ -242,7 +240,7 @@ function Glows:Evaluate()
   if not running or (fighting and not inCombatToo()) then return end
   local look, kind = self:Look()
   showIcon(look ~= nil) -- the game's icon only over a kind switched on
-  -- the gather or quest key: only on something the skill allows, never in a fight
+  -- the gather key: only on a vein, herb or chest the skill allows, never in a fight
   bindKey(look ~= nil and not look.calm and not fighting and kind or nil)
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
