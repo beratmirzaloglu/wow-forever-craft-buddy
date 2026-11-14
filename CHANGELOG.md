@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.10
+
+- **Gathering glows:** the ore vein or herb in front is found from up to 60 yards while glows run (it was only up
+  close), so its icon shows from afar. The interact key still works only within reach.
+
+**Türkçe**
+
+- **Toplama ışıltıları:** ışıltılar açıkken öndeki maden ya da bitki 60 yarda kadar uzaktan bulunur (önce sadece çok
+  yakından), ikonu uzaktan görünür. Etkileşim tuşu yine sadece erişimde çalışır.
+
 ## 0.2.9
 
 - **Gathering glows:** on Forever the ore vein or herb in front gets no nameplate, so the glow has nothing to hang on.
