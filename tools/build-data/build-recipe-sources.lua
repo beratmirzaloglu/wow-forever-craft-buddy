@@ -8,6 +8,9 @@
 -- A place is { uiMapID, x, y } (x, y in percent, one decimal): a creature's or object's first spawn on a zone map;
 -- inside a dungeon, the dungeon's entrance in its zone (QuestieDB's dungeons table), with the dungeon's name.
 -- A recipe dropped by more than DROP_LIST creatures is a world drop: only how many, no list.
+-- profItems: the items that make a profession easier (the Items tab, user request 2026-11-14), from
+-- tools/build-data/cmangos/profession_items.lua (cmangos-profession-items.js), and Forever's own gear the dump has not
+-- (FOREVER_ITEMS: by name in the client's ItemSparse; the bonus is read from the item's tooltip in game).
 -- ranks: what opens a secondary profession's next rank beyond the trainer (user request 2026-11-13: "Cooking at 150,
 -- I must buy a 1g book from an NPC"): the Expert books sold by vendors and the Artisan quests (hand-kept, RANKS).
 
@@ -121,6 +124,29 @@ local RANKS = {
   [129] = { { max = 225, need = 125, item = 16084 }, { max = 300, need = 225, q = { 6622, 6624 } } }, -- Under Wraps, Triage
   [356] = { { max = 225, need = 125, item = 16083 }, { max = 300, need = 225, q = { 6607 } } }, -- The Bass and You, Nat Pagle
 }
+-- Forever's own profession gear (wowf 1.60.1.70753 ItemSparse, by name; their skill spells, "Mining 02".."Mining 04",
+-- "Master Forager", have no item in the client tables): line -> { item }. Shown only when the game's tooltip names
+-- the profession.
+local FOREVER_ITEMS = {
+  [186] = { 270007, 270012, 270013, 281304 }, -- Worn Miner's Waistcord, Miner's Workgloves, Miner's Workboots, Prospector's Signet
+  [356] = { 244229, 259846, 276203, 276272 }, -- Angler's Mantle, Wide-Brimmed Fishing Hat, Primitive Fishing Pole, Master Angler's Fishing Hat
+  [393] = { 269716 }, -- Keen Skinning Knife
+}
+local profItems = {} -- line -> { { item, bonus | 0, kind, slot, level, quality, name | nil } }
+do
+  local data = assert(dofile(here .. "cmangos/profession_items.lua"))
+  for _, r in ipairs(data.items) do
+    local item, line, bonus, kind, slot, level, quality, name = r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8]
+    profItems[line] = profItems[line] or {}
+    table.insert(profItems[line], { item, bonus, kind, slot, level, quality, kind == "enchant" and name or nil })
+    if kind ~= "enchant" then itemLine[item] = itemLine[item] or 0 end
+  end
+  for line, ids in pairs(FOREVER_ITEMS) do
+    profItems[line] = profItems[line] or {}
+    for _, id in ipairs(ids) do table.insert(profItems[line], { id, 0, "equip", 0, 0, 2, nil, forever = true }) end
+  end
+end
+
 local rankItemNames = {}
 for _, steps in pairs(RANKS) do
   for _, step in ipairs(steps) do
@@ -221,6 +247,8 @@ w("-- items[recipe item] = { v = vendors, d = droppers, w = world drop (how many
 w("-- npcs[id] = { name, uiMapID, x, y, faction (\"A\" | \"H\" | \"AH\" | nil: hostile), dungeon }")
 w("-- objects[id] = { name, uiMapID, x, y, dungeon } · quests[id] = { name, giver npc } · trainers[skill line] = { npc }")
 w("-- ranks[skill line] = { { max = the rank's cap, need = skill to learn it, item = book, name | q = quests } }")
+w("-- profItems[skill line] = { { item (an enchantment's spell), bonus (0: read in game), kind (\"equip\" | \"use\" |")
+w("--   \"enchant\"), InventoryType, required level, quality, enchantment's name, Forever's own (no source) } }")
 w("local _, ns = ...")
 w("ns.Data = ns.Data or {}")
 w("")
@@ -256,6 +284,16 @@ w("quests = {")
 for _, id in ipairs(sortedKeys(quests)) do
   local q = quests[id]
   w(("[%d]={%s,%d},"):format(id, str(q[1]), q[2]))
+end
+w("},")
+w("profItems = {")
+for _, line in ipairs(sortedKeys(profItems)) do
+  local parts = {}
+  for _, e in ipairs(profItems[line]) do
+    parts[#parts + 1] = ("{%d,%d,%s,%d,%d,%d%s%s}"):format(e[1], e[2], str(e[3]), e[4], e[5], e[6],
+      e[7] and ("," .. str(e[7])) or (e.forever and ",nil" or ""), e.forever and ",true" or "")
+  end
+  w(("[%d]={%s},"):format(line, table.concat(parts, ",")))
 end
 w("},")
 w("ranks = {")
