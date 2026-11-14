@@ -10,7 +10,10 @@
 -- sound whatever event told it; the client's device list (Compat.GetDefaultOutputDevice) is not needed for that (on
 -- Forever it did not change on a switch: user report, the sound stopped following). Not again for Audio.QUIET seconds
 -- (a restart's own echo). A change is looked at Audio.DELAY and again Audio.RECHECK seconds later when the device list
--- shows a switch that came late. Nothing happens while the game's output is a chosen
+-- shows a switch that came late; the next switch is heard as soon as the first look is done (user report 2026-11-14:
+-- switched 5 times, not every one followed: a switch within about 6 s of the last was swallowed by a 5 s echo window
+-- and a 4 s wait). Should the echo ever come later than Audio.QUIET, at most Audio.BURST restarts in
+-- Audio.BURST_WINDOW seconds: never a loop. Nothing happens while the game's output is a chosen
 -- device rather than System Default, in combat and in safe mode.
 local ADDON_NAME, ns = ...
 
@@ -24,7 +27,8 @@ Conveniences.Audio = Audio
 
 Audio.EVENTS = { "SOUND_DEVICE_UPDATE", "VOICE_CHAT_OUTPUT_DEVICES_UPDATED" }
 Audio.DELAY = 1 -- seconds: devices settle, a burst of events makes one restart
-Audio.QUIET = 5 -- seconds after a restart whose device events are its own (devices not listed)
+Audio.QUIET = 2 -- seconds after a restart whose device events are its own (devices not listed)
+Audio.BURST, Audio.BURST_WINDOW = 4, 30 -- at most this many restarts in this many seconds
 Audio.RECHECK = 3 -- seconds after Audio.DELAY: a second look
 Audio.GROUP_QUIET = 3 -- seconds after a group or voice channel change when voice chat's device event alone is passed over
 Audio.GROUP_EVENTS = { "GROUP_ROSTER_UPDATE", "GROUP_LEFT", "GROUP_JOINED", "VOICE_CHAT_CHANNEL_ACTIVATED",
@@ -40,6 +44,14 @@ local voiceOnly = true -- the burst waiting had only voice chat's event
 local groupAt -- Compat.GetTime() of the last group or voice channel change
 
 local function M() return Conveniences.Module end
+
+local recent = {} -- Compat.GetTime() of the last restarts, oldest first
+
+-- Whether another restart now would make more than Audio.BURST in Audio.BURST_WINDOW (pure but for its list).
+function Audio.TooMany(list, now)
+  while list[1] and now - list[1] >= Audio.BURST_WINDOW do table.remove(list, 1) end
+  return #list >= Audio.BURST
+end
 
 -- Whether a device event should restart the sound (pure). before, after: the default device at the last look and now
 -- (nil: the client does not say); voiceOnly: only voice chat's event came; groupAt: the last group or voice channel
@@ -59,11 +71,12 @@ local function look(last)
   local yes = (not last or changed) and Audio.ShouldRestart(Compat.GetTime(), restartedAt, Compat.SoundFollowsSystem(),
     Compat.InCombat(), device, now, voiceOnly, groupAt)
   if now ~= nil and device == nil then device = now end -- the first look: nothing to compare yet
-  if last then pending, voiceOnly = false, true end
-  if not yes then return end
+  if not last then pending, voiceOnly = false, true end -- the next switch is heard from now on
+  if not yes or Audio.TooMany(recent, Compat.GetTime()) then return end
   device = now
   if Compat.RestartSound() then
     restartedAt = Compat.GetTime()
+    recent[#recent + 1] = restartedAt
     count = count + 1
     if M():Settings().summary ~= false then Util.Print(L.CONV_AUDIO_SWITCHED) end
   end

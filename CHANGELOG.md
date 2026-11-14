@@ -1,5 +1,31 @@
 # CraftBuddy
 
+## 0.2.14
+
+- **Disenchant value on tooltips** has its own switch (Settings → Features), off by default, for every character with
+  or without Enchanting. "Material and recipe tooltips" no longer adds it.
+- **Gathering glows:** the Ore veins, Herbs, Quest objects and Chests switches now also hide the game's pick or flower
+  icon over that kind (it showed on herbs with Herbs off). Over a mailbox, a door or a creature the icon is the game's
+  as before.
+- **Guide:** at a rank no trainer teaches, the step says so: "Learn Expert from Expert Cookbook" (Cooking, First Aid)
+  and "Learn Artisan with a quest". Missing recipes shows who sells or gives it.
+- **Missing recipes:** beside a weapon's or armor's name, the upgrade percentage Pawn or ForeverGear shows on its
+  tooltip, green or red. "Hide upgrade %" at the top takes it away.
+- **Sound follows the output device:** a switch soon after the last one is no longer missed.
+
+**Türkçe**
+
+- **Tooltip'te disenchant değeri** artık kendi anahtarında (Ayarlar → Özellikler), varsayılan kapalı, Enchanting'i olsun
+  olmasın her karakterde. "Malzeme ve tarif tooltip'leri" onu artık eklemiyor.
+- **Toplama ışıltıları:** Maden damarları, Bitkiler, Görev nesneleri ve Sandıklar anahtarları artık o türün üstündeki
+  oyunun kazma ya da çiçek ikonunu da gizliyor (Bitkiler kapalıyken bitkide çıkıyordu). Posta kutusu, kapı ya da
+  yaratıkta ikon eskisi gibi oyunun.
+- **Rehber:** eğitmenin öğretmediği rütbede adım bunu söylüyor: "Expert rütbesini Expert Cookbook ile öğren" (Aşçılık, İlk
+  Yardım) ve "Artisan rütbesini bir görevle öğren". Kimin sattığı ya da verdiği Eksik tarifler'de.
+- **Eksik tarifler:** silah ya da zırhın adının yanında Pawn ya da ForeverGear'ın tooltip'inde gösterdiği yükseltme
+  yüzdesi, yeşil ya da kırmızı. Üstteki "Yükseltme %'sini gizle" kaldırır.
+- **Ses çıkış cihazını izler:** bir öncekinden kısa süre sonra yapılan geçiş artık kaçmıyor.
+
 ## 0.2.13
 
 - **Gathering glows after a fight:** the icon no longer goes missing after a fight (in a mine, say) until a /reload.

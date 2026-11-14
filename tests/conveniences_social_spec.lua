@@ -325,7 +325,8 @@ describe("Sound follows the output device", function()
     local _, _, ns = T.WoW.Boot()
     Audio = ns.Modules.Conveniences.Audio
     expect(Audio.ShouldRestart(100, nil, true, false)).toBe(true)
-    expect(Audio.ShouldRestart(100, 98, true, false)).toBe(false) -- 2 s after a restart: its own event
+    expect(Audio.ShouldRestart(100, 99, true, false)).toBe(false) -- 1 s after a restart: its own event
+    expect(Audio.ShouldRestart(100, 97.5, true, false)).toBe(true) -- 2.5 s after: the player switched again
     expect(Audio.ShouldRestart(100, 90, true, false)).toBe(true)
     expect(Audio.ShouldRestart(100, nil, false, false)).toBe(false) -- a chosen device
     expect(Audio.ShouldRestart(100, nil, true, true)).toBe(false) -- in combat
@@ -358,6 +359,27 @@ describe("Sound follows the output device", function()
     expect(restarts).toBe(1)
     ns.DB:Set("modules.Conveniences.audio.enabled", false)
     expect(ns.Events:Has("SOUND_DEVICE_UPDATE")).toBe(false)
+  end)
+
+  it("follows every switch, a few seconds apart, and never restarts in a loop", function()
+    local restarts = 0
+    local env, ctl, ns = T.WoW.Boot({ globals = {
+      Sound_GameSystem_RestartSoundSystem = function() restarts = restarts + 1 end,
+    } })
+    Audio = ns.Modules.Conveniences.Audio
+    ns.DB:Set("modules.Conveniences.audio.enabled", true)
+    for i = 1, 3 do -- user report 2026-11-14: switched 5 times, not every one followed
+      ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
+      ctl.Advance(4)
+      expect(restarts).toBe(i)
+    end
+    ctl.Advance(30)
+    for _ = 1, 8 do -- an echo later than the quiet window, again and again
+      ctl.Fire("SOUND_DEVICE_UPDATE")
+      ctl.Advance(3)
+    end
+    expect(restarts).toBe(3 + Audio.BURST)
+    expect({ Audio.TooMany({ 1, 2, 3, 4 }, 10), Audio.TooMany({ 1, 2, 3, 4 }, 40) }).toEqual({ true, false })
   end)
 
   it("looks again a moment later when the device list shows a late switch", function()
