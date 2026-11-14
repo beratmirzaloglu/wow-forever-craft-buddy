@@ -69,7 +69,10 @@ local function onTooltip(tooltip, itemID)
   if not bag then return end
   local item = eligible(bag, slot)
   if not item then return end
-  local value = Professions.Disenchant.Value(item.itemID, item.quality)
+  -- the value only while "Disenchant value on tooltips" is on (user report 2026-11-14: it stayed with that off)
+  local m = Professions.Module
+  local value = m.db.disenchantTip and m.db.disenchantTip.enabled == true
+    and Professions.Disenchant.Value(item.itemID, item.quality) or nil
   local r, g, b = Theme.color("accent")
   tooltip:AddLine(L:F(value and "ALTDE_TIP_VALUE" or "ALTDE_TIP", { value = value and Compat.CoinText(value) or "" }), r, g, b)
   if not Compat.IsAltKeyDown() then return end

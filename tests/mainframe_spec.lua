@@ -171,4 +171,20 @@ describe("MainFrame in combat", function()
     window.IsProtected = nil
     env.InCombatLockdown = nil
   end)
+
+  it("steps aside as a fight starts while a secure button sits on it, and comes back after", function()
+    local MF = ns.UI.MainFrame
+    local window = MF:GetWindow()
+    MF:Open("Settings")
+    window.IsProtected = function() return true end
+    ctl.Fire("PLAYER_REGEN_DISABLED") -- before the lockdown (user report 2026-11-14: "Interface action failed")
+    expect(window:IsShown()).toBe(false)
+    ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect({ window:IsShown(), MF:GetPage() }).toEqual({ true, "Settings" })
+    window.IsProtected = nil
+    ctl.Fire("PLAYER_REGEN_DISABLED") -- nothing secure on it: it stays
+    expect(window:IsShown()).toBe(true)
+    ctl.Fire("PLAYER_REGEN_ENABLED")
+    MF:Close()
+  end)
 end)

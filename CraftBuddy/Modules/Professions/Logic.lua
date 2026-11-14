@@ -1181,8 +1181,8 @@ end
 --   o = { rows = M:RecipesFor(line) (decoded), known = { [spell] = true } | nil, rank, max (the rank's cap),
 --         faction = "A" | "H", sources = ns.Data.LoadRecipeSources(),
 --         seen = { [recipe item] = { n, m, x, y, price, costs, line, name } }, knownName(name) -> true }
--- Also: the book or quest that opens the profession's next rank (sources.ranks, while max is below its cap; entry.rank
--- = the step, first in the list), and recipes a vendor was seen selling that CraftBuddy's data does not have (Forever's
+-- Also: the books or quests that open the profession's ranks still ahead (sources.ranks, each one whose cap max is
+-- below; entry.rank = the step, first in the list, the next one first), and recipes a vendor was seen selling that CraftBuddy's data does not have (Forever's
 -- own, entry.recipe = { item, name }; left out when knownName says the character knows it).
 -- -> entries, counts. entry = { recipe, item, kind (the main one), kinds = { kind = true }, places = { place },
 --    skill, now (the rank allows it now), world (creatures that drop it, when it is a world drop) }
@@ -1235,8 +1235,7 @@ function Logic.MissingRecipes(o)
         questGivers(e, step.q)
         e.recipe.name = e.places[1] and e.places[1].title or nil
       end
-      entries[#entries + 1] = e
-      break -- the next one only
+      entries[#entries + 1] = e -- every rank still ahead: Expert's book and Artisan's quest (user report 2026-11-14)
     end
   end
   -- what vendors were seen selling that the data has not

@@ -325,3 +325,30 @@ describe("Fishing: where to level", function()
     expect(P.ProfPage.TabsFor("FISHING")[2].id).toBe("fishlevel")
   end)
 end)
+
+describe("Alt + click to disenchant: its tooltip line", function()
+  it("says the value only while Disenchant value on tooltips is on", function()
+    local C, D, Player = ns.Compat, P.Disenchant, ns.Services.Player
+    local saved = { C.AddItemTooltipCall, C.BagSlotOf, C.GetBagSlot, C.IsAltKeyDown, D.Value, Player.GetProfession, C.GetItemClass }
+    local hook
+    C.AddItemTooltipCall = function(fn) hook = hook or fn return true end -- the Alt + click one, the first asked
+    C.BagSlotOf = function() return 0, 1 end
+    C.GetBagSlot = function() return { itemID = 1, quality = 2, bag = 0, slot = 1 } end
+    C.GetItemClass = function() return 4 end
+    C.IsAltKeyDown = function() return false end
+    D.Value = function() return 1850 end
+    Player.GetProfession = function(_, key) return key == "ENCHANTING" and { rank = 100 } or nil end
+    ns.DB:Set("modules.Professions.altDisenchant.enabled", true)
+    local lines = {}
+    local tip = { GetOwner = function() return {} end, AddLine = function(_, text) lines[#lines + 1] = text end }
+    hook(tip, 1)
+    expect(lines).toEqual({ "Alt + click: disenchant" }) -- user report 2026-11-14: the value stayed
+    ns.DB:Set("modules.Professions.disenchantTip.enabled", true)
+    lines = {}
+    hook(tip, 1)
+    expect(lines[1]).toContain("Alt + click: disenchant · ≈ 18")
+    ns.DB:Set("modules.Professions.disenchantTip.enabled", false)
+    ns.DB:Set("modules.Professions.altDisenchant.enabled", false)
+    C.AddItemTooltipCall, C.BagSlotOf, C.GetBagSlot, C.IsAltKeyDown, D.Value, Player.GetProfession, C.GetItemClass = unpack(saved)
+  end)
+end)

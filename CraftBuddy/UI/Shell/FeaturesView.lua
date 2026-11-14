@@ -66,6 +66,18 @@ local function fontString(parent, token, color, wrap)
 end
 
 FeaturesView.DESC_LINES = 2
+FeaturesView.ONE_COLUMN = 480 -- narrower than this, one column (user report 2026-11-14: a narrow window cramped both)
+
+-- The height of at most `lines` lines of a wrapped font string (pure enough to test): its string height, capped at
+-- that many lines of its font. The client measures the whole text even when it shows two lines; the rest was empty
+-- space with the two lines in its middle (user report 2026-11-14: "too much padding").
+function FeaturesView.CappedHeight(fontString, lines)
+  local full = Widgets.TextHeight(fontString)
+  local _, size = fontString:GetFont()
+  local spacing = fontString.GetSpacing and fontString:GetSpacing() or 0
+  if type(size) ~= "number" or size <= 0 then return full end
+  return math.min(full, math.ceil(lines * size + (lines - 1) * (spacing or 0) + 2))
+end
 
 -- A feature's hover: its name and its whole description (nil without one).
 function FeaturesView.TipLines(f)
@@ -80,6 +92,7 @@ local function newCell(view)
     set = function(on) if cell.id then Features():Set(cell.id, on); view:Schedule() end end })
   cell.toggle:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, -2)
   cell.label = fontString(cell, "body", "text.primary")
+  cell.label:SetJustifyV("TOP")
   cell.label:SetPoint("TOPLEFT", cell, "TOPLEFT", Theme.size.toggleWidth + Theme.space[3], 0)
   -- the feature's own settings (its page), when it has more than the switch
   cell.more = UI.IconButton:Create(cell, { icon = "gear", tooltipKey = "FEATURES_OPEN_SETTINGS",
@@ -88,6 +101,7 @@ local function newCell(view)
   cell.label:SetPoint("RIGHT", cell.more, "LEFT", -Theme.space[1], 0)
   -- two lines, then "…"; the whole description on hover (user report 2026-11-13: it was cut at one line)
   cell.desc = fontString(cell, "caption", "text.muted", true)
+  cell.desc:SetJustifyV("TOP")
   if cell.desc.SetMaxLines then cell.desc:SetMaxLines(FeaturesView.DESC_LINES) end
   cell.desc:SetPoint("TOPLEFT", cell.label, "BOTTOMLEFT", 0, -2)
   cell.desc:SetPoint("RIGHT", cell.more, "LEFT", -Theme.space[1], 0)
@@ -169,7 +183,8 @@ function Methods:Relayout()
   local y = layoutBand(self, on, total) + Theme.space[6]
   local by = Pure.BySection(list)
   local gap = Theme.space[6]
-  local colWidth = math_floor((width - gap) / 2)
+  local columns = width < FeaturesView.ONE_COLUMN and 1 or 2
+  local colWidth = columns == 1 and width or math_floor((width - gap) / 2)
   for _, s in ipairs(self.sections) do
     local features = by[s.def.id]
     s.features = features
@@ -199,14 +214,17 @@ function Methods:Relayout()
         UI.Text.Set(cell.label, f.labelKey)
         if f.descKey then UI.Text.Set(cell.desc, f.descKey) else cell.desc:SetText("") end
         cell.toggle:Refresh()
-        local col = (i - 1) % 2
-        local height = Widgets.TextHeight(cell.label) + 2 + Widgets.TextHeight(cell.desc)
+        local col = (i - 1) % columns
+        cell:SetSize(colWidth, 1) -- the width first: the description wraps to it
+        local descHeight = f.descKey and FeaturesView.CappedHeight(cell.desc, FeaturesView.DESC_LINES) or 0
+        cell.desc:SetHeight(math_max(1, descHeight))
+        local height = math_max(Widgets.TextHeight(cell.label), Theme.size.toggleHeight or 0) + 2 + descHeight
         cell:SetSize(colWidth, height)
         cell:ClearAllPoints()
         cell:SetPoint("TOPLEFT", self.child, "TOPLEFT", col * (colWidth + gap), -y)
         cell:Show()
         rowHeight = math_max(rowHeight, height)
-        if col == 1 or i == #features then
+        if col == columns - 1 or i == #features then
           y = y + rowHeight + Theme.space[4]
           rowHeight = 0
         end

@@ -56,6 +56,14 @@ describe("Settings → Features", function()
     expect(type(cell.craftbuddyTooltip)).toBe("function")
   end)
 
+  it("keeps a cell two lines of description tall however narrow, with no space around them", function()
+    local fs = { GetStringHeight = function() return 84 end, GetFont = function() return "f", 10 end,
+      GetSpacing = function() return 2 end }
+    expect(View.CappedHeight(fs, 2)).toBe(24) -- seven lines measured, two shown (user report 2026-11-14)
+    fs.GetStringHeight = function() return 11 end
+    expect(View.CappedHeight(fs, 2)).toBe(11)
+  end)
+
   it("opens a feature's own settings from its gear: the trade window panel's, with Pawn or ForeverGear", function()
     local cell = view:GetCell("professions.guide")
     expect({ cell.more:IsShown(), cell.page }).toEqual({ true, "Professions" })

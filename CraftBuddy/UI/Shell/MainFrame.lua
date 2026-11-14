@@ -428,7 +428,9 @@ local function build()
     if path == "settings.uiScale" or path == "*" then applyScale() end
   end, OWNER)
   ns.Events:On("PLAYER_REGEN_DISABLED", function()
-    if window:IsShown() and ns.DB:Get("settings.hideInCombat") == true then
+    -- before the lockdown: a window with a secure button on it (Enchanting's) could not be closed in the fight
+    -- ("Interface action failed", user report 2026-11-14), so it steps aside now and comes back after
+    if window:IsShown() and (ns.DB:Get("settings.hideInCombat") == true or MainFrame:Protected()) then
       hiddenForCombat = true
       window:Hide()
     end
@@ -455,7 +457,13 @@ end
 -- Disenchant tab's; anchoring makes the window protected too). User report 2026-11-13: "action failed because of an
 -- AddOn" when opening in combat.
 function MainFrame:Locked()
-  if not (window and Compat.InCombat()) then return false end
+  if not Compat.InCombat() then return false end
+  return self:Protected()
+end
+
+-- Whether a secure button sits on the window now (then the game locks it in a fight).
+function MainFrame:Protected()
+  if not (window and window.IsProtected) then return false end
   local ok, protected = pcall(window.IsProtected, window)
   return ok and protected == true
 end

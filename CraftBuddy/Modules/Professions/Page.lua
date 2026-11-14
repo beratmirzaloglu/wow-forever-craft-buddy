@@ -450,7 +450,7 @@ function Page.Groups()
       switch = { get = function() return M.db.sound.enabled == true end, set = write("sound.enabled") },
       rows = {
         UI.SettingRows.OtherAddons(function() return Fishing:SoundOwners() end, "FISHING_SOUND_OTHER", function() write("sound.enabled")(false) end),
-        { type = "range", labelKey = "FISHING_SOUND_VOLUME", descKey = "FISHING_SOUND_VOLUME_DESC", min = 30, max = 100, step = 5,
+        { type = "range", labelKey = "FISHING_SOUND_VOLUME", descKey = "FISHING_SOUND_VOLUME_DESC", min = 0, max = 100, step = 5,
           format = UI.Slider.Percent,
           get = function() return tonumber(M.db.sound.volume) or 100 end, set = write("sound.volume") },
         { type = "toggle", labelKey = "FISHING_SOUND_QUIET", descKey = "FISHING_SOUND_QUIET_DESC",

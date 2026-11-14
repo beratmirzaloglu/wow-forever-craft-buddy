@@ -58,12 +58,13 @@ describe("Logic.MissingRecipes", function()
     expect({ list[1].kind, list[1].places[1].seen, list[1].places[1].costs[1].amount }).toEqual({ "vendor", true, 5 })
   end)
 
-  it("puts the next rank's book or quest first while the cap is below it", function()
+  it("puts the books and quests of the ranks ahead first, the next one first", function()
     local s = { ranks = { [185] = { { max = 225, need = 125, item = 16072, name = "Expert Cookbook" },
       { max = 300, need = 225, q = { 9 } } } }, items = { [16072] = { v = { 3 } } }, npcs = sources.npcs, quests = sources.quests }
     local list = Logic.MissingRecipes({ rows = {}, rank = 150, max = 150, line = 185, faction = "A", sources = s })
     expect({ #list, list[1].rank.max, list[1].recipe.name, list[1].places[1].name, list[1].now })
-      .toEqual({ 1, 225, "Expert Cookbook", "Vendor A", true })
+      .toEqual({ 2, 225, "Expert Cookbook", "Vendor A", true })
+    expect({ list[2].rank.max, list[2].kind, list[2].now }).toEqual({ 300, "quest", false }) -- Artisan's too
     list = Logic.MissingRecipes({ rows = {}, rank = 200, max = 225, line = 185, faction = "A", sources = s })
     expect({ #list, list[1].kind, list[1].recipe.name, list[1].now }).toEqual({ 1, "quest", "A quest", false })
     expect(#Logic.MissingRecipes({ rows = {}, rank = 300, max = 300, line = 185, faction = "A", sources = s })).toBe(0)
