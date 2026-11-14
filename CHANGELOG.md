@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.7
+
+- **Gathering glows:** the ore vein or herb in front is also found among the nameplates shown, by its own ID, when the
+  game gives none for "the object in front". `/craftbuddy debug glows` now says how it was found and how many
+  nameplates show.
+
+**Türkçe**
+
+- **Toplama ışıltıları:** oyun "öndeki nesne" için nameplate vermediğinde öndeki maden ya da bitki ekrandaki
+  nameplate'ler arasında kendi kimliğiyle de aranır. `/craftbuddy debug glows` artık nasıl bulunduğunu ve ekranda kaç
+  nameplate olduğunu söyler.
+
 ## 0.2.6
 
 - **Opening in combat:** when the game would refuse it, CraftBuddy says so and opens when the fight ends (no more
