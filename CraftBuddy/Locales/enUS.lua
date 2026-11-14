@@ -414,6 +414,8 @@ ns.Locale:Register("enUS", {
   MISSING_GO = "Directions there",
   MISSING_WAYPOINT = "{recipe} · {place}",
   MISSING_ONLY_NOW = "Only what I can learn now",
+  MISSING_HIDE_PERCENT = "Hide upgrade %",
+  UPGRADE_PERCENT = "{sign}{value}%",
   MISSING_OPEN_WINDOW = "Open your {profession} window once so CraftBuddy knows which recipes you have. Until then every recipe shows here.",
   MISSING_VENDOR_SEEN = "Remembered {n} recipes {vendor} sells: they are on your professions' Missing recipes tab.",
   MISSING_NONE = "You know every recipe CraftBuddy knows a source for.",

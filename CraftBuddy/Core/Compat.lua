@@ -162,6 +162,40 @@ function Compat.GetPlayerMapPosition()
   return mapID, x, y
 end
 
+-- An item's tooltip as other addons see it: a hidden GameTooltip of CraftBuddy's own (never the shared GameTooltip)
+-- set to the item, its lines' texts (left and right) in order, and how many of its lines are the game's own (from
+-- C_TooltipInfo; nil when the client cannot tell). The lines after those are what addons add (Pawn, ForeverGear).
+-- nil while the client has no data for the item.
+local SCAN = "CraftBuddyScanTooltip"
+local scanTip
+function Compat.ScanItemTooltip(itemID)
+  if type(CreateFrame) ~= "function" then return nil end
+  if not scanTip then
+    local ok, tip = pcall(CreateFrame, "GameTooltip", SCAN, UIParent, "GameTooltipTemplate")
+    if not ok or not tip then return nil end
+    scanTip = tip
+  end
+  scanTip:SetOwner(WorldFrame or UIParent, "ANCHOR_NONE")
+  scanTip:ClearLines()
+  if type(scanTip.SetItemByID) ~= "function" or not pcall(scanTip.SetItemByID, scanTip, itemID) then return nil end
+  local n = scanTip:NumLines() or 0
+  if n == 0 then return nil end
+  local texts = {}
+  for i = 1, n do
+    local left, right = _G[SCAN .. "TextLeft" .. i], _G[SCAN .. "TextRight" .. i]
+    local l, r = left and left:GetText(), right and right:IsShown() and right:GetText()
+    texts[i] = { left = type(l) == "string" and not Compat.IsSecret(l) and l or nil,
+      right = type(r) == "string" and not Compat.IsSecret(r) and r or nil }
+  end
+  local game
+  if C_TooltipInfo and C_TooltipInfo.GetItemByID then
+    local data = try(C_TooltipInfo.GetItemByID, itemID)
+    if type(data) == "table" and type(data.lines) == "table" then game = #data.lines end
+  end
+  scanTip:Hide()
+  return texts, game
+end
+
 -- The skill an item asks for ("Requires Tailoring (250)" in its tooltip: the client's ITEM_MIN_SKILL), or nil. A recipe
 -- seen at a vendor that CraftBuddy's data does not have (the Missing recipes tab).
 function Compat.GetItemRequiredSkill(itemID)

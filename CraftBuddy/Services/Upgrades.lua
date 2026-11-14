@@ -93,6 +93,47 @@ function Upgrades:Amount(id, link)
   return nil
 end
 
+-- The upgrade percentage an addon writes on an item's tooltip (pure; tests/upgrades_spec.lua): the first signed
+-- percentage ("+12.4%", "-3%", "−3 %") in the lines after the game's own (texts from Compat.ScanItemTooltip, game =
+-- how many are the game's). nil when there is none. Neither Pawn's nor ForeverGear's public API gives a size for both
+-- better and worse items (user request 2026-11-14: the percentage beside the name, green or red), so it is read from
+-- what they show.
+function Upgrades.PercentIn(texts, game)
+  for i = (game or 0) + 1, #(texts or {}) do
+    for _, text in ipairs({ texts[i].left or "", texts[i].right or "" }) do
+      local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\226\136\146", "-")
+      local sign, n = plain:match("([%+%-])%s*(%d+[%.,]?%d*)%s*%%")
+      if sign then
+        local value = tonumber((n:gsub(",", ".")))
+        if value then return sign == "-" and -value or value end
+      end
+    end
+  end
+  return nil
+end
+
+-- The same for an item, remembered until the equipment or an upgrade source changes (Upgrades:Forget): a number, or
+-- nil (nothing written, no data yet, safe mode). Weapons and armor only.
+local percents = {}
+function Upgrades:TooltipPercent(itemID)
+  if not itemID or ns.Integrations:IsSafeMode() then return nil end
+  local known = percents[itemID]
+  if known ~= nil then return known or nil end
+  local class = Compat.GetItemClass(itemID)
+  if class ~= 2 and class ~= 4 then
+    percents[itemID] = false
+    return nil
+  end
+  if not Compat.GetItemDisplay(itemID) then return nil end -- not loaded yet: ask again later
+  local texts, game = Compat.ScanItemTooltip(itemID)
+  if not texts then return nil end
+  local value = Upgrades.PercentIn(texts, game)
+  percents[itemID] = value or false
+  return value
+end
+
+function Upgrades:Forget() percents = {} end
+
 -- The same by the source the choice uses now, and that source's id.
 function Upgrades:Check(link, choice)
   local id = self:Resolve(choice)
@@ -100,6 +141,7 @@ function Upgrades:Check(link, choice)
 end
 
 function Upgrades:Changed()
+  percents = {}
   ns.Bus:Send(Upgrades.MESSAGE)
 end
 

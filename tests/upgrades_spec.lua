@@ -100,3 +100,36 @@ describe("Upgrades from ForeverGear", function()
       .toEqual({ nil, 2, "not_detected" })
   end)
 end)
+
+describe("Upgrade percentages from tooltips", function()
+  local function lines(...)
+    local out = {}
+    for i, v in ipairs({ ... }) do out[i] = type(v) == "table" and v or { left = v } end
+    return out
+  end
+
+  it("reads the first signed percentage an addon wrote after the game's lines", function()
+    local P = start().U.PercentIn
+    expect(P(lines("Thick Armor", "+5% chance to hit", "ForeverGear: |cff00ff00+12.4%|r upgrade"), 2)).toBe(12.4)
+    expect(P(lines("Gloves", "Pawn", { left = "  Scale", right = "-3 %" }), 1)).toBe(-3)
+    expect(P(lines("Gloves", "Score 41 (\226\136\146 2,5%)"), 1)).toBe(-2.5)
+    expect(P(lines("Gloves", "Equip: 1% chance", "Score 41"), 1)).toBeNil() -- no signed percentage
+    expect(P(lines("+5% chance"), 1)).toBeNil() -- only the game's
+  end)
+
+  it("asks the tooltip once per weapon or armor until the equipment or a source changes", function()
+    local t = start()
+    local C, asked = t.ns.Compat, 0
+    C.GetItemClass = function(id) return id == 7 and 7 or 4 end
+    C.GetItemDisplay = function() return "Item" end
+    C.ScanItemTooltip = function() asked = asked + 1 return lines("Item", "+8%"), 1 end
+    expect({ t.U:TooltipPercent(1), t.U:TooltipPercent(1), t.U:TooltipPercent(7), asked }).toEqual({ 8, 8, nil, 1 })
+    t.U:Forget()
+    t.U:TooltipPercent(1)
+    t.U:Changed()
+    t.U:TooltipPercent(1)
+    expect(asked).toBe(3)
+    t.ns.Integrations:SetSafeMode(true)
+    expect(t.U:TooltipPercent(1)).toBeNil()
+  end)
+end)

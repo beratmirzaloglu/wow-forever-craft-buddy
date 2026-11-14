@@ -2,12 +2,12 @@
 -- the recipes the character can still learn, where to get them and a GPS button to go there; first, what opens the
 -- profession's next rank when a trainer alone does not (the Expert books, the Artisan quests).
 --
---   What you can still learn, and where             [ ] Only what I can learn now
+--   What you can still learn, and where      [ ] Hide upgrade %   [ ] Only what I can learn now
 --   All 42   Trainer 18   Vendor 9   Drop 12   Quest 3
 --   ─────────────────────────────────────────────────────────────────────
 --   [icon] Expert Cookbook: Expert rank, up to 225   Skill 125   [⌖]
 --          Vendor · Shandrina · Ashenvale
---   [icon] Heavy Linen Gloves                         Skill 85    [⌖]
+--   [icon] Heavy Linen Gloves +4.2%                   Skill 85    [⌖]
 --          Vendor · Kaita Deepforge · Stormwind City
 --
 -- The recipes are the profession's in Data/Recipes; what the character knows is what CraftBuddy saw in the
@@ -15,7 +15,9 @@
 -- vendors seen in game (RecipeVendors.lua: Forever's own, Merchant's Favor among them, also recipes the data does not
 -- have). A trainer recipe goes to the nearest trainer of that profession on this continent. The GPS button sets a
 -- CraftBuddy waypoint, which becomes a route when that is quicker (Services/Routes). Nothing listens while the tab is
--- hidden. The tab counts follow "Only what I can learn now".
+-- hidden. The tab counts follow "Only what I can learn now". Beside a weapon's or armor's name, green or red, the
+-- percentage Pawn or ForeverGear writes on its tooltip (Services/Upgrades:TooltipPercent; user request 2026-11-14);
+-- "Hide upgrade %" (missing.hidePercent) takes it away, and it shows only while one of them is there.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -209,11 +211,25 @@ local function newRow(view)
   return row
 end
 
+-- Whether the upgrade percentages show: an upgrade addon is there and the player did not hide them.
+local function percentsOn()
+  return db().hidePercent ~= true and ns.Services.Upgrades:Resolve("auto") ~= nil
+end
+
+-- "+4.2%" in green, "-3%" in red, "" for none (also the tests').
+function Missing.PercentText(value)
+  if type(value) ~= "number" or value == 0 then return "" end
+  local n = ("%.1f"):format(math.abs(value)):gsub("%.0$", "")
+  if L.DECIMAL_SEPARATOR and L.DECIMAL_SEPARATOR ~= "." then n = n:gsub("%.", L.DECIMAL_SEPARATOR) end
+  return Theme.wrap(value > 0 and "success" or "danger", L:F("UPGRADE_PERCENT", { sign = value > 0 and "+" or "-", value = n }))
+end
+
 local function bindRow(row, e)
   row.entry = e
   local name, icon = recipeLook(e)
   row.icon:SetIcon(icon)
-  row.title:SetText(name)
+  local pct = percentsOn() and Missing.PercentText(ns.Services.Upgrades:TooltipPercent((e.recipe and e.recipe.item) or e.item)) or ""
+  row.title:SetText(pct ~= "" and name and (name .. " " .. pct) or name)
   Widgets.TextColor(row.title, e.rank and "accent" or (e.now and "text.primary" or "text.secondary"))
   local target = Missing.Target(e, ns.Services.Position:Get())
   row.caption:SetText(Missing.SourceLine(e, target))
@@ -226,6 +242,8 @@ end
 local function relayout(view)
   local key = view.key
   view.only:Refresh()
+  view.hidePct:Refresh()
+  view.hidePct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
   local entries, counts, known = Missing:Entries(key)
   for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
   view.tabs:Refresh()
@@ -296,6 +314,10 @@ local function create(parent, key)
   view.only = UI.Toggle:Create(view, { labelKey = "MISSING_ONLY_NOW",
     get = function() return db().onlyNow == true end, set = function(v) db().onlyNow = v; scheduleAll() end })
   view.only:SetPoint("TOPRIGHT", view, "TOPRIGHT", -space[2], -space[1])
+  view.hidePct = UI.Toggle:Create(view, { labelKey = "MISSING_HIDE_PERCENT",
+    get = function() return db().hidePercent == true end, set = function(v) db().hidePercent = v; scheduleAll() end })
+  view.hidePct:SetPoint("RIGHT", view.only, "LEFT", -space[4], 0)
+  view.subtitle:SetPoint("RIGHT", view.hidePct, "LEFT", -space[3], 0) -- cut short rather than under the switches
   view.tabs = UI.Tabs:Create(view, { line = true,
     tabs = {
       { value = "all", textKey = "MISSING_TAB_ALL" }, { value = "trainer", textKey = "MISSING_KIND_TRAINER" },
@@ -329,6 +351,8 @@ ProfPage:RegisterView("missing", {
     ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", again, owner)
     ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", again, owner)
     ns.Events:On("ITEM_DATA_LOAD_RESULT", again, owner)
+    ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, again, owner)
+    ns.Events:On("PLAYER_EQUIPMENT_CHANGED", function() ns.Services.Upgrades:Forget(); again() end, owner)
     relayout(view)
   end,
   onHide = function(view)
