@@ -57,6 +57,29 @@ local function lineOf(key)
   return prof and prof.skillLine
 end
 
+-- The book or quest a rank up to cap is learned from (Data/Recipes/Sources ranks: Cooking, First Aid, Fishing), or nil:
+-- a trainer teaches it.
+function CraftViews.RankOf(line, cap)
+  local sources = Professions.Missing and Professions.Missing:Sources() -- loaded once
+  for _, rank in ipairs(sources and sources.ranks and sources.ranks[line] or {}) do
+    if rank.max == cap then return rank end
+  end
+  return nil
+end
+
+-- The learn step's title, caption and hint: a trainer, a book or a quest.
+function CraftViews.LearnText(step)
+  local rank = L:Term(step.rankKey)
+  if step.book then
+    return L:F("GUIDE_LEARN_BOOK_TITLE", { rank = rank, book = step.book }), L:F("GUIDE_LEARN_BOOK_CAPTION", { at = step.at }),
+      L.GUIDE_LEARN_BOOK_HINT
+  elseif step.quest then
+    return L:F("GUIDE_LEARN_QUEST_TITLE", { rank = rank }), L:F("GUIDE_LEARN_QUEST_CAPTION", { at = step.at }),
+      L.GUIDE_LEARN_QUEST_HINT
+  end
+  return L:F("GUIDE_LEARN_TITLE", { rank = rank }), L:F("GUIDE_LEARN_CAPTION", { at = step.at }), L.GUIDE_LEARN_HINT
+end
+
 -- Everything the Guide and Shopping tabs show for a profession.
 function CraftViews.Compute(key)
   local line = lineOf(key)
@@ -70,7 +93,8 @@ function CraftViews.Compute(key)
   local path = Logic.FullPath({ recipes = recipes, from = rank, max = max, to = Logic.SKILL_TOP, priceOf = priceOf,
     known = function(r) return set ~= nil and set[r.spell] == true end,
     sellOf = function(id) return (ns.Services.Prices:Sale(id, auctionSale)) end,
-    prefer = Logic.GuidePrefer(ns.Data.Guides.Crafting[key]) })
+    prefer = Logic.GuidePrefer(ns.Data.Guides.Crafting[key]),
+    rankOf = function(cap) return CraftViews.RankOf(line, cap) end })
   local estimated = 0
   for _ in pairs(estimates) do estimated = estimated + 1 end
   return { key = key, line = line, rank = rank, max = max, learned = entry ~= nil, path = path, noData = #recipes == 0,
@@ -287,12 +311,13 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.icon.glyph:SetSize(Theme.icon.category, Theme.icon.category)
     Widgets.Paint(hero.icon.glyph, "accent")
     hero.icon.glyph:Show()
-    hero.title:SetText(L:F("GUIDE_LEARN_TITLE", { rank = L:Term(step.rankKey) }))
+    local title, caption, hint = CraftViews.LearnText(step)
+    hero.title:SetText(title)
     Widgets.TextColor(hero.title, "accent")
-    hero.caption:SetText(L:F("GUIDE_LEARN_CAPTION", { at = step.at }))
+    hero.caption:SetText(caption)
     hero.cost:SetText("")
     hero.costLabel:SetText("")
-    hero.reagents:SetText(L.GUIDE_LEARN_HINT)
+    hero.reagents:SetText(hint)
     hero.queue:Hide()
     hero.open:Hide()
   else
@@ -397,9 +422,10 @@ local function guideRelayout(view)
         row.icon.glyph:SetSize(Theme.icon.inline, Theme.icon.inline)
         Widgets.Paint(row.icon.glyph, "accent")
         row.icon.glyph:Show()
-        row.title:SetText(L:F("GUIDE_LEARN_TITLE", { rank = L:Term(s.rankKey) }))
+        local title, caption = CraftViews.LearnText(s)
+        row.title:SetText(title)
         Widgets.TextColor(row.title, "accent")
-        row.caption:SetText(L:F("GUIDE_LEARN_CAPTION", { at = s.at }))
+        row.caption:SetText(caption)
         row.value:SetText("")
       else
         local name, quality, icon = recipeTitle(s.recipe)

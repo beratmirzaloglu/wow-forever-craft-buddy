@@ -850,9 +850,11 @@ end
 -- The whole way from the skill now to `to` (300): make steps from Logic.RoutePlan, rank by rank, and a "learn" step
 -- wherever the skill meets a rank's cap the character has not trained past.
 --   opts = { recipes, from, max (the cap now), to, priceOf, known, sellOf(itemID) -> copper | nil,
---            prefer(skill) -> { [itemID or spell] = true } | nil (Data/Guides/Crafting: the recommended recipes) }
+--            prefer(skill) -> { [itemID or spell] = true } | nil (Data/Guides/Crafting: the recommended recipes),
+--            rankOf(cap) -> sources.ranks entry for the rank up to cap | nil (Cooking, First Aid: a book, then a quest) }
 --   -> { steps = { { kind = "make", from, to, recipe, crafts, cost, learnCost, known, sell, net }
---                | { kind = "learn", at, rankKey } }, cost, sell, net, crafts, reagents, gap }
+--                | { kind = "learn", at, rankKey, book = name | nil, item = itemID | nil, quest = true | nil } },
+--        cost, sell, net, crafts, reagents, gap }
 -- sell: what the products bring back for sure (sellOf × made × crafts); net = cost − sell.
 function Logic.FullPath(opts)
   local to = opts.to or Logic.SKILL_TOP
@@ -863,8 +865,16 @@ function Logic.FullPath(opts)
     if skill >= max then
       local key = Logic.RANK_KEYS[max]
       if not key then break end
-      path.steps[#path.steps + 1] = { kind = "learn", at = max, rankKey = key }
+      local step = { kind = "learn", at = max, rankKey = key }
       max = math_min(Logic.SKILL_TOP, max + 75)
+      -- not every rank comes from a trainer (user report 2026-11-14: "learn Expert at a trainer", no book)
+      local rank = opts.rankOf and opts.rankOf(max)
+      if rank and rank.item then
+        step.book, step.item = rank.name, rank.item
+      elseif rank and rank.q then
+        step.quest = true
+      end
+      path.steps[#path.steps + 1] = step
     end
     local segTo = math_min(max, to)
     local plan = Logic.RoutePlan({ recipes = opts.recipes, from = skill, to = segTo, priceOf = opts.priceOf, known = opts.known,

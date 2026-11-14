@@ -43,6 +43,18 @@ describe("Logic.FullPath", function()
     expect(short.gap).toBe(60)
   end)
 
+  it("says Cooking's Expert comes from a book and Artisan from a quest, not a trainer", function()
+    local ranks = { [225] = { max = 225, item = 16072, name = "Expert Cookbook" }, [300] = { max = 300, q = { 6610 } } }
+    local path = Logic.FullPath({ recipes = recipes, from = 150, max = 150, to = 300, priceOf = priceOf,
+      rankOf = function(cap) return ranks[cap] end })
+    local learn = {}
+    for _, s in ipairs(path.steps) do if s.kind == "learn" then learn[#learn + 1] = { s.at, s.book, s.quest } end end
+    expect(learn).toEqual({ { 150, "Expert Cookbook" }, { 225, nil, true } })
+    expect((P.CraftViews.LearnText(path.steps[1]))).toBe("Learn Expert from Expert Cookbook")
+    expect(P.CraftViews.RankOf(185, 225).item).toBe(16072)
+    expect(P.CraftViews.RankOf(197, 225)).toBeNil() -- Tailoring: a trainer
+  end)
+
   it("lists what is missing first, then by how much is needed", function()
     local list = Logic.ShoppingList({ [1] = 10, [2] = 5, [3] = 20 }, function(id) return ({ [1] = 10, [2] = 1 })[id] or 0 end)
     expect({ list[1].itemID, list[1].missing, list[2].itemID, list[2].missing, list[3].itemID, list[3].have })
