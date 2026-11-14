@@ -1200,6 +1200,8 @@ ns.Locale:Register("enUS", {
   DEBUG_SKINNING_TARGET = "Soft interact target: {guid} · dead {dead} · tooltip {line} · cursor {cursor} · level {level} · needs {need} · verdict {verdict} · nameplate {plate}",
   DEBUG_GLOWS = "Glows: running {on} · in front {guid} · cursor {cursor} · kind {kind} · nameplate {plate} (option {option}) · nameplates shown {plates} · glow {beacon}",
   DEBUG_GLOWS_BY_GUID = "yes (by its GUID)",
+  DEBUG_NAMEPLATES_COUNT = "{n} nameplate, soft target and outline options on this client:",
+  DEBUG_NAMEPLATES_NONE = "The client does not list its options.",
   DEBUG_CVARS_NONE = "CraftBuddy holds no game options.",
   DEBUG_CVARS_ENTRY = "{name}: {owner} · was {original} · set {value} · now {current}",
   DEBUG_CVARS_RELEASED = "released, waiting",

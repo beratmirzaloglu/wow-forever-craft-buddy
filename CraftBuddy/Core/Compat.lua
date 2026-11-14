@@ -181,6 +181,29 @@ function Compat.GetItemRequiredSkill(itemID)
   return nil
 end
 
+-- The client's console variables whose name holds one of the words (lower case), sorted; {} without the API
+-- (C_Console.GetAllCommands). /craftbuddy debug nameplates.
+function Compat.FindCVars(words)
+  local out = {}
+  local list = C_Console and C_Console.GetAllCommands and try(C_Console.GetAllCommands)
+  if type(list) ~= "table" then return out end
+  local cvarType = Enum and Enum.ConsoleCommandType and Enum.ConsoleCommandType.Cvar or 0
+  for _, c in ipairs(list) do
+    local name = type(c) == "table" and c.command
+    if type(name) == "string" and (c.commandType == nil or c.commandType == cvarType) then
+      local lower = name:lower()
+      for _, w in ipairs(words) do
+        if lower:find(w, 1, true) then
+          out[#out + 1] = name
+          break
+        end
+      end
+    end
+  end
+  table.sort(out)
+  return out
+end
+
 -- The mouse pointer in UIParent's units (bottom left 0, 0), or nil (the mouse circle, Conveniences/Cursor.lua).
 function Compat.GetCursorPosition()
   if type(GetCursorPosition) ~= "function" then return nil end

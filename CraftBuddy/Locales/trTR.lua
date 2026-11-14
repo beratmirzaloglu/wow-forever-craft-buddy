@@ -1201,6 +1201,8 @@ ns.Locale:Register("trTR", {
   DEBUG_SKINNING_TARGET = "Soft interact hedefi: {guid} · ölü {dead} · tooltip {line} · imleç {cursor} · seviye {level} · gereken {need} · karar {verdict} · nameplate {plate}",
   DEBUG_GLOWS = "Parıltılar: çalışıyor {on} · öndeki {guid} · imleç {cursor} · tür {kind} · nameplate {plate} (ayar {option}) · ekrandaki nameplate {plates} · parıltı {beacon}",
   DEBUG_GLOWS_BY_GUID = "evet (GUID'iyle)",
+  DEBUG_NAMEPLATES_COUNT = "Bu istemcide {n} nameplate, soft target ve outline ayarı:",
+  DEBUG_NAMEPLATES_NONE = "İstemci ayarlarını listelemiyor.",
   DEBUG_CVARS_NONE = "CraftBuddy hiçbir oyun seçeneğini tutmuyor.",
   DEBUG_CVARS_ENTRY = "{name}: {owner} · eskisi {original} · yazılan {value} · şimdi {current}",
   DEBUG_CVARS_RELEASED = "bırakıldı, bekliyor",

@@ -33,11 +33,12 @@ Glows.SCALE = 1.8
 -- had none, "nameplate no", so no glow). Held with the soft target's nameplate option, given back when the glows stop;
 -- a client without the option skips it (CVarGuard).
 Glows.OBJECT_PLATE_DISTANCE = "40"
--- The options held while the glows run (out of combat). The object in front gets its nameplate only with friendly
--- nameplates on (user report 2026-11-14: "nameplates shown 1", the player's own bar, with the two above held; Interact
--- Glow turns friendly nameplates on too); friendly NPCs' nameplates are kept off so the screen does not fill with them.
+-- The options held while the glows run (out of combat): the nameplate options above, and the game's own interact icon
+-- over the object in front (the pick, the herb flower): on Forever the object got no nameplate whatever was held
+-- (user report 2026-11-14: "nameplates shown 0"; nameplateShowFriends does not exist there), so the game's icon is what
+-- marks it while the beacon has nothing to hang on. /craftbuddy debug nameplates lists the client's own options.
 Glows.PLATE_CVARS = { SoftTargetNameplateInteract = "1", nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE,
-  nameplateShowFriends = "1", nameplateShowFriendlyNPCs = "0" }
+  SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" }
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -160,6 +161,26 @@ end
 
 function Glows:IsRunning() return running end
 
+-- /craftbuddy debug nameplates: every option the client has about nameplates, soft targeting and outlines, with its
+-- value, a few to a line (what the glows could hold on this client).
+Glows.DEBUG_WORDS = { "nameplate", "softtarget", "outline" }
+ns.Slash:RegisterDebug("nameplates", function()
+  local names = Compat.FindCVars(Glows.DEBUG_WORDS)
+  if #names == 0 then
+    Util.Print(ns.L.DEBUG_NAMEPLATES_NONE)
+    return
+  end
+  Util.Print(ns.L:F("DEBUG_NAMEPLATES_COUNT", { n = #names }))
+  local line = {}
+  for i, name in ipairs(names) do
+    line[#line + 1] = name .. "=" .. tostring(Compat.GetCVar(name))
+    if #line == 4 or i == #names then
+      Util.Print(table.concat(line, " · "))
+      line = {}
+    end
+  end
+end)
+
 -- /craftbuddy debug glows: what the object in front is, by the game's cursor, and whether it has a nameplate.
 ns.Slash:RegisterDebug("glows", function()
   local L = ns.L
@@ -174,7 +195,7 @@ ns.Slash:RegisterDebug("glows", function()
       or (Compat.GetNamePlateByGUID(guid) and L.DEBUG_GLOWS_BY_GUID) or L.DEBUG_VALUE_NO,
     plates = Compat.CountNamePlates(),
     option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance"))
-      .. " / " .. tostring(Compat.GetCVar("nameplateShowFriends")) .. " / " .. tostring(Compat.GetCVar("nameplateShowFriendlyNPCs")),
+      .. " / " .. tostring(Compat.GetCVar("SoftTargetIconGameObject")) .. " / " .. tostring(Compat.GetCVar("SoftTargetIconInteract")),
     beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
       and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
   }))

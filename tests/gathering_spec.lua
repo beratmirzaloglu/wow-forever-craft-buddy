@@ -79,6 +79,17 @@ describe("Glows", function()
     env.C_NamePlate.GetNamePlates, C.UnitGUID = getPlates, unitGUID
   end)
 
+  it("lists the client's nameplate and soft target options for /craftbuddy debug nameplates", function()
+    env.C_Console = { GetAllCommands = function()
+      return { { command = "nameplateMaxDistance", commandType = 0 }, { command = "SoftTargetIconGameObject", commandType = 0 },
+        { command = "graphicsOutlineMode", commandType = 0 }, { command = "nameplateToggle", commandType = 1 },
+        { command = "farclip", commandType = 0 } }
+    end }
+    expect(ns.Compat.FindCVars(P.Glows.DEBUG_WORDS)).toEqual({ "SoftTargetIconGameObject", "graphicsOutlineMode", "nameplateMaxDistance" })
+    env.C_Console = nil
+    expect(ns.Compat.FindCVars(P.Glows.DEBUG_WORDS)).toEqual({})
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)
