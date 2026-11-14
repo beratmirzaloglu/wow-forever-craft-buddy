@@ -196,3 +196,22 @@ describe("Missing recipes: upgrade percentages", function()
     expect(P.Module.defaults.missing.hidePercent).toBe(false)
   end)
 end)
+
+describe("Missing recipes: what a plan seen at a vendor makes", function()
+  it("finds the item by the plan's name among the profession's recipes, for its icon and upgrade", function()
+    expect({ P.Missing.BareName("Plans: Crusader's Gloves"), P.Missing.BareName("Linen Bag") })
+      .toEqual({ "Crusader's Gloves", "Linen Bag" })
+    local C = ns.Compat
+    local spellName = C.GetSpellName
+    local row
+    for _, r in ipairs(P.Module:RecipesFor(197)) do if r.item then row = r break end end
+    C.GetSpellName = function(id) return "Spell" .. id end
+    local store = P.RecipeVendors:Store()
+    store[990001] = { n = "Quartermaster", m = 1453, x = 1, y = 2, line = 197, name = "Pattern: Spell" .. row.spell, skill = 1 }
+    local found
+    for _, e in ipairs((P.Missing:Entries("TAILORING"))) do if e.item == 990001 then found = e end end
+    expect({ found ~= nil, found and found.recipe.product, found and P.Missing.ProductOf(found) }).toEqual({ true, row.item, row.item })
+    store[990001] = nil
+    C.GetSpellName = spellName
+  end)
+end)

@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.19
+
+- **Missing recipes:** plans seen at a vendor (Merchant's Favor and others) show the icon of the item they make and
+  its upgrade percentage, as the other recipes do.
+
+**Türkçe**
+
+- **Eksik tarifler:** satıcıda görülen planlar (Merchant's Favor ve diğerleri) ürettikleri eşyanın ikonunu ve yükseltme
+  yüzdesini gösteriyor, diğer tarifler gibi.
+
 ## 0.2.18
 
 - **Routes take the Deeprun Tram** between Stormwind and Ironforge (Alliance). Stormwind to Loch Modan no longer walks

@@ -50,8 +50,35 @@ function Missing:Sources()
   return sources or nil
 end
 
--- The recipe's name and icon: what it makes, else its spell; a recipe only seen at a vendor, its item; a rank's book,
--- its item, its quest the quest mark.
+-- "Plans: Crusader's Gloves" -> "Crusader's Gloves" (pure).
+function Missing.BareName(name)
+  return type(name) == "string" and (name:match("^[^:]+:%s*(.+)$") or name) or nil
+end
+
+-- What a recipe seen at a vendor makes (user request 2026-11-14: the plans showed the scroll's icon and no upgrade):
+-- the profession's recipe whose spell bears the plan's name, its made item. line -> { [name] = item }, built once a
+-- line has its spell names.
+local madeByName = {}
+local function madeItems(line)
+  local map = madeByName[line]
+  if map and map.complete then return map end
+  map = { complete = true }
+  for _, r in ipairs(M():RecipesFor(line)) do
+    local n = r.item and Compat.GetSpellName(r.spell)
+    if n then map[n] = r.item elseif r.item then map.complete = false end
+  end
+  madeByName[line] = map
+  return map
+end
+
+-- The item a row is about: what the recipe makes when known, else the recipe's own item.
+function Missing.ProductOf(e)
+  local r = e.recipe or {}
+  return r.product or r.item or e.item
+end
+
+-- The recipe's name and icon: what it makes, else its spell; a recipe only seen at a vendor, what it makes when the
+-- data knows it, else its item; a rank's book, its item, its quest the quest mark.
 local function recipeLook(e)
   local r = e.recipe
   local name, icon
@@ -59,6 +86,10 @@ local function recipeLook(e)
     local n, _, i = Compat.GetItemDisplay(r.item or e.item)
     name, icon = n, i
     if not n then Compat.RequestItem(r.item or e.item) end
+  end
+  if r.product then
+    local _, _, i = Compat.GetItemDisplay(r.product)
+    if i then icon = i else Compat.RequestItem(r.product) end
   end
   if e.rank then
     local title = r.name or name or "?"
@@ -154,6 +185,13 @@ function Missing:Entries(key)
   local entries = Logic.MissingRecipes({ rows = M():RecipesFor(prof.skillLine), known = known, rank = entry.rank,
     max = entry.max, line = prof.skillLine, faction = ns.Services.Player:GetFactionCode(), sources = self:Sources(),
     seen = seen, knownName = knownNames(known) })
+  local made
+  for _, e in ipairs(entries) do
+    if not e.rank and not e.recipe.spell and e.recipe.name then
+      made = made or madeItems(prof.skillLine)
+      e.recipe.product = made[Missing.BareName(e.recipe.name)]
+    end
+  end
   return entries, Logic.MissingCounts(entries, db().onlyNow == true), known
 end
 
@@ -228,7 +266,7 @@ local function bindRow(row, e)
   row.entry = e
   local name, icon = recipeLook(e)
   row.icon:SetIcon(icon)
-  local pct = percentsOn() and Missing.PercentText(ns.Services.Upgrades:TooltipPercent((e.recipe and e.recipe.item) or e.item)) or ""
+  local pct = percentsOn() and Missing.PercentText(ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e))) or ""
   row.title:SetText(pct ~= "" and name and (name .. " " .. pct) or name)
   Widgets.TextColor(row.title, e.rank and "accent" or (e.now and "text.primary" or "text.secondary"))
   local target = Missing.Target(e, ns.Services.Position:Get())
