@@ -33,6 +33,11 @@ Glows.SCALE = 1.8
 -- had none, "nameplate no", so no glow). Held with the soft target's nameplate option, given back when the glows stop;
 -- a client without the option skips it (CVarGuard).
 Glows.OBJECT_PLATE_DISTANCE = "40"
+-- The options held while the glows run (out of combat). The object in front gets its nameplate only with friendly
+-- nameplates on (user report 2026-11-14: "nameplates shown 1", the player's own bar, with the two above held; Interact
+-- Glow turns friendly nameplates on too); friendly NPCs' nameplates are kept off so the screen does not fill with them.
+Glows.PLATE_CVARS = { SoftTargetNameplateInteract = "1", nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE,
+  nameplateShowFriends = "1", nameplateShowFriendlyNPCs = "0" }
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -94,8 +99,7 @@ local function hold()
   if Compat.InCombat() then return end
   local reach = Logic.InteractReach(Compat.GetCVar("SoftTargetInteract"))
   if reach then ns.Services.CVarGuard:Apply(Glows.REACH_OWNER, { SoftTargetInteract = reach }) end
-  ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, { SoftTargetNameplateInteract = "1",
-    nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE })
+  ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, Glows.PLATE_CVARS)
 end
 
 local function release()
@@ -169,7 +173,8 @@ ns.Slash:RegisterDebug("glows", function()
     plate = (Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES)
       or (Compat.GetNamePlateByGUID(guid) and L.DEBUG_GLOWS_BY_GUID) or L.DEBUG_VALUE_NO,
     plates = Compat.CountNamePlates(),
-    option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance")),
+    option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance"))
+      .. " / " .. tostring(Compat.GetCVar("nameplateShowFriends")) .. " / " .. tostring(Compat.GetCVar("nameplateShowFriendlyNPCs")),
     beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
       and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
   }))
