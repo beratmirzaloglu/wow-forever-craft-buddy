@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.16
+
+- **Items tab** on Fishing, Mining, Herbalism and Skinning: the gear, lures and glove enchantments that raise the
+  profession, how much each adds, where to get it (vendor, quest, drop, who crafts it) and an arrow to go there.
+  Hover a row for the game's item tooltip. What you already have says so. Forever's own gear (Miner's Workgloves,
+  Master Angler's Fishing Hat...) shows its bonus from its tooltip; where it drops is not in the data yet.
+
+**Türkçe**
+
+- **Eşyalar sekmesi** Balıkçılık, Madencilik, Bitki Toplama ve Deri Yüzme'de: mesleği artıran ekipman, yem ve eldiven
+  enchant'ları, her birinin ne kadar artırdığı, nereden alındığı (satıcı, görev, düşüş, kim üretiyor) ve oraya giden ok.
+  Satırın üstüne gelince oyunun eşya tooltip'i. Sende olan "Sende var" der. Forever'a özel ekipman (Miner's Workgloves,
+  Master Angler's Fishing Hat...) bonusunu tooltip'inden gösterir; nereden düştüğü henüz verimizde yok.
+
 ## 0.2.15
 
 - **Quest objects** get the game's icon: an object a quest in your log asks for is known by its name, not only by

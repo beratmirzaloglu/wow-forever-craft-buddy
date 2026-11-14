@@ -1190,38 +1190,64 @@ end
 -- counts = { all = n, trainer = n, vendor = n, drop = n, quest = n }. Recipes learned with the profession, known
 -- ones and ones nobody can get (no trainer, no source) are left out; trainers come as candidates (the page picks
 -- the nearest); vendors and quest givers of the other faction are left out.
-function Logic.MissingRecipes(o)
-  local src = o.sources or {}
-  local items, npcs, objects, quests = src.items or {}, src.npcs or {}, src.objects or {}, src.quests or {}
-  local trainers = src.trainers or {}
-  local out = {}
-  local function npcPlace(kind, id, extra)
+-- Where an item or a recipe is got, as places on the map (pure; MissingRecipes, ProfessionItems): helpers over the
+-- shipped sources for a faction. e = { kinds = {}, places = {} }.
+function Logic.Places(src, faction)
+  local npcs, objects, quests = src.npcs or {}, src.objects or {}, src.quests or {}
+  local P = {}
+  function P.npc(kind, id, extra)
     local n = npcs[id]
     if not n then return nil end
     local p = { kind = kind, name = n[1], m = n[2], x = n[3], y = n[4], dungeon = n[6], npc = id }
     for k, v in pairs(extra or {}) do p[k] = v end
     return p
   end
-  local function place(e, p)
+  function P.add(e, p)
     if p then
       e.places[#e.places + 1] = p
       e.kinds[p.kind] = true
     end
   end
+  function P.friendly(id) return friendly(npcs[id] and npcs[id][5], faction) end
+  function P.vendors(e, list)
+    for _, id in ipairs(list or {}) do
+      if P.friendly(id) then P.add(e, P.npc("vendor", id)) end
+    end
+  end
+  function P.questGivers(e, list)
+    for _, id in ipairs(list or {}) do
+      local q = quests[id]
+      if q and P.friendly(q[2]) then P.add(e, P.npc("quest", q[2], { quest = id, title = q[1] })) end
+    end
+  end
+  -- every source an item has (items[item]: vendors, quests, droppers, objects, a world drop)
+  function P.item(e, s)
+    if not s then return end
+    P.vendors(e, s.v)
+    P.questGivers(e, s.q)
+    for _, id in ipairs(s.d or {}) do P.add(e, P.npc("drop", id)) end
+    for _, id in ipairs(s.o or {}) do
+      local ob = objects[id]
+      if ob then P.add(e, { kind = "drop", name = ob[1], m = ob[2], x = ob[3], y = ob[4], dungeon = ob[5], object = id }) end
+    end
+    if s.w then
+      e.world = s.w
+      e.kinds.drop = true
+    end
+  end
+  return P
+end
+
+function Logic.MissingRecipes(o)
+  local src = o.sources or {}
+  local items, npcs = src.items or {}, src.npcs or {}
+  local trainers = src.trainers or {}
+  local out = {}
+  local P = Logic.Places(src, o.faction)
+  local npcPlace, place, vendors, questGivers = P.npc, P.add, P.vendors, P.questGivers
   local function seenPlace(seen)
     return { kind = "vendor", name = seen.n, m = seen.m, x = seen.x, y = seen.y, seen = true, price = seen.price,
       costs = seen.costs }
-  end
-  local function vendors(e, list)
-    for _, id in ipairs(list or {}) do
-      if friendly(npcs[id] and npcs[id][5], o.faction) then place(e, npcPlace("vendor", id)) end
-    end
-  end
-  local function questGivers(e, list)
-    for _, id in ipairs(list or {}) do
-      local q = quests[id]
-      if q and friendly(npcs[q[2]] and npcs[q[2]][5], o.faction) then place(e, npcPlace("quest", q[2], { quest = id, title = q[1] })) end
-    end
   end
   local entries = {}
   -- the next rank's book or quest
@@ -1263,20 +1289,7 @@ function Logic.MissingRecipes(o)
       elseif r.recipeItem then
         local seen = o.seen and o.seen[r.recipeItem]
         if seen then add(seenPlace(seen)) end
-        local s = items[r.recipeItem]
-        if s then
-          vendors(e, s.v)
-          questGivers(e, s.q)
-          for _, id in ipairs(s.d or {}) do add(npcPlace("drop", id)) end
-          for _, id in ipairs(s.o or {}) do
-            local ob = objects[id]
-            if ob then add({ kind = "drop", name = ob[1], m = ob[2], x = ob[3], y = ob[4], dungeon = ob[5], object = id }) end
-          end
-          if s.w then
-            e.world = s.w
-            e.kinds.drop = true
-          end
-        end
+        P.item(e, items[r.recipeItem])
       end
       entries[#entries + 1] = e
     end
@@ -1298,6 +1311,53 @@ function Logic.MissingRecipes(o)
     return (a.item or 0) < (b.item or 0)
   end)
   return out, Logic.MissingCounts(out, false)
+end
+
+---------------------------------------------------------------------------
+-- Profession items (Items.lua, docs/24 §Meslek eşyaları, user request 2026-11-14)
+---------------------------------------------------------------------------
+
+Logic.ITEM_KINDS = { equip = 1, use = 2, enchant = 3 } -- the list's order
+
+-- The items that make a profession easier (pure): gear that raises its skill while worn, lures, glove enchantments,
+-- each with where it is got.
+--   o = { line, faction, sources (ns.Data.LoadRecipeSources: profItems, items, npcs, objects, quests),
+--         crafted = { [item] = { line, learn } } (who makes it), enchantRecipe(spell) -> recipe row | nil,
+--         owned(item) -> bool }
+-- -> { { item, spell (an enchantment), bonus (nil: unknown, read in game), kind, slot, level, quality, name, forever,
+--        places, kinds, world, craft = { line, learn }, owned } } gear first, then lures, then enchantments; the
+--    biggest bonus first.
+function Logic.ProfessionItems(o)
+  local src = o.sources or {}
+  local P = Logic.Places(src, o.faction)
+  local out = {}
+  for _, r in ipairs((src.profItems or {})[o.line] or {}) do
+    local e = { kind = r[3], bonus = r[2] > 0 and r[2] or nil, slot = r[4], level = r[5], quality = r[6], name = r[7],
+      forever = r[8] == true, places = {}, kinds = {} }
+    if e.kind == "enchant" then
+      e.spell = r[1]
+      local recipe = o.enchantRecipe and o.enchantRecipe(r[1])
+      if recipe then
+        e.craft = { line = 333, learn = recipe.learn or recipe.yellow }
+        if recipe.recipeItem then P.item(e, (src.items or {})[recipe.recipeItem]) end
+      else
+        e.craft = { line = 333 }
+      end
+    else
+      e.item = r[1]
+      P.item(e, (src.items or {})[r[1]])
+      e.craft = o.crafted and o.crafted[r[1]] or nil
+      e.owned = o.owned and o.owned(r[1]) == true or false
+    end
+    out[#out + 1] = e
+  end
+  table.sort(out, function(a, b)
+    local ka, kb = Logic.ITEM_KINDS[a.kind] or 9, Logic.ITEM_KINDS[b.kind] or 9
+    if ka ~= kb then return ka < kb end
+    if (a.bonus or 0) ~= (b.bonus or 0) then return (a.bonus or 0) > (b.bonus or 0) end
+    return (a.item or a.spell or 0) < (b.item or b.spell or 0)
+  end)
+  return out
 end
 
 -- How many entries each tab has (pure); onlyNow: only those learnable now (the switch; user report 2026-11-13: the

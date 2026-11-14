@@ -347,6 +347,26 @@ Tek tuşla balık, ses güçlendirici ve toplama oturumları
 - **Benzer addonlar** (`Professions.OTHER_ADDONS`, sadece yüklü olmaları okunur): ForeverOneKeyFishing / BudgetFishing, Fishing-OneKey, Angleur, FishingBuddy. İkisi aynı tuşa override koyarsa en son koyan kazanır; hata olmaz.
 - Güvenli modda bilgi satırı; kartlar çalışmaz.
 
+## Meslek eşyaları (`Items.lua`, kullanıcı isteği 2026-11-14)
+
+Balıkçılık, Madencilik, Bitki Toplama ve Deri Yüzme sayfalarında `Eşyalar` sekmesi: o mesleğin becerisini artıran eşyalar, ne kadar artırdıkları ve nereden alındıkları.
+
+```
+Gear, lures and enchantments that raise your Fishing
+[icon] Nat Pagle's Extreme Angler FC-5000                      +25   [⌖]
+       Quest · Nat Pagle · Dustwallow Marsh
+[icon] Strong Fishing Pole                         You have it  +5   [⌖]
+       Vendor · Old Man Heming · Stranglethorn Vale
+[icon] Enchant Gloves - Fishing                                  +2
+       An enchanter puts it on gloves · Enchanting 145
+```
+
+- **Veri:** `tools/build-data/cmangos-profession-items.js` CMaNGOS classic-db dökümünden giyince (`spelltrigger 1`) becerinin artıran eşyaları (`spell_template` aura 30, misc = meslek), kullanınca artıran yemleri (efekt 54, istemcinin `SpellItemEnchantment` tablosundaki 263–266 enchant'ları) ve eldiven enchant'larını (efekt 53, 844/845/846/865/906/909) bulur → `tools/build-data/cmangos/profession_items.lua`. `build-recipe-sources.lua` bunları okur, satıcı/düşüş/nesne/görev yerlerini QuestieDB'den ekler ve `Sources.lua` içine `profItems[skill line]` yazar.
+- **Forever'a özel ekipman** (Miner's Workgloves, Master Angler's Fishing Hat...): istemcide beceri büyüleri var ("Mining 02".."Mining 04", "Master Forager") ama eşyaya bağlanmıyor, QuestieDB'de de yok. `FOREVER_ITEMS` (adına göre seçilmiş) listesindeki eşyanın bonusu oyunda tooltip'inden okunur (`Compat.GetItemSkillBonus`); tooltip'i mesleği anmayan eşya gösterilmez. Nereden çıktığı "henüz verimizde yok" yazar.
+- Üretilen eşya (Goblin Mining Helmet, Herbalist's Gloves) üreten meslek ve becerisiyle; enchant, Enchanting tarifinin becerisi ve formülün nereden alındığıyla.
+- Sıra: giyilen eşyalar (bonusu büyük önce), yemler, enchant'lar (`Logic.ProfessionItems`). Sende olan (çanta, banka ya da üstünde: `Compat.HasItem`) "Sende var" der. Satırın üstüne gelince oyunun eşya tooltip'i bizimkinin altında; ok en yakın yere waypoint koyar (Eksik tarifler'in `Target`'ı).
+- Eritmeyi hızlandıran eşya: klasik veride ve Forever istemci tablolarında bulunamadı (kullanıcının sorusu 2026-11-14).
+
 ## Eksik tarifler (`Missing.lua`, `RecipeVendors.lua`, kullanıcı isteği 2026-11-13)
 
 Silah ve zırh satırlarında adın yanında Pawn ya da ForeverGear'ın tooltip'e yazdığı yükseltme yüzdesi, artıysa yeşil eksiyse kırmızı (`Upgrades:TooltipPercent`: CraftBuddy'nin gizli tooltip'i item'e kurulur, oyunun kendi satırlarından sonraki ilk işaretli yüzde okunur; iki addonun herkese açık API'si de hem iyi hem kötü item için büyüklük vermiyor; kullanıcı isteği 2026-11-14). Ekipman ya da kaynak değişince yeniden okunur. Üstteki `Yükseltme %'sini gizle` anahtarı (`missing.hidePercent`) kaldırır; anahtar sadece biri yüklüyken görünür.

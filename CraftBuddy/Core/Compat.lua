@@ -196,6 +196,24 @@ function Compat.ScanItemTooltip(itemID)
   return texts, game
 end
 
+-- How much an item adds to a profession, by its tooltip: the number in the first line that names the profession
+-- ("Equip: Increased Mining +4."), or nil. The client is English: word is the profession's English name. For Forever's
+-- own gear, whose effects the client tables do not tie to the item (the Items tab).
+function Compat.GetItemSkillBonus(itemID, word)
+  if not (C_TooltipInfo and C_TooltipInfo.GetItemByID) or type(word) ~= "string" then return nil end
+  local data = try(C_TooltipInfo.GetItemByID, itemID)
+  if type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+  local lword = word:lower()
+  for i, line in ipairs(data.lines) do
+    local text = line.leftText
+    if i > 1 and type(text) == "string" and not Compat.IsSecret(text) and text:lower():find(lword, 1, true) then
+      local n = text:match("%+%s*(%d+)") or text:match("by (%d+)") or text:match("(%d+)")
+      if n then return tonumber(n) end
+    end
+  end
+  return nil
+end
+
 -- The skill an item asks for ("Requires Tailoring (250)" in its tooltip: the client's ITEM_MIN_SKILL), or nil. A recipe
 -- seen at a vendor that CraftBuddy's data does not have (the Missing recipes tab).
 function Compat.GetItemRequiredSkill(itemID)
@@ -1958,6 +1976,13 @@ end
 function Compat.GetItemCountAll(itemID)
   local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
   return number(try(fn, itemID, true)) or 0
+end
+
+-- Whether the player has an item: in the bags, the bank or worn (the Items tab).
+function Compat.HasItem(itemID)
+  if Compat.GetItemCountAll(itemID) > 0 then return true end
+  local fn = (C_Item and C_Item.IsEquippedItem) or IsEquippedItem
+  return try(fn, itemID) == true
 end
 
 -- The item's vendor sell price in copper (0: cannot be sold), nil while not cached.

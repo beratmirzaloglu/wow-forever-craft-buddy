@@ -145,6 +145,7 @@ Modules\Professions\GatherGuide.lua
 Modules\Professions\FishLevel.lua
 Modules\Professions\RecipeVendors.lua
 Modules\Professions\Missing.lua
+Modules\Professions\Items.lua
 Modules\Characters\Module.lua
 Modules\Navigation\Module.lua
 Modules\InfoBar\Logic.lua
