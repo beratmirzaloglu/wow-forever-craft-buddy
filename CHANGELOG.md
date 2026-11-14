@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.8
+
+- **Gathering glows:** while they run, friendly nameplates are held on (friendly NPCs' off), so the ore vein or herb in
+  front gets the nameplate its glow hangs on. Everything goes back when the glows stop or a fight starts.
+  `/craftbuddy debug glows` prints the four options.
+
+**Türkçe**
+
+- **Toplama ışıltıları:** çalışırken dost nameplate'leri açık tutulur (dost NPC'lerinki kapalı), böylece öndeki maden
+  ya da bitki ışığın asıldığı nameplate'i alır. Işıltılar durunca ya da savaş başlayınca hepsi eski haline döner.
+  `/craftbuddy debug glows` dört ayarı da yazar.
+
 ## 0.2.7
 
 - **Gathering glows:** the ore vein or herb in front is also found among the nameplates shown, by its own ID, when the
