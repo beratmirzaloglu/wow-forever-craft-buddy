@@ -37,8 +37,13 @@ Glows.OBJECT_PLATE_DISTANCE = "40"
 -- over the object in front (the pick, the herb flower): on Forever the object got no nameplate whatever was held
 -- (user report 2026-11-14: "nameplates shown 0"; nameplateShowFriends does not exist there), so the game's icon is what
 -- marks it while the beacon has nothing to hang on. /craftbuddy debug nameplates lists the client's own options.
+-- The interact target is looked for this far (yards, Glows.REACH) and beyond the interact distance (RangeIsHard 0), so
+-- the icon shows from afar (user report 2026-11-14: only up close; Lueur raises it to 60, one-key fishing to 50 while
+-- the line is out). The interact key itself still acts only within reach.
+Glows.REACH = "60"
 Glows.PLATE_CVARS = { SoftTargetNameplateInteract = "1", nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE,
-  SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" }
+  SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1", SoftTargetInteractRange = Glows.REACH,
+  SoftTargetInteractRangeIsHard = "0" }
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -195,7 +200,8 @@ ns.Slash:RegisterDebug("glows", function()
       or (Compat.GetNamePlateByGUID(guid) and L.DEBUG_GLOWS_BY_GUID) or L.DEBUG_VALUE_NO,
     plates = Compat.CountNamePlates(),
     option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance"))
-      .. " / " .. tostring(Compat.GetCVar("SoftTargetIconGameObject")) .. " / " .. tostring(Compat.GetCVar("SoftTargetIconInteract")),
+      .. " / " .. tostring(Compat.GetCVar("SoftTargetIconGameObject")) .. " / " .. tostring(Compat.GetCVar("SoftTargetIconInteract"))
+      .. " / " .. tostring(Compat.GetCVar("SoftTargetInteractRange")),
     beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
       and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
   }))
