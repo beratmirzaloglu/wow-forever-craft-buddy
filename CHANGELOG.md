@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.12
+
+- **Gather key** (Glows card, none by default): a key of your choice gathers the vein or herb in front while one is
+  there: one press, one swing, no aiming. The rest of the time the key does what you bound to it. Holding it does not
+  repeat: the game wants a press per swing.
+
+**Türkçe**
+
+- **Toplama tuşu** (Işıltılar kartı, varsayılan yok): seçtiğin tuş önünde bir maden ya da bitki varken onu toplar: bir
+  basış bir kazma, nişan almadan. Başka zamanlarda tuş ona atadığın şeyi yapar. Basılı tutmak tekrarlamaz: oyun her
+  kazma için bir basış ister.
+
 ## 0.2.11
 
 - **Gathering glows: Wide angle** (on by default): the ore vein or herb is found beside and behind you too, not only
