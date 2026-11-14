@@ -32,7 +32,7 @@ local Pure = {}
 Routes.Pure = Pure
 
 -- yards from a leg's end that count as there: a flight lands on its own; a transport docks off the pier
-Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200, tram = 40 } -- the tram: its door
+Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200, tram = 40, portal = 40 } -- the tram and the portal: their door
 -- arrival yards for the waypoint of a walk to a dock or a flight master (the default 10 for the goal)
 Pure.ARRIVAL = { dock = 40, flight = 20 }
 
@@ -472,10 +472,13 @@ function Routes:Docked(t, k)
   docked()[t.id] = { stop = k, at = now }
 end
 
+Pure.NO_TIMETABLE = { tram = true, portal = true }
+
 -- For a ride leg: seconds until its transport calls at the dock it leaves from (nil while not known), and its round.
 function Routes:NextCall(leg)
   local t = leg and leg.t
   if not (t and leg.from and leg.from.stop) then return nil end
+  if Pure.NO_TIMETABLE[t.kind] then return nil end -- the tram comes every minute or so, the portal is always there
   return Pure.NextArrival(t, docked()[t.id], leg.from.stop, Compat.GetServerTime()), t.cycle
 end
 

@@ -1,5 +1,5 @@
 -- Route finding (docs/22-FEATURE-ROUTES.md §Rota arama, ADR-033): the fastest way from one world point to another
--- by walking, flights, boats, zeppelins, airships and the Deeprun Tram, over the travel data (ns.Data.LoadTravel()). Pure: the
+-- by walking, flights, boats, zeppelins, airships, the Deeprun Tram and the Teldrassil portal, over the travel data (ns.Data.LoadTravel()). Pure: the
 -- player's facts (faction, known flight points, speed) come in as arguments; tests/routing_spec.lua.
 --
 -- The graph: the start, the goal, the flight points the player may use and the transports' docks. Walking joins
@@ -139,7 +139,7 @@ local function walkLeg(from, to, seconds)
 end
 
 -- The fastest route from `from` to `to` ({ c, wx, wy } world points; any more fields ride along on the legs).
--- -> { seconds, legs = { { kind = "walk" | "fly" | "boat" | "zeppelin" | "airship" | "tram", from, to, seconds, wait,
+-- -> { seconds, legs = { { kind = "walk" | "fly" | "boat" | "zeppelin" | "airship" | "tram" | "portal", from, to, seconds, wait,
 -- hops, t } }, walk = true when walking straight there is the route }, or nil when there is no way.
 -- places: Pure.Places(...); speed: yards a second on the ground.
 function Pure.Route(places, from, to, speed)

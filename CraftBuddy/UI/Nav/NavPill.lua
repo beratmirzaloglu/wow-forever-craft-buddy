@@ -104,7 +104,7 @@ function Pure.Lines(state, w, names)
 end
 
 -- The texture of a step's glyph; an airship uses the zeppelin's.
-Pure.GLYPHS = { walk = "walk", fly = "flight", boat = "boat", zeppelin = "zeppelin", airship = "zeppelin", tram = "tram" }
+Pure.GLYPHS = { walk = "walk", fly = "flight", boat = "boat", zeppelin = "zeppelin", airship = "zeppelin", tram = "tram", portal = "portal" }
 Pure.AT_DOCK = 100 -- yards from the dock where waiting for a transport turns into being on board
 
 -- A ride's line with when the transport comes: "… · boat in ~2 min" once a ride taught it (Routes:NextCall), else

@@ -319,6 +319,13 @@ Textures.shapes["tram"] = icon(function(x, y)
     or disc(x, y, 9, 18.8, 1.6) or disc(x, y, 15, 18.8, 1.6) or stroke(x, y, { 4, 21.5, 20, 21.5 }, 1.4)
 end)
 
+-- The Teldrassil portal: a swirl, a ring with a smaller one inside.
+local PORTAL_OUT = arc({}, 12, 12, 8.5, 9.5, 0, 2 * math_pi, 48)
+local PORTAL_IN = arc({}, 12, 12, 4, 4.8, 0.6, 2 * math_pi - 0.6, 32)
+Textures.shapes["portal"] = icon(function(x, y)
+  return stroke(x, y, PORTAL_OUT, 1.8) or stroke(x, y, PORTAL_IN, 1.6)
+end)
+
 -- Support page (ADR-035): a heart, the classic parametric curve (16 sin³t, 13 cos t − 5 cos 2t − …)
 -- fitted to the grid and drawn as an outline like the other sidebar glyphs.
 local HEART = {}
@@ -545,6 +552,7 @@ Textures.list = {
   { name = "boat", size = SIZE },
   { name = "zeppelin", size = SIZE },
   { name = "tram", size = SIZE },
+  { name = "portal", size = SIZE },
   { name = "heart", size = SIZE },
   { name = "burst", size = SIZE },
   { name = "fish", size = SIZE },

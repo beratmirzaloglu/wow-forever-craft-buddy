@@ -198,7 +198,7 @@ Theme.TEXTURES = {
   "app-icon", "pin", "pin-ring", "edge-arrow", "rounded-4", "rounded-6", "rounded-8", "rounded-10", "rounded-12", "rounded-14",
   "logo", "gear", "close", "check", "lock", "arrow", "waypoint", "compass", "icon-mask", "grip", "sword", "bolt",
   "quest", "coin", "armor", "bag", "signal", "gauge", "clock", "bars", "spark", "layout", "target", "star", "flask", "home", "upgrade",
-  "search", "back", "map", "walk", "flight", "boat", "zeppelin", "tram",
+  "search", "back", "map", "walk", "flight", "boat", "zeppelin", "tram", "portal",
   "heart", "burst", "fish", "play", "pause", "stop",
   "bell", "monitor", "hammer", "food", "chat", "sound", "move", "alert", "next", "pelt", "glow", "cursor-ring",
 }

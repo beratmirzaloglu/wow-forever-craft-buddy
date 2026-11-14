@@ -195,4 +195,10 @@ describe("Routing on the shipped travel data", function()
     local walk = Routing:Find(flight("Stormwind"), flight("Thelsamar"), { faction = "H", known = {}, key = "H:none", speed = 7 })
     for _, leg in ipairs(walk and walk.legs or {}) do expect(leg.kind ~= "tram").toBe(true) end
   end)
+
+  it("steps through the Teldrassil portal between Rut'theran Village and Darnassus", function()
+    local r = Routing:Find(flight("Rut'theran"), at(1, 9946.3 + 30, 2613 + 30), { faction = "A", key = "A:all", speed = 7 })
+    expect(kinds(r)).toEqual({ "walk", "portal", "walk" }) -- from the flight master to the portal, through, a few steps
+    expect({ r.legs[2].to.name, r.seconds < 60 }).toEqual({ "Darnassus", true })
+  end)
 end)

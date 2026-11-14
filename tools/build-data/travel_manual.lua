@@ -11,7 +11,9 @@
 -- fixed: rides the taxi tables do not have, by hand: id -> { kind, f, cycle (seconds around), legs, stops = { { continent,
 --   world X, world Y, name } } }. The Deeprun Tram (user report 2026-11-14: Stormwind to Loch Modan walked over the
 --   mountains): its entrances are where its instance lets the player out (CMaNGOS areatrigger_teleport 2171, 2166);
---   a leg is the walk down, the ride and the walk up, about 80 s; two trams run, so a wait is short.
+--   a leg is the walk down, the ride and the walk up, about 80 s; two trams run, so a wait is short. The portal between
+--   Rut'theran Village and Darnassus (areatrigger_teleport 542, 527: where each side lets the player out): a step, no
+--   wait; the tree cannot be walked up.
 -- skipFlights: TaxiNodes IDs that are no place to fly from or to (battlegrounds, raids, test nodes).
 
 return {
@@ -34,6 +36,8 @@ return {
   fixed = {
     [900001] = { kind = "tram", f = "A", cycle = 160, legs = { 80, 80 },
       stops = { { 0, -8354.2, 524.1, "Stormwind City" }, { 0, -4839.5, -1317.7, "Ironforge" } } },
+    [900002] = { kind = "portal", f = "A", cycle = 0, legs = { 5, 5 },
+      stops = { { 1, 8785.8, 967, "Rut'theran Village" }, { 1, 9946.3, 2613, "Darnassus" } } },
   },
   skipFlights = {
     [1] = "Northshire Abbey: unused", [3] = "Programmer Isle: test", [59] = "Dun Baldar: Alterac Valley",
