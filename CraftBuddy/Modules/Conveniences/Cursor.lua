@@ -2,8 +2,8 @@
 -- pointer, so it is found at a glance on a busy screen. Off by default (ADR-044).
 --
 --        ╭───╮
---       │  ↖  │   the ring's middle on the pointer's tip; size, color (accent, the class's, white) and opacity are
---        ╰───╯   the player's; "only in combat" shows it while fighting only
+--       │  ↖  │   the ring's middle on the pointer's tip; size and color (accent, the class's, white) are the
+--        ╰───╯   player's; "only in combat" shows it while fighting only (opacity went: user report 2026-11-13)
 --
 -- The ring is CraftBuddy's own frame in the TOOLTIP strata and takes no mouse. It follows the pointer in OnUpdate,
 -- which runs only while the ring is shown; while the player turns the camera with the mouse (the pointer is hidden
@@ -33,9 +33,11 @@ function Cursor.Shown(s, inCombat)
   return true
 end
 
--- The ring's color (pure): r, g, b, a. classColor: r, g, b of the player's class, or nil.
-function Cursor.Color(mode, opacity, classR, classG, classB)
-  local a = math.max(0.1, math.min(1, (tonumber(opacity) or 80) / 100))
+Cursor.ALPHA = 0.9
+
+-- The ring's color (pure): r, g, b, a. classR, classG, classB: the player's class color, or nil.
+function Cursor.Color(mode, classR, classG, classB)
+  local a = Cursor.ALPHA
   if mode == "white" then return 1, 1, 1, a end
   if mode == "class" and classR then return classR, classG, classB, a end
   local r, g, b = Theme.color("accent")
@@ -77,7 +79,7 @@ function Cursor:Paint()
   local s = settings()
   local size = Cursor.Size(s.size)
   frame:SetSize(size, size)
-  frame.ring:SetVertexColor(Cursor.Color(s.color, s.opacity, Compat.GetClassColor(ns.Services.Player:GetClass())))
+  frame.ring:SetVertexColor(Cursor.Color(s.color, Compat.GetClassColor(ns.Services.Player:GetClass())))
   local show = running and Cursor.Shown(s, Compat.InCombat() or self.fighting == true)
   if show then follow(frame) end
   frame:SetShown(show)

@@ -59,7 +59,7 @@ describe("Conveniences module", function()
       enabled = true,
       repair = { enabled = false, source = "guildFirst", keep = 0 },
       audio = { enabled = false },
-      cursor = { enabled = false, size = 48, color = "accent", opacity = 80, combat = false },
+      cursor = { enabled = false, size = 48, color = "accent", combat = false },
       junk = { enabled = false, buybackSafe = true, never = {}, always = {} },
       loot = { enabled = false },
       duel = { enabled = false }, invite = { enabled = false, from = "both" }, resurrect = { enabled = false },

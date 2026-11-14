@@ -30,7 +30,10 @@ Tracking.EVENTS = { "MINIMAP_UPDATE_TRACKING", "PLAYER_ENTERING_WORLD", "SPELLS_
 UI.Movable:Declare("modules.Professions.trackingPlace", { labelKey = "TRACKING_CARD", icon = "spark",
   default = Tracking.DEFAULT_PLACE, size = { 80, 40 } })
 
-Tracking.HIDE_NOW = { PLAYER_REGEN_DISABLED = true } -- events that hide the reminder at once (secure buttons)
+Tracking.HIDE_NOW = { PLAYER_REGEN_DISABLED = true }
+-- A gold glow breathes around each icon (user report 2026-11-13: the icon looked faint): this much of the icon's size
+-- around it, between these alphas; still at Glow.rest when motion is reduced.
+Tracking.GLOW = { size = 2.2, low = 0.25, high = 1, rest = 0.7 } -- events that hide the reminder at once (secure buttons)
 
 local frame -- built the first time it shows
 local tiles = {}
@@ -111,7 +114,28 @@ function Tracking:Render()
     local tile = tiles[i]
     if not tile then
       tile = Widgets.IconTile(frame, size)
+      tile.glow = tile:CreateTexture(nil, "BACKGROUND", nil, -1)
+      tile.glow:SetTexture(Theme.texture("glow"))
+      tile.glow:SetBlendMode("ADD")
+      tile.glow:SetPoint("CENTER", tile, "CENTER", 0, 0)
+      Widgets.Paint(tile.glow, "accent")
+      local group = tile.glow.CreateAnimationGroup and tile.glow:CreateAnimationGroup()
+      if group then
+        local a = group:CreateAnimation("Alpha")
+        a:SetFromAlpha(Tracking.GLOW.low)
+        a:SetToAlpha(Tracking.GLOW.high)
+        a:SetDuration(Theme.motion.beaconPulse / 2)
+        a:SetSmoothing("IN_OUT")
+        group:SetLooping("BOUNCE")
+        tile.pulse = group
+      end
       tiles[i] = tile
+    end
+    tile.glow:SetSize(size * Tracking.GLOW.size, size * Tracking.GLOW.size)
+    if tile.pulse and Theme.motion.enabled then
+      if not tile.pulse:IsPlaying() then tile.pulse:Play() end
+    else
+      tile.glow:SetAlpha(Tracking.GLOW.rest)
     end
     tile:SetTileSize(size)
     tile:SetIcon(Compat.GetSpellIcon(entry.spellID))

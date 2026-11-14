@@ -39,8 +39,8 @@ local M = ns.ModuleManager:Register("Conveniences", {
     resurrect = { enabled = false }, -- accept a resurrection from someone out of combat
     bop = { enabled = false }, -- confirm bind-on-pickup loot while not in a group
     audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
-    cursor = { enabled = false, size = 48, color = "accent", opacity = 80, combat = false }, -- Cursor.lua: the mouse
-      -- circle; color: "accent" | "class" | "white"; opacity 10-100; combat: only while fighting
+    cursor = { enabled = false, size = 48, color = "accent", combat = false }, -- Cursor.lua: the mouse circle;
+      -- color: "accent" | "class" | "white"; combat: only while fighting
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
     rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)

@@ -198,6 +198,7 @@ Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInve
 ## Takip hatırlatıcısı (`Tracking.lua`)
 
 - Find Herbs ya da Find Minerals biliniyor ve minimapin takip menüsünde kapalıyken ekranın ortasının biraz üstünde ikonu (`C_Minimap.GetTrackingInfo`). Savaşta, ölüyken ve uçuşta yok. Meslek sayfasındaki `Takip hatırlatıcısı` kartından açılır, `Taşı` ile yeri değişir.
+- İkonun etrafında altın bir ışık nefes alır (kullanıcı raporu: ikon soluk duruyordu); hareket azaltılmışsa sabit.
 - **Tıklayınca açılır** (kullanıcı isteği 2026-11-13, BuffGlow'daki gibi; ADR-079): her ikonun üstünde oyunun güvenli eylem düğmesi (`Compat.CreateSpellButton`, `type = spell`, büyünün adı ya da ID'si), savaş dışında yapılır. Güvenli düğme savaşta gizlenemez ve taşınamaz: hatırlatıcı `PLAYER_REGEN_DISABLED`'ın kendisinde (kilit başlamadan) gider, savaş boyunca çizilmez, savaş bitince geri gelir. Taşırken düğmeler fareyi geçirir. İpucu: büyünün adı ve `Tık: aç`.
 - Test: `tests/tracking_spec.lua`.
 
@@ -206,7 +207,8 @@ Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInve
 - Öndeki maden, bitki, görev nesnesi ya da sandık (oyunun yumuşak etkileşim hedefi, `softinteract`) parlar: nameplate'inin altında `UI.NameplateBeacons` ışığı. Ne olduğu oyunun onun üstündeki imlecinden okunur.
 - **Forever imleci dosya ID'si olarak verir** (kullanıcı raporu 2026-11-13: madende ışık yoktu, sadece oyunun kendi parlatması): `Glows.CURSOR_FILES` `interface/cursor/*.blp` ID'lerini tanır (mine 131025, gatherherbs 131018, quest/questinteract, pickup/lootall/openhand/picklock, "unable" ve 2x sürümleri; wago.tools dosya listesi). Yol ya da atlas adı gelirse kelimelerinden okunur.
 - Düğüm ışığı cesetinkinin `Glows.SCALE` (1,8) katı ve güçlü: altında iki kat geniş ikinci bir hale, daha parlak nefes (`strong`). Beceri yetmiyorsa gri ve sakin.
-- `/craftbuddy debug glows`: öndeki nesne, imleç (ID), tür, nameplate var mı ve ışık takılı mı.
+- Nesnenin nameplate'i: `SoftTargetNameplateInteract = 1` ve `nameplateGameObjectMaxDistance = 40` (Lueur da bunu tutar) ışıltılar çalışırken `CVarGuard` ile tutulur (kullanıcı raporu 2026-11-13: maden tanınıyordu ama nameplate'i yoktu, ışık çıkmadı; doğrulanmadı).
+- `/craftbuddy debug glows`: öndeki nesne, imleç (ID ya da atlas adı), tür, nameplate var mı, iki ayarın değeri ve ışık takılı mı.
 
 ## Deri yüzülebilir ceset (`Skinning.lua`, P31, ADR-065)
 

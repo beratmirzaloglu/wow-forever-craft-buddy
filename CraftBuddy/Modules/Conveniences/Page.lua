@@ -223,8 +223,6 @@ function Page.Groups()
             { value = "white", textKey = "CONV_CURSOR_COLOR_WHITE" },
           },
           get = function() return M:Settings().cursor.color or "accent" end, set = write("cursor.color") },
-        { type = "range", labelKey = "CONV_CURSOR_OPACITY", min = 10, max = 100, step = 5, format = UI.Slider.Percent,
-          get = function() return tonumber(M:Settings().cursor.opacity) or 80 end, set = write("cursor.opacity") },
         { type = "toggle", labelKey = "CONV_CURSOR_COMBAT", descKey = "CONV_CURSOR_COMBAT_DESC",
           get = function() return M:Settings().cursor.combat == true end, set = write("cursor.combat") },
       } },

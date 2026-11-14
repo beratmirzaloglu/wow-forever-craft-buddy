@@ -29,6 +29,10 @@ Glows.GATE_OWNER = "Professions.glows.plate"
 local OWNER = "Professions.Glows"
 
 Glows.SCALE = 1.8
+-- An object gets a nameplate only this close (Lueur holds the same option; user report 2026-11-13: the ore in front
+-- had none, "nameplate no", so no glow). Held with the soft target's nameplate option, given back when the glows stop;
+-- a client without the option skips it (CVarGuard).
+Glows.OBJECT_PLATE_DISTANCE = "40"
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -90,7 +94,8 @@ local function hold()
   if Compat.InCombat() then return end
   local reach = Logic.InteractReach(Compat.GetCVar("SoftTargetInteract"))
   if reach then ns.Services.CVarGuard:Apply(Glows.REACH_OWNER, { SoftTargetInteract = reach }) end
-  ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, { SoftTargetNameplateInteract = "1" })
+  ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, { SoftTargetNameplateInteract = "1",
+    nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE })
 end
 
 local function release()
@@ -160,7 +165,8 @@ ns.Slash:RegisterDebug("glows", function()
     cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE,
     kind = kind and (kind .. (low and " (low)" or "")) or L.DEBUG_VALUE_NONE,
     plate = Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
-    option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")), beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
+    option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance")),
+    beacon = ns.UI.NameplateBeacons:Get(Glows.SOFT)
       and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
   }))
 end)

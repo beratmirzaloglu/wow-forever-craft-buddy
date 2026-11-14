@@ -5,11 +5,12 @@
 --
 -- Which event the client sends on a device change is not documented: both SOUND_DEVICE_UPDATE and
 -- VOICE_CHAT_OUTPUT_DEVICES_UPDATED are heard (V143). The voice event also comes when nothing changed (leaving a party:
--- user report 2026-11-13, the game froze for a moment on a needless restart), so on it alone the sound restarts only
--- when the computer's default device (Compat.GetDefaultOutputDevice) is another than at the last look. SOUND_DEVICE_UPDATE
--- restarts as before (the device list may lag), but not again for Audio.QUIET seconds (a restart's own echo). A change
--- is looked at Audio.DELAY and again Audio.RECHECK seconds later: the computer may switch after telling (user report:
--- one switch in five was missed). Nothing happens while the game's output is a chosen
+-- user report 2026-11-13, the game froze for a moment on a needless restart), so the voice event alone is passed over
+-- for Audio.GROUP_QUIET seconds after a group or voice channel change (Audio.GROUP_EVENTS). A real switch restarts the
+-- sound whatever event told it; the client's device list (Compat.GetDefaultOutputDevice) is not needed for that (on
+-- Forever it did not change on a switch: user report, the sound stopped following). Not again for Audio.QUIET seconds
+-- (a restart's own echo). A change is looked at Audio.DELAY and again Audio.RECHECK seconds later when the device list
+-- shows a switch that came late. Nothing happens while the game's output is a chosen
 -- device rather than System Default, in combat and in safe mode.
 local ADDON_NAME, ns = ...
 
@@ -25,6 +26,9 @@ Audio.EVENTS = { "SOUND_DEVICE_UPDATE", "VOICE_CHAT_OUTPUT_DEVICES_UPDATED" }
 Audio.DELAY = 1 -- seconds: devices settle, a burst of events makes one restart
 Audio.QUIET = 5 -- seconds after a restart whose device events are its own (devices not listed)
 Audio.RECHECK = 3 -- seconds after Audio.DELAY: a second look
+Audio.GROUP_QUIET = 3 -- seconds after a group or voice channel change when voice chat's device event alone is passed over
+Audio.GROUP_EVENTS = { "GROUP_ROSTER_UPDATE", "GROUP_LEFT", "GROUP_JOINED", "VOICE_CHAT_CHANNEL_ACTIVATED",
+  "VOICE_CHAT_CHANNEL_DEACTIVATED", "VOICE_CHAT_CHANNEL_JOINED", "VOICE_CHAT_CHANNEL_REMOVED" }
 
 local OWNER = "Conveniences.Audio"
 local running = false
@@ -33,23 +37,27 @@ local restartedAt -- Compat.GetTime() of the last restart
 local count = 0
 local device -- the default device at the last look (Compat.GetDefaultOutputDevice), or nil
 local voiceOnly = true -- the burst waiting had only voice chat's event
+local groupAt -- Compat.GetTime() of the last group or voice channel change
 
 local function M() return Conveniences.Module end
 
 -- Whether a device event should restart the sound (pure). before, after: the default device at the last look and now
--- (nil: the client does not say); voiceOnly: only voice chat's event came.
-function Audio.ShouldRestart(now, lastRestart, followsSystem, inCombat, before, after, voiceOnly)
+-- (nil: the client does not say); voiceOnly: only voice chat's event came; groupAt: the last group or voice channel
+-- change.
+function Audio.ShouldRestart(now, lastRestart, followsSystem, inCombat, before, after, voiceOnly, groupAt)
   if followsSystem ~= true or inCombat then return false end
   if before ~= nil and after ~= nil and after ~= before then return true end -- the default device is another one
-  if voiceOnly then return false end -- voice chat's event alone: it comes on a party change too
+  if voiceOnly and groupAt and now - groupAt < Audio.GROUP_QUIET then return false end -- a party change's echo
   return not (lastRestart and now - lastRestart < Audio.QUIET)
 end
 
 local function look(last)
   if not running then return end
   local now = Compat.GetDefaultOutputDevice()
-  local yes = Audio.ShouldRestart(Compat.GetTime(), restartedAt, Compat.SoundFollowsSystem(), Compat.InCombat(), device,
-    now, voiceOnly)
+  local changed = device ~= nil and now ~= nil and now ~= device
+  -- the second look only acts on a switch the device list shows late; the first one on any event
+  local yes = (not last or changed) and Audio.ShouldRestart(Compat.GetTime(), restartedAt, Compat.SoundFollowsSystem(),
+    Compat.InCombat(), device, now, voiceOnly, groupAt)
   if now ~= nil and device == nil then device = now end -- the first look: nothing to compare yet
   if last then pending, voiceOnly = false, true end
   if not yes then return end
@@ -79,6 +87,9 @@ function Audio:Refresh()
   if not (type(s.audio) == "table" and s.audio.enabled == true) then return end
   for _, event in ipairs(Audio.EVENTS) do
     ns.Events:On(event, function() Util.SafeCallAs("conveniences:audio", onDevices, event) end, OWNER)
+  end
+  for _, event in ipairs(Audio.GROUP_EVENTS) do
+    ns.Events:On(event, function() groupAt = Compat.GetTime() end, OWNER)
   end
   device, voiceOnly = Compat.GetDefaultOutputDevice(), true
   running = true

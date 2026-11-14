@@ -539,7 +539,6 @@ ns.Locale:Register("enUS", {
   CONV_CURSOR_COLOR_ACCENT = "Gold",
   CONV_CURSOR_COLOR_CLASS = "Class",
   CONV_CURSOR_COLOR_WHITE = "White",
-  CONV_CURSOR_OPACITY = "Opacity",
   CONV_CURSOR_COMBAT = "Only in combat",
   CONV_CURSOR_COMBAT_DESC = "The ring shows while you fight, and hides after.",
   CONV_AUDIO_NOW_BUTTON = "Restart sound",

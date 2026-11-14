@@ -540,7 +540,6 @@ ns.Locale:Register("trTR", {
   CONV_CURSOR_COLOR_ACCENT = "Altın",
   CONV_CURSOR_COLOR_CLASS = "Sınıf",
   CONV_CURSOR_COLOR_WHITE = "Beyaz",
-  CONV_CURSOR_OPACITY = "Opaklık",
   CONV_CURSOR_COMBAT = "Sadece savaşta",
   CONV_CURSOR_COMBAT_DESC = "Halka sadece savaşırken görünür, bitince gizlenir.",
   CONV_AUDIO_NOW_BUTTON = "Sesi yeniden başlat",
