@@ -153,6 +153,27 @@ describe("Glows", function()
     G.Look, C.SetOverrideAction, C.ClearOverrideBindings, C.InCombat = look, set, clear, inCombat
   end)
 
+  it("shows the game's icon only over a kind switched on", function()
+    local G, C, Guard = P.Glows, ns.Compat, ns.Services.CVarGuard
+    local guidOf, cursorOf, apply, release = C.GetSoftInteractGUID, C.UnitCursorTexture, Guard.Apply, Guard.Release
+    local guid, cursor, calls = "GameObject-0-1-2-3-1617-ABC", 131018, {} -- a herb in front
+    C.GetSoftInteractGUID = function() return guid end
+    C.UnitCursorTexture = function() return cursor end
+    Guard.Apply = function(self, owner, v) if owner == G.ICON_OWNER then calls[#calls + 1] = "on" end return apply(self, owner, v) end
+    Guard.Release = function(self, owner) if owner == G.ICON_OWNER then calls[#calls + 1] = "off" end return release(self, owner) end
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    expect(calls).toEqual({ "on" })
+    ns.DB:Set("modules.Professions.glows.herb", false) -- user report 2026-11-14: herbs off, the flower still showed
+    expect(calls).toEqual({ "on", "off" })
+    ns.DB:Set("modules.Professions.glows.herb", true)
+    guid = "Creature-0-1-2-3-299-ABC" -- not an object
+    G:Evaluate()
+    expect(calls).toEqual({ "on", "off", "on", "off" })
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    expect(calls).toEqual({ "on", "off", "on", "off" })
+    C.GetSoftInteractGUID, C.UnitCursorTexture, Guard.Apply, Guard.Release = guidOf, cursorOf, apply, release
+  end)
+
   it("runs only while switched on", function()
     expect(P.Glows:IsRunning()).toBe(false)
     ns.DB:Set("modules.Professions.glows.enabled", true)
@@ -217,9 +238,13 @@ describe("Disenchant value on tooltips", function()
     -- a green chest piece; a white weapon (the Mining Pick); a blue trade good; a blue weapon without prices
     expect({ P.Tooltips.DisenchantValue(1), P.Tooltips.DisenchantValue(2), P.Tooltips.DisenchantValue(3),
       P.Tooltips.DisenchantValue(4) }).toEqual({ 1850 })
+    expect(#P.Tooltips.Lines(1)).toBe(0) -- its own switch, off by default (user request 2026-11-14)
+    ns.DB:Set("modules.Professions.disenchantTip.enabled", true)
     local lines = P.Tooltips.Lines(1)
-    expect(lines[#lines]).toContain("Disenchant: ≈ 18")
-    expect(#P.Tooltips.Lines(1, true)).toBe(#lines - 1) -- Alt + click's line says it already
+    expect(#lines).toBe(1)
+    expect(lines[1]).toContain("Disenchant: ≈ 18")
+    expect(#P.Tooltips.Lines(1, true)).toBe(0) -- Alt + click's line says it already
+    ns.DB:Set("modules.Professions.disenchantTip.enabled", false)
     -- the Lesser Magic Wand: green, a weapon, but the game does not disenchant it
     items[11287] = { 2, 2 }
     expect({ ns.Data.NoDisenchant[11287], P.Tooltips.DisenchantValue(11287), D.CanDisenchant(1) }).toEqual({ true, nil, true })

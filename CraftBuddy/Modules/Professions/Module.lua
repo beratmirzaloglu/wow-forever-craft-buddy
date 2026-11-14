@@ -42,6 +42,7 @@ local M = ns.ModuleManager:Register("Professions", {
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
     hud = { enabled = true, scale = 1.0 },
     tooltips = { enabled = false },
+    disenchantTip = { enabled = false }, -- the disenchant value line on gear tooltips (Tooltips.lua), any character
     nodes = { enabled = false },
     minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
     altDisenchant = { enabled = false }, -- Alt + click in the bags disenchants (AltDisenchant.lua)
@@ -155,6 +156,8 @@ function M:OnEnable()
     descKey = "TRACKING_DESC", icon = "spark", page = "Prof:MINING" }, M.PATH .. "tracking.enabled")
   Features:RegisterPath({ id = "professions.tooltips", owner = self.name, order = 6, section = "crafting", labelKey = "TOOLTIPS_CARD",
     descKey = "TOOLTIPS_DESC", icon = "bag", page = "Settings" }, M.PATH .. "tooltips.enabled")
+  Features:RegisterPath({ id = "professions.disenchantTip", owner = self.name, order = 6.5, section = "crafting", labelKey = "DETIP_CARD",
+    descKey = "DETIP_DESC", icon = "spark", page = "Settings" }, M.PATH .. "disenchantTip.enabled")
   Features:RegisterPath({ id = "professions.nodes", owner = self.name, order = 7, section = "gathering", labelKey = "NODES_CARD",
     descKey = "NODES_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "nodes.enabled")
   Features:RegisterPath({ id = "professions.glows", owner = self.name, order = 8, section = "gathering", labelKey = "GLOWS_CARD",

@@ -3,6 +3,8 @@
 --   CraftBuddy · Tailoring guide: 34 more needed          a reagent the whole way to 300 needs (CraftViews.Compute)
 --   CraftBuddy · Known by Bren                            a recipe item: which of your characters know it
 --   CraftBuddy · Not known by your characters
+--   CraftBuddy · Disenchant: ≈ 18s 50c                    its own switch, professions.disenchantTip (off by default,
+--                                                         with or without Enchanting; user request 2026-11-14)
 -- The hook is the client's TooltipDataProcessor (never GameTooltip's methods); it is installed the first time the
 -- switch turns on and returns at once while off. The guide's needs are worked out once per profession and kept until
 -- the skill, the known recipes or the bags change.
@@ -21,10 +23,15 @@ local hooked, listening = false, false
 local needs -- itemID -> { { key, n } }, nil until asked
 local recipeOf -- recipe itemID -> spell
 
-local function on()
+local function switch(key)
   local m = Professions.Module
-  return m.enabled and m.db.tooltips and m.db.tooltips.enabled == true and not ns.Integrations:IsSafeMode()
+  return m.enabled and m.db[key] and m.db[key].enabled == true and not ns.Integrations:IsSafeMode()
 end
+
+-- The material and recipe lines; the disenchant value line. Either one hooks the tooltips.
+local function lines() return switch("tooltips") end
+local function value() return switch("disenchantTip") end
+local function on() return lines() or value() end
 
 -- itemID -> spell of the recipe it teaches, from Data/Recipes (built once).
 local function recipeItems()
@@ -60,7 +67,15 @@ end
 
 -- The lines for an item (pure enough to test): { text, ... }. noDisenchant: Alt + click's line already says the value.
 function Tooltips.Lines(itemID, noDisenchant)
-  local lines = {}
+  local out = {}
+  if lines() then Tooltips.KnowledgeLines(itemID, out) end
+  local worth = not noDisenchant and value() and Tooltips.DisenchantValue(itemID)
+  if worth then out[#out + 1] = L:F("TOOLTIP_DISENCHANT", { value = Compat.CoinText(worth) }) end
+  return out
+end
+
+-- What the guides need of an item and who knows the recipe it teaches, added to lines.
+function Tooltips.KnowledgeLines(itemID, lines)
   for _, need in ipairs(Tooltips.Needs()[itemID] or {}) do
     lines[#lines + 1] = L:F("TOOLTIP_GUIDE_NEEDS", { profession = L:Term("PROF_" .. need.key), n = need.n })
   end
@@ -75,8 +90,6 @@ function Tooltips.Lines(itemID, noDisenchant)
     lines[#lines + 1] = #who > 0 and L:F("TOOLTIP_KNOWN_BY", { names = table.concat(who, L.LIST_SEPARATOR) })
       or L.TOOLTIP_KNOWN_BY_NONE
   end
-  local value = not noDisenchant and Tooltips.DisenchantValue(itemID)
-  if value then lines[#lines + 1] = L:F("TOOLTIP_DISENCHANT", { value = Compat.CoinText(value) }) end
   return lines
 end
 
@@ -107,6 +120,8 @@ local function forget() needs = nil end
 function Tooltips:Refresh()
   if on() then
     if not hooked then hooked = Compat.AddItemTooltipCall(function(tooltip, id) ns.Util.SafeCallAs("professions:tooltips", add, tooltip, id) end) end
+  end
+  if lines() then
     ns.Services.Characters:Use(OWNER)
     if not listening then
       listening = true

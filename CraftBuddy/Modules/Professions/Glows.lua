@@ -33,7 +33,7 @@ Glows.SCALE = 1.8
 -- had none, "nameplate no", so no glow). Held with the soft target's nameplate option, given back when the glows stop;
 -- a client without the option skips it (CVarGuard).
 Glows.OBJECT_PLATE_DISTANCE = "40"
--- The options held while the glows run (out of combat): the nameplate options above, and the game's own interact icon
+-- The options held while the glows run (out of combat): the nameplate options above, and (Glows.ICON_CVARS) the game's own interact icon
 -- over the object in front (the pick, the herb flower): on Forever the object got no nameplate whatever was held
 -- (user report 2026-11-14: "nameplates shown 0"; nameplateShowFriends does not exist there), so the game's icon is what
 -- marks it while the beacon has nothing to hang on. /craftbuddy debug nameplates lists the client's own options.
@@ -42,8 +42,13 @@ Glows.OBJECT_PLATE_DISTANCE = "40"
 -- the line is out). The interact key itself still acts only within reach.
 Glows.REACH = "60"
 Glows.PLATE_CVARS = { SoftTargetNameplateInteract = "1", nameplateGameObjectMaxDistance = Glows.OBJECT_PLATE_DISTANCE,
-  SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1", SoftTargetInteractRange = Glows.REACH,
-  SoftTargetInteractRangeIsHard = "0" }
+  SoftTargetInteractRange = Glows.REACH, SoftTargetInteractRangeIsHard = "0" }
+-- The game's icon is the game's: it shows over any object in front, whatever kind (user report 2026-11-14: herbs
+-- switched off, the flower still showed). So the icon options are held under their own owner only while the object in
+-- front is a kind that is switched on, and given back (the player's own value, usually off) for any other: a kind
+-- switched off, a mailbox, a door, a creature.
+Glows.ICON_OWNER = "Professions.glows.icon"
+Glows.ICON_CVARS = { SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" }
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -123,7 +128,19 @@ local function hold()
   ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, Glows.Options(held))
 end
 
+local iconShown = false
+local function showIcon(want)
+  if want == iconShown then return end
+  iconShown = want
+  if want then
+    ns.Services.CVarGuard:Apply(Glows.ICON_OWNER, Glows.ICON_CVARS)
+  else
+    ns.Services.CVarGuard:Release(Glows.ICON_OWNER)
+  end
+end
+
 local function release()
+  showIcon(false)
   ns.Services.CVarGuard:Release(Glows.REACH_OWNER)
   ns.Services.CVarGuard:Release(Glows.GATE_OWNER)
 end
@@ -181,6 +198,7 @@ local function inCombatToo() return db().combat == true end
 function Glows:Evaluate()
   if not running or (fighting and not inCombatToo()) then return end
   local look = self:Look()
+  showIcon(look ~= nil) -- the game's icon only over a kind switched on
   bindKey(look ~= nil and not look.calm and not fighting) -- the gather key: only on something the skill allows, never in a fight
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
