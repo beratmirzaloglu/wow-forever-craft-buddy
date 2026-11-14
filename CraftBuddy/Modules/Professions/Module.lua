@@ -137,6 +137,7 @@ local function refreshAll()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
   Professions.RecipeVendors:Refresh()
+  Professions.Items:Refresh()
   if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
 end
 

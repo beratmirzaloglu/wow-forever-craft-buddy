@@ -13,6 +13,11 @@
 -- QuestieDB); what crafts an item comes from Data/Recipes. Forever's own gear has no source in the data: its bonus is
 -- read from the game's tooltip, and an item whose tooltip does not name the profession is left out. Hovering a row
 -- shows the game's item tooltip under CraftBuddy's. Nothing listens while the tab is hidden.
+-- Learned in game (user report 2026-11-14: "smelting pants"; Forever's "Improved Smelting 01" is tied to no item in the
+-- client tables): any item tooltip the player sees whose Equip: or Use: line names a profession, or smelting, is
+-- remembered account-wide (CraftBuddyDB.global.professionItems) and listed on that profession's tab with its line. The
+-- tooltip hook (TooltipDataProcessor) is installed while the Professions module is on, out of safe mode; each item is
+-- read once a session.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -31,12 +36,80 @@ Items.ICON = 28
 -- The professions with items in the data (Sources.profItems; tests check it), and the word the English client's
 -- tooltips name each with.
 Items.KEYS = { FISHING = "Fishing", MINING = "Mining", HERBALISM = "Herbalism", SKINNING = "Skinning" }
+-- The words a tooltip line names a profession by (Equip: / Use: lines); smelting is Mining's.
+Items.WORDS = { FISHING = { "Fishing" }, MINING = { "Mining", "Smelt" }, HERBALISM = { "Herbalism", "Herb Gathering" },
+  SKINNING = { "Skinning" } }
+Items.TRIGGERS = { "equip:", "use:" }
 local OWNER = "Professions.Items"
 
 local views = {}
 local crafted -- item -> { line, learn }: what a profession crafts (Data/Recipes), built once
 
 local function M() return Professions.Module end
+
+---------------------------------------------------------------------------
+-- Learned from tooltips
+---------------------------------------------------------------------------
+
+-- What an item's tooltip says it does for a profession (pure): texts = its lines' left texts. -> { { key, bonus | nil,
+-- text } }: an Equip: or Use: line naming a profession; bonus is the skill it adds ("+5"), nil for another effect
+-- (smelting faster).
+function Items.ProfessionLines(texts)
+  local out = {}
+  for i, text in ipairs(texts or {}) do
+    local lower = i > 1 and type(text) == "string" and text:lower() or ""
+    local trigger = false
+    for _, t in ipairs(Items.TRIGGERS) do if lower:sub(1, #t) == t then trigger = true end end
+    if trigger then
+      for key, words in pairs(Items.WORDS) do
+        for _, word in ipairs(words) do
+          if lower:find(word:lower(), 1, true) then
+            local skill = word == Items.KEYS[key] or word == "Herb Gathering"
+            local n = skill and (text:match("%+%s*(%d+)") or text:match("by (%d+)")) or nil
+            out[#out + 1] = { key = key, bonus = tonumber(n), text = text }
+            break
+          end
+        end
+      end
+    end
+  end
+  return out
+end
+
+-- The items learned so far: item -> { key, bonus, text }.
+function Items:Learned()
+  if not ns.DB:IsReady() then return {} end
+  local g = ns.DB.global
+  if type(g.professionItems) ~= "table" then g.professionItems = {} end
+  return g.professionItems
+end
+
+local hooked = false
+local read = {} -- items whose tooltip was read this session
+
+local function learning()
+  local m = M()
+  return m and m.enabled and not ns.Integrations:IsSafeMode()
+end
+
+-- An item's tooltip was shown: remember it when it names a profession.
+function Items.Learn(itemID)
+  if not learning() or type(itemID) ~= "number" or read[itemID] then return end
+  local texts = Compat.GetItemTooltipTexts(itemID)
+  if not texts or #texts == 0 then return end
+  read[itemID] = true
+  local store = Items:Learned()
+  for _, l in ipairs(Items.ProfessionLines(texts)) do
+    store[itemID] = { key = l.key, bonus = l.bonus, text = l.text }
+    break
+  end
+end
+
+function Items:Refresh()
+  if learning() and not hooked then
+    hooked = Compat.AddItemTooltipCall(function(_, id) Util.SafeCallAs("professions:items", Items.Learn, id) end)
+  end
+end
 
 -- Every crafted item and the lowest skill that makes it.
 local function craftedItems()
@@ -70,8 +143,9 @@ function Items:Entries(key)
   local list = Logic.ProfessionItems({ line = prof.skillLine, faction = ns.Services.Player:GetFactionCode(),
     sources = Professions.Missing:Sources(), crafted = craftedItems(), enchantRecipe = enchantRecipe,
     owned = function(id) return Compat.HasItem(id) end })
-  local out = {}
+  local out, listed = {}, {}
   for _, e in ipairs(list) do
+    if e.item then listed[e.item] = true end
     if not e.bonus and e.item then
       local loaded = Compat.GetItemDisplay(e.item) ~= nil
       if not loaded then Compat.RequestItem(e.item) end
@@ -80,6 +154,13 @@ function Items:Entries(key)
       if e.bonus or not loaded or not e.forever then out[#out + 1] = e end
     else
       out[#out + 1] = e
+    end
+  end
+  -- what tooltips taught, not in the data
+  for item, l in pairs(Items:Learned()) do
+    if l.key == key and not listed[item] then
+      out[#out + 1] = { item = item, kind = "equip", bonus = l.bonus, effect = l.text, learned = true, places = {}, kinds = {},
+        owned = Compat.HasItem(item) }
     end
   end
   return out
@@ -115,11 +196,13 @@ function Items.SourceLine(e, target)
     local prof = ns.Data.ProfessionBySkillLine and ns.Data.ProfessionBySkillLine[e.craft.line]
     return L:F("ITEMS_CRAFTED", { profession = prof and L:Term("PROF_" .. prof.key) or "?", n = e.craft.learn or "?" })
   end
+  if e.effect then return L:F("ITEMS_LEARNED", { text = e.effect }) end
   return e.forever and L.ITEMS_FOREVER or L.ITEMS_UNKNOWN
 end
 
 function Items.BonusText(e)
-  return e.bonus and L:F("ITEMS_BONUS", { n = e.bonus }) or L.ITEMS_BONUS_UNKNOWN
+  if e.bonus then return L:F("ITEMS_BONUS", { n = e.bonus }) end
+  return e.effect and "" or L.ITEMS_BONUS_UNKNOWN
 end
 
 local function tipLines(e)

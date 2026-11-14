@@ -111,3 +111,38 @@ describe("Items tab", function()
     expect(P.Items.BonusText({ bonus = 25 })).toBe("+25")
   end)
 end)
+
+describe("Items learned from tooltips", function()
+  it("reads what an Equip: or Use: line does for a profession, smelting as Mining's", function()
+    local lines = P.Items.ProfessionLines({ "Smelter's Trousers", "Mining", "Equip: Increases the speed of smelting by 25%." })
+    expect(#lines).toBe(1)
+    expect({ lines[1].key, lines[1].bonus, lines[1].text }).toEqual({ "MINING", nil, "Equip: Increases the speed of smelting by 25%." })
+    lines = P.Items.ProfessionLines({ "Miner's Workgloves", "Equip: Increased Mining +4." })
+    expect({ lines[1].key, lines[1].bonus }).toEqual({ "MINING", 4 })
+    expect(#P.Items.ProfessionLines({ "Fishing Hat", "Requires Fishing (100)" })).toBe(0) -- no Equip: line
+  end)
+
+  it("remembers an item once its tooltip is seen and lists it on that profession's tab", function()
+    local C = ns.Compat
+    local texts, asked = C.GetItemTooltipTexts, 0
+    C.GetItemTooltipTexts = function(id)
+      asked = asked + 1
+      if id == 281777 then return { "Smelter's Trousers", "Equip: Increases the speed of smelting by 25%." } end
+      return { "Linen Cloth" }
+    end
+    P.Items.Learn(281777)
+    P.Items.Learn(281777)
+    P.Items.Learn(2589)
+    expect({ asked, P.Items:Learned()[281777].key, P.Items:Learned()[2589] }).toEqual({ 2, "MINING", nil })
+    local found
+    for _, e in ipairs(P.Items:Entries("MINING")) do if e.item == 281777 then found = e end end
+    expect({ found ~= nil, found and found.learned, P.Items.SourceLine(found) })
+      .toEqual({ true, true, "Equip: Increases the speed of smelting by 25%. · learned from its tooltip; where it comes from is not in the data" })
+    expect(P.Items.BonusText(found)).toBe("")
+    ns.Integrations:SetSafeMode(true)
+    P.Items.Learn(281778)
+    expect(P.Items:Learned()[281778]).toBeNil()
+    ns.Integrations:SetSafeMode(false)
+    C.GetItemTooltipTexts = texts
+  end)
+end)

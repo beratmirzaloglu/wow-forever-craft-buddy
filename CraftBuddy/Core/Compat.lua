@@ -196,6 +196,19 @@ function Compat.ScanItemTooltip(itemID)
   return texts, game
 end
 
+-- The left texts of an item's tooltip lines as the client gives them (C_TooltipInfo), nil while it has no data.
+function Compat.GetItemTooltipTexts(itemID)
+  if not (C_TooltipInfo and C_TooltipInfo.GetItemByID) then return nil end
+  local data = try(C_TooltipInfo.GetItemByID, itemID)
+  if type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+  local out = {}
+  for i, line in ipairs(data.lines) do
+    local text = line.leftText
+    out[i] = type(text) == "string" and not Compat.IsSecret(text) and text or ""
+  end
+  return out
+end
+
 -- How much an item adds to a profession, by its tooltip: the number in the first line that names the profession
 -- ("Equip: Increased Mining +4."), or nil. The client is English: word is the profession's English name. For Forever's
 -- own gear, whose effects the client tables do not tie to the item (the Items tab).

@@ -365,7 +365,7 @@ Gear, lures and enchantments that raise your Fishing
 - **Forever'a özel ekipman** (Miner's Workgloves, Master Angler's Fishing Hat...): istemcide beceri büyüleri var ("Mining 02".."Mining 04", "Master Forager") ama eşyaya bağlanmıyor, QuestieDB'de de yok. `FOREVER_ITEMS` (adına göre seçilmiş) listesindeki eşyanın bonusu oyunda tooltip'inden okunur (`Compat.GetItemSkillBonus`); tooltip'i mesleği anmayan eşya gösterilmez. Nereden çıktığı "henüz verimizde yok" yazar.
 - Üretilen eşya (Goblin Mining Helmet, Herbalist's Gloves) üreten meslek ve becerisiyle; enchant, Enchanting tarifinin becerisi ve formülün nereden alındığıyla.
 - Sıra: giyilen eşyalar (bonusu büyük önce), yemler, enchant'lar (`Logic.ProfessionItems`). Sende olan (çanta, banka ya da üstünde: `Compat.HasItem`) "Sende var" der. Satırın üstüne gelince oyunun eşya tooltip'i bizimkinin altında; ok en yakın yere waypoint koyar (Eksik tarifler'in `Target`'ı).
-- Eritmeyi hızlandıran eşya: klasik veride ve Forever istemci tablolarında bulunamadı (kullanıcının sorusu 2026-11-14).
+- **Tooltip'ten öğrenilenler** (kullanıcı raporu 2026-11-14: "smelting pants galiba"): Forever'ın istemcisinde `Improved Smelting 01` büyüsü var (aura 4, 25) ama hiçbir eşyaya bağlı değil. Oyuncunun gördüğü her eşya tooltip'inde `Equip:` ya da `Use:` satırı bir mesleği (`Items.WORDS`; eritme Madencilik'in) anıyorsa eşya hesap genelinde hatırlanır (`CraftBuddyDB.global.professionItems`, `Items.Learn`) ve o mesleğin sekmesinde satırın kendisiyle görünür. Kanca (`TooltipDataProcessor`) Meslekler modülü açıkken ve güvenli mod kapalıyken kurulur; her eşya oturumda bir kez okunur.
 
 ## Eksik tarifler (`Missing.lua`, `RecipeVendors.lua`, kullanıcı isteği 2026-11-13)
 

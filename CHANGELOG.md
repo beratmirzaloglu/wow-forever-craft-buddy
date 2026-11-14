@@ -6,6 +6,8 @@
   profession, how much each adds, where to get it (vendor, quest, drop, who crafts it) and an arrow to go there.
   Hover a row for the game's item tooltip. What you already have says so. Forever's own gear (Miner's Workgloves,
   Master Angler's Fishing Hat...) shows its bonus from its tooltip; where it drops is not in the data yet.
+- **Items learned from tooltips:** any item whose tooltip says it helps a profession (smelting faster, +Mining...) is
+  remembered once you see its tooltip and joins that profession's Items tab with what it says.
 
 **Türkçe**
 
@@ -13,6 +15,8 @@
   enchant'ları, her birinin ne kadar artırdığı, nereden alındığı (satıcı, görev, düşüş, kim üretiyor) ve oraya giden ok.
   Satırın üstüne gelince oyunun eşya tooltip'i. Sende olan "Sende var" der. Forever'a özel ekipman (Miner's Workgloves,
   Master Angler's Fishing Hat...) bonusunu tooltip'inden gösterir; nereden düştüğü henüz verimizde yok.
+- **Tooltip'ten öğrenilen eşyalar:** tooltip'i bir mesleğe yardım ettiğini söyleyen her eşya (daha hızlı eritme,
+  +Mining...) tooltip'ini gördüğün an hatırlanır ve o mesleğin Eşyalar sekmesine yazdığı satırla eklenir.
 
 ## 0.2.15
 
