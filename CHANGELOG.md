@@ -1,5 +1,21 @@
 # CraftBuddy
 
+## 0.2.13
+
+- **Gathering glows after a fight:** the icon no longer goes missing after a fight (in a mine, say) until a /reload.
+  The game options CraftBuddy held again as the fight ended were put back by mistake; fishing and the skinning mark
+  had the same problem.
+- **Show in combat** (Glows card, off by default): the glow and the game's icon stay during a fight. The gather key
+  never gathers in combat.
+
+**Türkçe**
+
+- **Dövüşten sonra toplama ışıltıları:** bir dövüşten sonra (madende mesela) ikon artık /reload'a kadar kaybolmuyor.
+  CraftBuddy'nin savaş bitince tekrar tuttuğu oyun ayarları yanlışlıkla geri alınıyordu; balık ve deri yüzme işaretinde
+  de aynı sorun vardı.
+- **Savaşta da göster** (Işıltılar kartı, varsayılan kapalı): ışık ve oyunun ikonu savaşta da kalır. Toplama tuşu
+  savaşta hiç toplamaz.
+
 ## 0.2.12
 
 - **Gather key** (Glows card, none by default): a key of your choice gathers the vein or herb in front while one is
