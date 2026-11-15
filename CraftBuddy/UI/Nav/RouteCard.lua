@@ -34,7 +34,8 @@ function Pure.Row(step, route, final)
   local title, sub
   if final then
     title = L.ROUTE_WALK
-    local from = main.from and main.from.kind ~= "start" and main.from.name
+    local first = step.legs and step.legs[1] or main -- through gates: from where the walk starts, not the last gate
+    local from = first.from and first.from.kind ~= "start" and first.from.name
     sub = from and L:F("ROUTE_CARD_SUB", { from = from, to = route.goal.title or "?" }) or (route.goal.title or "?")
   else
     title = main.learn and L.ROUTE_LEARN or L["ROUTE_" .. step.kind:upper()]

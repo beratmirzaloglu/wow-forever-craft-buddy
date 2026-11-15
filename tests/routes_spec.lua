@@ -55,6 +55,25 @@ describe("Routes.Pure", function()
     expect(P.NextArrival(t, nil, 2, 1000)).toBeNil()
   end)
 
+  it("walks through the gates between zones as one walk, a gate reached a little farther off", function()
+    local gate1 = { kind = "gate", c = 0, wx = 500, wy = 0, name = "Thandol Span", m = 1, x = 0.1, y = 0.1 }
+    local gate2 = { kind = "gate", c = 0, wx = 900, wy = 0, name = "Thoradin's Wall", m = 1, x = 0.2, y = 0.2 }
+    local goal = { kind = "goal", c = 0, wx = 1000, wy = 300 }
+    local legs = {
+      { kind = "walk", from = { kind = "start", c = 0, wx = 0, wy = 0 }, to = gate1, seconds = 90 },
+      { kind = "walk", from = gate1, to = gate2, seconds = 70 },
+      { kind = "walk", from = gate2, to = dock, seconds = 60 },
+      { kind = "zeppelin", from = dock, to = goal, seconds = 300, t = dock.t },
+    }
+    local steps, current = Pure.Steps({ legs = legs, done = {} })
+    expect({ #steps, current, steps[1].kind, #steps[1].legs, steps[1].seconds }).toEqual({ 1, 1, "zeppelin", 4, 520 })
+    -- the last walk through a gate is one step too
+    steps = Pure.Steps({ done = { legs[1] }, legs = { legs[2], { kind = "walk", from = gate2, to = goal, seconds = 60 } } })
+    expect({ #steps, steps[1].kind, steps[1].current, steps[1].done, #steps[1].legs }).toEqual({ 1, "walk", true, false, 3 })
+    expect({ Pure.Reached(legs[1], pos(570)), Pure.Reached(legs[1], pos(590)) }).toEqual({ true, false })
+    expect({ Pure.StepKey(legs[1]), Pure.Arrival(legs[1]) }).toEqual({ "ROUTE_WALK", 60 })
+  end)
+
   it("rounds to whole minutes, at least one", function()
     expect(Pure.Minutes(20)).toBe(1)
     expect(Pure.Minutes(150)).toBe(3)
@@ -120,7 +139,11 @@ local function start(state)
   env.CraftBuddyDB = state.saved
   env.CraftBuddyCharDB = state.savedChar
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
-  ns.Data.LoadTravel = travel
+  ns.Data.LoadTravel = function()
+    local d = travel()
+    d.walk = state.walk
+    return d
+  end
   ctl.Fire("ADDON_LOADED", "CraftBuddy")
   ctl.Fire("PLAYER_LOGIN")
   ctl.Fire("PLAYER_ENTERING_WORLD", true, false)
@@ -552,6 +575,41 @@ describe("Measured flight times (P25-4)", function()
   end)
 end)
 
+describe("Walking between zones on the way (user report 2026-11-15)", function()
+  -- map 100 split into two zones by a wall: west (1) and east (2) of world X 5000, one pass at its far end
+  local WALK = {
+    zones = { [1] = { 0, 0, 0, 5000, 10000, "West" }, [2] = { 0, 5000, 0, 10000, 10000, "East" } },
+    gates = { { 1, 2, 0, 5000, 9000, 100, 50, 90, "The Pass" } },
+  }
+  local function texts(t)
+    local f = t.ns.UI.NavPill:GetFrame()
+    return { f.name:GetText(), f.detail:GetText() }
+  end
+
+  it("leads a walk round the wall through its pass, then on to the goal", function()
+    local t = start({ walk = WALK })
+    t.Waypoints:Set({ m = 100, x = 0.9, y = 0.12 }, "Far Side") -- straight over the wall it would be 8000 yards
+    expect(t.kinds()).toEqual({ "walk", "walk" })
+    expect(t.title()).toBe("Walk · The Pass")
+    expect(texts(t)[1]).toBe("1/1 · Far Side")
+    expect(texts(t)[2]).toContain("On the way: The Pass")
+    expect(t.Routes:Get().seconds > 8000 * 1.3 / 7 * 2).toBe(true)
+    t.move(100, 0.505, 0.9) -- at the pass
+    expect(t.ctl.errors).toEqual({})
+    expect(t.kinds()).toEqual({ "walk" })
+    expect(t.title()).toBe("Far Side")
+    expect(texts(t)[1]).toBe("1/1 · Far Side")
+  end)
+
+  it("stays a plain waypoint for a short way into the next zone", function()
+    local t = start({ walk = WALK })
+    t.move(100, 0.49, 0.92) -- by the pass, the goal just through it
+    t.Waypoints:Set({ m = 100, x = 0.52, y = 0.9 }, "Over There")
+    expect(t.Routes:Get()).toBeNil()
+    expect(t.title()).toBe("Over There")
+  end)
+end)
+
 describe("Route card rows", function()
   it("names the start Here, not ?, and a tram ride by its kind", function()
     local _, _, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
@@ -562,5 +620,11 @@ describe("Route card rows", function()
     row = Row({ kind = "tram", seconds = 160, main = { kind = "tram", from = { name = "Stormwind City" },
       to = { name = "Ironforge" } } }, { goal = { title = "Map" } }, false)
     expect({ row.title, row.sub, row.glyph, row.time }).toEqual({ "Take the Deeprun Tram", "Stormwind City > Ironforge", "tram", "~3 min" })
+    -- the last walk through gates: from where it starts, not from its last gate
+    local gate = { kind = "gate", name = "Thoradin's Wall" }
+    row = Row({ kind = "walk", seconds = 900, legs = { { kind = "walk", from = { name = "Menethil Harbor" }, to = gate },
+      { kind = "walk", from = gate, to = { kind = "goal" } } }, main = { kind = "walk", from = gate, to = { kind = "goal" } } },
+      { goal = { title = "Shadowfang Keep" } }, true)
+    expect({ row.title, row.sub }).toEqual({ "Walk", "Menethil Harbor > Shadowfang Keep" })
   end)
 end)

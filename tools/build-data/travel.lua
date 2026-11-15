@@ -37,6 +37,60 @@ function Travel.MapPos(assignments, types, continent, wx, wy, prefer)
   return best[1], math.floor(best[2] * 10 + 0.5) / 10, math.floor(best[3] * 10 + 0.5) / 10
 end
 
+-- The zones' boxes for walking (docs/22 §Yürüme): { [uiMapID] = { continent, minX, minY, maxX, maxY, name } } for
+-- zone maps (UiMap.Type 3), and the uiMapID of each zone name. merge: name -> name of the cities walked as a part of
+-- their zone (left out of the boxes).
+function Travel.Zones(assignments, types, names, merge)
+  local zones, byName = {}, {}
+  for _, a in ipairs(assignments) do
+    local ui = num(a.UiMapID)
+    if types[ui] == 3 and names[ui] and not (merge and merge[names[ui]]) then
+      zones[ui] = { num(a.MapID), num(a.Region_0), num(a.Region_1), num(a.Region_3), num(a.Region_4), names[ui] }
+      byName[names[ui]] = byName[names[ui]] or ui
+    end
+  end
+  return zones, byName
+end
+
+-- The zone a world point lies in: of the zone boxes holding it, the one it is nearest the middle of (boxes overlap
+-- at their edges: Darkshire is at the edge of Deadwind Pass' box and well inside Duskwood's). -> uiMapID or nil.
+-- The same rule as Services/Routing's Pure.ZoneAt.
+function Travel.ZoneAt(zones, continent, wx, wy)
+  local best, bestOff
+  for ui, z in pairs(zones) do
+    if z[1] == continent and wx >= z[2] and wx <= z[4] and wy >= z[3] and wy <= z[5] then
+      local off = math.max(math.abs((wx - z[2]) / (z[4] - z[2]) - 0.5), math.abs((wy - z[3]) / (z[5] - z[3]) - 0.5))
+      if not bestOff or off < bestOff or (off == bestOff and ui < best) then best, bestOff = ui, off end
+    end
+  end
+  return best
+end
+
+-- A flight point's zone from its name ("Menethil Harbor, Wetlands" -> Wetlands, "Southshore, Hillsbrad" ->
+-- Hillsbrad Foothills, "Moonglade"), else from where it is. byName: Travel.Zones' second result.
+function Travel.FlightZone(zones, byName, name, continent, wx, wy)
+  local part = name:match(",%s*(.+)$") or name
+  local exact = byName[part]
+  if exact and zones[exact][1] == continent then return exact end
+  local best
+  for zname, ui in pairs(byName) do
+    if zones[ui][1] == continent and zname:sub(1, #part) == part and (not best or ui < best) then best = ui end
+  end
+  return best or Travel.ZoneAt(zones, continent, wx, wy)
+end
+
+-- A world point from a zone's map position (the inverse of MapPos): continent, X, Y.
+function Travel.WorldPos(zone, x, y)
+  return zone[1], zone[4] - y / 100 * (zone[4] - zone[2]), zone[5] - x / 100 * (zone[5] - zone[3])
+end
+
+-- Whether a world point lies in a zone's box, with `margin` (0-1 of the box) around it.
+function Travel.InBox(zone, wx, wy, margin)
+  margin = margin or 0
+  local mx, my = (zone[4] - zone[2]) * margin, (zone[5] - zone[3]) * margin
+  return wx >= zone[2] - mx and wx <= zone[4] + mx and wy >= zone[3] - my and wy <= zone[5] + my
+end
+
 -- Which faction can fly from a node: "A", "H", "AH" or nil (no one: a transport's path end, a quest flight).
 -- MountCreatureID_0 is the Horde's mount, _1 the Alliance's.
 function Travel.Faction(node)

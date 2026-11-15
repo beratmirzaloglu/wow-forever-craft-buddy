@@ -10,6 +10,7 @@ local Pure = ns.Services.Routing.Pure
 local data = ns.Data.LoadTravel()
 
 local SPEED = Pure.WalkSpeed(60)
+local walker = Pure.Walker(data.walk)
 local TARGETS = math.huge -- goals per start: every place (the step below is 1)
 
 local function yards(a, b)
@@ -23,6 +24,8 @@ end
 -- What is wrong with a route from a to b for a faction, or nil.
 local function problem(r, a, b, faction)
   if not r then
+    -- only an island (Teldrassil) is out of reach, for a faction with no boat to it
+    if walker.islands[a.z] or walker.islands[b.z] then return nil end
     if a.c == b.c then return "no route on one continent" end
     return "no route"
   end
@@ -36,6 +39,9 @@ local function problem(r, a, b, faction)
     total = total + leg.seconds
     if (leg.kind == "walk" or leg.kind == "fly") and leg.from.c ~= leg.to.c then
       return "leg " .. i .. " (" .. leg.kind .. ") crosses continents"
+    end
+    if leg.kind == "walk" and not (walker:Yards(leg.from, leg.to) < math.huge) then
+      return "leg " .. i .. " walks where there is no way on foot (" .. tostring(leg.from.z) .. " -> " .. tostring(leg.to.z) .. ")"
     end
     if leg.kind == "fly" then
       if leg.from.kind ~= "flight" or leg.to.kind ~= "flight" then return "a flight off a flight point" end
@@ -53,11 +59,11 @@ local function problem(r, a, b, faction)
       if yards(leg.to, nextLeg.from) > Pure.NEAR or leg.to.c ~= nextLeg.from.c then
         return "leg " .. i .. " ends where leg " .. (i + 1) .. " does not start"
       end
-      if leg.kind == "walk" and nextLeg.kind == "walk" then return "two walks in a row" end
+      if leg.kind == "walk" and nextLeg.kind == "walk" and leg.to.kind ~= "gate" then return "two walks in a row" end
     end
   end
   if math.abs(total - r.seconds) > 1 then return "the legs add up to " .. total .. ", not " .. r.seconds end
-  if a.c == b.c and r.seconds > yards(a, b) * Pure.WALK_FACTOR / SPEED + 1 then return "slower than walking" end
+  if a.c == b.c and r.seconds > Pure.WalkSeconds(a, b, SPEED, walker) + 1 then return "slower than walking" end
   return nil
 end
 
@@ -73,11 +79,11 @@ describe("Routes over the shipped travel data", function()
     local faction, known = case[1], case[2]
     it("hold together for " .. (faction == "A" and "the Alliance" or "the Horde")
       .. (known and ", knowing half the flight points" or ""), function()
-      local places = Pure.Places(data, faction, known)
+      local places = Pure.Places(data, faction, known, walker)
       local all = {}
       local seen = {}
       for _, side in ipairs({ "A", "H" }) do -- goals: every place of either faction, each spot once
-        for _, p in ipairs(Pure.Places(data, side, nil)) do
+        for _, p in ipairs(Pure.Places(data, side, nil, walker)) do
           local key = p.c .. ":" .. math.floor(p.wx) .. ":" .. math.floor(p.wy)
           if not seen[key] then
             seen[key] = true
@@ -91,9 +97,9 @@ describe("Routes over the shipped travel data", function()
         for j = 1, #all, step do
           local b = all[j]
           if a ~= b and yards(a, b) > Pure.NEAR then
-            local from = { c = a.c, wx = a.wx, wy = a.wy, kind = "start", name = a.name }
-            local to = { c = b.c, wx = b.wx, wy = b.wy, kind = "goal", name = b.name }
-            local why = problem(Pure.Route(places, from, to, SPEED), from, to, faction)
+            local from = { c = a.c, wx = a.wx, wy = a.wy, z = a.z, kind = "start", name = a.name }
+            local to = { c = b.c, wx = b.wx, wy = b.wy, z = b.z, kind = "goal", name = b.name }
+            local why = problem(Pure.Route(places, from, to, SPEED, walker), from, to, faction)
             checked = checked + 1
             if why and #failures < 15 then failures[#failures + 1] = label(a) .. " -> " .. label(b) .. ": " .. why end
           end

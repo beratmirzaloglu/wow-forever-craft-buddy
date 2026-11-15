@@ -1,5 +1,23 @@
 # CraftBuddy
 
+## 0.2.28
+
+- **Directions walk the real way between zones.** A route walked in a straight line from one zone to another, over
+  seas and mountain ranges: from Stormwind to Shadowfang Keep it walked from Menethil Harbor straight to Silverpine
+  Forest. Walking between zones now goes through the roads, passes, bridges and tunnels between them (Thandol Span,
+  Dun Algaz, the Great Lift, Talondeep Path, Timbermaw Hold …), so boats and flights win where they should: Stormwind
+  → Shadowfang Keep is now the boat to Auberdine, the boat to Southshore and a short walk. Nobody walks to or from
+  Teldrassil any more. On a long way round the arrow leads to the next pass first ("Walk · Thandol Span").
+
+**Türkçe**
+
+- **Yol tarifi bölgeler arasında gerçek yoldan yürütüyor.** Rota bir bölgeden ötekine dümdüz, denizlerin ve
+  dağların üstünden yürütüyordu: Stormwind'den Shadowfang Keep'e Menethil Harbor'dan Silverpine'a dümdüz yürü
+  diyordu. Bölgeler arası yürüme artık aradaki yollardan, geçitlerden, köprülerden ve tünellerden geçiyor (Thandol
+  Span, Dun Algaz, Great Lift, Talondeep Path, Timbermaw Hold …); böylece gemi ve uçuş gereken yerde kazanıyor:
+  Stormwind → Shadowfang Keep artık Auberdine gemisi, Southshore gemisi ve kısa bir yürüyüş. Teldrassil'e ya da
+  oradan yürümek yok. Uzun dolanmada ok önce sıradaki geçidi gösteriyor ("Yürü · Thandol Span").
+
 ## 0.2.27
 
 - **Change layer: the invite reaches your friend.** A friend's name could come in a form the game cannot invite by

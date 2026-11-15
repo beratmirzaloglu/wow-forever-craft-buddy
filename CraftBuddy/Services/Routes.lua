@@ -32,9 +32,10 @@ local Pure = {}
 Routes.Pure = Pure
 
 -- yards from a leg's end that count as there: a flight lands on its own; a transport docks off the pier
-Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200, tram = 40, portal = 40 } -- the tram and the portal: their door
--- arrival yards for the waypoint of a walk to a dock or a flight master (the default 10 for the goal)
-Pure.ARRIVAL = { dock = 40, flight = 20 }
+Pure.REACH = { walk = 40, fly = 300, boat = 200, zeppelin = 200, airship = 200, tram = 40, portal = 40, -- the tram and the portal: their door
+  gate = 80 } -- a walk to a gate between zones (a pass, a bridge): its spot is approximate
+-- arrival yards for the waypoint of a walk to a dock, a flight master or a gate (the default 10 for the goal)
+Pure.ARRIVAL = { dock = 40, flight = 20, gate = 60 }
 
 function Pure.IsRide(leg)
   return leg ~= nil and leg.kind ~= "walk" and leg.kind ~= "fly"
@@ -46,7 +47,8 @@ function Pure.Reached(leg, pos, last, byArrival)
   if not (leg and pos and pos.live and pos.wx) or pos.continentID ~= leg.to.c then return false end
   if last and leg.kind == "walk" then return byArrival == true end
   local dx, dy = pos.wx - leg.to.wx, pos.wy - leg.to.wy
-  return dx * dx + dy * dy <= Pure.REACH[leg.kind] ^ 2
+  local reach = leg.kind == "walk" and leg.to.kind == "gate" and Pure.REACH.gate or Pure.REACH[leg.kind]
+  return dx * dx + dy * dy <= reach ^ 2
 end
 
 -- The locale key of a leg's step: what to do to finish it.
@@ -87,8 +89,15 @@ function Pure.TrimReached(legs, pos)
   return legs
 end
 
+-- Whether a walk goes on through a gate between zones into the next walk (one walk, gate by gate).
+local function throughGate(a, b)
+  return a ~= nil and b ~= nil and a.leg.kind == "walk" and not a.leg.learn and a.leg.to.kind == "gate"
+    and b.leg.kind == "walk" and not b.leg.learn
+end
+
 -- The route as the steps a player follows (the Nav Pill, the route card): a walk to a flight master or a dock and
--- the flight or ride from there are one step, the last walk is one of its own.
+-- the flight or ride from there are one step, the last walk is one of its own; a walk through gates between zones
+-- (Thandol Span) is one walk.
 -- -> { { kind, main (the step's flight, ride or walk), legs, seconds, done, current } }, index of the current one
 function Pure.Steps(route)
   local all = {}
@@ -96,10 +105,15 @@ function Pure.Steps(route)
   for i, leg in ipairs(route.legs) do all[#all + 1] = { leg = leg, current = i == 1 } end
   local steps, current, i = {}, nil, 1
   while i <= #all do
-    local a, b = all[i], all[i + 1]
-    local parts = { a }
+    local parts = { all[i] }
+    local j = i
+    while throughGate(all[j], all[j + 1]) do
+      j = j + 1
+      parts[#parts + 1] = all[j]
+    end
+    local a, b = all[j], all[j + 1]
     if a.leg.kind == "walk" and b and b.leg.kind ~= "walk" and Pure.SamePlace(a.leg.to, b.leg.from) then
-      parts[2] = b
+      parts[#parts + 1] = b
     end
     local last = parts[#parts]
     local step = { kind = last.leg.kind, main = last.leg, legs = {}, seconds = 0, done = last.done == true }
@@ -144,16 +158,23 @@ end
 -- (TAXIMAP_OPENED), and the route is planned again without it.
 Pure.LEARN_DETOUR = 60
 
-local function walkTime(a, b, speed)
+local function straightTime(a, b, speed)
   local Routing = ns.Services.Routing.Pure
   return math.sqrt((b.wx - a.wx) ^ 2 + (b.wy - a.wy) ^ 2) * Routing.WALK_FACTOR / speed
 end
 
+local function near(a, b)
+  return math.sqrt((a.wx - b.wx) ^ 2 + (a.wy - b.wy) ^ 2) <= Pure.REACH.walk
+end
+
 -- legs with the learn stops put in (a new list; the legs it keeps are the same tables), and the seconds they add.
--- unknown: flight places ({ kind = "flight", id, c, wx, wy, name }) the player does not know; speed: yards a second.
-function Pure.LearnStops(legs, unknown, speed)
+-- unknown: flight places ({ kind = "flight", id, c, wx, wy, z, name }) the player does not know; speed: yards a
+-- second; walkTime(a, b): seconds walking (Routing's, through the gates between zones; straight when nil).
+function Pure.LearnStops(legs, unknown, speed, walkTime)
   if not (unknown and #unknown > 0) then return legs, 0 end
+  walkTime = walkTime or function(a, b) return straightTime(a, b, speed) end
   local out, used, added = {}, {}, 0
+  local goal = legs[#legs] and legs[#legs].to
   for _, leg in ipairs(legs) do
     if leg.kind ~= "walk" or leg.learn then
       out[#out + 1] = leg
@@ -161,17 +182,18 @@ function Pure.LearnStops(legs, unknown, speed)
       local a, b = leg.from, leg.to
       local stops = {}
       for _, p in ipairs(unknown) do
-        if not used[p.id] and p.c == a.c and p.c == b.c then
-          local toP, fromP = walkTime(a, p, speed), walkTime(p, b, speed)
-          local near = math.sqrt((p.wx - a.wx) ^ 2 + (p.wy - a.wy) ^ 2) <= Pure.REACH.walk -- already there
-          if not near and toP + fromP - leg.seconds <= Pure.LEARN_DETOUR then stops[#stops + 1] = { p = p, at = toP } end
+        -- not one already there or at the walk's end or the goal (a gate on the border, the goal itself)
+        if not used[p.id] and p.c == a.c and p.c == b.c and not near(p, a) and not near(p, b)
+            and not (goal and goal.c == p.c and near(p, goal)) then
+          local toP, fromP = walkTime(a, p), walkTime(p, b)
+          if toP + fromP - leg.seconds <= Pure.LEARN_DETOUR then stops[#stops + 1] = { p = p, at = toP } end
         end
       end
       table.sort(stops, function(x, y) return x.at < y.at end)
       local here = a
       for _, s in ipairs(stops) do
-        local seconds = walkTime(here, s.p, speed)
-        out[#out + 1] = { kind = "walk", from = here, to = s.p, seconds = seconds, learn = true }
+        local seconds = walkTime(here, s.p)
+        out[#out + 1] = { kind = "walk", from = here, to = s.p, seconds = seconds, learn = true, z = s.p.z }
         used[s.p.id] = true
         added = added + seconds
         here = s.p
@@ -179,8 +201,8 @@ function Pure.LearnStops(legs, unknown, speed)
       if here == a then
         out[#out + 1] = leg
       else
-        local seconds = walkTime(here, b, speed)
-        out[#out + 1] = { kind = "walk", from = here, to = b, seconds = seconds }
+        local seconds = walkTime(here, b)
+        out[#out + 1] = { kind = "walk", from = here, to = b, seconds = seconds, z = leg.z }
         added = added + seconds - leg.seconds
       end
     end
@@ -228,7 +250,7 @@ local function unknownFlights(opts)
   unknownKey, unknownList = opts.key, {}
   local data = ns.Services.Routing:Data()
   if not data then return unknownList end
-  for _, p in ipairs(ns.Services.Routing.Pure.Places(data, opts.faction, nil)) do
+  for _, p in ipairs(ns.Services.Routing.Pure.Places(data, opts.faction, nil, ns.Services.Routing:Walker())) do
     if p.kind == "flight" and not opts.known[p.id] then unknownList[#unknownList + 1] = p end
   end
   return unknownList
@@ -236,9 +258,13 @@ end
 
 local function plan(pos, goal)
   local opts, all = findOpts()
-  local found = ns.Services.Routing:Find({ c = pos.continentID, wx = pos.wx, wy = pos.wy, kind = "start" }, goal, opts)
+  local Routing = ns.Services.Routing
+  local found = Routing:Find({ c = pos.continentID, wx = pos.wx, wy = pos.wy, m = pos.uiMapID, kind = "start" }, goal, opts)
   if found and not all and setting("learnFlights") ~= false then
-    local legs, added = Pure.LearnStops(found.legs, unknownFlights(opts), opts.speed)
+    local walker = Routing:Walker()
+    local legs, added = Pure.LearnStops(found.legs, unknownFlights(opts), opts.speed, function(a, b)
+      return Routing.Pure.WalkSeconds(a, b, opts.speed, walker)
+    end)
     if added > 0 then found = { legs = legs, seconds = found.seconds + added } end -- a plan with a stop is no plain walk
   end
   return found, not all and next(opts.known) == nil

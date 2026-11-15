@@ -128,11 +128,12 @@ function Pure.RouteLines(route, state, w, names, ctx)
     or L:F(step.main.learn and "ROUTE_PILL_LEARN" or "ROUTE_PILL_" .. step.kind:upper(), { place = step.main.to.name or "?" })
   local name = L:F("ROUTE_PILL_STEP", { i = i, n = #steps, step = what })
   local detail
-  if final then
+  if final and leg.to.kind ~= "gate" then
     local _, line = Pure.Lines(state, w, names)
     detail = line
-  elseif leg.kind == "walk" then -- on the way to the flight master or the dock
-    local where = L:F(leg.learn and "ROUTE_BOARD_FLY" or "ROUTE_BOARD_" .. step.kind:upper(), { place = leg.to.name or "?" })
+  elseif leg.kind == "walk" then -- on the way to the flight master or the dock, or through a gate between zones
+    local key = leg.to.kind == "gate" and "ROUTE_VIA" or (leg.learn and "ROUTE_BOARD_FLY" or "ROUTE_BOARD_" .. step.kind:upper())
+    local where = L:F(key, { place = leg.to.name or "?" })
     detail = state.kind == "near"
       and L:F("ROUTE_DETAIL", { text = where, distance = ns.Services.Display.Distance(state.distance) }) or where
     if ctx.call and step.main ~= leg then detail = Pure.WithCall(detail, step.main.kind, ctx.call(step.main)) end

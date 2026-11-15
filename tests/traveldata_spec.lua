@@ -138,7 +138,50 @@ describe("Travel.Transport", function()
   end)
 end)
 
+describe("Travel zones for walking", function()
+  local assignments = {
+    -- the client's boxes (UiMapAssignment, wowf 1.60.1.70753)
+    { UiMapID = "1431", MapID = "0", Region_0 = "-11516.667", Region_1 = "-1866.667", Region_3 = "-9716.667", Region_4 = "833.333" },
+    { UiMapID = "1430", MapID = "0", Region_0 = "-11533.333", Region_1 = "-3333.333", Region_3 = "-9866.666", Region_4 = "-833.333" },
+    { UiMapID = "1453", MapID = "0", Region_0 = "-9154.17", Region_1 = "-14.584", Region_3 = "-7995.83", Region_4 = "1722.92" },
+    { UiMapID = "1429", MapID = "0", Region_0 = "-10254.166", Region_1 = "-1935.417", Region_3 = "-7939.583", Region_4 = "1535.417" },
+  }
+  local types = { [1431] = 3, [1430] = 3, [1453] = 3, [1429] = 3 }
+  local names = { [1431] = "Duskwood", [1430] = "Deadwind Pass", [1453] = "Stormwind City", [1429] = "Elwynn Forest" }
+  local zones, byName = Travel.Zones(assignments, types, names, { ["Stormwind City"] = "Elwynn Forest" })
+
+  it("keeps the zones' boxes, the cities left to their zone", function()
+    expect({ zones[1453], byName["Duskwood"], zones[1431][6] }).toEqual({ nil, 1431, "Duskwood" })
+  end)
+
+  it("puts a point in the zone it is nearest the middle of, where boxes overlap", function()
+    expect(Travel.ZoneAt(zones, 0, -10515.5, -1261.7)).toBe(1431) -- Darkshire: on Deadwind Pass' edge, in Duskwood
+    expect(Travel.ZoneAt(zones, 1, -10515.5, -1261.7)).toBeNil()
+  end)
+
+  it("knows a flight point's zone from its name, a short one too", function()
+    expect(Travel.FlightZone(zones, byName, "Darkshire, Duskwood", 0, 0, 0)).toBe(1431)
+    expect(Travel.FlightZone(zones, byName, "Stormwind, Elwynn", 0, 0, 0)).toBe(1429)
+    expect(Travel.FlightZone(zones, byName, "Somewhere", 0, -10515.5, -1261.7)).toBe(1431)
+  end)
+
+  it("turns a map position back into the world", function()
+    local c, wx, wy = Travel.WorldPos(zones[1431], 77.6, 44.4)
+    -- Darkshire's flight master (-10515.5, -1261.7); the map position is rounded to a tenth
+    expect({ c, math.abs(wx + 10515.5) < 3, math.abs(wy + 1261.7) < 3 }).toEqual({ 0, true, true })
+    expect(Travel.InBox(zones[1431], wx, wy)).toBe(true)
+  end)
+end)
+
 describe("tools/build-data/travel_manual.lua", function()
+  it("joins zones by gates: two zones, a map position or a world one", function()
+    for _, g in ipairs(manual.walk.gates) do
+      expect({ type(g[1]), type(g[2]), g[1] ~= g[2] }).toEqual({ "string", "string", true })
+      expect(g[3] == "world" or g[3] == g[1] or g[3] == g[2]).toBe(true)
+      expect({ type(g[4]), type(g[5]) }).toEqual({ "number", "number" })
+    end
+  end)
+
   it("gives every transport a kind and a known faction", function()
     local kinds = { boat = true, zeppelin = true, airship = true }
     for id, t in pairs(manual.transports) do
@@ -178,6 +221,20 @@ describe("CraftBuddy/Data/Travel/Generated.lua", function()
       expect(f.f == "A" or f.f == "H" or f.f == "AH").toBe(true)
     end
     expect(count).toBe(data.meta.flights)
+  end)
+
+  it("knows each flight point's and dock's zone and the gates between zones", function()
+    local _, menethil = named("Menethil Harbor")
+    expect(menethil.z).toBe(1437)
+    for _, f in pairs(data.flights) do expect(type(f.z)).toBe("number") end
+    for _, t in ipairs(data.transports) do
+      for _, s in ipairs(t.stops) do expect(type(s[8])).toBe("number") end
+    end
+    expect(#data.walk.gates >= 30).toBe(true)
+    for _, g in ipairs(data.walk.gates) do
+      expect({ data.walk.zones[g[1]] ~= nil, data.walk.zones[g[2]] ~= nil }).toEqual({ true, true })
+    end
+    expect({ data.walk.islands[1438], data.walk.merge[1453] }).toEqual({ true, 1429 }) -- Teldrassil; Stormwind City
   end)
 
   it("flies from Ironforge to Menethil Harbor, only between flight points", function()

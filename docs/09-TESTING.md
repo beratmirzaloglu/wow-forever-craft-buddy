@@ -84,6 +84,7 @@ Roadmap'te `[~]` olan çekirdek görevlerini `[x]` yapmak için bir kez uygulan�
     - Ev sahibi grupta iken iste → `… bir grupta, seni davet edemiyor`.
     - Bilgi çubuğu → Öğeler → Katman → değer, tooltip, tıklayınca sayfa.
     - Bütün anahtarları kapat → tooltip satırı yok, hızlı menüde öğe yok, `debug layers` okuma `no`. BugSack temiz.
+9z40. **Yol tarifi geçitlerden (ADR-083, V151, docs/22 §Yürüme):** Alliance, uçuş noktası olarak sadece Stormwind ve Ironforge bilinirken Stormwind'de dünya haritası → Silverpine → Shadowfang Keep girişine Shift + sağ tık → rota kartı: gemi Stormwind City → Auberdine, gemi Auberdine → Southshore, yürü (Menethil'den yürüme yok). Horde, uçuş bilinmeden Menethil Harbor'dan Southshore'a: rota `Yürü · Thandol Span` → `Yürü · Thoradin's Wall` → hedef; pill `Yol: Thandol Span üzerinden · … yd`, ok köprüyü gösteriyor; köprüye varınca sıradaki geçide geçiyor; rota kartında tek "Yürü" satırı. Darkshore'dan Darnassus'a: gemi ve portal, denizden yürüme yok. Elwynn'den Westfall'a kısa yol: düz waypoint. BugSack temiz.
 10. `/craftbuddy reset` sadece uyarı basar; `/craftbuddy reset confirm` ayarları sıfırlayıp arayüzü yeniden yükler (dil sorusu henüz yok, İngilizce açılır).
 11. Oturum boyunca BugSack temiz.
 

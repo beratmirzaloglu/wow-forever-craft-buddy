@@ -1067,6 +1067,7 @@ ns.Locale:Register("enUS", {
   ROUTE_BOARD_ZEPPELIN = "Zeppelin tower: {place}",
   ROUTE_BOARD_AIRSHIP = "Airship tower: {place}",
   ROUTE_DETAIL = "{text} · {distance}",
+  ROUTE_VIA = "On the way: {place}",
   ROUTE_IN_FLIGHT = "In flight · {time}",
   ROUTE_TALK_FLIGHT_MASTER = "Talk to the flight master",
   ROUTE_WAIT_BOAT = "Board when the boat docks",

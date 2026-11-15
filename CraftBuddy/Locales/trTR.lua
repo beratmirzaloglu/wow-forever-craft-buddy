@@ -1068,6 +1068,7 @@ ns.Locale:Register("trTR", {
   ROUTE_BOARD_ZEPPELIN = "Zeplin kulesi: {place}",
   ROUTE_BOARD_AIRSHIP = "Hava gemisi kulesi: {place}",
   ROUTE_DETAIL = "{text} · {distance}",
+  ROUTE_VIA = "Yol: {place} üzerinden",
   ROUTE_IN_FLIGHT = "Uçuşta · {time}",
   ROUTE_TALK_FLIGHT_MASTER = "Uçuş ustasıyla konuş",
   ROUTE_WAIT_BOAT = "Gemi yanaşınca bin",

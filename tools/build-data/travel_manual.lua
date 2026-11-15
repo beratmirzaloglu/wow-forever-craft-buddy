@@ -15,6 +15,16 @@
 --   Rut'theran Village and Darnassus (areatrigger_teleport 542, 527: where each side lets the player out): a step, no
 --   wait; the tree cannot be walked up.
 -- skipFlights: TaxiNodes IDs that are no place to fly from or to (battlegrounds, raids, test nodes).
+-- walk: where one zone can be walked into from another (user report 2026-11-15: from Stormwind to Shadowfang Keep the
+--   route walked from Menethil Harbor straight over the sea to Silverpine Forest; the way on foot goes over Thandol
+--   Span, Arathi and Hillsbrad, and the boat to Southshore is much faster). A walk between two zones goes through
+--   these gates; within a zone it is straight.
+--   merge   uiMapID -> uiMapID: a city is walked as a part of its zone
+--   islands uiMapIDs no gate leads to: no walking on or off them (Teldrassil: the boat or the portal)
+--   gates   { zone, zone, where (a zone's map, its x, y; or "world", X, Y), place name or nil }: a road, a pass, a
+--           bridge or a tunnel between two zones, by the classic maps' coordinates (a few hundred yards are fine: the
+--           times count, and the arrow shows a gate only on a long way round). A zone with no gate and no island
+--           (Riverglades, Mount Hyjal) is not known yet: walking there stays straight.
 
 return {
   transports = {
@@ -42,5 +52,56 @@ return {
   skipFlights = {
     [1] = "Northshire Abbey: unused", [3] = "Programmer Isle: test", [59] = "Dun Baldar: Alterac Valley",
     [60] = "Frostwolf Keep: Alterac Valley", [78] = "Naxxramas",
+  },
+  walk = {
+    merge = {
+      ["Stormwind City"] = "Elwynn Forest", ["Ironforge"] = "Dun Morogh", ["Undercity"] = "Tirisfal Glades",
+      ["Orgrimmar"] = "Durotar", ["Thunder Bluff"] = "Mulgore", ["Darnassus"] = "Teldrassil",
+    },
+    islands = { "Teldrassil" },
+    gates = {
+      -- Eastern Kingdoms
+      { "Elwynn Forest", "Westfall", "Elwynn Forest", 20.8, 79.5 },
+      { "Elwynn Forest", "Redridge Mountains", "Elwynn Forest", 94.0, 72.0 },
+      { "Elwynn Forest", "Duskwood", "Duskwood", 85.0, 20.0 },
+      { "Westfall", "Duskwood", "Duskwood", 6.5, 60.0 },
+      { "Duskwood", "Stranglethorn Vale", "Stranglethorn Vale", 38.0, 2.0 },
+      { "Duskwood", "Deadwind Pass", "Duskwood", 87.5, 41.0 },
+      { "Deadwind Pass", "Swamp of Sorrows", "Swamp of Sorrows", 3.0, 60.0 },
+      { "Swamp of Sorrows", "Blasted Lands", "Blasted Lands", 49.0, 7.0 },
+      { "Redridge Mountains", "Burning Steppes", "Redridge Mountains", 33.0, 7.0 },
+      { "Burning Steppes", "Searing Gorge", "world", -7557, -987, "Blackrock Mountain" },
+      { "Dun Morogh", "Loch Modan", "Loch Modan", 21.0, 68.0 },
+      { "Loch Modan", "Badlands", "Loch Modan", 47.0, 88.0 },
+      { "Loch Modan", "Wetlands", "Loch Modan", 22.0, 8.0, "Dun Algaz" },
+      { "Wetlands", "Arathi Highlands", "Wetlands", 50.5, 6.0, "Thandol Span" },
+      { "Arathi Highlands", "Hillsbrad Foothills", "Arathi Highlands", 19.5, 29.5, "Thoradin's Wall" },
+      { "Hillsbrad Foothills", "Silverpine Forest", "Hillsbrad Foothills", 13.0, 46.0 },
+      { "Hillsbrad Foothills", "Alterac Mountains", "Hillsbrad Foothills", 57.0, 20.0 },
+      { "Hillsbrad Foothills", "The Hinterlands", "The Hinterlands", 9.0, 61.0 },
+      { "Silverpine Forest", "Tirisfal Glades", "Tirisfal Glades", 55.0, 75.0 },
+      { "Tirisfal Glades", "Western Plaguelands", "Tirisfal Glades", 84.5, 69.0, "The Bulwark" },
+      { "Alterac Mountains", "Western Plaguelands", "Western Plaguelands", 44.0, 90.0 },
+      { "Western Plaguelands", "Eastern Plaguelands", "Eastern Plaguelands", 9.0, 66.0, "Thondroril River" },
+      -- Kalimdor
+      { "Durotar", "The Barrens", "Durotar", 34.0, 42.5 },
+      { "Mulgore", "The Barrens", "Mulgore", 65.0, 61.0 },
+      { "The Barrens", "Ashenvale", "The Barrens", 48.5, 6.0, "Mor'shan Rampart" },
+      { "The Barrens", "Stonetalon Mountains", "The Barrens", 35.0, 27.0 },
+      { "The Barrens", "Dustwallow Marsh", "Dustwallow Marsh", 28.0, 47.0 },
+      { "The Barrens", "Thousand Needles", "The Barrens", 44.5, 92.0, "The Great Lift" },
+      { "Darkshore", "Ashenvale", "Darkshore", 43.5, 93.5 },
+      { "Stonetalon Mountains", "Ashenvale", "Stonetalon Mountains", 78.5, 42.5, "Talondeep Path" },
+      { "Ashenvale", "Felwood", "Felwood", 54.0, 89.0 },
+      { "Ashenvale", "Azshara", "Ashenvale", 94.0, 47.5 },
+      { "Felwood", "Winterspring", "Felwood", 64.5, 8.5, "Timbermaw Hold" },
+      { "Winterspring", "Moonglade", "Moonglade", 35.0, 72.0, "Timbermaw Hold" },
+      { "Stonetalon Mountains", "Desolace", "Desolace", 55.0, 4.0 },
+      { "Desolace", "Feralas", "Desolace", 47.0, 95.5 },
+      { "Feralas", "Thousand Needles", "Feralas", 89.0, 46.5 },
+      { "Thousand Needles", "Tanaris", "Thousand Needles", 77.0, 92.0 },
+      { "Tanaris", "Un'Goro Crater", "Un'Goro Crater", 77.0, 22.0 },
+      { "Un'Goro Crater", "Silithus", "Un'Goro Crater", 29.0, 22.0 },
+    },
   },
 }

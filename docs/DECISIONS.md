@@ -1053,3 +1053,14 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Sonuç:**
   - Oyunda doğrulanacaklar V145–V150.
   - Testler: `tests/layers_spec.lua`. `features_spec`, `featuresview_spec` ve `welcome_spec` varsayılan açık üç özelliği hesaba katar.
+
+## ADR-083 · Yol tarifinde bölgeler arası yürüme geçitlerden
+
+- **Durum:** Kabul (2026-11-15, kullanıcı raporu: Stormwind'den Shadowfang Keep'e rota Menethil Harbor'dan Silverpine'a yürütüyordu; Auberdine ve Southshore gemileri daha hızlı. "Bir tek bu yolu değil, buna benzer bütün sorunları düzelt.").
+- **Bağlam:** ADR-033 yürümeyi düz çizgi × 1,3 saydı, arazi engellerini "sonra"ya bıraktı. Düz çizgi denizlerin ve dağ sıralarının üstünden geçince yürüme çok ucuz kalıyor, gemiler ve uçuşlar kaybediyor; Teldrassil'e yürünüyor. İstemcide yol ağı ya da navmesh verisi yok.
+- **Karar:**
+  - Bölgeler arasında elle tutulan geçitler (`tools/build-data/travel_manual.lua` `walk.gates`: yol, geçit, köprü, tünel; klasik haritaların koordinatıyla). Bölge içinde düz çizgi, bölgeler arasında geçitlerin en kısa yolu. Ada (Teldrassil) yürümeyle bağlanmaz. Şehirler bölgelerinin parçası.
+  - Geçidi bilinmeyen bölge (Forever'ın yeni Riverglades, Mount Hyjal) en yakın bilinen bölgenin parçası sayılır; düz çizgi köprüsü olmasın.
+  - Geçitli yol düz çizgiden %25'ten uzunsa yürüme bacağı geçit geçit bölünür ve ok geçidi gösterir; kısa dolanmada ok düz kalır (geçit koordinatı yaklaşıktır, kısa yolda yanlış yönlendirmesin).
+  - Saf mantık `Services/Routing.Pure.Walker`'da; veri yokken (eski veri, testler) yürüme eskisi gibi düz.
+- **Sonuç:** Veri 14 KB → 20 KB (bütçe 40 KB). Rota denetimi geçitli yürümeyle çalışır. Geçit konumları oyunda doğrulanacak (V151); yanlış bir geçit rotayı yanlış yöne çekebilir, düzeltmesi tek satır.

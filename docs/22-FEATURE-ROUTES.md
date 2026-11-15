@@ -25,7 +25,8 @@ Bugün CraftBuddy'nin waypoint'i kuş uçuşudur (ADR-009): hedef başka bir kı
 |---|---|
 | Yürüme (kuş uçuşu × yol payı), uçuş (bilinen noktalar, çok duraklı), gemi ve zeplin seferleri, Deeprun Tram (Stormwind ↔ Ironforge, Alliance; kullanıcı raporu 2026-11-14: Stormwind'den Loch Modan'a dağların üstünden yürütüyordu), Teldrassil portalı (Rut'theran Village ↔ Darnassus) | Hearthstone (bağlı handın koordinatı istemciden okunamıyor), büyücü portalları |
 | Deeprun Tram: `travel_manual.lua` `fixed` (taksi tablolarında yok); kapıları instance'ın oyuncuyu dışarı bıraktığı yerler (CMaNGOS `areatrigger_teleport` 2171, 2166), bir yön ~80 sn (aşağı yürüme, tram, yukarı yürüme), iki tram döndüğü için bekleme kısa (`cycle` 160). Rota kartında başlangıcın adı yoksa "Buradan". Teldrassil portalı aynı yolla (`areatrigger_teleport` 542, 527), bekleme yok. İstemcinin taksi tablolarında başka sefer yok (2026-11-14 tarandı: durağı olmayan yollar görev uçuşları ve sinematikler). Tram ve portalda "her ~X dk" yazılmaz (`Routes.Pure.NO_TIMETABLE`). Uçuş inişinde `PLAYER_CONTROL_GAINED` geldiğinde istemci bir an hâlâ "taksideyim" diyebilir: 0,5 sn arayla 6 kez yeniden bakılır, uçuş adımındayken konum değişince de bakılır (kullanıcı raporu 2026-11-15: Sentinel Hill'e indi, adım "Uç" kaldı) | |
-| Forever'ın yeni hatları (Stormwind ↔ Auberdine, Menethil ↔ Southshore ↔ Auberdine, Tanaris ↔ Riverglades, Zephras Isle hatları) | Arazi engelleri (dağlar, sular): yürüme süresi düz çizgi × 1,3 |
+| Forever'ın yeni hatları (Stormwind ↔ Auberdine, Menethil ↔ Southshore ↔ Auberdine, Tanaris ↔ Riverglades, Zephras Isle hatları) | Bölge içindeki arazi engelleri (bölge içinde yürüme düz çizgi × 1,3) |
+| Bölgeler arası yürüme geçitlerden (Thandol Span, Dun Algaz, Great Lift …), adaya (Teldrassil) yürüme yok (§Yürüme, ADR-083) | Riverglades ve Mount Hyjal'ın geçitleri (bilinmiyor: en yakın bilinen bölgenin parçası sayılır) |
 | Bildiğin uçuş noktaları (uçuş haritası açılınca öğrenilir) | Uçuş sürelerini oyunda ölçüp öğrenme (V76 sonrası) |
 | Haritada Shift + sağ tık | Zindan içi rota; Blizzard'ın kendi harita işaretine rota (bacak waypoint'leri Blizzard sağlayıcısında kullanıcının işaretinin yerine geçerdi) |
 
@@ -59,7 +60,7 @@ Grafik: başlangıç (oyuncu), hedef, bilinen uçuş noktaları, sefer duraklar�
 
 | Kenar | Süre |
 |---|---|
-| Yürüme (aynı kıtadaki her iki nokta) | mesafe × 1,3 / hız; hız 7 yd/sn, 40. seviyeden sonra 11,2 (binek) |
+| Yürüme (aynı kıtadaki her iki nokta) | mesafe × 1,3 / hız; hız 7 yd/sn, 40. seviyeden sonra 11,2 (binek). Mesafe bölge içinde düz çizgi, bölgeler arasında geçitlerden (§Yürüme); adaya yürüme yok |
 | Uçuş (bilinen iki nokta arası doğrudan uçuş) | `links` + biniş için 10 sn (ilk uçuşta) |
 | Sefer (durak i → durak i+1) | ortalama bekleme (tur süresinin yarısı) + yol süresi |
 
@@ -68,6 +69,20 @@ Dijkstra, en çok ~150 düğüm (O(N²), < 1 ms). Sonuç: bacaklar `{ kind = "wa
 Fraksiyon: uçuş noktası `f` oyuncunun fraksiyonunu içermeli; seferde `f` varsa aynı olmalı. Nötr Skyborne (fraksiyon seçmemiş): sadece nötr noktalar ve seferler.
 
 Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapID)` (V74) ile gelen, ulaşılabilir durumdaki noktalar karakter başına saklanır (`CraftBuddyCharDB.routes.known`). Ayar `Uçuş noktaları: Bildiklerim / Fraksiyonumun hepsi` (varsayılan bildiklerim). Hiç uçuş haritası açılmadıysa rota uçuşsuz kurulur; rota kartı ve pill'in tooltip'i `Henüz uçuş yok: uçuş noktalarını öğrenmek için bir uçuş ustasıyla konuş.` der (`route.noFlights`).
+
+## Yürüme: bölgeler arası geçitler (ADR-083, kullanıcı raporu 2026-11-15)
+
+> "Stormwind'den Shadowfang Keep girişine Shift + sağ tık ile tarif aldım. Stormwind'den Darkshore'a gemi, oradan bir daha gemiyle daha hızlı gidebilirim ama verdiği tarif baya yürütüyor."
+
+Rota Menethil Harbor'dan Silverpine'a dümdüz yürütüyordu ("13 dk"): düz çizgi denizin ve Arathi'nin dağlarının üstünden geçer. Yayan yol Thandol Span → Arathi → Thoradin's Wall → Hillsbrad'dır; Auberdine → Southshore gemisi çok daha hızlıdır. Aynı hata her yerde vardı: dağ aşırı yürüme, Darkshore'dan Teldrassil'e denizden yürüme, Riverglades üzerinden kısa yol.
+
+- **Veri** (`travel_manual.lua` `walk`, `build-travel.lua`): bölgeler arasındaki yollar, geçitler, köprüler ve tüneller (Doğu Krallıkları 22, Kalimdor 18; klasik haritaların koordinatlarıyla; birkaç yüz yard sapma süreyi bozmaz). Şehirler bölgelerinin parçasıdır (Stormwind City → Elwynn, Ironforge → Dun Morogh, …). Teldrassil ada: oraya ve oradan yürünmez (gemi, portal). Her uçuş noktasının bölgesi adından (`Menethil Harbor, Wetlands` → Wetlands), her iskeleninki haritasından (`z`). Üretilen veri: `walk = { zones (bölge kutuları), merge, islands, gates }`. Kontrol: her geçit iki bölgesinin kutusunun içinde (rapor `travel-report.md`).
+- **Mesafe** (`Routing.Pure.Walker`): aynı bölgede düz çizgi; iki bölge arasında geçitlerin en kısa yolu (Floyd–Warshall, bir kez; ~40 geçit). Ada başka bölgeyle bağlanmaz (`INF`). Geçidi olmayan bir bölge (Riverglades, Mount Hyjal, Shen'dralas) en yakın bilinen bölgenin parçası sayılır: geçitlerin etrafından kısa yol olmasın. Başka kıtalarda (Zephras Isle) düz çizgi.
+- **Bölge:** oyuncu için `Position`'ın haritası (şehir → bölgesi), hedef için waypoint'in haritası; harita bir bölge değilse (kıta haritası, alt harita) noktayı ortasına en yakın tutan bölge kutusu (kutular kenarlarda örtüşür: Darkshire, Deadwind Pass kutusunun kenarında, Duskwood'unkinin içinde).
+- **Uzun dolanma adım adım** (`Pure.DETOUR` 1,25): geçitlerden yol düz çizgiden %25'ten uzunsa yürüme bacağı geçit geçit bölünür; ok önce geçidi gösterir (`Yürü · Thandol Span`, pill'de `Yol: Thandol Span üzerinden · 420 yd`). Adı olmayan geçit girilen bölgenin adını alır (`Yürü · Westfall`). Geçide 60 yd waypoint varışı, 80 yd'de bacak biter; bölge değişince de rota yeniden hesaplanır. Kısa dolanmada tek düz bacak kalır (süre yine geçitlerden). Düz yürümek en iyisiyse ve yol geçit geçit bölündüyse Routes yine rota kurar (düz waypoint değil).
+- **Adımlar:** geçitlerden geçen yürüyüşler tek adımdır (rota kartında tek "Yürü" satırı, `Menethil Harbor > Shadowfang Keep`); yoldaki uçuş noktalarını öğrenme de geçitli süreleri kullanır, hedefin yanındaki uçuş noktası eklenmez.
+- **Denetim** (`tests/routeaudit_spec.lua`): her yürüme bacağının bir yayan yolu var, art arda iki yürüme sadece bir geçitte, hiçbir rota geçitli yürümeden yavaş değil; ada için rota yoksa doğru.
+- **Oyunda doğrulama:** V151, 09 §0 9z40.
 
 ## Oyunda (`Services/Routes.lua`, P17-4)
 
@@ -136,6 +151,7 @@ Bilinen uçuş noktaları: `TAXIMAP_OPENED`'da `C_TaxiMap.GetAllTaxiNodes(uiMapI
 - **Minimap:** Minimap'te kendi adsız katmanı (MinimapTrail gibi), saniyede en çok 15 güncelleme, dönen minimap ve yuvarlak/kare şekil okunur. **Dünya haritası:** kaydırma çerçevesinin (`WorldMapFrame.ScrollContainer`, haritanın sınırında kırpar) içinde, tuvalin (`…ScrollContainer.Child`) 500 seviye üstünde kendi katmanı: başka bir harita addonunun tuvale çizdiği sanat noktaları örtmez (kullanıcı raporu 2026-11-13, OpenMap). Nokta tuvalin sol üstüne bağlanır, konumu tuval pikseli × tuval ölçeği; boyut ve aralık ekranda sabit (9 px). MapClick gibi haritanın hiçbir şeyine dokunmaz, data provider yok; sadece harita açıkken saniyede 10 güncelleme. Haritanın dünya kutusu üç köşesinden (`Geo:ToWorld`, önbellekli), rotanın kıtasındaki her haritada çalışır.
 - **OpenMap'in dikişsiz haritası** (kullanıcı bildirimi 2026-11-13: noktalar görünmüyordu): OpenMap alttaki haritanın etrafında komşularını kendi yerleştirdiği yerde gösterir. Dikişsizken ve `openmap` entegrasyonu açıkken her nokta OpenMap'in API'siyle konur (`MapClick.OpenMapHost`: `OM.WorldFromMap(harita, x, y)` → `OM.MapFromWorld(alttaki harita, u, v)`, Nestie 2.x'in pin'leri gibi; her çağrı korumalı) ve kutu alttaki haritanın 4 katı ötesine uzanır.
 - Sadece rota ya da waypoint varken çalışır (konum güncellemesi o sürede alınır); ayar `settings.routes.trail` (Navigasyon sayfası, varsayılan açık) ve güvenli mod kapatır.
+- Geçit geçit bölünmüş yürüyüşte (§Yürüme) noktalar geçitlerden kırılarak gider.
 - Test: `tests/routetrail_spec.lua`.
 
 ## Uçuş süreleri (`UI/Nav/FlightTimes.lua`, P32, ADR-066)
