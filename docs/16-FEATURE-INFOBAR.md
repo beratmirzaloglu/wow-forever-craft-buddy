@@ -30,6 +30,7 @@ Sidebar'a yeni sayfa: **Bilgi çubuğu** (`ARAÇLAR`, `bars` glifi).
 | `clock` | kapalı | `21:04` (yerel; ayarla 12 saat) | 1 sn ticker | Sunucu saati (`GetGameTime`) | — |
 | `xp` (P14-4) | açık | `%62 +%40` (dinlenmiş XP seviyenin yüzdesi olarak); ayarla seviyeye kalan süre `1 sa 5 dk`; seviye sınırında `Azami` | `PLAYER_XP_UPDATE`, `UPDATE_EXHAUSTION`, `PLAYER_LEVEL_UP` (oturum kazancı seviye atlamayı da sayar) | `820 / 1.000 XP`, dinlenmiş, saatte XP ve seviyeye kalan süre (bir dakikadan sonra) | — |
 | `supply` (P14-4) | kapalı | Sınıfın malzemesi: avcıda çantadaki tüm ok ve kurşun (eşya sınıfı 6), diğerlerinde ilk taşınan reagent (Soul Shard, Rune of Teleportation, Holy Candle, Ankh, tohumlar, Symbol of Divinity, Flash Powder); savaşçıda `—` | `BAG_UPDATE_DELAYED` | Listedeki her eşya ve sayısı (ad istemciden) | Çantaları aç/kapa |
+| `layer` (ADR-082) | kapalı | `Katman 2`; bilinmiyorsa `—` | `Services/Layers` (`Acquire`, sadece öğe görünürken), `CRAFTBUDDY_LAYER_CHANGED`, `CRAFTBUDDY_LAYER_PEERS` | Bölge, ham id, görülen katman sayısı, arkadaşların katmanı (docs/27) | Katmanlar sayfası |
 | `hearth` (P14-4) | kapalı | `Hazır` (yeşil) veya kalan süre | 1 sn ticker (`C_Container.GetItemCooldown(6948)`) | Eşyanın adı, `Bağlı yer: …` (`GetBindLocation`) | — |
 
 - **Sıra:** varsayılan tablodaki gibi. Kullanıcı ▲▼ ile değiştirir (`SortableList`, P12-7).

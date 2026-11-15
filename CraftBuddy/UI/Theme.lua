@@ -249,7 +249,7 @@ Theme.TEXTURES = {
   "quest", "coin", "armor", "bag", "signal", "gauge", "clock", "bars", "spark", "layout", "target", "star", "flask", "home", "upgrade",
   "search", "back", "map", "walk", "flight", "boat", "zeppelin", "tram", "portal",
   "heart", "burst", "fish", "play", "pause", "stop",
-  "bell", "monitor", "hammer", "food", "chat", "sound", "move", "alert", "next", "pelt", "glow", "cursor-ring",
+  "bell", "monitor", "hammer", "food", "chat", "sound", "move", "alert", "next", "pelt", "glow", "cursor-ring", "layers",
 }
 
 local TEXTURE_DIR = "Interface\\AddOns\\" .. ADDON_NAME .. "\\Media\\Textures\\"

@@ -68,6 +68,17 @@
 | [~] | C5-3 | Ara veya git paleti: meslek eğitmenleri, tarif satıcıları, bölgeler, ayarlar; Enter rota | C2-3 |
 | [~] | C5-4 | Bilgi çubuğu: meslek, oturum, bekleme, alışveriş öğeleri; LibDataBroker | C3-2, C5-1 |
 
+## C7 · Katmanlar (docs/27, ADR-082)
+
+| Durum | ID | Görev | Bağımlı |
+|---|---|---|---|
+| [~] | C7-1 | `Services/Layers`: NPC GUID'inden katman (iki NPC onayı, bölge anahtarı, numara), `Acquire`/`Release` | — |
+| [~] | C7-2 | Paylaşım: lonca, arkadaşlar ve Battle.net arkadaşlarıyla addon mesajı (merhaba, güncelleme, tazeleme, hız sınırı) | C7-1 |
+| [~] | C7-3 | Sayfa (SOSYAL › Katmanlar), oyuncu tooltip'i, katman değişti bildirimi | C7-2 |
+| [~] | C7-4 | Bilgi çubuğunda Katman öğesi (varsayılan kapalı) | C7-1 |
+| [~] | C7-5 | Hızlı menü: `Katman değiştir ▸ xyz - Katman 3`; davet iste, kabul et, katman değişince gruptan ayrıl; ev sahibi otomatik davet | C7-2 |
+| [ ] | C7-6 | Oyunda doğrulama: V145–V150, 09 §0 9z39 | C7-1 … C7-5 |
+
 ## C6 · Test paketi
 
 | Durum | ID | Görev | Bağımlı |

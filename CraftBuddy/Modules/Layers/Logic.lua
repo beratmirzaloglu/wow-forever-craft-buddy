@@ -1,0 +1,116 @@
+-- Pure rules of the Layers module (docs/27-FEATURE-LAYERS.md): the addon messages CraftBuddy sends friends and guild
+-- members, who may hear them, and whether a layer change can be asked for or answered. No WoW API: every input is a
+-- parameter (tests/layers_spec.lua).
+--
+-- Messages (prefix Logic.PREFIX, at most 255 bytes, fields split by "|"):
+--   S|1|<map>|<id>|<r|->   my layer (id 0: not known yet); r: "tell me yours" (sent at login)
+--   H|1|<map>|<id>          "invite me: I want your layer" (sent to one friend)
+--   N|1|<reason>            "I cannot invite you": off | combat | instance | group | layer
+local ADDON_NAME, ns = ...
+
+local type, tonumber, strsplit = type, tonumber, strsplit
+
+ns.Modules.Layers = ns.Modules.Layers or {}
+local Logic = {}
+ns.Modules.Layers.Logic = Logic
+
+Logic.PREFIX = "CraftBuddyL"
+Logic.VERSION = "1"
+Logic.REASONS = { off = true, combat = true, instance = true, group = true, layer = true }
+
+function Logic.Status(map, id, reply)
+  return "S|" .. Logic.VERSION .. "|" .. (tonumber(map) or 0) .. "|" .. (tonumber(id) or 0) .. "|" .. (reply and "r" or "-")
+end
+
+function Logic.Hop(map, id)
+  return "H|" .. Logic.VERSION .. "|" .. (tonumber(map) or 0) .. "|" .. (tonumber(id) or 0)
+end
+
+function Logic.No(reason)
+  return "N|" .. Logic.VERSION .. "|" .. tostring(reason)
+end
+
+-- A message -> { kind = "status" | "hop" | "no", map, id, reply, reason }, nil for anything else (a later version's
+-- message included: its first field is the same, its version is not).
+function Logic.Decode(text)
+  if type(text) ~= "string" then return nil end
+  local kind, version, a, b, c = strsplit("|", text)
+  if version ~= Logic.VERSION then return nil end
+  if kind == "S" then
+    local map, id = tonumber(a), tonumber(b)
+    if not (map and id) then return nil end
+    return { kind = "status", map = map, id = id, reply = c == "r" }
+  elseif kind == "H" then
+    local map, id = tonumber(a), tonumber(b)
+    if not (map and id and id > 0) then return nil end
+    return { kind = "hop", map = map, id = id }
+  elseif kind == "N" then
+    if not Logic.REASONS[a] then return nil end
+    return { kind = "no", reason = a }
+  end
+  return nil
+end
+
+-- Whether a message may be heard: via = "guild" (the guild channel or a guild member's whisper), "friend" (a
+-- character friend) or "bnet" (a Battle.net friend's game); s = the share settings { guild, friends }.
+function Logic.Allowed(via, s)
+  if type(s) ~= "table" then return false end
+  if via == "guild" then return s.guild ~= false end
+  if via == "friend" or via == "bnet" then return s.friends ~= false end
+  return false
+end
+
+-- Two character names are the same player: equal, or equal once the realm is left off the one that has it ("Xyz"
+-- and "Xyz-Realm"). Case is ignored.
+function Logic.SameName(a, b)
+  if type(a) ~= "string" or type(b) ~= "string" then return false end
+  a, b = a:lower(), b:lower()
+  if a == b then return true end
+  local an, ar = a:match("^([^%-]+)%-(.+)$")
+  local bn, br = b:match("^([^%-]+)%-(.+)$")
+  if ar and br then return false end
+  return (an or a) == (bn or b)
+end
+
+-- The host's answer to a layer change request: "invite", or the reason it cannot (Logic.REASONS).
+-- s = { enabled, inCombat, inInstance, inGroup, here = { map, id } | nil, ask = { map, id } }
+function Logic.HostAnswer(s)
+  if not s.enabled then return "off" end
+  if s.inCombat then return "combat" end
+  if s.inInstance then return "instance" end
+  if s.inGroup then return "group" end
+  local here, ask = s.here, s.ask
+  if not (here and ask and here.map == ask.map and here.id == ask.id) then return "layer" end
+  return "invite"
+end
+
+-- Why the player cannot ask for a layer change now, or nil.
+-- s = { inCombat, inInstance, inGroup, pending, here, target = { map, id } }
+function Logic.CannotAsk(s)
+  if s.pending then return "pending" end
+  if s.inCombat then return "combat" end
+  if s.inInstance then return "instance" end
+  if s.inGroup then return "group" end
+  if not s.here then return "unknown" end
+  local t = s.target
+  if not (t and t.map == s.here.map and t.id and t.id > 0) then return "zone" end
+  if t.id == s.here.id then return "same" end
+  return nil
+end
+
+-- A send budget for addon messages: the client lets a prefix send a burst, then about one a second.
+-- budget = { tokens, at }; -> true and the budget spent, or false.
+Logic.BURST, Logic.REFILL = 8, 1
+
+function Logic.Spend(budget, now)
+  local t = budget.tokens or Logic.BURST
+  if budget.at then t = t + (now - budget.at) / Logic.REFILL end
+  if t > Logic.BURST then t = Logic.BURST end
+  budget.at = now
+  if t < 1 then
+    budget.tokens = t
+    return false
+  end
+  budget.tokens = t - 1
+  return true
+end

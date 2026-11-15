@@ -458,7 +458,7 @@ function WoW.NewEnv(opts)
 end
 
 -- Modules that ship with CraftBuddy (each has a page in the sidebar or a hub tab).
-WoW.SHIPPED_MODULES = { "Characters", "Navigation", "Conveniences", "Quests", "InfoBar", "Skills", "Threat", "Gear", "Interface", "Professions", "CombatText" }
+WoW.SHIPPED_MODULES = { "Characters", "Navigation", "Conveniences", "Quests", "InfoBar", "Skills", "Threat", "Gear", "Interface", "Professions", "CombatText", "Layers" }
 
 -- CraftBuddyDB contents (saved, or a new table) with every shipped module switched off, for tests
 -- that need empty registries.

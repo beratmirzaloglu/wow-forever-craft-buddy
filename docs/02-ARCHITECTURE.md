@@ -228,6 +228,8 @@ Her modül ayarlarını kendi kart sayfasında çizer (`UI/Shell/CardPage.lua`, 
 | `CRAFTBUDDY_MODULE_CHANGED` | `name, enabled` | ModuleManager (modül açıldı/kapandı, durum uygulandıktan sonra; sidebar listeyi yeniler) |
 | `CRAFTBUDDY_REMINDERS_CHANGED` | — | Reminders (kayıt veya anahtar değişti; Hatırlatıcılar sayfası) |
 | `CRAFTBUDDY_FEATURES_CHANGED` | — | Features (kayıt değişti; Genel bakış) |
+| `CRAFTBUDDY_LAYER_CHANGED` | `layer` (`{ map, id }` veya `nil`), `previous`, `reason` (`"first"`, `"changed"`, `"zone"`) | Layers (27) |
+| `CRAFTBUDDY_LAYER_PEERS` | — | Layers (bir arkadaşın katmanı değişti) |
 
 ## Servisler (özet sözleşmeler)
 

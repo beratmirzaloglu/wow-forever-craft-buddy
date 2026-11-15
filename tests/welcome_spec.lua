@@ -17,6 +17,9 @@ local function chatSince(ctl, before)
   return table.concat(ctl.chat, "\n", before + 1)
 end
 
+-- The layer features start on (user decision 2026-11-15, ADR-082); no preset turns anything else on.
+local ON_BY_DEFAULT = 3
+
 local HINT_EN = "Open CraftBuddy with /craftbuddy or the minimap button; right-click the button for the quick menu."
 local HINT_TR = "CraftBuddy'yi /craftbuddy ile veya minimap butonundan açabilirsin; hızlı menü için butona sağ tıkla."
 
@@ -91,7 +94,7 @@ describe("WelcomeDialog", function()
     fire(d.next, "OnClick", "LeftButton")
     fire(d.options[1], "OnClick", "LeftButton")
     fire(d.none, "OnClick", "LeftButton")
-    expect({ (ns.Services.Features:Count()), W:IsShown(), ns.DB:Get("hints.preset"), ns.UI.MainFrame:IsShown() }).toEqual({ 0, false, "", false })
+    expect({ (ns.Services.Features:Count()), W:IsShown(), ns.DB:Get("hints.preset"), ns.UI.MainFrame:IsShown() }).toEqual({ ON_BY_DEFAULT, false, "", false })
   end)
 
   it("goes back step by step, and ✕ on a later step keeps the language without a preset", function()
@@ -108,7 +111,7 @@ describe("WelcomeDialog", function()
     fire(d.buttons[1], "OnClick", "LeftButton")
     fire(d.close, "OnClick", "LeftButton")
     expect({ W:IsShown(), ns.DB:Get("settings.language"), (ns.Services.Features:Count()), ns.DB:Get("hints.welcome") })
-      .toEqual({ false, "enUS", 0, true })
+      .toEqual({ false, "enUS", ON_BY_DEFAULT, true })
     expect(#ctl.errors).toBe(0)
   end)
 
@@ -129,7 +132,7 @@ describe("WelcomeDialog", function()
     expect({ Theme.font("title"):GetFont() }).toEqual({ Theme.FRIZ_FILE, 16, "" })
     fire(d.close, "OnClick", "LeftButton")
     expect({ W:IsShown(), Theme.Current(), ns.DB:Get("settings.language"), (ns.Services.Features:Count()) })
-      .toEqual({ false, "classic", "enUS", 0 })
+      .toEqual({ false, "classic", "enUS", ON_BY_DEFAULT })
     expect(#ctl.errors).toBe(0)
   end)
 

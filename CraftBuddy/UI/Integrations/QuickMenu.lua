@@ -67,6 +67,42 @@ function QuickMenu:RemoveSwitches(owner)
   end
 end
 
+---------------------------------------------------------------------------
+-- Entries (27 §Hızlı menü): a row other parts of CraftBuddy build themselves, with a submenu when they need one
+-- (the Layers module's "Change layer").
+--   QuickMenu:AddEntry({ id, owner, order, build(root), isVisible() })   build adds its rows to the menu
+---------------------------------------------------------------------------
+
+local entries = {}
+
+function QuickMenu:AddEntry(def)
+  assert(type(def) == "table" and type(def.id) == "string" and type(def.build) == "function", "an entry needs an id and build")
+  for i, e in ipairs(entries) do
+    if e.id == def.id then
+      entries[i] = def
+      return def
+    end
+  end
+  entries[#entries + 1] = def
+  return def
+end
+
+function QuickMenu:RemoveEntries(owner)
+  for i = #entries, 1, -1 do
+    if entries[i].owner == owner then table_remove(entries, i) end
+  end
+end
+
+-- The entries shown now, by order.
+function QuickMenu:GetEntries()
+  local list = {}
+  for _, e in ipairs(entries) do
+    if not e.isVisible or evaluate(e.isVisible) == true then list[#list + 1] = e end
+  end
+  table_sort(list, function(a, b) return (a.order or 100) < (b.order or 100) end)
+  return list
+end
+
 -- The switches shown now, by owner then order.
 function QuickMenu:GetSwitches()
   local list = {}
@@ -84,7 +120,8 @@ end
 -- Content
 ---------------------------------------------------------------------------
 
--- Fills a menu description: the title, the window, the switches (not in safe mode) and the layout mode.
+-- Fills a menu description: the title, the window, the switches and the entries (not in safe mode) and the layout
+-- mode.
 function QuickMenu.Build(owner, root)
   styled(root:CreateTitle(ns.UI.Launcher and ns.UI.Launcher.BRAND or "CraftBuddy"))
   styled(root:CreateButton(L.QUICK_OPEN_WINDOW, function() ns.UI.MainFrame:Toggle() end))
@@ -100,6 +137,11 @@ function QuickMenu.Build(owner, root)
           return MenuResponse and MenuResponse.Refresh -- keeps the menu open for the next click
         end))
     end
+  end
+  local extra = not ns.Integrations:IsSafeMode() and QuickMenu:GetEntries() or {}
+  if #extra > 0 then
+    root:CreateDivider()
+    for _, e in ipairs(extra) do Util.SafeCallAs("quickmenu:" .. e.id, e.build, root) end
   end
   local layout = ns.UI.LayoutMode
   if layout then

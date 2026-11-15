@@ -1035,3 +1035,21 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - **Anında geçiş:** dil değişimi gibi `/reload` istemez. `Theme.Set` paleti ve font nesnelerini değiştirir, `CRAFTBUDDY_THEME_CHANGED` gönderir (token'la boyanan her bölge yeniden boyanır, deri alan yüzeyler ve `FollowTheme` widget'ları görünümünü değiştirir), sonra dil aynı kalarak `CRAFTBUDDY_LANGUAGE_CHANGED` gönderir: yazısını ölçen her yerleşim yeni fontla yeniden kurulur.
   - **Tembel:** klasik parçalar ilk gösterildiklerinde yapılır; modern temadaki oyuncu hiçbirini oluşturmaz. Nine-slice yardımcısı veya bir atlas yoksa (başka istemci, offline testler) yüzey modern şeklinde klasik renklerle kalır.
 - **Sonuç:** Token sistemi (altın kural 5) korunur: widget'lar rol token'ı verir, tema onu çözer. Yeni bir widget klasik görünüm isterse `Skin`'e oyunun ilgili şablonunu ekler (resim çizmez). Oyun içi doğrulama: V144, 09 §0 9z38. Blizzard çerçevelerine dokunulmaz (altın kural 10): dokular yalnız CraftBuddy'nin kendi frame'lerinde kullanılır.
+
+## ADR-082 · Katmanlar modülü (varsayılan açık)
+
+- **Durum:** Kabul (2026-11-15, kullanıcı isteği: "solda layer diye ayrı bir kategori", arkadaşların katmanı tooltip'te, hızlı menüden "Katman değiştir").
+- **Bağlam:**
+  - Forever'da katman API'si yok; katman NPC GUID'indeki `zoneUID`'den okunur (V145).
+  - Forever için çok sayıda katman addon'u var. ADR-060 "başka addon iyi yapıyorsa yapma" der.
+  - ADR-044 ve ADR-072 her özelliğin kapalı başlamasını ister.
+- **Karar:**
+  - Yeni modül `Modules/Layers` (SOSYAL grubu) ve paylaşılan durum için `Services/Layers` (bilgi çubuğu da okur). Spesifikasyon: docs/27.
+  - ADR-060'ın bilinçli istisnası. CraftBuddy'nin yolu dar tutulur: sadece arkadaşlar ve lonca, CraftBuddy'ler arası gizli addon mesajı. Yabancılara davet isteği, kanal ilanı, sohbet mesajı yok.
+  - ADR-044'ün bilinçli istisnası: paylaşım, tooltip, bildirim ve katman değiştirme varsayılan açık (kullanıcı kararı). İlk kurulumda Özellikler sayfası "3 özellik açık" der.
+  - ADR-072 korunur: bütün anahtarlar kapatılınca (ve bilgi çubuğunda Katman öğesi yokken) hiçbir olay, ön ek, ticker veya kanca kalmaz. Bilgi çubuğu öğesi varsayılan kapalıdır.
+  - Hızlı menü, alt menüsü olan öğeler için `QuickMenu:AddEntry` kazanır (anahtarlardan sonra, yerleşim modundan önce).
+  - Katman değiştirme sadece oyunun grup davetini kullanır: arkadaş davet eder, CraftBuddy sadece istenen arkadaşın davetini kabul eder, yeni katman görülünce gruptan ayrılır.
+- **Sonuç:**
+  - Oyunda doğrulanacaklar V145–V150.
+  - Testler: `tests/layers_spec.lua`. `features_spec`, `featuresview_spec` ve `welcome_spec` varsayılan açık üç özelliği hesaba katar.

@@ -52,6 +52,7 @@ Services\Upgrades.lua
 Services\Features.lua
 Services\Recipes.lua
 Services\Characters.lua
+Services\Layers.lua
 Data\VendorPrices.lua
 Data\NoDisenchant.lua
 
@@ -154,5 +155,8 @@ Modules\InfoBar\Module.lua
 Modules\InfoBar\Bar.lua
 Modules\InfoBar\Preview.lua
 Modules\InfoBar\Page.lua
+Modules\Layers\Logic.lua
+Modules\Layers\Module.lua
+Modules\Layers\Page.lua
 
 Core\Bootstrap.lua

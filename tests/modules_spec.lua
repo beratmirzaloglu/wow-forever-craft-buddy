@@ -109,7 +109,8 @@ describe("ModuleManager", function()
     expect(own(groups[1].modules)).toEqual({ "A", "D" })
     expect(groups[2].id).toBe("character") -- P23-7: explore, character, utility
     expect(groups[3].id).toBe("utility")
-    expect(groups[4].id).toBe("zzz")
+    expect(groups[4].id).toBe("social") -- Layers (ADR-082)
+    expect(groups[5].id).toBe("zzz")
   end)
 
   it("leaves disabled modules out of the sidebar groups", function()
