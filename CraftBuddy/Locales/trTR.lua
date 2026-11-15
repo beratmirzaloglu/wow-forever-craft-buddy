@@ -1425,6 +1425,7 @@ ns.Locale:Register("trTR", {
   LAYERS_MENU_CHANGE = "Katman değiştir",
   LAYERS_MENU_CHANGE_AT = "Katman değiştir ({layer})",
   LAYERS_MENU_HOST = "{name} - {layer}",
+  LAYERS_MENU_SAME = "{name} - {layer} (senin katmanın)",
   LAYERS_MENU_NONE = "Bu bölgede başka katmanda arkadaş yok",
   LAYERS_MENU_UNKNOWN = "Katmanın henüz bilinmiyor: bir NPC'nin üzerine gel",
   LAYERS_CHANGED = "Katmanın değişti: {from} > {to} ({zone})",

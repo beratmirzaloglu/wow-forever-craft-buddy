@@ -76,7 +76,7 @@ Sürüm alanı değişirse eski istemci yeni mesajı yok sayar.
 
 ## Katman değiştirme
 
-**Hızlı menü** (`QuickMenu:AddEntry`, yeni): `Katman değiştir (Katman 1) ▸`. Alt menüde `Layers:Hosts()` listelenir: aynı bölgede, bilinen ve senden farklı katmandaki arkadaşlar, `xyz - Katman 3`. Kimse yoksa sönük `Bu bölgede başka katmanda arkadaş yok`. Katmanın henüz bilinmiyorsa `bir NPC'nin üzerine gel`.
+**Hızlı menü** (`QuickMenu:AddEntry`, yeni): `Katman değiştir (Katman 1) ▸`. Alt menüde `Layers:Hosts()` listelenir: aynı bölgede, bilinen ve senden farklı katmandaki arkadaşlar, `xyz - Katman 3`. Kimse yoksa sönük `Bu bölgede başka katmanda arkadaş yok`. Senin katmanındaki arkadaşlar da sönük, tıklanamaz satır olarak altta: `xyz - Katman 1 (senin katmanın)` (kullanıcı isteği 2026-11-15; arkadaşın bilgisinin geldiği de böylece görülür). Katmanın henüz bilinmiyorsa `bir NPC'nin üzerine gel`.
 
 **İsteyen taraf:**
 

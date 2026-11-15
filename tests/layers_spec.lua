@@ -287,13 +287,19 @@ describe("Layers module", function()
     local change
     for _, item in ipairs(root.items) do if item.text == "Change layer (Layer 1)" then change = item end end
     expect(change ~= nil).toBe(true)
-    expect(#change.items).toBe(1)
+    expect(#change.items).toBe(2)
     expect(change.items[1].text).toBe("Fren - Layer 2")
+    expect({ change.items[2].text, change.items[2].enabled }).toEqual({ "Gil - Layer 1 (your layer)", false })
     t.message("S|1|1411|100|-", "WHISPER", "Fren-Home") -- Fren comes to my layer: nobody to go to
     root = fakeDesc("root")
     t.ns.UI.QuickMenu.Build(nil, root)
     for _, item in ipairs(root.items) do if item.text == "Change layer (Layer 1)" then change = item end end
     expect({ change.items[1].text, change.items[1].enabled }).toEqual({ "No friend on another layer in this zone", false })
+    -- friends on my layer are listed too, greyed out (user request 2026-11-15)
+    local shown = {}
+    for i, item in ipairs(change.items) do shown[i] = item.text .. (item.enabled and "" or " (off)") end
+    expect(shown).toEqual({ "No friend on another layer in this zone (off)", "Fren - Layer 1 (your layer) (off)",
+      "Gil - Layer 1 (your layer) (off)" })
   end)
 
   it("changes layer through a friend: asks, accepts the invite, leaves the group once there", function()
