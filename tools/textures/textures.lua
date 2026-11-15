@@ -464,6 +464,12 @@ Textures.shapes["pelt"] = icon(function(x, y)
   return stroke(x, y, PELT, 1.8)
 end)
 
+-- Layers (docs/27-FEATURE-LAYERS.md): a diamond with two layers under it.
+Textures.shapes["layers"] = icon(function(x, y)
+  return stroke(x, y, { 12, 3.5, 20.5, 8, 12, 12.5, 3.5, 8, 12, 3.5 }, 1.7)
+    or stroke(x, y, { 3.5, 12, 12, 16.5, 20.5, 12 }, 1.7) or stroke(x, y, { 3.5, 16, 12, 20.5, 20.5, 16 }, 1.7)
+end)
+
 -- A soft round glow for additive blending (the skinning mark's shine, P31): not a hard shape but a
 -- coverage that falls off like a Gaussian from the middle to nothing at the rim.
 local GLOW_FALLOFF = 4
@@ -570,6 +576,7 @@ Textures.list = {
   { name = "next", size = SIZE },
   { name = "pelt", size = SIZE },
   { name = "glow", size = SIZE },
+  { name = "layers", size = SIZE },
   { name = "cursor-ring", size = 128 },
   -- The anvil drawn in the accent (#F2B45C), for places that show a texture untinted.
   { name = "logo-icon", size = SIZE, shape = "logo", color = { 242, 180, 92 } },

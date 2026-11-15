@@ -2075,3 +2075,174 @@ function Compat.GetQuestRewardButtons()
   if type(buttons) ~= "table" then return {}, false end
   return buttons, info.questLog == true
 end
+
+---------------------------------------------------------------------------
+-- Layers (docs/27-FEATURE-LAYERS.md, V145–V150): the zone the player is in, addon messages to the guild and to
+-- friends, the friend and guild lists (names only), a group invite and leaving the group. Nothing here changes a
+-- layer: the server moves a player who joins a group (27 §Katman değiştirme).
+---------------------------------------------------------------------------
+
+-- uiMapID of the zone the player is in: the best map, walked up past caves and micro maps to the zone (mapType 3),
+-- or nil (loading screen, secret, no API).
+function Compat.GetPlayerZoneMap()
+  if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+  local id = try(C_Map.GetBestMapForUnit, "player")
+  if not number(id) or Compat.IsSecret(id) then return nil end
+  local zoneType = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
+  for _ = 1, 6 do
+    local info = C_Map.GetMapInfo and try(C_Map.GetMapInfo, id)
+    if type(info) ~= "table" or type(info.mapType) ~= "number" or info.mapType <= zoneType then return id end
+    local parent = number(info.parentMapID)
+    if not parent or parent == 0 or parent == id then return id end
+    id = parent
+  end
+  return id
+end
+
+-- "Name-Realm" -> "Name" when the realm is the player's own (Ambiguate "none"); nil for a secret or missing name.
+function Compat.ShortName(name)
+  if type(name) ~= "string" or name == "" or Compat.IsSecret(name) then return nil end
+  if type(Ambiguate) == "function" then
+    local ok, short = pcall(Ambiguate, name, "none")
+    if ok and type(short) == "string" and short ~= "" then return short end
+  end
+  return name
+end
+
+-- Registers an addon message prefix (C_ChatInfo); true when the client took it.
+function Compat.RegisterAddonPrefix(prefix)
+  local fn = C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix or RegisterAddonMessagePrefix
+  if type(fn) ~= "function" then return false end
+  local ok, result = pcall(fn, prefix)
+  return ok and result ~= false
+end
+
+-- Sends an addon message ("GUILD", or "WHISPER" to target). true when the call went through (V146).
+function Compat.SendAddonMessage(prefix, text, channel, target)
+  local fn = C_ChatInfo and C_ChatInfo.SendAddonMessage or SendAddonMessage
+  if type(fn) ~= "function" then return false end
+  local ok, result = pcall(fn, prefix, text, channel, target)
+  if not ok then return false end
+  -- newer clients answer with Enum.SendAddonMessageResult (0: success), older ones with true / nil
+  return result == nil or result == true or result == 0
+end
+
+-- Sends addon data to a Battle.net friend's game account (BNSendGameData, V147).
+function Compat.SendBNetGameData(gameAccountID, prefix, text)
+  if type(BNSendGameData) ~= "function" or not number(gameAccountID) then return false end
+  return (pcall(BNSendGameData, gameAccountID, prefix, text))
+end
+
+function Compat.IsInGuild()
+  return try(IsInGuild) == true
+end
+
+-- Online character friends: { "Name" | "Name-Realm" }.
+function Compat.GetOnlineFriends()
+  local out = {}
+  local fl = C_FriendList
+  if not (fl and fl.GetNumFriends and fl.GetFriendInfoByIndex) then return out end
+  for i = 1, number(try(fl.GetNumFriends)) or 0 do
+    local info = try(fl.GetFriendInfoByIndex, i)
+    if type(info) == "table" and info.connected and type(info.name) == "string" and not Compat.IsSecret(info.name) then
+      out[#out + 1] = info.name
+    end
+  end
+  return out
+end
+
+-- Online Battle.net friends playing this game (the same WoW project): { { id = gameAccountID, name = "Name-Realm" } }.
+function Compat.GetOnlineBNetPlayers()
+  local out = {}
+  local bn = C_BattleNet
+  if not (bn and bn.GetFriendNumGameAccounts and bn.GetFriendGameAccountInfo) or type(BNGetNumFriends) ~= "function" then
+    return out
+  end
+  local project = number(WOW_PROJECT_ID)
+  local wow = BNET_CLIENT_WOW or "WoW"
+  for i = 1, number(try(BNGetNumFriends)) or 0 do
+    for j = 1, number(try(bn.GetFriendNumGameAccounts, i)) or 0 do
+      local g = try(bn.GetFriendGameAccountInfo, i, j)
+      if type(g) == "table" and g.isOnline and g.clientProgram == wow and number(g.gameAccountID)
+        and (not project or not g.wowProjectID or g.wowProjectID == project) and type(g.characterName) == "string"
+        and g.characterName ~= "" then
+        local name = g.characterName
+        if type(g.realmName) == "string" and g.realmName ~= "" then name = name .. "-" .. g.realmName:gsub("%s", "") end
+        out[#out + 1] = { id = g.gameAccountID, name = name }
+      end
+    end
+  end
+  return out
+end
+
+-- The character name of a Battle.net game account ("Name-Realm"), or nil.
+function Compat.GetBNetCharacter(gameAccountID)
+  local bn = C_BattleNet
+  if not (bn and bn.GetGameAccountInfoByID) then return nil end
+  local g = try(bn.GetGameAccountInfoByID, gameAccountID)
+  if type(g) ~= "table" or type(g.characterName) ~= "string" or g.characterName == "" then return nil end
+  if type(g.realmName) == "string" and g.realmName ~= "" then return g.characterName .. "-" .. g.realmName:gsub("%s", "") end
+  return g.characterName
+end
+
+-- Whether a character is on the friend list (C_FriendList.GetFriendInfo by name).
+function Compat.IsFriendName(name)
+  local fl = C_FriendList
+  if type(name) ~= "string" or not (fl and fl.GetFriendInfo) then return false end
+  return type(try(fl.GetFriendInfo, name)) == "table" or type(try(fl.GetFriendInfo, Compat.ShortName(name))) == "table"
+end
+
+-- Names of the guild's members (GetGuildRosterInfo), short where the realm is the player's: a set name -> true.
+function Compat.GetGuildNames()
+  local out = {}
+  if not Compat.IsInGuild() or type(GetNumGuildMembers) ~= "function" or type(GetGuildRosterInfo) ~= "function" then
+    return out
+  end
+  for i = 1, number(try(GetNumGuildMembers)) or 0 do
+    local name = try(GetGuildRosterInfo, i)
+    local short = Compat.ShortName(name)
+    if short then out[short] = true end
+  end
+  return out
+end
+
+-- Invites a player to the group (C_PartyInfo.InviteUnit). true when the call went through.
+function Compat.InviteToGroup(name)
+  local fn = C_PartyInfo and C_PartyInfo.InviteUnit or InviteUnit
+  if type(fn) ~= "function" or type(name) ~= "string" then return false end
+  return (pcall(fn, name))
+end
+
+-- Leaves the group (C_PartyInfo.LeaveParty); a group of two is disbanded by it. true when the call went through.
+function Compat.LeaveGroup()
+  local fn = C_PartyInfo and C_PartyInfo.LeaveParty or LeaveParty
+  if type(fn) ~= "function" then return false end
+  return (pcall(fn))
+end
+
+-- Calls fn(tooltip, unit) after the client fills a unit's tooltip (TooltipDataProcessor, the supported hook). Cannot
+-- be undone: the caller installs it once, the first time its feature turns on, and returns early while off.
+function Compat.AddUnitTooltipCall(fn)
+  if not (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType) then
+    return false
+  end
+  return (pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Unit, function(tooltip)
+    if type(tooltip) ~= "table" or type(tooltip.GetUnit) ~= "function" then return end
+    local ok, _, unit = pcall(tooltip.GetUnit, tooltip)
+    if ok and type(unit) == "string" and not Compat.IsSecret(unit) then fn(tooltip, unit) end
+  end))
+end
+
+-- A unit's name with its realm ("Name" on the player's realm), or nil (secret, no unit).
+function Compat.UnitFullName(unit)
+  if type(UnitFullName) == "function" then
+    local ok, name, realm = pcall(UnitFullName, unit)
+    if ok and type(name) == "string" and not Compat.IsSecret(name) then
+      if type(realm) == "string" and realm ~= "" and not Compat.IsSecret(realm) then return name .. "-" .. realm end
+      return name
+    end
+  end
+  local name = try(UnitName, unit)
+  if type(name) == "string" and not Compat.IsSecret(name) then return name end
+  return nil
+end

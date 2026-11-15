@@ -1,7 +1,7 @@
 # CraftBuddy — Claude Code Proje Rehberi
 
 CraftBuddy, **World of Warcraft: Forever** için yazılan, modüler ve **hafif** bir **meslek** addon'udur. Nestie 3.7.1'in kodundan doğdu (ADR-071); Nestie'nin geçmişi `beratmirzaloglu/nestie-wow-forever-addon` reposunda.
-Modülleri: **Meslekler** (tek tuşla balık, ses güçlendirici, yem, toplama oturumu, nerede tutulur, beceri rehberi, deri yüzülebilir ceset, takip hatırlatıcısı), **Kolaylıklar** (otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek), **Bilgi çubuğu**, yön oku (Nav Pill) ve adım adım yol tarifi.
+Modülleri: **Meslekler** (tek tuşla balık, ses güçlendirici, yem, toplama oturumu, nerede tutulur, beceri rehberi, deri yüzülebilir ceset, takip hatırlatıcısı), **Kolaylıklar** (otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek), **Bilgi çubuğu**, **Katmanlar** (katmanın, arkadaşlarının ve loncanın katmanı, onlar üzerinden katman değiştirme; ADR-082), yön oku (Nav Pill) ve adım adım yol tarifi.
 Ana yüzey CraftBuddy'nin penceresidir. Minimap butonunun sağ tıkı hızlı menüyü açar. Yeni arayüz ve meslek özellikleri planı: [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md), görsel hedef [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html).
 İki tema var: **Modern** (CraftBuddy'nin kendi görünümü) ve **Klasik** (oyunun kendi çerçeveleri, renkleri ve fontu; `UI/Widgets/Skin.lua`, ADR-081, [docs/04-UI-UX.md](docs/04-UI-UX.md) §2.0). Yeni her frame iki temada da doğru görünmeli.
 **Her özellik kapatılabilir; hepsi kapalıyken addon yüklü değilmiş gibi olmalı** (olay, kanca, frame yok; ADR-072).
@@ -30,6 +30,7 @@ Meslek alanında başka addonlarla daha iyi deneyimle yarışırız (ADR-073); b
 | [docs/22-FEATURE-ROUTES.md](docs/22-FEATURE-ROUTES.md) | Adım adım yol tarifi: uçuş, gemi, zeplin, yürüme; en kısa süre; haritada Shift + sağ tık (P17) |
 | [docs/24-FEATURE-PROFESSIONS.md](docs/24-FEATURE-PROFESSIONS.md) | Meslekler: tek tuşla balık, ses güçlendirici, toplama oturumu ve geçmişi, deri yüzülebilir ceset işareti (P31), `Services/CVarGuard` (P20) |
 | [docs/25-UI-REDESIGN.md](docs/25-UI-REDESIGN.md) | 2.0 arayüz yenilemesi: gruplar, hub sayfaları (Ekran, Hatırlatıcılar), Genel bakış, arama, yerleşim modu, ilk kurulum hazır ayarı (P23) |
+| [docs/27-FEATURE-LAYERS.md](docs/27-FEATURE-LAYERS.md) | Katmanlar: NPC GUID'inden katman, arkadaş/lonca paylaşımı (addon mesajı), tooltip, bildirim, hızlı menüden katman değiştirme (ADR-082) |
 | [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md) | **CraftBuddy planı**: kararlar, rakipler, "hepsi kapalı = yüklü değil", yeni arayüz, rehberler, kâr, kuyruk, disenchant, enchant, ışıltılar. Görsel: [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html) |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Mimari karar kayıtları (ADR) |
 | [docs/curseforge/PROJECT.md](docs/curseforge/PROJECT.md) | CurseForge proje alanları, iki dilli açıklama, logo, galeri (`tools/gallery/shoot.js`), yeni sürüm yayınlama adımları |
