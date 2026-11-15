@@ -1446,6 +1446,8 @@ ns.Locale:Register("trTR", {
   LAYERS_HOP_REFUSED_INSTANCE = "{name} zindanda.",
   LAYERS_HOP_REFUSED_GROUP = "{name} bir grupta, seni davet edemiyor.",
   LAYERS_HOP_REFUSED_LAYER = "{name} artık o katmanda değil.",
+  LAYERS_HOP_REFUSED_FAIL = "{name} seni davet edemedi: oyun karakterini adıyla bulamadı.",
+  LAYERS_HOST_INVITE_FAILED = "{name} davet edilemedi: oyun onu adıyla bulamadı.",
   LAYERS_HOST_INVITED = "{name} davet edildi: senin katmanını istedi.",
   INFOBAR_ELEMENT_LAYER = "Katman",
   INFOBAR_LAYER_DETAIL = "{zone} · kimlik {id} · {count} katman görüldü",

@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.27
+
+- **Change layer: the invite reaches your friend.** A friend's name could come in a form the game cannot invite by
+  ("Cannot find player 'Name Surname-Realm'"). CraftBuddy now sends the name the game invites you by, and the host
+  tries shorter forms of it when the game cannot find one. When none works, both sides are told. The invite is
+  recognised by the friend's character ID, not only by name. Both of you need 0.2.27.
+
+**Türkçe**
+
+- **Katman değiştir: davet arkadaşına ulaşıyor.** Arkadaşının adı oyunun davet edemediği bir biçimde gelebiliyordu
+  ("Cannot find player 'Ad Soyad-Realm'"). CraftBuddy artık oyunun seni davet ettiği adı gönderiyor; ev sahibi, oyun
+  bulamazsa adın daha kısa biçimlerini deniyor. Hiçbiri olmazsa iki tarafa da söyleniyor. Davet, sadece adla değil
+  arkadaşının karakter kimliğiyle de tanınıyor. İkinizde de 0.2.27 olmalı.
+
 ## 0.2.26
 
 - **Change layer menu:** friends on your own layer are listed too, greyed out: "name - Layer 1 (your layer)". Only

@@ -117,7 +117,7 @@ local function peersRow()
         local line = box.lines[i] or peerLine(box, i)
         local state = Page.PeerState(p, here)
         line.peer = p
-        line.name:SetText(p.name)
+        line.name:SetText(M.NameOf(p))
         line.text:SetText(L:F("LAYERS_PEER_LINE", { zone = p.zone or "?", layer = M:LayerText(p.map, p.id) }))
         local canSwitch = state == "other" and M:Hopping() and not locked
         line.button:SetShown(canSwitch)

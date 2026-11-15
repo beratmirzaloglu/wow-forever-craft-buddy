@@ -2246,3 +2246,24 @@ function Compat.UnitFullName(unit)
   if type(name) == "string" and not Compat.IsSecret(name) then return name end
   return nil
 end
+
+-- The name the game invites this character by: "Name-Realm" (the realm as GetNormalizedRealmName gives it), or the
+-- name alone without a realm. nil when secret.
+function Compat.GetPlayerInviteName()
+  local name = try(UnitName, "player")
+  if type(name) ~= "string" or name == "" or Compat.IsSecret(name) then return nil end
+  local realm = try(GetNormalizedRealmName)
+  if type(realm) ~= "string" or realm == "" then
+    realm = try(GetRealmName)
+    realm = type(realm) == "string" and realm:gsub("[%s%-]", "") or nil
+  end
+  if realm and realm ~= "" then return name .. "-" .. realm end
+  return name
+end
+
+-- The chat line the game prints when an invite names nobody ("Cannot find player 'X'."), for that name.
+function Compat.BadPlayerText(name)
+  local pattern = type(ERR_BAD_PLAYER_NAME_S) == "string" and ERR_BAD_PLAYER_NAME_S or "Cannot find player '%s'."
+  local ok, text = pcall(string.format, pattern, tostring(name))
+  return ok and text or nil
+end

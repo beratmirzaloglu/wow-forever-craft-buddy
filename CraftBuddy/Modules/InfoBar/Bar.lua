@@ -398,7 +398,7 @@ ELEMENTS.layer = {
     end
     for _, p in ipairs(Layers:GetPeers()) do
       local same = here and p.map == here.map
-      lines[#lines + 1] = { p.name, "text.secondary",
+      lines[#lines + 1] = { (p.invite and Compat.ShortName(p.invite)) or p.name, "text.secondary",
         right = (p.id and p.id > 0) and (same and layerText(p.map, p.id) or (p.zone or "?")) or L.INFOBAR_NONE,
         rightToken = same and p.id == here.id and "success" or "text.primary" }
     end

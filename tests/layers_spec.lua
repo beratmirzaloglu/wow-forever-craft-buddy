@@ -5,6 +5,9 @@
 
 local MAP, OTHER_MAP = 1411, 1454 -- Durotar, Orgrimmar
 
+-- What every message of this client ends with: its player GUID and the name the game invites it by (0.2.27).
+local ME = "|Player-1-0000ME|Me-Home"
+
 local function guid(id, spawn) return "Creature-0-5250-0-" .. id .. "-3100-" .. (spawn or "0000AAAA") end
 
 local function fakeDesc(kind, text)
@@ -26,7 +29,7 @@ end
 -- opts.saved: CraftBuddyDB
 local function start(opts)
   opts = opts or {}
-  local s = { guids = {}, sent = {}, bnet = {}, calls = {}, popups = {}, map = MAP, group = false, guild = { "Gil" },
+  local s = { guids = { player = "Player-1-0000ME" }, sent = {}, bnet = {}, calls = {}, popups = {}, map = MAP, group = false, guild = { "Gil" },
     friends = { { name = "Fren", connected = true } }, bnetFriends = {}, postCalls = {}, prefixes = {} }
   local function call(name) return function(...) s.calls[#s.calls + 1] = table.concat({ name, ... }, ":") end end
   local env, ctl = T.WoW.NewEnv({ globals = {
@@ -36,6 +39,8 @@ local function start(opts)
       GetMapInfo = function(id) return { mapType = 3, name = id == MAP and "Durotar" or "Orgrimmar", parentMapID = 1414 } end,
     },
     UnitGUID = function(unit) return s.guids[unit] end,
+    UnitName = function(unit) if unit == "player" then return "Me" end end,
+    GetNormalizedRealmName = function() return "Home" end,
     UnitExists = function(unit) return s.guids[unit] ~= nil end,
     UnitIsPlayer = function(unit) return s.guids[unit] ~= nil and s.guids[unit]:find("^Player") ~= nil end,
     UnitFullName = function(unit)
@@ -134,7 +139,12 @@ describe("Layers.Logic", function()
   local Logic = start({ saved = T.WoW.WithoutModules() }).ns.Modules.Layers.Logic
 
   it("writes and reads its messages, and ignores anything else", function()
-    expect(Logic.Status(MAP, 100, true)).toBe("S|1|1411|100|r")
+    expect(Logic.Status(MAP, 100, true)).toBe("S|1|1411|100|r||")
+    expect(Logic.Decode(Logic.Status(MAP, 100, false, "Player-1-AB", "Xyz-Realm")))
+      .toEqual({ kind = "status", map = MAP, id = 100, reply = false, guid = "Player-1-AB", invite = "Xyz-Realm" })
+    expect(Logic.Decode(Logic.Hop(MAP, 200, "Player-1-AB", "Xyz-Realm")))
+      .toEqual({ kind = "hop", map = MAP, id = 200, guid = "Player-1-AB", invite = "Xyz-Realm" })
+    expect(Logic.Status(MAP, 1, false, "a|b", nil)).toBe("S|1|1411|1|-||") -- a "|" could not be read back
     expect(Logic.Decode(Logic.Status(MAP, 100, true))).toEqual({ kind = "status", map = MAP, id = 100, reply = true })
     expect(Logic.Decode(Logic.Status(MAP, 0, false))).toEqual({ kind = "status", map = MAP, id = 0, reply = false })
     expect(Logic.Decode(Logic.Hop(MAP, 200))).toEqual({ kind = "hop", map = MAP, id = 200 })
@@ -220,15 +230,15 @@ describe("Layers module", function()
     t.s.bnetFriends = { { isOnline = true, clientProgram = "WoW", gameAccountID = 77, characterName = "Bee", realmName = "Far Away" } }
     t.hover(100, "a")
     t.ctl.Advance(t.M.HELLO_DELAY + 0.1)
-    expect(t.s.sent).toEqual({ "GUILD S|1|1411|100|r", "WHISPER>Fren S|1|1411|100|r" })
-    expect(t.s.bnet).toEqual({ "77 S|1|1411|100|r" })
+    expect(t.s.sent).toEqual({ "GUILD S|1|1411|100|r" .. ME, "WHISPER>Fren S|1|1411|100|r" .. ME })
+    expect(t.s.bnet).toEqual({ "77 S|1|1411|100|r" .. ME })
     -- Fren answers; Bee does not: only Fren hears the change
     t.message("S|1|1411|300|-", "WHISPER", "Fren-Home")
     t.s.sent, t.s.bnet = {}, {}
     t.hover(200, "b")
     t.hover(200, "c")
     t.ctl.Advance(t.M.UPDATE_DELAY + 0.1)
-    expect(t.s.sent).toEqual({ "GUILD S|1|1411|200|-", "WHISPER>Fren S|1|1411|200|-" })
+    expect(t.s.sent).toEqual({ "GUILD S|1|1411|200|-" .. ME, "WHISPER>Fren S|1|1411|200|-" .. ME })
     expect(t.s.bnet).toEqual({})
   end)
 
@@ -242,7 +252,7 @@ describe("Layers module", function()
     expect({ peers[1].name, peers[1].id, peers[1].zone, peers[1].via }).toEqual({ "Gil", 300, "Durotar", "guild" })
     t.s.sent = {}
     t.ctl.Advance(t.M.REPLY_JITTER + 0.1)
-    expect(t.s.sent).toEqual({ "WHISPER>Gil S|1|1411|100|-" })
+    expect(t.s.sent).toEqual({ "WHISPER>Gil S|1|1411|100|-" .. ME })
     -- my own layer is numbered among the ones my friends told
     expect({ t.M:LayerText(MAP, 100), t.M:LayerText(MAP, 300) }).toEqual({ "Layer 1", "Layer 2" })
   end)
@@ -312,7 +322,7 @@ describe("Layers module", function()
     local change
     for _, item in ipairs(root.items) do if item.text == "Change layer (Layer 1)" then change = item end end
     change.items[1].onClick()
-    expect(t.s.sent).toEqual({ "WHISPER>Fren H|1|1411|300" })
+    expect(t.s.sent).toEqual({ "WHISPER>Fren H|1|1411|300" .. ME })
     expect(t.last()).toBe("Asked Fren for an invite to Layer 2.")
     t.ctl.Fire("PARTY_INVITE_REQUEST", "Stranger")
     expect(t.s.calls).toEqual({})
@@ -352,6 +362,7 @@ describe("Layers module", function()
     t.hover(100, "a")
     t.message("H|1|1411|100", "WHISPER", "Fren-Home")
     expect(t.s.calls).toEqual({ "InviteUnit:Fren" })
+    t.ctl.Advance(t.M.INVITE_CHECK + 0.1) -- the game did not say "Cannot find player"
     expect(t.last()).toBe("Invited Fren: they asked for your layer.")
     t.s.sent, t.s.calls = {}, {}
     t.message("H|1|1411|100", "WHISPER", "Stranger-Home")
@@ -364,6 +375,50 @@ describe("Layers module", function()
     t.set("hop.host", false)
     t.message("H|1|1411|100", "WHISPER", "Gil-Home")
     expect({ t.s.calls, t.s.sent }).toEqual({ {}, { "WHISPER>Gil N|1|off" } })
+  end)
+
+  it("invites by the name the friend sent, tries shorter names the game can find, and says when none works", function()
+    local Logic = start({ saved = T.WoW.WithoutModules() }).ns.Modules.Layers.Logic
+    expect(Logic.InviteNames("Vanlera-Realm6", "Vanlera Unseen-Realm6"))
+      .toEqual({ "Vanlera-Realm6", "Vanlera Unseen-Realm6", "Vanlera Unseen", "Vanlera" })
+    expect(Logic.InviteNames(nil, "Fren")).toEqual({ "Fren" })
+    local t = start()
+    t.s.friends[#t.s.friends + 1] = { name = "Vanlera Unseen-Realm6", connected = true }
+    t.hover(100, "a")
+    -- an older client: no name to invite by; the name its message came from is not one the game finds
+    t.message("H|1|1411|100", "WHISPER", "Vanlera Unseen-Realm6")
+    expect(t.s.calls).toEqual({ "InviteUnit:Vanlera Unseen-Realm6" })
+    t.ctl.Fire("CHAT_MSG_SYSTEM", "Cannot find player 'Vanlera Unseen-Realm6'.")
+    expect(t.s.calls).toEqual({ "InviteUnit:Vanlera Unseen-Realm6", "InviteUnit:Vanlera-Realm6" })
+    t.ctl.Advance(t.M.INVITE_CHECK + 0.1)
+    expect(t.last()).toBe("Invited Vanlera Unseen-Realm6: they asked for your layer.")
+    -- a newer client sends its name: that one first; when nothing works the friend hears why
+    t.s.calls, t.s.sent = {}, {}
+    t.message("H|1|1411|100|Player-6-VAN|Vanlera-Realm6", "WHISPER", "Vanlera Unseen-Realm6")
+    for _, name in ipairs({ "Vanlera-Realm6", "Vanlera Unseen-Realm6", "Vanlera Unseen", "Vanlera" }) do
+      t.ctl.Fire("CHAT_MSG_SYSTEM", "Cannot find player '" .. name .. "'.")
+    end
+    expect(#t.s.calls).toBe(4)
+    expect(t.s.sent).toEqual({ "WHISPER>Vanlera Unseen-Realm6 N|1|fail" })
+    expect(t.last()).toBe("Could not invite Vanlera-Realm6: the game did not find them by name.")
+  end)
+
+  it("knows the friend's invite by their GUID, whatever name it comes under", function()
+    local t = start()
+    t.s.friends[#t.s.friends + 1] = { name = "Vanlera Unseen-Realm6", connected = true }
+    t.hover(100, "a")
+    t.message("S|1|1411|300|-|Player-6-VAN|Vanlera-Realm6", "WHISPER", "Vanlera Unseen-Realm6")
+    local p = t.Service:GetPeer("Vanlera Unseen-Realm6")
+    expect({ p.guid, p.invite, t.M.NameOf(p) }).toEqual({ "Player-6-VAN", "Vanlera-Realm6", "Vanlera-Realm6" })
+    expect(t.M:RequestHop(p)).toBe(true)
+    t.ctl.Fire("PARTY_INVITE_REQUEST", "Vanlera", nil, nil, nil, nil, nil, "Player-6-OTHER")
+    expect(t.s.calls).toEqual({})
+    t.ctl.Fire("PARTY_INVITE_REQUEST", "Vanlera", nil, nil, nil, nil, nil, "Player-6-VAN")
+    expect(t.s.calls).toEqual({ "AcceptGroup" })
+    -- and their tooltip, by GUID
+    t.s.guids.party1 = "Player-6-VAN"
+    t.s.names = { party1 = "Vanlera" }
+    expect(t.M.TooltipLine("party1")).toBe("Layer 2 · Durotar")
   end)
 
   it("with every switch off, reads nothing and hears nothing (ADR-072); safe mode the same", function()

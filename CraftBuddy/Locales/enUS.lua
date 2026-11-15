@@ -1445,6 +1445,8 @@ ns.Locale:Register("enUS", {
   LAYERS_HOP_REFUSED_INSTANCE = "{name} is in a dungeon.",
   LAYERS_HOP_REFUSED_GROUP = "{name} is in a group and cannot invite you.",
   LAYERS_HOP_REFUSED_LAYER = "{name} is no longer on that layer.",
+  LAYERS_HOP_REFUSED_FAIL = "{name} could not invite you: the game did not find your character by name.",
+  LAYERS_HOST_INVITE_FAILED = "Could not invite {name}: the game did not find them by name.",
   LAYERS_HOST_INVITED = "Invited {name}: they asked for your layer.",
   INFOBAR_ELEMENT_LAYER = "Layer",
   INFOBAR_LAYER_DETAIL = "{zone} · id {id} · {count} layers seen",
