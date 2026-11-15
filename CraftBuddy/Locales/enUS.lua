@@ -1424,6 +1424,7 @@ ns.Locale:Register("enUS", {
   LAYERS_MENU_CHANGE = "Change layer",
   LAYERS_MENU_CHANGE_AT = "Change layer ({layer})",
   LAYERS_MENU_HOST = "{name} - {layer}",
+  LAYERS_MENU_SAME = "{name} - {layer} (your layer)",
   LAYERS_MENU_NONE = "No friend on another layer in this zone",
   LAYERS_MENU_UNKNOWN = "Your layer is not known yet: hover over an NPC",
   LAYERS_CHANGED = "Your layer changed: {from} > {to} ({zone})",

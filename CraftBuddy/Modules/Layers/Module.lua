@@ -344,15 +344,21 @@ function M.BuildMenu(root)
   local here = Service:Get()
   local title = here and L:F("LAYERS_MENU_CHANGE_AT", { layer = M:LayerText(here.map, here.id) }) or L.LAYERS_MENU_CHANGE
   local sub = Menu.Styled(root:CreateButton(title))
-  local hosts = Service:Hosts()
-  if #hosts == 0 then
-    local none = Menu.Styled(sub:CreateButton(here and L.LAYERS_MENU_NONE or L.LAYERS_MENU_UNKNOWN))
-    if none.SetEnabled then none:SetEnabled(false) end
-    return
+  local function dim(button)
+    if button.SetEnabled then button:SetEnabled(false) end
   end
+  local hosts = Service:Hosts()
+  if #hosts == 0 then dim(Menu.Styled(sub:CreateButton(here and L.LAYERS_MENU_NONE or L.LAYERS_MENU_UNKNOWN))) end
   for _, p in ipairs(hosts) do
     Menu.Styled(sub:CreateButton(L:F("LAYERS_MENU_HOST", { name = p.name, layer = M:LayerText(p.map, p.id) }),
       function() M:RequestHop(p) end))
+  end
+  if not here then return end
+  -- friends on your own layer: shown, not clickable (user request 2026-11-15)
+  for _, p in ipairs(Service:GetPeers()) do
+    if p.map == here.map and p.id == here.id then
+      dim(Menu.Styled(sub:CreateButton(L:F("LAYERS_MENU_SAME", { name = p.name, layer = M:LayerText(p.map, p.id) }))))
+    end
   end
 end
 

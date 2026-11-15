@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.26
+
+- **Change layer menu:** friends on your own layer are listed too, greyed out: "name - Layer 1 (your layer)". Only
+  friends on another layer can be clicked.
+
+**Türkçe**
+
+- **Katman değiştir menüsü:** senin katmanındaki arkadaşlar da sönük olarak listeleniyor: "ad - Katman 1 (senin
+  katmanın)". Sadece başka katmandaki arkadaşlara tıklanabilir.
+
 ## 0.2.25
 
 - **Turkish letters on the game's tooltips:** CraftBuddy's lines on the flight map ("Uçuş: ~1 dk 10 sn"), on items
