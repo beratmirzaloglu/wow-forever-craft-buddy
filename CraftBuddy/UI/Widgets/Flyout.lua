@@ -419,6 +419,8 @@ function Flyout:Create(opts)
   fly.shadow:SetPoint("BOTTOMRIGHT", fly, "BOTTOMRIGHT", Theme.space[1], -Theme.space[3])
   Widgets.Paint(fly.shadow, "shadow")
   Widgets.Surface(fly, "card")
+  fly.skinKind = "menu" -- classic theme: the game's dropdown menu (ADR-081, UI/Widgets/Skin.lua)
+  fly.skinModernOnly = { fly.shadow }
   Widgets.SetSurface(fly, "bg.raised", "border.strong")
 
   fly.content = CreateFrame("Frame", nil, fly)

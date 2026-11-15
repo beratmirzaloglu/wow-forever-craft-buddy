@@ -83,6 +83,7 @@ DB.defaults = {
     language = nil, -- nil until the user picks one (docs/11-LOCALIZATION.md §2)
     gameTerms = "translated", -- "translated" | "original" (only meaningful in trTR)
     uiScale = 1.0,
+    theme = "modern", -- "modern" | "classic" (the game's own look, ADR-081); asked on the first login
     reduceMotion = false,
     hideInCombat = false, -- the main window hides when combat starts and returns after it
     gamepad = false, -- controller navigation in the main window (UI/Shell/GamepadNav.lua, P22-7)

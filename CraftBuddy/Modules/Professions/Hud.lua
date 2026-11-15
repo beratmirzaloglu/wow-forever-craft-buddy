@@ -111,7 +111,7 @@ end
 
 local function build()
   local space, size = Theme.space, Theme.size
-  hud = UI.Panel:Create(UIParent, { variant = "window", name = NAME })
+  hud = UI.Panel:Create(UIParent, { variant = "window", name = NAME, classic = "tooltip" })
   hud:Hide()
   hud:SetFrameStrata("MEDIUM")
   hud:SetClampedToScreen(true)

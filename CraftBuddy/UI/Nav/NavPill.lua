@@ -301,7 +301,7 @@ end
 
 local function build()
   local size, space = Theme.size, Theme.space
-  pill = UI.Panel:Create(UIParent, { variant = "window", name = NAME })
+  pill = UI.Panel:Create(UIParent, { variant = "window", name = NAME, classic = "tooltip" })
   pill:Hide()
   pill:SetFrameStrata("MEDIUM")
   pill:SetSize(size.navPillWidth, size.navPillHeight)

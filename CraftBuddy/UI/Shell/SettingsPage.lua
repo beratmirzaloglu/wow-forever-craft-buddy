@@ -101,6 +101,9 @@ local function general()
   return { id = "general", titleKey = "SETTINGS_GENERAL", rows = {
     { type = "segmented", labelKey = "SETTING_LANGUAGE", descKey = "SETTING_LANGUAGE_DESC", options = languages,
       get = function() return ns.Locale:Get() end, set = function(lang) ns.Locale:Set(lang) end },
+    { type = "segmented", labelKey = "SETTING_THEME", descKey = "SETTING_THEME_DESC",
+      options = { { value = "modern", textKey = "THEME_MODERN" }, { value = "classic", textKey = "THEME_CLASSIC" } },
+      get = function() return UI.Theme.Current() end, set = function(theme) UI.Theme.Set(theme) end },
     { type = "segmented", labelKey = "SETTING_TERMS", descKey = "SETTING_TERMS_DESC",
       options = { { value = "translated", textKey = "SETTING_TERMS_TRANSLATED" }, { value = "original", textKey = "SETTING_TERMS_ORIGINAL" } },
       get = function() return ns.Locale:GetGameTerms() end, set = function(mode) ns.Locale:SetGameTerms(mode) end,

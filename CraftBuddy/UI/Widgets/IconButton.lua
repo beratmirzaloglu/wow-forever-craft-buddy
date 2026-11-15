@@ -6,6 +6,8 @@
 --   filled = true: always on a bg.selected fill with a strong rim (the list row's waypoint button);
 --   hover and pressed then lay the state overlays on top, like Button.
 --   button:SetIcon(icon) swaps the icon; Tooltip:Attach(button, key) swaps the tooltip.
+-- Classic theme (ADR-081): the close button is the game's red close button (RedButton-Exit, UI/Widgets/Skin.lua);
+-- the others keep their glyph in the classic colours.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
@@ -18,6 +20,15 @@ local Methods = {}
 
 function Methods:Paint()
   local state = self.enabled and self.state or "normal"
+  local Skin = ns.UI.Skin
+  local closeArt = self.role == "close" and Skin.Controls() and Skin.CloseButton(self, true, state, self.enabled)
+  if not closeArt and self.role == "close" then Skin.CloseButton(self, false) end
+  self.icon:SetShown(not closeArt)
+  if closeArt then
+    Widgets.SetSurface(self, nil, nil)
+    self:SetAlpha(1)
+    return
+  end
   if self.filled then
     Widgets.SetSurface(self, "bg.selected", "border.strong")
     Widgets.PaintOrHide(self.overlay, (state == "pressed" and "state.pressed") or (state == "hover" and "state.hover") or nil)
@@ -48,7 +59,10 @@ end
 function Methods:SetIcon(icon)
   self.tinted = type(icon) == "string"
   self.icon:SetTexture(self.tinted and Theme.texture(icon) or icon)
-  if not self.tinted then self.icon:SetVertexColor(1, 1, 1, 1) end
+  if not self.tinted then
+    self.icon:SetVertexColor(1, 1, 1, 1)
+    self.icon.craftbuddyToken = nil -- a game icon keeps its colours (a theme change leaves it alone)
+  end
   self:Paint()
 end
 
@@ -71,6 +85,7 @@ function IconButton:Create(parent, opts)
   local b = CreateFrame("Button", nil, parent)
   Widgets.Mix(b, Methods)
   b.tooltipKey, b.onClick, b.filled = opts.tooltipKey, opts.onClick, opts.filled == true
+  b.role = opts.icon == "close" and "close" or nil
   b.state, b.enabled = "normal", opts.disabled ~= true
   b:SetSize(Theme.size.iconButton, Theme.size.iconButton)
   Widgets.Surface(b, "control")
@@ -91,5 +106,6 @@ function IconButton:Create(parent, opts)
   b:SetMotionScriptsWhileDisabled(true) -- the tooltip still explains a disabled button
   ns.UI.Tooltip:Attach(b, b.tooltipKey, "ANCHOR_TOP")
   b:SetEnabled(b.enabled)
+  Widgets.FollowTheme(b, "Paint")
   return b
 end

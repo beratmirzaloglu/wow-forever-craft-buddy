@@ -12,6 +12,8 @@
 --   ♥ Support · v1.0.0                      Support (settings.showSupport) and the version
 --
 -- The selected item sits on bg.selected with primary text and a 2 px accent bar at its left; hover is bg.hover.
+-- Classic theme (ADR-081): the list is the game's Settings category list (Options_List_Active / Options_List_Hover,
+-- gold names that turn white), and the brand gives way to the window's title strip.
 -- The list scrolls by itself, so the window is never taller for it. A module that is switched off leaves at once,
 -- and if its page was showing, the window moves to the default page.
 --
@@ -128,9 +130,11 @@ end
 local function paint(item)
   local isSelected = item.id == selected
   local hover = item.hovered == true
-  Widgets.PaintOrHide(item.bg, (isSelected and "bg.selected") or (hover and "bg.hover") or nil)
+  local classic = ns.UI.Skin.Controls() and ns.UI.Skin.ListHighlight(item, true, isSelected, hover)
+  if not classic then ns.UI.Skin.ListHighlight(item, false) end
+  Widgets.PaintOrHide(item.bg, (not classic) and ((isSelected and "bg.selected") or (hover and "bg.hover")) or nil)
   Widgets.TextColor(item.label, (isSelected or hover) and "text.primary" or "text.secondary")
-  item.bar:SetShown(isSelected)
+  item.bar:SetShown(isSelected and not classic)
   if item.themed then
     Widgets.Paint(item.icon, isSelected and "accent" or ((hover and "text.primary") or "text.secondary"))
   end
@@ -447,6 +451,27 @@ function Sidebar:GetItems()
 end
 
 function Sidebar:GetBrand() return brand end
+
+-- The brand shows in the modern theme; in the classic one the window's title strip names CraftBuddy and the search
+-- box takes the brand's place. Items are repainted for the theme's selection.
+local searchBox
+function Sidebar:ApplyTheme()
+  if not frame then return end
+  local classic = ns.UI.Skin.Applies(UI.MainFrame:GetWindow() or frame)
+  brand:SetShown(not classic)
+  if searchBox then
+    local pad = Theme.space[2]
+    searchBox:ClearAllPoints()
+    if classic then
+      searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", pad + Theme.space[1], -Theme.space[3])
+      searchBox:SetPoint("RIGHT", frame, "RIGHT", -(pad + Theme.space[1]), 0)
+    else
+      searchBox:SetPoint("TOPLEFT", brand, "BOTTOMLEFT", 0, -Theme.space[2])
+      searchBox:SetPoint("RIGHT", frame, "RIGHT", -pad, 0)
+    end
+  end
+  self:Select(selected)
+end
 function Sidebar:GetVersion() return version end
 
 local function refreshSupport()
@@ -482,6 +507,7 @@ function Sidebar:Build(area)
     box:SetPoint("TOPLEFT", brand, "BOTTOMLEFT", 0, -Theme.space[2])
     box:SetPoint("RIGHT", frame, "RIGHT", -pad, 0)
     top = box
+    searchBox = box
   end
 
   -- the bottom: Support (with the version) under Settings

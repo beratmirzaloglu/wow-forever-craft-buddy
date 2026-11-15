@@ -4,6 +4,9 @@
 --
 --   ns.UI.Toggle:Create(parent, { labelKey = "ACTION_SHOW_ON_MINIMAP",
 --     get = function() return Tracking:IsEnabled(id) end, set = function(on) Tracking:SetEnabled(id, on) end })
+--
+-- Classic theme (ADR-081): the game's check box (UICheckButtonTemplate, UI/Widgets/Skin.lua), 26 × 26, its label
+-- gold and white on hover.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
@@ -20,10 +23,35 @@ function Methods:GetChecked()
   return ok and on == true
 end
 
+-- The switch's size for the theme in use: the 28 × 16 switch, or the 26 × 26 check box.
+local function boxSize()
+  if ns.UI.Skin.Controls() then return ns.UI.Skin.CHECK_SIZE, ns.UI.Skin.CHECK_SIZE end
+  return Theme.size.toggleWidth, Theme.size.toggleHeight
+end
+
 -- Repaints from get().
 function Methods:Refresh()
   local on = self:GetChecked()
   local size = Theme.size
+  local Skin = ns.UI.Skin
+  local w, h = boxSize()
+  if self.track:GetWidth() ~= w or self.track:GetHeight() ~= h then
+    self.track:SetSize(w, h)
+    self:SetHeight(h)
+    if self.fitWidth then self:Fit() end
+  end
+  if Skin.Controls() then
+    Widgets.SetSurface(self.track, nil, nil)
+    self.thumb:Hide()
+    Skin.CheckBox(self.track, true, on, self.hovered == true, self.pressed == true, self.enabled)
+    if self.label then
+      Widgets.TextColor(self.label, (self.enabled and self.hovered) and "text.primary" or "text.heading")
+    end
+    self:SetAlpha(self.enabled and 1 or Theme.alpha.disabled)
+    return
+  end
+  Skin.CheckBox(self.track, false)
+  self.thumb:Show()
   Widgets.SetSurface(self.track, on and "accent" or "bg.selected", on and "accent" or "border.strong")
   Widgets.Paint(self.thumb, on and "text.onAccent" or "text.muted")
   self.thumbOffset = on and (size.toggleWidth - THUMB_MARGIN - size.toggleThumb) or THUMB_MARGIN
@@ -53,7 +81,7 @@ end
 
 -- Width = switch + gap + label.
 function Methods:Fit()
-  local width = Theme.size.toggleWidth
+  local width = boxSize()
   if self.label then width = width + Theme.space[2] + Widgets.TextWidth(self.label) end
   self:SetWidth(width)
   self.fitWidth = width
@@ -69,7 +97,16 @@ local function onEnter(self)
 end
 local function onLeave(self)
   self.hovered = false
+  self.pressed = false
   self:Refresh()
+end
+local function onMouseDown(self)
+  self.pressed = true
+  if ns.UI.Skin.Controls() then self:Refresh() end
+end
+local function onMouseUp(self)
+  self.pressed = false
+  if ns.UI.Skin.Controls() then self:Refresh() end
 end
 
 -- opts: get() -> bool, set(bool), labelKey (optional), disabled
@@ -101,8 +138,11 @@ function Toggle:Create(parent, opts)
   t:SetScript("OnClick", onClick)
   t:SetScript("OnEnter", onEnter)
   t:SetScript("OnLeave", onLeave)
+  t:SetScript("OnMouseDown", onMouseDown)
+  t:SetScript("OnMouseUp", onMouseUp)
   t:SetEnabled(t.enabled)
   t:Fit()
   Widgets.FollowLanguage(t)
+  Widgets.FollowTheme(t, "Refresh")
   return t
 end

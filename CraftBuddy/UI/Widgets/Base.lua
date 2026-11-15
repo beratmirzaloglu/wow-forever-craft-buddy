@@ -19,15 +19,25 @@ end
 -- Painting. The token is kept on the region (craftbuddyToken) for tests and /fstack-style debugging.
 ---------------------------------------------------------------------------
 
+-- Every painted region is remembered (weakly) with its token, so a theme change repaints it with the new palette
+-- (Widgets.RepaintAll); a region whose colour was set some other way since (craftbuddyToken changed) is left alone.
+local painted = setmetatable({}, { __mode = "k" }) -- texture -> { token, alpha }
+local colored = setmetatable({}, { __mode = "k" }) -- font string -> token
+
 function Widgets.Paint(texture, token, alpha)
   local r, g, b, a = Theme.color(token)
   texture:SetVertexColor(r, g, b, alpha or a)
   texture.craftbuddyToken = token
+  painted[texture] = { token, alpha }
 end
 
+-- The token is the role ("text.secondary"); the colour drawn can differ by theme and font (Theme.textToken: the
+-- classic theme's gold titles and labels).
 function Widgets.TextColor(fontString, token)
-  fontString:SetTextColor(Theme.color(token))
+  local font = fontString.GetFontObject and fontString:GetFontObject() or nil
+  fontString:SetTextColor(Theme.color(Theme.textToken(token, font)))
   fontString.craftbuddyToken = token
+  colored[fontString] = token
 end
 
 -- A color the game decides (an item quality, a class) rather than a token: Theme.qualityColor,
@@ -35,6 +45,7 @@ end
 function Widgets.TextColorRGB(fontString, r, g, b)
   fontString:SetTextColor(r, g, b)
   fontString.craftbuddyToken = nil
+  colored[fontString] = nil
 end
 
 -- Shows a texture painted with a token, or hides it when the token is nil.
@@ -44,7 +55,24 @@ function Widgets.PaintOrHide(texture, token, alpha)
     texture:Show()
   else
     texture.craftbuddyToken = nil
+    painted[texture] = nil
     texture:Hide()
+  end
+end
+
+-- Paints every remembered region again with the palette in use (a theme change).
+function Widgets.RepaintAll()
+  for texture, entry in pairs(painted) do
+    if texture.craftbuddyToken == entry[1] then
+      local r, g, b, a = Theme.color(entry[1])
+      texture:SetVertexColor(r, g, b, entry[2] or a)
+    end
+  end
+  for fontString, token in pairs(colored) do
+    if fontString.craftbuddyToken == token then
+      local font = fontString.GetFontObject and fontString:GetFontObject() or nil
+      fontString:SetTextColor(Theme.color(Theme.textToken(token, font)))
+    end
   end
 end
 
@@ -82,13 +110,37 @@ function Widgets.Surface(frame, radius)
 end
 
 -- fillToken / borderToken nil hide that part. Without a border the fill takes the full size.
+-- A frame with a classic look (frame.skinKind, Widgets.SetSkin) shows the game's art instead while the classic theme
+-- is in use (UI/Widgets/Skin.lua); the tokens are kept, so the modern surface comes back as it was. No tokens means
+-- no surface in either theme (the Info Bar without a background) unless frame.skinAlways; fillAlpha fades the art.
 function Widgets.SetSurface(frame, fillToken, borderToken, fillAlpha)
+  frame.surfaceTokens = { fillToken, borderToken, fillAlpha }
+  local Skin = ns.UI.Skin
+  if frame.skinKind and Skin and Skin.Applies(frame) then
+    Skin.ShowArt(frame, (fillToken ~= nil or borderToken ~= nil or frame.skinAlways == true), fillAlpha)
+    frame.border:Hide()
+    frame.fill:Hide()
+    frame.border.craftbuddyToken, frame.fill.craftbuddyToken = nil, nil
+    return
+  end
+  if frame.skinKind and Skin then Skin.ShowArt(frame, false) end
   Widgets.PaintOrHide(frame.border, borderToken)
   Widgets.PaintOrHide(frame.fill, fillToken, fillAlpha)
   local inset = borderToken and 1 or 0
   frame.fill:ClearAllPoints()
   frame.fill:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -inset)
   frame.fill:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
+end
+
+-- Gives a surface a classic look (UI/Widgets/Skin.lua: "window", "dialog", "tooltip", "menu", "inset", "well");
+-- nil takes it away. Painted at once with the tokens it last had.
+function Widgets.SetSkin(frame, kind)
+  local Skin = ns.UI.Skin
+  if frame.skinKind == kind then return end
+  if frame.skinKind and Skin then Skin.ShowArt(frame, false) end
+  frame.skinKind = kind
+  local t = frame.surfaceTokens
+  if t then Widgets.SetSurface(frame, t[1], t[2], t[3]) end
 end
 
 -- A 1 px line, crisp at any UI scale.
@@ -245,6 +297,19 @@ function Tile:SetIcon(icon, desaturated)
   self.icon = icon
 end
 
+-- Classic theme (ADR-081): game icons are square, as the game draws them; the modern theme rounds their corners.
+function Tile:ApplyTheme()
+  if not self.mask then return end
+  local square = Theme.IsClassic()
+  if square and self.masked then
+    self.texture:RemoveMaskTexture(self.mask)
+    self.masked = false
+  elseif not square and not self.masked then
+    self.texture:AddMaskTexture(self.mask)
+    self.masked = true
+  end
+end
+
 function Tile:SetLocked(locked)
   self.locked = locked == true
   self.lock:SetShown(self.locked)
@@ -267,6 +332,7 @@ function Widgets.IconTile(parent, size)
     mask:SetTexture(Theme.texture("icon-mask"), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(tile.texture)
     tile.texture:AddMaskTexture(mask)
+    tile.mask, tile.masked = mask, true
   end
 
   tile.glyph = tile:CreateTexture(nil, "ARTWORK", nil, 1)
@@ -280,6 +346,8 @@ function Widgets.IconTile(parent, size)
   tile:SetTileSize(size)
   tile:SetIcon(nil)
   tile:SetLocked(false)
+  tile:ApplyTheme()
+  Widgets.FollowTheme(tile, "ApplyTheme")
   return tile
 end
 
@@ -302,3 +370,43 @@ end
 
 -- Registered after UI/Text.lua's listener (TOC order), so texts are already refilled.
 ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", Widgets.RelayoutAll, "UI.Widgets")
+
+---------------------------------------------------------------------------
+-- A theme change (Theme.Set, ADR-081): CRAFTBUDDY_THEME_CHANGED repaints every token-painted region, puts each
+-- skinned surface in the new theme's look, then runs ApplyTheme on the widgets that asked (FollowTheme): the ones
+-- whose look is more than colours (buttons, switches, the main window's frame). The language message that follows
+-- re-measures the texts in the new fonts (Widgets.RelayoutAll).
+---------------------------------------------------------------------------
+
+local themed = setmetatable({}, { __mode = "k" })
+local surfaces = setmetatable({}, { __mode = "k" })
+
+-- method: the name of the widget's method that repaints it for the theme in use ("Paint", "Refresh" …).
+function Widgets.FollowTheme(widget, method)
+  themed[widget] = method
+end
+
+-- Surfaces made by Widgets.Surface are kept to be repainted; ResurfaceAll puts each in the theme's look again.
+function Widgets.ResurfaceAll()
+  for frame in pairs(surfaces) do
+    local t = frame.surfaceTokens
+    if t then Widgets.SetSurface(frame, t[1], t[2], t[3]) end
+  end
+end
+
+local surface = Widgets.Surface
+function Widgets.Surface(frame, radius)
+  surfaces[frame] = true
+  return surface(frame, radius)
+end
+
+function Widgets.ApplyThemeAll()
+  Widgets.RepaintAll()
+  Widgets.ResurfaceAll()
+  for widget, method in pairs(themed) do
+    local fn = widget[method]
+    if type(fn) == "function" then Util.SafeCallKeep("widgets:theme", fn, widget) end
+  end
+end
+
+ns.Bus:Listen("CRAFTBUDDY_THEME_CHANGED", function() Widgets.ApplyThemeAll() end, "UI.Widgets")

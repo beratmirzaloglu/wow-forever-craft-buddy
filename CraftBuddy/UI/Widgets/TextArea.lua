@@ -77,6 +77,7 @@ function TextArea:Create(parent, opts)
   local area = CreateFrame("Frame", nil, parent)
   Widgets.Mix(area, Methods)
   Widgets.Surface(area, "control")
+  area.skinKind = "inset" -- classic theme: the game's inset panel (ADR-081, UI/Widgets/Skin.lua)
   Widgets.SetSurface(area, "bg.raised", "border.subtle")
   area.readOnly = opts.readOnly == true
   area.text = ""

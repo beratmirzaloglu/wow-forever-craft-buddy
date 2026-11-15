@@ -6,10 +6,23 @@
 --   [ English ]  [ Türkçe ]           (40 px; English is the default: the primary button)
 --   You can change this anytime in Settings. / Ayarlar'dan istediğin zaman …
 --
--- A choice is saved and applied at once (Locale:Set) and the window turns to its second step (P23-14,
--- 25 §7, ADR-048), now in the chosen language: how to use CraftBuddy.
+-- A choice is saved and applied at once (Locale:Set) and the window turns to its second step, now in the chosen
+-- language: the look (ADR-081). Two cards side by side, each with a small picture drawn from its own theme's pieces;
+-- a click applies the theme at once (the window itself changes, so the player sees it), Next goes on.
 --
---   ▬ ▬ Step 2 of 2                                       ✕
+--   ▬ ▬ ▬ Step 2 of 3                                     ✕
+--   Choose a look
+--   It changes at once, so try both. You can switch anytime in Settings.
+--   ┌──────────────────┐ ┌──────────────────┐
+--   │ [dark, gold pill]│ │ [rock, red button]│   the chosen card has the accent rim and a tick
+--   │ Modern        [✓]│ │ Classic        [ ]│
+--   │ CraftBuddy's own │ │ The game's own    │
+--   └──────────────────┘ └──────────────────┘
+--                                                   [Back] [Next]
+--
+-- The third step (P23-14, 25 §7, ADR-048): how to use CraftBuddy.
+--
+--   ▬ ▬ ▬ Step 3 of 3                                     ✕
 --   What do you do?
 --   I'll switch a few features on for what you pick. The rest stays off.
 --   [⛏] Gathering        session, skinnable corpses, tracking …   [✓]   cards you tick, in the
@@ -23,7 +36,7 @@
 -- "Turn nothing on" leaves everything off. The window fades out and the hint on how to open CraftBuddy follows in the chosen language.
 -- ESC and clicks outside do not close it; its ✕ does: on the first step English stays in use, nothing
 -- is saved, and the window comes back once more on the next login (hints.languagePrompt counts the
--- showings, at most 2); on the second the language stays and no preset is applied. A language set
+-- showings, at most 2); on the later ones the language and the theme stay and no preset is applied. A language set
 -- elsewhere (/craftbuddy lang) counts as the choice. The long text test (/craftbuddy debug locale long, 11 §8)
 -- marks its texts like L's and only redraws the window.
 local ADDON_NAME, ns = ...
@@ -97,7 +110,7 @@ local showStep -- below
 local function choose(lang)
   ns.Bus:UnlistenAll(OWNER) -- Locale:Set below would call back into this
   if ns.DB:Get("settings.language") ~= lang then ns.Locale:Set(lang) end
-  showStep(2) -- how to use CraftBuddy, in the chosen language
+  showStep(2) -- the look, in the chosen language
 end
 
 -- The interests that start chosen: the kinds of profession the character has.
@@ -242,15 +255,252 @@ local function newOption(preset)
   return option
 end
 
-buildPresets = function()
+-- The step bars and "Step n of 3" over the second and third steps: done and current steps in the accent.
+WelcomeDialog.STEPS = 3
+local function buildSteps()
   dialog.bars = {}
-  for i = 1, 2 do
+  for i = 1, WelcomeDialog.STEPS do
     local bar = dialog:CreateTexture(nil, "ARTWORK")
     bar:SetColorTexture(1, 1, 1, 1)
     bar:SetSize(18, 3)
-    Widgets.Paint(bar, "accent")
     dialog.bars[i] = bar
   end
+  dialog.stepText = dialog:CreateFontString(nil, "OVERLAY")
+  dialog.stepText:SetFontObject(Theme.font("caption"))
+  Widgets.TextColor(dialog.stepText, "text.muted")
+end
+
+-- Places the bars and the step text at the top; returns the y under them.
+local function layoutSteps(step, key)
+  local pad = Theme.space[6]
+  for i, bar in ipairs(dialog.bars) do
+    bar:ClearAllPoints()
+    if i == 1 then
+      bar:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -pad)
+    else
+      bar:SetPoint("LEFT", dialog.bars[i - 1], "RIGHT", Theme.space[1], 0)
+    end
+    Widgets.Paint(bar, i <= step and "accent" or "border.strong")
+    bar:Show()
+  end
+  ns.UI.Text.Set(dialog.stepText, key)
+  dialog.stepText:ClearAllPoints()
+  dialog.stepText:SetPoint("LEFT", dialog.bars[#dialog.bars], "RIGHT", Theme.space[2], 0)
+  dialog.stepText:Show()
+  return pad + 3 + Theme.space[4]
+end
+
+---------------------------------------------------------------------------
+-- The second step: the look (ADR-081)
+---------------------------------------------------------------------------
+
+local THEME_PREVIEW = 76 -- the picture's height in a theme card
+local THEME_GAP = Theme.space[3]
+
+-- A colour of a theme's own palette (the pictures show their theme whatever the theme in use).
+local function paletteColor(theme, token)
+  local c = Theme.palettes[theme][token]
+  return c[1], c[2], c[3], c[4]
+end
+
+local function solid(parent, layer, sub)
+  local tex = parent:CreateTexture(nil, layer, nil, sub)
+  tex:SetColorTexture(1, 1, 1, 1)
+  return tex
+end
+
+-- Modern: the dark window, the sidebar, a selected row with its gold bar, a gold button and a switch.
+local function modernPicture(pic)
+  local bg = Widgets.RoundedTexture(pic, "ARTWORK", "control", 0, 1)
+  bg:SetVertexColor(paletteColor("modern", "bg.window"))
+  local side = solid(pic, "ARTWORK", 2)
+  side:SetPoint("TOPLEFT", pic, "TOPLEFT", 3, -3)
+  side:SetPoint("BOTTOMLEFT", pic, "BOTTOMLEFT", 3, 3)
+  side:SetWidth(44)
+  side:SetVertexColor(paletteColor("modern", "bg.sidebar"))
+  local row = Widgets.RoundedTexture(pic, "ARTWORK", "badge", 0, 3)
+  row:ClearAllPoints()
+  row:SetPoint("TOPLEFT", pic, "TOPLEFT", 7, -14)
+  row:SetSize(36, 10)
+  row:SetVertexColor(paletteColor("modern", "bg.selected"))
+  local mark = solid(pic, "ARTWORK", 4)
+  mark:SetPoint("LEFT", row, "LEFT", 0, 0)
+  mark:SetSize(2, 6)
+  mark:SetVertexColor(paletteColor("modern", "accent"))
+  for i = 1, 2 do
+    local line = solid(pic, "ARTWORK", 3)
+    line:SetPoint("TOPLEFT", pic, "TOPLEFT", 58, -10 - (i - 1) * 10)
+    line:SetSize(i == 1 and 56 or 38, 4)
+    line:SetVertexColor(paletteColor("modern", i == 1 and "text.primary" or "text.muted"))
+  end
+  local button = Widgets.RoundedTexture(pic, "ARTWORK", "badge", 0, 3)
+  button:ClearAllPoints()
+  button:SetPoint("BOTTOMLEFT", pic, "BOTTOMLEFT", 58, 10)
+  button:SetSize(46, 16)
+  button:SetVertexColor(paletteColor("modern", "accent"))
+  local switch = Widgets.RoundedTexture(pic, "ARTWORK", 8, 0, 3)
+  switch:ClearAllPoints()
+  switch:SetPoint("LEFT", button, "RIGHT", Theme.space[2], 0)
+  switch:SetSize(24, 14)
+  switch:SetVertexColor(paletteColor("modern", "accent"))
+end
+
+-- Classic: the game's rock, a red panel button, a check box and gold text, drawn with the game's own textures.
+local function classicPicture(pic)
+  local art = ns.UI.Skin.ART
+  local edge = solid(pic, "ARTWORK", 0)
+  edge:SetAllPoints(pic)
+  edge:SetVertexColor(paletteColor("classic", "border.strong"))
+  local rock = pic:CreateTexture(nil, "ARTWORK", nil, 1)
+  rock:SetTexture(art.rock, "REPEAT", "REPEAT")
+  rock:SetHorizTile(true)
+  rock:SetVertTile(true)
+  rock:SetPoint("TOPLEFT", pic, "TOPLEFT", 1, -1)
+  rock:SetPoint("BOTTOMRIGHT", pic, "BOTTOMRIGHT", -1, 1)
+  for i = 1, 2 do
+    local line = solid(pic, "ARTWORK", 3)
+    line:SetPoint("TOPLEFT", pic, "TOPLEFT", 10, -10 - (i - 1) * 10)
+    line:SetSize(i == 1 and 64 or 44, 4)
+    line:SetVertexColor(paletteColor("classic", i == 1 and "text.heading" or "text.secondary"))
+  end
+  local pieces = { { 0, 0.09375 }, { 0.09375, 0.53125 }, { 0.53125, 0.625 } }
+  local x, widths = 10, { 12, 40, 12 }
+  for i, coords in ipairs(pieces) do
+    local tex = pic:CreateTexture(nil, "ARTWORK", nil, 3)
+    tex:SetTexture(art.button.up)
+    tex:SetTexCoord(coords[1], coords[2], 0, 0.6875)
+    tex:SetSize(widths[i], 22)
+    tex:SetPoint("BOTTOMLEFT", pic, "BOTTOMLEFT", x, 7)
+    x = x + widths[i]
+  end
+  local box = pic:CreateTexture(nil, "ARTWORK", nil, 3)
+  box:SetTexture(art.check.up)
+  box:SetSize(24, 24)
+  box:SetPoint("BOTTOMLEFT", pic, "BOTTOMLEFT", x + Theme.space[2], 6)
+  local check = pic:CreateTexture(nil, "ARTWORK", nil, 4)
+  check:SetTexture(art.check.check)
+  check:SetAllPoints(box)
+end
+
+local function paintThemeCard(card)
+  local on = Theme.Current() == card.theme
+  Widgets.SetSurface(card, "bg.raised", (on and "accent") or (card.hovered and "border.strong") or "border.subtle")
+  Widgets.PaintOrHide(card.wash, on and "accent" or nil, 0.08)
+  Widgets.SetSurface(card.check, on and "accent" or nil, on and nil or "border.strong")
+  card.tick:SetShown(on)
+end
+
+local function paintThemeCards()
+  for _, card in ipairs(dialog.themeCards) do paintThemeCard(card) end
+end
+
+local function newThemeCard(theme)
+  local card = CreateFrame("Button", nil, dialog)
+  card.theme = theme
+  Widgets.Surface(card, "card")
+  card.wash = Widgets.RoundedTexture(card, "BACKGROUND", "card", 1, 2)
+  card.picture = CreateFrame("Frame", nil, card)
+  card.picture:SetPoint("TOPLEFT", card, "TOPLEFT", OPTION_PAD, -OPTION_PAD)
+  card.picture:SetPoint("TOPRIGHT", card, "TOPRIGHT", -OPTION_PAD, -OPTION_PAD)
+  card.picture:SetHeight(THEME_PREVIEW)
+  if theme == "classic" then classicPicture(card.picture) else modernPicture(card.picture) end
+  card.check = CreateFrame("Frame", nil, card)
+  card.check:SetSize(CHECK, CHECK)
+  card.check:SetPoint("TOPRIGHT", card.picture, "BOTTOMRIGHT", 0, -Theme.space[3])
+  Widgets.Surface(card.check, "badge")
+  card.tick = card.check:CreateTexture(nil, "ARTWORK")
+  card.tick:SetTexture(Theme.texture("check"))
+  card.tick:SetSize(CHECK - 6, CHECK - 6)
+  card.tick:SetPoint("CENTER", card.check, "CENTER", 0, 0)
+  Widgets.Paint(card.tick, "text.onAccent")
+  card.title = card:CreateFontString(nil, "OVERLAY")
+  card.title:SetFontObject(Theme.font("heading"))
+  card.title:SetJustifyH("LEFT")
+  Widgets.TextColor(card.title, "text.primary")
+  card.title:SetPoint("TOPLEFT", card.picture, "BOTTOMLEFT", 0, -Theme.space[3])
+  card.title:SetPoint("RIGHT", card.check, "LEFT", -Theme.space[2], 0)
+  card.desc = card:CreateFontString(nil, "OVERLAY")
+  card.desc:SetFontObject(Theme.font("caption"))
+  card.desc:SetJustifyH("LEFT")
+  card.desc:SetJustifyV("TOP")
+  card.desc:SetWordWrap(true)
+  Widgets.TextColor(card.desc, "text.secondary")
+  card.desc:SetPoint("TOPLEFT", card.title, "BOTTOMLEFT", 0, -2)
+  card.desc:SetPoint("RIGHT", card, "RIGHT", -OPTION_PAD, 0)
+  card:RegisterForClicks("LeftButtonUp")
+  card:SetScript("OnEnter", function() card.hovered = true; paintThemeCard(card) end)
+  card:SetScript("OnLeave", function() card.hovered = false; paintThemeCard(card) end)
+  card:SetScript("OnClick", function()
+    if Theme.Current() ~= theme then Theme.Set(theme) end -- the window repaints, then relays itself out
+    paintThemeCards()
+  end)
+  return card
+end
+
+local function buildThemes()
+  dialog.themeTitle = dialog:CreateFontString(nil, "OVERLAY")
+  dialog.themeTitle:SetFontObject(Theme.font("title"))
+  dialog.themeTitle:SetJustifyH("LEFT")
+  Widgets.TextColor(dialog.themeTitle, "text.primary")
+  dialog.themeSubtitle = dialog:CreateFontString(nil, "OVERLAY")
+  dialog.themeSubtitle:SetFontObject(Theme.font("body"))
+  dialog.themeSubtitle:SetJustifyH("LEFT")
+  dialog.themeSubtitle:SetWordWrap(true)
+  Widgets.TextColor(dialog.themeSubtitle, "text.secondary")
+  dialog.themeCards = {}
+  for i, theme in ipairs(Theme.THEMES) do dialog.themeCards[i] = newThemeCard(theme) end
+  dialog.next = UI.Button:Create(dialog, { variant = "primary", textKey = "THEME_NEXT", onClick = function() showStep(3) end })
+  dialog.themeBack = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(1) end })
+  dialog.step2 = { dialog.themeTitle, dialog.themeSubtitle, dialog.next, dialog.themeBack }
+  for _, card in ipairs(dialog.themeCards) do dialog.step2[#dialog.step2 + 1] = card end
+  for _, region in ipairs(dialog.step2) do region:Hide() end
+end
+
+-- The second step's texts and layout, in the chosen language and the theme in use.
+local function layoutThemes()
+  local pad = Theme.space[6]
+  local width = Theme.size.welcomePresets
+  dialog:SetWidth(width)
+  local inner = width - 2 * pad
+  local y = layoutSteps(2, "THEME_STEP")
+  ns.UI.Text.Set(dialog.themeTitle, "THEME_TITLE")
+  ns.UI.Text.Set(dialog.themeSubtitle, "THEME_SUBTITLE")
+  dialog.themeTitle:ClearAllPoints()
+  dialog.themeTitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
+  y = y + Widgets.TextHeight(dialog.themeTitle) + Theme.space[1]
+  dialog.themeSubtitle:SetWidth(inner)
+  dialog.themeSubtitle:ClearAllPoints()
+  dialog.themeSubtitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
+  y = y + Widgets.TextHeight(dialog.themeSubtitle) + Theme.space[4]
+  local cardWidth = math.floor((inner - THEME_GAP) / 2)
+  local tallest = 0
+  for i, card in ipairs(dialog.themeCards) do
+    local key = card.theme == "classic" and "THEME_CLASSIC" or "THEME_MODERN"
+    ns.UI.Text.Set(card.title, key)
+    ns.UI.Text.Set(card.desc, key .. "_DESC")
+    card:SetWidth(cardWidth)
+    card:ClearAllPoints()
+    card:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad + (i - 1) * (cardWidth + THEME_GAP), -y)
+    local h = OPTION_PAD + THEME_PREVIEW + Theme.space[3] + math_max(Widgets.TextHeight(card.title), CHECK) + 2
+      + Widgets.TextHeight(card.desc) + OPTION_PAD
+    tallest = math_max(tallest, h)
+  end
+  for _, card in ipairs(dialog.themeCards) do card:SetHeight(tallest) end
+  y = y + tallest + Theme.space[4]
+  dialog.next:ClearAllPoints()
+  dialog.next:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -pad, -y)
+  dialog.themeBack:ClearAllPoints()
+  dialog.themeBack:SetPoint("RIGHT", dialog.next, "LEFT", -Theme.space[2], 0)
+  y = y + Theme.size.control
+  dialog:SetHeight(y + pad)
+  paintThemeCards()
+end
+
+---------------------------------------------------------------------------
+-- The third step: how to use CraftBuddy
+---------------------------------------------------------------------------
+
+buildPresets = function()
   dialog.presetTitle = dialog:CreateFontString(nil, "OVERLAY")
   dialog.presetTitle:SetFontObject(Theme.font("title"))
   dialog.presetTitle:SetJustifyH("LEFT")
@@ -268,33 +518,21 @@ buildPresets = function()
   dialog.note:SetJustifyH("LEFT")
   dialog.note:SetWordWrap(true)
   Widgets.TextColor(dialog.note, "text.muted")
-  dialog.stepText = dialog:CreateFontString(nil, "OVERLAY")
-  dialog.stepText:SetFontObject(Theme.font("caption"))
-  Widgets.TextColor(dialog.stepText, "text.muted")
   dialog.start = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = function() start(false) end })
   dialog.none = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_NONE", onClick = function() start(true) end })
-  dialog.back = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(1) end })
-  dialog.step2 = { dialog.bars[1], dialog.bars[2], dialog.presetTitle, dialog.presetSubtitle, dialog.note, dialog.stepText,
-    dialog.start, dialog.none, dialog.back }
-  for _, option in ipairs(dialog.options) do dialog.step2[#dialog.step2 + 1] = option end
-  for _, region in ipairs(dialog.step2) do region:Hide() end
+  dialog.back = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(2) end })
+  dialog.step3 = { dialog.presetTitle, dialog.presetSubtitle, dialog.note, dialog.start, dialog.none, dialog.back }
+  for _, option in ipairs(dialog.options) do dialog.step3[#dialog.step3 + 1] = option end
+  for _, region in ipairs(dialog.step3) do region:Hide() end
 end
 
--- The second step's texts and layout, in the chosen language.
+-- The third step's texts and layout, in the chosen language.
 local function layoutPresets()
   local pad = Theme.space[6]
   local width = Theme.size.welcomePresets
   dialog:SetWidth(width)
   local inner = width - 2 * pad
-  local y = pad
-  dialog.bars[1]:ClearAllPoints()
-  dialog.bars[1]:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
-  dialog.bars[2]:ClearAllPoints()
-  dialog.bars[2]:SetPoint("LEFT", dialog.bars[1], "RIGHT", Theme.space[1], 0)
-  ns.UI.Text.Set(dialog.stepText, "PRESET_STEP")
-  dialog.stepText:ClearAllPoints()
-  dialog.stepText:SetPoint("LEFT", dialog.bars[2], "RIGHT", Theme.space[2], 0)
-  y = y + 3 + Theme.space[4]
+  local y = layoutSteps(3, "PRESET_STEP")
   ns.UI.Text.Set(dialog.presetTitle, "PRESET_TITLE")
   ns.UI.Text.Set(dialog.presetSubtitle, "PRESET_SUBTITLE")
   dialog.presetTitle:ClearAllPoints()
@@ -375,6 +613,8 @@ local function build()
     dialog.footers[i] = fs
   end
   dialog.step1 = { dialog.logo, dialog.title, dialog.subtitle, dialog.buttons[1], dialog.buttons[2], dialog.footers[1], dialog.footers[2] }
+  buildSteps()
+  buildThemes()
   buildPresets()
 end
 
@@ -413,13 +653,23 @@ local function refresh()
   dialog:SetHeight(y + pad)
 end
 
--- Which step the window shows: 1 the language, 2 how to use CraftBuddy.
+-- Which step the window shows: 1 the language, 2 the look, 3 how to use CraftBuddy.
 showStep = function(step)
   dialog.step = step
+  ns.Bus:UnlistenAll(OWNER)
   for _, region in ipairs(dialog.step1) do region:SetShown(step == 1) end
   for _, region in ipairs(dialog.step2) do region:SetShown(step == 2) end
-  if step == 2 then
+  for _, region in ipairs(dialog.step3) do region:SetShown(step == 3) end
+  for _, region in ipairs(dialog.bars) do region:SetShown(step > 1) end
+  dialog.stepText:SetShown(step > 1)
+  if step == 3 then
     layoutPresets()
+  elseif step == 2 then
+    layoutThemes()
+    -- a theme chosen here (or elsewhere) changes the fonts: the step is measured again in them
+    ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function()
+      if dialog:IsShown() and dialog.step == 2 then layoutThemes() end
+    end, OWNER)
   else
     dialog:SetWidth(Theme.size.welcomeWidth)
     refresh()

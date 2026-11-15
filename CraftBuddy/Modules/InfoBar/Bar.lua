@@ -528,7 +528,7 @@ local function applyLook()
 end
 
 local function build()
-  bar = UI.Panel:Create(UIParent, { variant = "window", name = NAME })
+  bar = UI.Panel:Create(UIParent, { variant = "window", name = NAME, classic = "tooltip" })
   bar:Hide()
   bar:SetFrameStrata("MEDIUM")
   bar:SetHeight(Theme.size.infoBarHeight)

@@ -4,6 +4,10 @@
 --   flat    no fill,   border.subtle, radius card     (grouping without a background)
 --
 --   local panel = ns.UI.Panel:Create(parent, { variant = "raised" })
+--
+-- In the classic theme (ADR-081) a panel shows the game's art (UI/Widgets/Skin.lua): a window is a dialog unless
+-- opts.classic names another look ("window": the panel frame with its title strip, the main window; "tooltip": the
+-- small floating panels), a raised panel is an inset; opts.classic = false keeps the modern shape.
 local ADDON_NAME, ns = ...
 
 local Widgets = ns.UI.Widgets
@@ -12,8 +16,8 @@ local Panel = {}
 ns.UI.Panel = Panel
 
 Panel.VARIANTS = {
-  window = { fill = "bg.window", border = "border.strong", radius = "window" },
-  raised = { fill = "bg.raised", border = "border.subtle", radius = "card" },
+  window = { fill = "bg.window", border = "border.strong", radius = "window", classic = "dialog" },
+  raised = { fill = "bg.raised", border = "border.subtle", radius = "card", classic = "inset" },
   flat = { border = "border.subtle", radius = "card" },
 }
 
@@ -31,6 +35,9 @@ function Panel:Create(parent, opts)
   local panel = CreateFrame("Frame", opts.name, parent)
   Widgets.Mix(panel, Methods)
   Widgets.Surface(panel, v.radius)
+  local classic = opts.classic
+  if classic == nil then classic = v.classic end
+  panel.skinKind = classic or nil
   panel:SetVariant(opts.variant)
   return panel
 end

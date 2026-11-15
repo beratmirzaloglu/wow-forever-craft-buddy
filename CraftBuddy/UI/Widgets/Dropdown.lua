@@ -47,7 +47,19 @@ end
 
 function Methods:Paint()
   local state = self.enabled and self.state or "normal"
-  if self.menu and self.menu:IsOpen() and state == "normal" then state = "hover" end
+  local open = self.menu ~= nil and self.menu:IsOpen()
+  -- classic theme (ADR-081): the game's dropdown box and arrow (UI/Widgets/Skin.lua)
+  local Skin = ns.UI.Skin
+  if Skin.Controls() and Skin.Dropdown(self, true, state, open, self.enabled) then
+    Widgets.SetSurface(self, nil, nil)
+    Widgets.PaintOrHide(self.overlay, nil)
+    self.chevron:Hide()
+    self:SetAlpha(self.enabled and 1 or Theme.alpha.disabled)
+    return
+  end
+  Skin.Dropdown(self, false)
+  self.chevron:Show()
+  if open and state == "normal" then state = "hover" end
   Widgets.SetSurface(self, "bg.selected", "border.strong")
   Widgets.PaintOrHide(self.overlay, (state == "pressed" and "state.pressed") or (state == "hover" and "state.hover") or nil)
   self:SetAlpha(self.enabled and 1 or Theme.alpha.disabled)
@@ -187,5 +199,6 @@ function Dropdown:Create(parent, opts)
   dd:SetScript("OnMouseUp", onMouseUp)
   dd:Relayout()
   Widgets.FollowLanguage(dd)
+  Widgets.FollowTheme(dd, "Refresh")
   return dd
 end

@@ -1,5 +1,6 @@
 -- UI/Shell/WelcomeDialog (P7-5, P23-14, docs/04-UI-UX.md §4.8, 11 §2, 07 §6, 25 §7): the bilingual
--- first-login question, the choice applied at once, the second step ("What do you do?": the interests),
+-- first-login question, the choice applied at once, the second step (the look: modern or classic, ADR-081), the
+-- third step ("What do you do?": the interests),
 -- closing without a choice (English, asked once more), the tracking menu hint once per account, and a
 -- language chosen elsewhere.
 
@@ -54,6 +55,10 @@ describe("WelcomeDialog", function()
     fire(d.buttons[2], "OnClick", "LeftButton")
     expect({ W:IsShown(), W:GetStep(), ns.Locale:Get(), ns.DB:Get("settings.language"), ns.DB:Get("hints.welcome") })
       .toEqual({ true, 2, "trTR", "trTR", false }) -- the hint waits for Start
+    expect({ d.themeTitle:GetText(), d.stepText:GetText(), d.themeCards[1].title:GetText(), d.themeCards[2].title:GetText(),
+      d.next.label:GetText() }).toEqual({ "Bir görünüm seç", "Adım 2 / 3", "Modern", "Klasik", "İleri" })
+    fire(d.next, "OnClick", "LeftButton")
+    expect({ W:GetStep(), d.stepText:GetText(), ns.UI.Theme.Current() }).toEqual({ 3, "Adım 3 / 3", "modern" })
     expect({ d.presetTitle:GetText(), d.options[1].title:GetText(), d.options[3].title:GetText(), d:GetWidth() })
       .toEqual({ "Neyle uğraşıyorsun?", "Toplama", "Balıkçılık", 420 })
     expect({ d.buttons[2]:IsShown(), d.title:IsShown(), d.start.label:GetText(), d.back.label:GetText(), d.none.label:GetText() })
@@ -83,22 +88,48 @@ describe("WelcomeDialog", function()
       .toEqual({ "x", "y", "z" })
     local d = W:GetFrame()
     fire(d.buttons[1], "OnClick", "LeftButton")
+    fire(d.next, "OnClick", "LeftButton")
     fire(d.options[1], "OnClick", "LeftButton")
     fire(d.none, "OnClick", "LeftButton")
     expect({ (ns.Services.Features:Count()), W:IsShown(), ns.DB:Get("hints.preset"), ns.UI.MainFrame:IsShown() }).toEqual({ 0, false, "", false })
   end)
 
-  it("goes back to the language, and ✕ on the second step keeps the language without a preset", function()
+  it("goes back step by step, and ✕ on a later step keeps the language without a preset", function()
     local _, ctl, ns = login(nil)
     local W = ns.UI.WelcomeDialog
     local d = W:GetFrame()
     fire(d.buttons[1], "OnClick", "LeftButton")
+    fire(d.next, "OnClick", "LeftButton")
     fire(d.back, "OnClick", "LeftButton")
-    expect({ W:GetStep(), d.buttons[2]:IsShown(), d.start:IsShown(), d:GetWidth() }).toEqual({ 1, true, false, 360 })
+    expect({ W:GetStep(), d.themeCards[1]:IsShown(), d.start:IsShown() }).toEqual({ 2, true, false })
+    fire(d.themeBack, "OnClick", "LeftButton")
+    expect({ W:GetStep(), d.buttons[2]:IsShown(), d.start:IsShown(), d.next:IsShown(), d.bars[1]:IsShown(), d:GetWidth() })
+      .toEqual({ 1, true, false, false, false, 360 })
     fire(d.buttons[1], "OnClick", "LeftButton")
     fire(d.close, "OnClick", "LeftButton")
     expect({ W:IsShown(), ns.DB:Get("settings.language"), (ns.Services.Features:Count()), ns.DB:Get("hints.welcome") })
       .toEqual({ false, "enUS", 0, true })
+    expect(#ctl.errors).toBe(0)
+  end)
+
+  it("applies the look at once on its step, keeps it after ✕, and paints the step bars", function()
+    local _, ctl, ns = login(nil)
+    local W, Theme = ns.UI.WelcomeDialog, ns.UI.Theme
+    local d = W:GetFrame()
+    fire(d.buttons[1], "OnClick", "LeftButton")
+    local modern, classic = d.themeCards[1], d.themeCards[2]
+    expect({ modern.theme, classic.theme, modern.tick:IsShown(), classic.tick:IsShown() }).toEqual({ "modern", "classic", true, false })
+    expect({ d.bars[1].craftbuddyToken, d.bars[2].craftbuddyToken, d.bars[3].craftbuddyToken })
+      .toEqual({ "accent", "accent", "border.strong" })
+    fire(classic, "OnClick", "LeftButton")
+    expect({ Theme.Current(), ns.DB:Get("settings.theme"), classic.tick:IsShown(), modern.tick:IsShown(), W:GetStep(), W:IsShown() })
+      .toEqual({ "classic", "classic", true, false, 2, true })
+    expect(classic.border.craftbuddyToken).toBe("accent")
+    -- the texts follow: titles in the game's font (gold, Theme.textToken)
+    expect({ Theme.font("title"):GetFont() }).toEqual({ Theme.FRIZ_FILE, 16, "" })
+    fire(d.close, "OnClick", "LeftButton")
+    expect({ W:IsShown(), Theme.Current(), ns.DB:Get("settings.language"), (ns.Services.Features:Count()) })
+      .toEqual({ false, "classic", "enUS", 0 })
     expect(#ctl.errors).toBe(0)
   end)
 

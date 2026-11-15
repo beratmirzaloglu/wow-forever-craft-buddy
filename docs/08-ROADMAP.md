@@ -27,6 +27,7 @@
 | [~] | C1-4 | Meslek sayfası: başlık (ikon, ad, rütbe, rütbe çizgili beceri çubuğu, sınırda bant) ve mesleğe göre sekmeler | C1-3 |
 | [~] | C1-5 | Ayarlar → Özellikler: bütün anahtarlar gruplu, "n/m açık · hiçbir şey çalışmıyor" durumu, grup başına "Hepsini aç" | C1-3 |
 | [~] | C1-6 | İlk kurulum 2. adım: "Neyle uğraşıyorsun?" (Toplama, Zanaat, Balıkçılık, Yol bulma) | C1-5 |
+| [~] | C1-7 | İki tema: Modern ve Klasik (oyunun kendi çerçeveleri, renkleri, fontu; `UI/Widgets/Skin.lua`); ilk kurulumda dilden sonra tema adımı, Ayarlar satırı, `/craftbuddy theme`, `/reload` olmadan geçiş (ADR-081, kullanıcı isteği 2026-11-15). Oyun içi: 09 §0 9z38 | C1-6 |
 
 ## C2 · Meslek verisi ve fiyatlar
 

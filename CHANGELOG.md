@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.23
+
+- **Two themes: Modern and Classic.** Classic draws CraftBuddy with the game's own frames: the metal window frame on
+  the dark rock, gold titles and labels in the game's font, red buttons, check boxes, the game's dropdowns, menus and
+  settings list. Modern is the look you know. Pick one on the first login (after the language), in Settings > General >
+  Theme, or with `/craftbuddy theme classic`. It changes at once, no reload.
+
+**Türkçe**
+
+- **İki tema: Modern ve Klasik.** Klasik, CraftBuddy'yi oyunun kendi çerçeveleriyle çizer: koyu kaya üstünde metal
+  pencere çerçevesi, oyunun fontuyla altın başlıklar ve etiketler, kırmızı düğmeler, onay kutuları, oyunun açılır
+  kutuları, menüleri ve ayar listesi. Modern bildiğin görünüm. İlk girişte (dilden sonra), Ayarlar > Genel > Tema'dan
+  ya da `/craftbuddy theme classic` ile seç. Hemen değişir, yeniden yükleme gerekmez.
+
 ## 0.2.22
 
 - **Routes after a flight:** landing moves the route on to the next step. Sometimes it kept saying "Fly" until Plan

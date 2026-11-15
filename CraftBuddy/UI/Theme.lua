@@ -7,9 +7,14 @@
 --   Theme.space[3] -> 12   Theme.radius.card -> 8   Theme.size.rowHeight -> 44   Theme.icon.row -> 28
 --   Theme.motion.enabled            -> false while settings.reduceMotion is on
 --   Theme.texture("pin")            -> addon texture path
+--
+-- Two themes (ADR-081, 04 §2.0): "modern" (CraftBuddy's own dark look) and "classic" (the game's own look: its
+-- metal frames, red buttons and gold text, UI/Widgets/Skin.lua). Theme.Use(name) swaps the palette and the fonts;
+-- Theme.Set(name) is the player's choice: it is saved (settings.theme) and every frame follows at once, no /reload.
+--   Theme.IsClassic()   Theme.Current() -> "modern" | "classic"
 local ADDON_NAME, ns = ...
 
-local type, pairs, string_format, math_floor = type, pairs, string.format, math.floor
+local type, pairs, ipairs, next, string_format, math_floor = type, pairs, ipairs, next, string.format, math.floor
 
 local Theme = {}
 ns.UI.Theme = Theme
@@ -18,7 +23,7 @@ ns.UI.Theme = Theme
 -- Colors (04 §2.1). { r, g, b, a } in 0–1.
 ---------------------------------------------------------------------------
 
-Theme.colors = {
+local MODERN = {
   -- The 4.0 palette (docs/26 §4.4, ui-mockup-v4.html): a calm dark window, a darker sidebar, warm white text and
   -- one gold accent for the main action.
   ["bg.window"] = { 0.063, 0.067, 0.082, 0.97 }, -- #101115
@@ -31,6 +36,7 @@ Theme.colors = {
   ["text.primary"] = { 0.957, 0.949, 0.933, 1 }, -- #F4F2EE
   ["text.secondary"] = { 0.663, 0.671, 0.698, 1 }, -- #A9ABB2
   ["text.muted"] = { 0.435, 0.447, 0.482, 1 }, -- #6F727B
+  ["text.heading"] = { 0.957, 0.949, 0.933, 1 }, -- classic: the game's gold (Theme.textToken)
   ["accent"] = { 0.949, 0.706, 0.361, 1 }, -- #F2B45C
   ["accent.soft"] = { 0.949, 0.706, 0.361, 0.12 },
   ["accent.rim"] = { 0.949, 0.706, 0.361, 0.32 }, -- highlight card border
@@ -90,6 +96,49 @@ Theme.colors = {
   ["route.boat"] = { 0.322, 0.737, 0.824, 1 },
   ["route.zeppelin"] = { 0.933, 0.478, 0.408, 1 }, -- zeppelins and airships
 }
+
+-- The classic theme (ADR-081): the game's own colours, from the Forever client's GlobalColor table (wowf 1.60.1):
+-- NORMAL_FONT_COLOR #FFD200 (gold), HIGHLIGHT_FONT_COLOR white, VERY_LIGHT_GRAY_COLOR #E5E5E5, LIGHTGRAY_FONT_COLOR
+-- #999999, GREEN_FONT_COLOR #19FF19, ORANGE_FONT_COLOR #FF8040, RED_FONT_COLOR #FF2020. Surfaces are mostly the game's
+-- own art (UI/Widgets/Skin.lua); these fills are what is still painted: dark wells on the rock, brown tiles, gold
+-- hairlines. Every other token (item qualities, professions, routes …) is the modern one.
+local CLASSIC_OVERRIDES = {
+  ["bg.window"] = { 0.118, 0.098, 0.078, 0.96 }, -- #1E1914, only where the game's art is missing
+  ["bg.sidebar"] = { 0.075, 0.063, 0.051, 0.9 },
+  ["bg.raised"] = { 0, 0, 0, 0.4 }, -- a dark well on the rock
+  ["bg.hover"] = { 1, 0.824, 0, 0.1 },
+  ["bg.selected"] = { 0.2, 0.157, 0.094, 1 }, -- #33281A
+  ["border.subtle"] = { 0.749, 0.62, 0.376, 0.3 },
+  ["border.strong"] = { 0.749, 0.62, 0.376, 0.55 },
+  ["text.primary"] = { 1, 1, 1, 1 }, -- HIGHLIGHT_FONT_COLOR
+  ["text.secondary"] = { 0.898, 0.898, 0.898, 1 }, -- VERY_LIGHT_GRAY_COLOR
+  ["text.muted"] = { 0.6, 0.6, 0.6, 1 }, -- LIGHTGRAY_FONT_COLOR
+  ["text.heading"] = { 1, 0.824, 0, 1 }, -- NORMAL_FONT_COLOR
+  ["accent"] = { 1, 0.824, 0, 1 },
+  ["accent.soft"] = { 1, 0.824, 0, 0.12 },
+  ["accent.rim"] = { 1, 0.824, 0, 0.45 },
+  ["success"] = { 0.098, 1, 0.098, 1 }, -- GREEN_FONT_COLOR
+  ["warning"] = { 1, 0.502, 0.251, 1 }, -- ORANGE_FONT_COLOR
+  ["danger"] = { 1, 0.125, 0.125, 1 }, -- RED_FONT_COLOR
+  ["success.soft"] = { 0.098, 1, 0.098, 0.12 },
+  ["success.rim"] = { 0.098, 1, 0.098, 0.3 },
+  ["warning.soft"] = { 1, 0.502, 0.251, 0.12 },
+  ["warning.rim"] = { 1, 0.502, 0.251, 0.32 },
+  ["danger.soft"] = { 1, 0.125, 0.125, 0.14 },
+  ["text.onAccent"] = { 0.1, 0.06, 0, 1 },
+  ["icon.rim"] = { 0, 0, 0, 0.8 },
+  ["shadow"] = { 0, 0, 0, 0.6 },
+  ["route.walk"] = { 1, 0.824, 0, 1 }, -- the accent
+}
+
+local CLASSIC = {}
+for token, c in pairs(MODERN) do CLASSIC[token] = CLASSIC_OVERRIDES[token] or c end
+
+Theme.THEMES = { "modern", "classic" }
+Theme.DEFAULT = "modern"
+Theme.palettes = { modern = MODERN, classic = CLASSIC }
+Theme.colors = MODERN -- the palette in use (Theme.Use swaps it)
+local current = Theme.DEFAULT
 
 local MISSING = { 1, 0, 1, 1 } -- loud magenta: a token that does not exist
 
@@ -242,8 +291,21 @@ Theme.FONTS = {
 }
 local SHADOW_X, SHADOW_Y, SHADOW_ALPHA = 0, -1, 0.5
 
+-- The classic theme draws with the game's own fonts at the sizes of its font objects (GameFontNormal 12,
+-- GameFontNormalLarge 16, GameFontNormalSmall 10, GameFontHighlightSmall 10, NumberFontNormal: ARIALN), with the
+-- game's 1 px black shadow. FRIZQT__ cannot draw ğ Ğ ş Ş İ (V27, ADR-014), so in Turkish the classic theme uses
+-- ARIALN, the game's other interface font, one size up (like the Inter fallback).
+Theme.FRIZ_FILE = "Fonts\\FRIZQT__.TTF"
+Theme.CLASSIC_FONTS = {
+  display = { size = 24 }, title = { size = 16 }, heading = { size = 14 }, body = { size = 12 },
+  caption = { size = 10 }, overline = { size = 10 }, numeric = { size = 12, number = true }, wordmark = { size = 14 },
+  button = { size = 12 }, label = { size = 12 }, strong = { size = 12 },
+}
+local CLASSIC_SHADOW_X, CLASSIC_SHADOW_Y, CLASSIC_SHADOW_ALPHA = 1, -1, 1
+
 local fonts = {}
 local fallback = {} -- weight -> true when Inter failed to load
+local fontToken = {} -- font object -> token (Theme.textToken)
 
 local function samePath(a, b)
   return type(a) == "string" and a:gsub("/", "\\"):lower() == b:gsub("/", "\\"):lower()
@@ -258,41 +320,91 @@ local function setFile(font, file, size, flags)
   return samePath(font:GetFont(), file)
 end
 
+local function turkish()
+  return ns.Locale ~= nil and ns.Locale.Get ~= nil and ns.Locale:Get() == "trTR"
+end
+
+local function normalizeToken(token)
+  return type(token) == "string" and token:gsub("^font%.", "") or token
+end
+
+-- Puts the current theme's file, size, shadow and colour on a token's font object.
+local function applyFont(font, token)
+  local spec = Theme.FONTS[token] or Theme.FONTS.body
+  if current == "classic" then
+    local c = Theme.CLASSIC_FONTS[token] or Theme.CLASSIC_FONTS.body
+    if c.number or turkish() then
+      font:SetFont(Theme.FONT_FILE, c.size + FALLBACK_SIZE_BONUS, "")
+    else
+      font:SetFont(Theme.FRIZ_FILE, c.size, "")
+    end
+    font:SetShadowOffset(CLASSIC_SHADOW_X, CLASSIC_SHADOW_Y)
+    font:SetShadowColor(0, 0, 0, CLASSIC_SHADOW_ALPHA)
+  else
+    if fallback[spec.weight] or not setFile(font, Theme.FONT_FILES[spec.weight], spec.size, "") then
+      fallback[spec.weight] = true
+      font:SetFont(Theme.FONT_FILE, spec.size + FALLBACK_SIZE_BONUS, "")
+    end
+    font:SetShadowOffset(SHADOW_X, SHADOW_Y)
+    font:SetShadowColor(0, 0, 0, SHADOW_ALPHA)
+  end
+  font:SetTextColor(Theme.color("text.primary"))
+end
+
 -- The font object for a token ("heading" or "font.heading"), made once: CraftBuddyFontHeading, ...
 function Theme.font(token)
-  token = type(token) == "string" and token:gsub("^font%.", "") or token
+  token = normalizeToken(token)
   local font = fonts[token]
   if font then return font end
-  local spec = Theme.FONTS[token] or Theme.FONTS.body
   font = CreateFont("CraftBuddyFont" .. token:sub(1, 1):upper() .. token:sub(2))
-  if not setFile(font, Theme.FONT_FILES[spec.weight], spec.size, "") then
-    fallback[spec.weight] = true
-    font:SetFont(Theme.FONT_FILE, spec.size + FALLBACK_SIZE_BONUS, "")
-  end
-  font:SetShadowOffset(SHADOW_X, SHADOW_Y)
-  font:SetShadowColor(0, 0, 0, SHADOW_ALPHA)
-  font:SetTextColor(Theme.color("text.primary"))
+  applyFont(font, token)
   fonts[token] = font
+  fontToken[font] = token
   return font
 end
 
 -- The same font with a black outline (CraftBuddyFont<Token>Outline), made once: text over the game world with no
 -- panel behind it (the Info Bar at a clear background) stays readable on a light ground.
 local outlined = {}
-function Theme.outlinedFont(token)
-  token = type(token) == "string" and token:gsub("^font%.", "") or token
-  local font = outlined[token]
-  if font then return font end
-  local base = Theme.font(token)
-  font = CreateFont("CraftBuddyFont" .. token:sub(1, 1):upper() .. token:sub(2) .. "Outline")
-  local file, size = base:GetFont()
+local function applyOutline(font, token)
+  local file, size = Theme.font(token):GetFont()
   local spec = Theme.FONTS[token] or Theme.FONTS.body
   font:SetFont(file or Theme.FONT_FILE, size or spec.size, "OUTLINE")
   font:SetShadowOffset(1, -1)
   font:SetShadowColor(0, 0, 0, 1)
   font:SetTextColor(Theme.color("text.primary"))
+end
+
+function Theme.outlinedFont(token)
+  token = normalizeToken(token)
+  local font = outlined[token]
+  if font then return font end
+  font = CreateFont("CraftBuddyFont" .. token:sub(1, 1):upper() .. token:sub(2) .. "Outline")
+  applyOutline(font, token)
   outlined[token] = font
   return font
+end
+
+-- Puts the theme's look on every font object made so far (a theme or, in the classic theme, a language change).
+-- Font strings follow their font object at once; their colours are the widgets' (Widgets.RepaintAll).
+function Theme.ApplyFonts()
+  for token, font in pairs(fonts) do applyFont(font, token) end
+  for token, font in pairs(outlined) do applyOutline(font, token) end
+end
+
+-- The colour a font string in this font really takes for a token. In the classic theme the game's gold
+-- (NORMAL_FONT_COLOR) marks titles and labels as it does on the game's own panels: headings take it whatever
+-- their token, and controls (labels, buttons) take it in their normal state and turn white on hover or when
+-- chosen, like GameFontNormal → GameFontHighlight. Elsewhere the token stays as it is.
+Theme.CLASSIC_GOLD_FONTS = { title = true, heading = true, strong = true, overline = true, wordmark = true, display = false }
+Theme.CLASSIC_CONTROL_FONTS = { label = true, button = true }
+local TEXT_TOKENS = { ["text.primary"] = true, ["text.secondary"] = true, ["text.muted"] = true }
+function Theme.textToken(token, fontObject)
+  if current ~= "classic" or not TEXT_TOKENS[token] then return token end
+  local fontTok = fontObject and fontToken[fontObject]
+  if fontTok and Theme.CLASSIC_GOLD_FONTS[fontTok] then return "text.heading" end
+  if fontTok and Theme.CLASSIC_CONTROL_FONTS[fontTok] and token == "text.secondary" then return "text.heading" end
+  return token
 end
 
 -- true when an Inter weight could not be loaded and ARIALN stands in (after Theme.font ran).
@@ -335,3 +447,62 @@ function Theme.FontCount()
   for _ in pairs(fonts) do n = n + 1 end
   return n
 end
+
+---------------------------------------------------------------------------
+-- The theme in use (ADR-081, 04 §2.0). Font objects, the palette and every painted region follow a change at
+-- once: Theme.Set swaps them, sends CRAFTBUDDY_THEME_CHANGED (Widgets repaint, skinned frames change their art) and
+-- then CRAFTBUDDY_LANGUAGE_CHANGED with the language unchanged, so every layout that measures its text runs again
+-- for the new fonts (the long text test does the same).
+---------------------------------------------------------------------------
+
+-- "modern" | "classic" | nil for anything else ("Classic", " classic " are accepted).
+function Theme.Normalize(name)
+  if type(name) ~= "string" then return nil end
+  name = name:lower():gsub("^%s+", ""):gsub("%s+$", "")
+  for _, known in ipairs(Theme.THEMES) do
+    if known == name then return known end
+  end
+  return nil
+end
+
+function Theme.Current()
+  return current
+end
+
+function Theme.IsClassic()
+  return current == "classic"
+end
+
+-- Applies a theme without saving it or telling anyone: the palette and the font objects. Returns the theme used.
+function Theme.Use(name)
+  current = Theme.Normalize(name) or Theme.DEFAULT
+  Theme.colors = Theme.palettes[current]
+  Theme.ApplyFonts()
+  return current
+end
+
+-- ADDON_LOADED, after the language (Bootstrap): the saved theme, before any frame is built.
+function Theme.Init()
+  Theme.Use(ns.DB:Get("settings.theme"))
+end
+
+-- The player's choice: saved, applied, and every CraftBuddy frame follows without a /reload. false for an
+-- unknown name; true (and nothing sent) when it is already the theme in use.
+function Theme.Set(name)
+  local theme = Theme.Normalize(name)
+  if not theme then return false end
+  if ns.DB:Get("settings.theme") ~= theme then ns.DB:Set("settings.theme", theme) end
+  if theme == current then return true end
+  Theme.Use(theme)
+  ns.Bus:Send("CRAFTBUDDY_THEME_CHANGED", theme)
+  if ns.Locale and ns.Locale.Get then
+    ns.Bus:Send("CRAFTBUDDY_LANGUAGE_CHANGED", ns.Locale:Get(), ns.Locale:GetGameTerms())
+  end
+  return true
+end
+
+-- In the classic theme the font file follows the language (FRIZQT in English, ARIALN in Turkish). Registered here,
+-- first of all listeners, so the fonts are right before the texts are refilled and measured.
+ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function()
+  if current == "classic" then Theme.ApplyFonts() end
+end, "UI.Theme")

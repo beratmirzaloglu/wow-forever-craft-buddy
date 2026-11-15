@@ -17,6 +17,7 @@ Events:On("ADDON_LOADED", function(name)
   Events:Off("ADDON_LOADED", OWNER)
   step("db", function() ns.DB:Init() end)
   step("locale", function() ns.Locale:Init() end)
+  step("theme", function() ns.UI.Theme.Init() end) -- after the language: classic fonts follow it
   step("modules.init", function() ns.ModuleManager:InitializeAll() end)
 end, OWNER)
 

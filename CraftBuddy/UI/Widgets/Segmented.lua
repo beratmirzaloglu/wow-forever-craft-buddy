@@ -17,6 +17,9 @@
 --   seg:SetOptionEnabled("tomtom", false, "WHY_KEY")   -- the tooltip as given (nil: none)
 --   seg:SetOptionText("optimal", "12")  -- a choice's own text (a count); "" leaves only its mark
 --   seg:SetOptionTexts({ optimal = "12", easy = "3" })   -- several, laid out once
+--
+-- Classic theme (ADR-081): each choice is a red panel button, the chosen one pressed in with white text, the others
+-- gold (UI/Widgets/Skin.lua); the well is not drawn.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
@@ -38,6 +41,16 @@ end
 local function paintSegment(seg, active)
   local option = seg.option
   local hover = seg.hovered and not option.disabled
+  local Skin = ns.UI.Skin
+  if Skin.Controls() then
+    Widgets.SetSurface(seg, nil, nil)
+    local state = (active and "pressed") or (hover and "hover") or "normal"
+    local token = Skin.PanelButton(seg, true, state, not option.disabled)
+    Widgets.TextColor(seg.label, active and "text.primary" or token)
+    seg:SetAlpha(1)
+    return
+  end
+  Skin.PanelButton(seg, false)
   Widgets.SetSurface(seg, active and "bg.selected" or nil, active and "border.strong" or nil)
   Widgets.TextColor(seg.label, (active or hover) and "text.primary" or "text.secondary")
   seg:SetAlpha(option.disabled and Theme.alpha.disabled or 1)
@@ -46,6 +59,11 @@ end
 -- Repaints every choice for the current value.
 function Methods:Refresh()
   local value = self:GetValue()
+  if ns.UI.Skin.Controls() then
+    Widgets.SetSurface(self, nil, nil)
+  else
+    Widgets.SetSurface(self, "bg.raised", "border.strong")
+  end
   for _, seg in ipairs(self.segments) do
     seg.active = seg.option.value == value
     paintSegment(seg, seg.active)
@@ -163,5 +181,6 @@ function Segmented:Create(parent, opts)
   end
   well:Relayout()
   Widgets.FollowLanguage(well)
+  Widgets.FollowTheme(well, "Refresh")
   return well
 end

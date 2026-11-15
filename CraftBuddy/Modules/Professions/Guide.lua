@@ -334,7 +334,7 @@ end
 
 local function build()
   local space = Theme.space
-  frame = UI.Panel:Create(UIParent, { variant = "window", name = NAME })
+  frame = UI.Panel:Create(UIParent, { variant = "window", name = NAME, classic = "tooltip" })
   frame:Hide()
   frame:SetFrameStrata("HIGH")
   frame:SetClampedToScreen(true)
