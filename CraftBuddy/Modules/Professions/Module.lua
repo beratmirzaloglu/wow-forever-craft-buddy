@@ -47,7 +47,7 @@ local M = ns.ModuleManager:Register("Professions", {
     minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
     altDisenchant = { enabled = false }, -- Alt + click in the bags disenchants (AltDisenchant.lua)
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
-    missing = { kind = "all", onlyNow = false, hidePercent = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
+    missing = { kind = "all", onlyNow = false, hidePercent = false, sortUpgrade = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
     glows = { enabled = false, ore = true, herb = true, quest = true, chest = false, wide = true, key = false, combat = false }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false, profitScope = "known" }, -- the guide's costs (C3-1): "cheapest" | "gather";

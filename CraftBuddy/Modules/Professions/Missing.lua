@@ -262,6 +262,22 @@ function Missing.PercentText(value)
   return Theme.wrap(value > 0 and "success" or "danger", L:F("UPGRADE_PERCENT", { sign = value > 0 and "+" or "-", value = n }))
 end
 
+-- The list by upgrade (pure but for the percentages: pct(e) -> number | nil): the rank's book and quest first, then
+-- the biggest upgrade, then the rest in the order they came (user request 2026-11-15: "Sort by upgrade", off by default).
+function Missing.SortByUpgrade(list, pct)
+  local keyed = {}
+  for i, e in ipairs(list) do keyed[i] = { e = e, i = i, p = (not e.rank) and pct(e) or nil } end
+  table.sort(keyed, function(a, b)
+    if (a.e.rank ~= nil) ~= (b.e.rank ~= nil) then return a.e.rank ~= nil end
+    if (a.p ~= nil) ~= (b.p ~= nil) then return a.p ~= nil end
+    if a.p and b.p and a.p ~= b.p then return a.p > b.p end
+    return a.i < b.i
+  end)
+  local out = {}
+  for i, k in ipairs(keyed) do out[i] = k.e end
+  return out
+end
+
 local function bindRow(row, e)
   row.entry = e
   local name, icon = recipeLook(e)
@@ -282,10 +298,15 @@ local function relayout(view)
   view.only:Refresh()
   view.hidePct:Refresh()
   view.hidePct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
+  view.sortPct:Refresh()
+  view.sortPct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
   local entries, counts, known = Missing:Entries(key)
   for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
   view.tabs:Refresh()
   local shown = Logic.MissingFilter(entries, db().kind, db().onlyNow)
+  if db().sortUpgrade == true and ns.Services.Upgrades:Resolve("auto") ~= nil then
+    shown = Missing.SortByUpgrade(shown, function(e) return ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e)) end)
+  end
 
   local width = (view:GetWidth() or 0) - Theme.space[2]
   view.area.child:SetWidth(math.max(1, width))
@@ -355,7 +376,10 @@ local function create(parent, key)
   view.hidePct = UI.Toggle:Create(view, { labelKey = "MISSING_HIDE_PERCENT",
     get = function() return db().hidePercent == true end, set = function(v) db().hidePercent = v; scheduleAll() end })
   view.hidePct:SetPoint("RIGHT", view.only, "LEFT", -space[4], 0)
-  view.subtitle:SetPoint("RIGHT", view.hidePct, "LEFT", -space[3], 0) -- cut short rather than under the switches
+  view.sortPct = UI.Toggle:Create(view, { labelKey = "MISSING_SORT_UPGRADE",
+    get = function() return db().sortUpgrade == true end, set = function(v) db().sortUpgrade = v; scheduleAll() end })
+  view.sortPct:SetPoint("RIGHT", view.hidePct, "LEFT", -space[4], 0)
+  view.subtitle:SetPoint("RIGHT", view.sortPct, "LEFT", -space[3], 0) -- cut short rather than under the switches
   view.tabs = UI.Tabs:Create(view, { line = true,
     tabs = {
       { value = "all", textKey = "MISSING_TAB_ALL" }, { value = "trainer", textKey = "MISSING_KIND_TRAINER" },

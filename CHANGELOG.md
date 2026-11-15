@@ -1,5 +1,16 @@
 # CraftBuddy
 
+## 0.2.21
+
+- **Missing recipes: Sort by upgrade** (off by default): the biggest upgrade comes first. The next rank's book or quest
+  stays on top; recipes without a percentage follow in their usual order. Shown while Pawn or ForeverGear is there.
+
+**Türkçe**
+
+- **Eksik tarifler: Yükseltmeye göre sırala** (varsayılan kapalı): en büyük yükseltme en üstte. Sıradaki rütbenin kitabı
+  ya da görevi yine en üstte kalır; yüzdesi olmayanlar her zamanki sırasıyla altta. Pawn ya da ForeverGear yüklüyken
+  görünür.
+
 ## 0.2.20
 
 - **Material tooltips:** the ore a guide's bars are smelted from says so: "Blacksmithing guide: 900 more Copper Bar

@@ -215,3 +215,14 @@ describe("Missing recipes: what a plan seen at a vendor makes", function()
     C.GetSpellName = spellName
   end)
 end)
+
+describe("Missing recipes: sort by upgrade", function()
+  it("puts the rank first, then the biggest upgrade, then the rest as they came; off by default", function()
+    local list = { { id = 1 }, { id = 2 }, { id = 3, rank = {} }, { id = 4 }, { id = 5 } }
+    local pct = { [1] = 19.8, [2] = nil, [4] = 96.9, [5] = -61.6 }
+    local out = {}
+    for i, e in ipairs(P.Missing.SortByUpgrade(list, function(e) return pct[e.id] end)) do out[i] = e.id end
+    expect(out).toEqual({ 3, 4, 1, 5, 2 })
+    expect(P.Module.defaults.missing.sortUpgrade).toBe(false)
+  end)
+end)
