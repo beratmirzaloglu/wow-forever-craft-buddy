@@ -1,5 +1,21 @@
 # CraftBuddy
 
+## 0.2.29
+
+- **Sound follows your device: leaving a party no longer restarts the sound.** Leaving (or joining) a group could
+  still say "Your sound device changed" and freeze the game for a moment. The game sends its device events then too,
+  sometimes a few seconds late or more than one kind; CraftBuddy now passes over every device event within 10 seconds
+  of a group or voice channel change, and notices the change even when the game sends no group event. A real switch
+  at any other time is followed as before. `/craftbuddy debug audio` lists the last device and group events.
+
+**Türkçe**
+
+- **Ses cihazını izleme: gruptan çıkınca ses artık yeniden başlamıyor.** Gruptan çıkınca (ya da girince) hâlâ "Ses
+  cihazın değişti" deyip oyun bir an donabiliyordu. Oyun o anda da cihaz olayı gönderiyor, bazen birkaç saniye geç ya
+  da birden fazla türde; CraftBuddy artık bir grup ya da sesli sohbet kanalı değişiminin 10 saniye çevresindeki bütün
+  cihaz olaylarını yok sayıyor, oyun grup olayı göndermese bile değişimi fark ediyor. Başka bir zamandaki gerçek
+  cihaz değişimi eskisi gibi izleniyor. `/craftbuddy debug audio` son cihaz ve grup olaylarını listeliyor.
+
 ## 0.2.28
 
 - **Directions walk the real way between zones.** A route walked in a straight line from one zone to another, over

@@ -111,6 +111,15 @@ ns.Locale:Register("enUS", {
   DEBUG_MERCHANT_BUYBACK = "Buyback tab: {count}/{max}",
   DEBUG_MERCHANT_SETTINGS = "QoL: {module} · auto-repair: {repair} ({source}) · auto-sell junk: {junk}",
   DEBUG_MERCHANT_HINT = "Open a vendor that repairs, with damaged gear and grey items in your bags, then type the command again.",
+  -- /craftbuddy debug audio (Conveniences, sound follows the output device). Event names stay as they are.
+  DEBUG_AUDIO_STATE = "Sound follows the device: {on} · game output is System Default: {system} · default device: {device} · restarts: {restarts}",
+  DEBUG_AUDIO_NONE = "No device or group event since the switch went on.",
+  DEBUG_AUDIO_EVENT = "{ago} s ago: {text}",
+  DEBUG_AUDIO_LOOK_FIRST = "Look",
+  DEBUG_AUDIO_LOOK_SECOND = "Second look",
+  DEBUG_AUDIO_RESTART = "{look}: sound restarted",
+  DEBUG_AUDIO_SKIP = "{look}: no restart",
+  DEBUG_AUDIO_GROUP = "{text} (group change {ago} s ago)",
   -- /craftbuddy debug loot (V46)
   DEBUG_LOOT_STATE = "Auto Loot option: {autoLoot} · loots by itself now: {now} · fast loot: {fast} · free bag slots: {free}",
   DEBUG_LOOT_NONE = "No loot window is open. Turn fast loot off (or hold Shift while looting) and type the command with the window open.",

@@ -330,10 +330,12 @@ describe("Sound follows the output device", function()
     expect(Audio.ShouldRestart(100, 90, true, false)).toBe(true)
     expect(Audio.ShouldRestart(100, nil, false, false)).toBe(false) -- a chosen device
     expect(Audio.ShouldRestart(100, nil, true, true)).toBe(false) -- in combat
-    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, true)).toBe(true) -- voice event alone: a switch
-    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, true, 99)).toBe(false) -- just after leaving a party
-    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, false, 99)).toBe(true) -- the sound event says so
-    expect(Audio.ShouldRestart(100, nil, true, false, "spk", "head", true, 99)).toBe(true) -- the list shows a switch
+    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil)).toBe(true) -- any device event: a switch
+    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, 99)).toBe(false) -- just after leaving a party
+    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, 92)).toBe(false) -- 8 s after: still its echo
+    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, 101)).toBe(false) -- the group event came after it
+    expect(Audio.ShouldRestart(100, nil, true, false, nil, nil, 80)).toBe(true) -- long after: a switch
+    expect(Audio.ShouldRestart(100, nil, true, false, "spk", "head", 99)).toBe(true) -- the list shows a switch
   end)
 
   it("hears nothing while off; a burst makes one restart, leaving a party none", function()
@@ -396,5 +398,35 @@ describe("Sound follows the output device", function()
     default = "Headset"
     ctl.Advance(3)
     expect(restarts).toBe(1)
+  end)
+
+  it("restarts for nothing a party change sends, late, twice, or with no group event at all", function()
+    -- user report 2026-11-15: leaving the party still said "your sound device changed"
+    local restarts, grouped = 0, true
+    local env, ctl, ns = T.WoW.Boot({ globals = {
+      Sound_GameSystem_RestartSoundSystem = function() restarts = restarts + 1 end,
+      IsInGroup = function() return grouped end,
+    } })
+    Audio = ns.Modules.Conveniences.Audio
+    ns.DB:Set("modules.Conveniences.audio.enabled", true)
+    ctl.Fire("GROUP_LEFT")
+    ctl.Advance(5) -- the voice channel goes a few seconds later, with both device events
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
+    ctl.Fire("SOUND_DEVICE_UPDATE")
+    ctl.Advance(5)
+    expect(restarts).toBe(0)
+    ctl.Advance(20)
+    grouped = false -- left with no group event: only the group state tells
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED")
+    ctl.Advance(5)
+    expect(restarts).toBe(0)
+    ctl.Advance(20)
+    ctl.Fire("VOICE_CHAT_OUTPUT_DEVICES_UPDATED") -- a real switch, long after: followed
+    ctl.Advance(2)
+    expect(restarts).toBe(1)
+    local log = Audio:GetLog()
+    expect({ log[#log].look, log[#log].restart }).toEqual({ "first", true })
+    ns.Slash:Dispatch("debug audio")
+    expect(ctl.errors).toEqual({})
   end)
 end)

@@ -112,6 +112,15 @@ ns.Locale:Register("trTR", {
   DEBUG_MERCHANT_BUYBACK = "Geri alım sekmesi: {count}/{max}",
   DEBUG_MERCHANT_SETTINGS = "Kolaylıklar: {module} · otomatik tamir: {repair} ({source}) · çöpleri otomatik sat: {junk}",
   DEBUG_MERCHANT_HINT = "Tamir yapan bir satıcıyı aç; ekipmanın biraz hasarlı, çantanda gri eşyalar olsun, sonra komutu tekrar yaz.",
+  -- /craftbuddy debug audio (Kolaylıklar, ses çıkış cihazını izler). Olay adları olduğu gibi kalır.
+  DEBUG_AUDIO_STATE = "Ses cihazı izleniyor: {on} · oyunun çıkışı Sistem Varsayılanı: {system} · varsayılan cihaz: {device} · yeniden başlatma: {restarts}",
+  DEBUG_AUDIO_NONE = "Anahtar açıldığından beri cihaz ya da grup olayı yok.",
+  DEBUG_AUDIO_EVENT = "{ago} sn önce: {text}",
+  DEBUG_AUDIO_LOOK_FIRST = "Bakış",
+  DEBUG_AUDIO_LOOK_SECOND = "İkinci bakış",
+  DEBUG_AUDIO_RESTART = "{look}: ses yeniden başlatıldı",
+  DEBUG_AUDIO_SKIP = "{look}: yeniden başlatılmadı",
+  DEBUG_AUDIO_GROUP = "{text} (grup değişimi {ago} sn önce)",
   -- /craftbuddy debug loot (V46)
   DEBUG_LOOT_STATE = "Auto Loot ayarı: {autoLoot} · şu an kendiliğinden yağmalar: {now} · hızlı yağma: {fast} · boş çanta yeri: {free}",
   DEBUG_LOOT_NONE = "Açık yağma penceresi yok. Hızlı yağmayı kapat (ya da Shift'le yağmala) ve komutu pencere açıkken yaz.",
