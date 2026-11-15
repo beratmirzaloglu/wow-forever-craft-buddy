@@ -77,7 +77,7 @@ Roadmap'te `[~]` olan çekirdek görevlerini `[x]` yapmak için bir kez uygulan�
 9z36. **Rehberden tarife git (P37, V137):** Beceri rehberi açık, bir meslek penceresi aç. `/craftbuddy debug guide` → `click shows a recipe yes`. Rehberde en ucuz becerilerden birine tıkla → soldaki listede o tarif seçili, liste ona kaydı, sağda tarifin ayrıntısı. Yol planındaki bir adıma ve Yükseltmeler sekmesindeki bir satıra tıkla → aynısı (eğitmenden öğrenilecek tarifte ne olduğunu yaz). Satırın üstüne gel → satır aydınlanır, tooltip'in sonunda `Click: show it in the profession window`. Rehberi bir satırdan sürükle → rehber taşınır, tarif değişmez. Sağ tık → bir şey olmaz. Seçilen tarifi `Create` ile yap → çalışıyor, BugSack ve `taint.log` temiz.
 9z37. **Balık tuşu yeteneği silmez (P38, ADR-070, V138):** Aksiyon çubuğunun 3. düğmesinde bir yetenek varken Meslekler → `Tuş ata` → 3 → sohbette `3 casts and hooks while a fishing pole is in your main hand. Without the pole it stays Action Button 3 …`. Elde silah: 3 → yetenek kullanılır, `/craftbuddy debug fishing` → `pole in hand: no · mode: off`. Oltayı tak → 3 → olta atılır; şamandıra düşünce 3 → balık çekilir. Silahı geri tak → 3 yine yetenek. ESC → Key Bindings: 3 hâlâ `Action Button 3`. Olta eldeyken savaşa gir → 3 yeteneği kullanır, savaş bitince yine olta atar. Eski sürümde tuş atamış bir karakterde ilk girişte sohbette bir kez `An older CraftBuddy put fishing on …`; o tuşa yeteneği yeniden ata → tuş ikisini de yapar. `Remove key` → Key Bindings değişmez. `/reload` sonrası tuş ve davranış aynı.
 9z38. **Klasik tema (ADR-081, V144):** `/craftbuddy reset confirm` → ilk kurulum: dil seç → `Step 2 of 3 · Choose a look` → Klasik kartına tıkla → pencere hemen oyunun diyaloğuna döner (metal kenar, koyu zemin, altın başlıklar, kırmızı düğmeler), kart tikli → `Next` → ilgi alanları → `Start`. `/craftbuddy` → ana pencere oyunun paneli gibi: metal çerçeve, kahverengi kaya zemin, başlık şeridinde altın "CraftBuddy", sağ üstte kırmızı ×; başlık şeridinden sürüklenir; kenar çubuğu mermer iç çerçevede, seçili satır Ayarlar listesindeki gibi parlıyor, isimler altın, üzerine gelince beyaz. Oyunun Meslekler ve Ayarlar pencereleriyle yan yana koy: çerçeve, renk ve font aynı mı. Ayarlar → anahtarlar onay kutusu, Dil/Tema seçimi basılı kırmızı düğme, açılır kutu oyunun açılır kutusu; açılan menü oyunun menüsü. Kaydırıcı oyunun kaydırıcısı. Arama kutusu oyunun kutusu. Nav Pill, bilgi çubuğu, beceri rehberi, oturum penceresi tooltip görünümünde. `/craftbuddy lang tr` → yazılar ARIALN, `ğ ş İ` kutu değil. Ayarlar → Tema → Modern → pencere açıkken anında eski görünüm, hiçbir şey yarım kalmıyor (kenar çubuğu markası, kapatma düğmesi, anahtarlar), `/reload` gerekmiyor; tekrar Klasik. `%80` ve `%130` ölçek. BugSack ve `taint.log` temiz.
-10. `/craftbuddy reset` sadece uyarı basar; `/craftbuddy reset confirm` ayarları sıfırlayıp arayüzü yeniden yükler (dil sorusu henüz yok, İngilizce açılır).
+10. `/craftbuddy reset` sadece uyarı basar; `/craftbuddy reset confirm` ayarları sıfırlayıp arayüzü yeniden yükler; ilk kurulum penceresi yeniden açılır (dil → görünüm → ilgi alanları, 9z38).
 11. Oturum boyunca BugSack temiz.
 
 ## 1. Offline testler
@@ -124,6 +124,20 @@ end)
 - `Locale:Set` sonrası önceden alınmış `L` referansı yeni dili döner.
 - **Hardcode taraması:** `CraftBuddy/` altında `Locales/` dışındaki `.lua` dosyalarında `SetText("…")`, `AddLine("…")`, `print("…")` içinde harf içeren literal yok (`CraftBuddy:` öneki ve sayılar hariç).
 
+**Temalar (`tests/themes_spec.lua`, ADR-081)**
+- Modern ve Klasik paletlerinde aynı token'lar var; klasik renkler oyunun (`text.heading` #FFD200, `text.primary` beyaz, `danger` #FF2020); eşya kalitesi ve meslek renkleri iki temada aynı.
+- Dönen kullanıcı Modern'de; `Theme.Normalize` büyük/küçük harf ve boşluğu kabul eder, bilinmeyen adı reddeder.
+- `Theme.Set("classic")`: `settings.theme` kaydedilir, önce `CRAFTBUDDY_THEME_CHANGED` sonra `CRAFTBUDDY_LANGUAGE_CHANGED` gider, boyanmış doku yeni paletle yeniden boyanır, fontlar FRIZQT (sayılar ARIALN); aynı tema tekrar seçilince mesaj gitmez; Modern'e dönünce Inter ve eski renkler.
+- Klasik + Türkçe: ARIALN bir boy büyük; İngilizceye geçince FRIZQT.
+- `Theme.textToken`: klasikte başlık fontları altın, kontrol etiketleri altın → beyaz; Modern'de token değişmez.
+- `/craftbuddy theme classic|retro|(boş)` ve Ayarlar satırının metni.
+- Nine-slice yardımcısı yoksa yüzey modern şeklinde kalır; varsa ana pencere oyunun paneli (başlık, metal parçalar, iç çerçeveli kenar çubuğu, kırmızı kapatma düğmesi, marka gizli) ve canlı olarak Modern'e döner.
+- Düğme kırmızı panel düğmesi (altın → beyaz → gri), 32 px ve üstü `128-RedButton` uçları oyunun ThreeSliceButton kuralıyla kesilir; Toggle 26 × 26 onay kutusu; Segmented basılı düğmeler; hepsi Modern'e geri döner.
+
+**İlk kurulum (`tests/welcome_spec.lua`)**
+- Dil → görünüm (`Adım 2 / 3`, iki kart, `İleri`) → ilgi alanları (`Adım 3 / 3`); `Geri` adım adım döner.
+- Görünüm kartı temayı hemen uygular ve kaydeder; ✕ temayı ve dili bırakır, ilgi alanı uygulamaz; adım çubukları yapılan/şimdiki adımda accent.
+
 **Display (`tests/display_spec.lua`)**
 - `Display.Distance(1240)`: TR `"1,2k yd"`, EN `"1.2k yd"`; `Direction` sekiz yön, iki dilde; `Place` harita adı ve koordinat.
 
@@ -164,11 +178,12 @@ CraftBuddy kendi kendine test
 - Kare minimap addon'u (örn. SexyMap veya benzeri Forever'da varsa)
 - UI ölçeği %80 ve %130, CraftBuddy ölçeği %80 ve %130
 - Dil: **Türkçe** / **English**, Türkçe'de oyun terimleri **Türkçe** / **Orijinal** (3 kombinasyon)
+- Tema: **Modern** / **Klasik** (ADR-081); her dil kombinasyonu iki temada da
 - Pseudo-loc: `/craftbuddy debug locale long`
 
 ### Senaryolar: Dil (her kilometre taşında)
 
-- [ ] Temiz kurulum (`CraftBuddyDB` silinmiş): ilk girişte iki dilli hoş geldin penceresi çıkar. Türkçe seç → her şey Türkçe. Tekrar sil, English seç → her şey İngilizce.
+- [ ] Temiz kurulum (`CraftBuddyDB` silinmiş): ilk girişte iki dilli hoş geldin penceresi çıkar. Türkçe seç → ikinci adım (görünüm) ve sonrası Türkçe. Tekrar sil, English seç → her şey İngilizce.
 - [ ] Ana pencere açıkken Ayarlar'dan dili değiştir: sidebar, başlıklar, açık sayfa, footer, boş durumlar anında değişir. `/reload` gerekmez.
 - [ ] Dil değiştikten sonra minimap butonuna sağ tıkla: hızlı menü yeni dilde.
 - [ ] Pin tooltip'leri, bağlam menüleri, sohbet mesajları, `/craftbuddy help`, Key Bindings ekranındaki CraftBuddy isimleri yeni dilde.
@@ -177,6 +192,18 @@ CraftBuddy kendi kendine test
 - [ ] Hiçbir ekranda ham anahtar (`BUFFS_*`), boş metin veya karışık dil yok.
 - [ ] Türkçe karakterler (ğ ş ı İ ö ü ç) her yerde doğru çiziliyor; BÜYÜK HARF başlıklarda `İ` ve `I` doğru.
 - [ ] Pseudo-loc modunda hiçbir metin taşmıyor, butonlar metne göre genişliyor.
+
+### Senaryolar: Tema (ADR-081, her kilometre taşında)
+
+- [ ] Temiz kurulum: dil → `Adım 2 / 3 · Bir görünüm seç` → iki kartta küçük resimler (Modern: koyu pencere, altın düğme; Klasik: oyunun kayası, kırmızı düğme, işaretli onay kutusu). Klasik'e tıkla → hoş geldin penceresi hemen oyunun diyaloğuna döner, kart tikli. `Geri` → dil adımı, `İleri` → ilgi alanları. ✕ → tema kalır.
+- [ ] Klasik ana pencere oyunun Meslekler ve Ayarlar pencereleriyle yan yana: aynı metal çerçeve, aynı kahverengi kaya zemin, başlık şeridinde altın "CraftBuddy", sağ üstte kırmızı ×, başlık şeridinden sürüklenir. Kenar çubuğu mermer iç çerçevede, seçili satır oyunun Ayarlar listesi gibi parlıyor, isimler altın, üzerine gelince beyaz. Oyun ikonları kare.
+- [ ] Klasik kontroller: düğmeler kırmızı (altın yazı, üzerine gelince beyaz, kapalıyken gri, basınca çökük); anahtarlar onay kutusu; seçimler (Dil, Tema) basılı kırmızı düğme; açılır kutu ve açılan menü oyununki; kaydırıcı oyunun kaydırıcısı; arama kutusu oyunun kutusu; kartlar iç çerçeveli panel.
+- [ ] Klasik yüzer paneller: Nav Pill, bilgi çubuğu (arka plan opaklığı ayarı dahil, %0'da arka plan yok), beceri rehberi, oturum penceresi, rota kartı, düğme kutusu, yerleşim modu çubuğu oyunun tooltip görünümünde; kopyalama penceresi oyunun diyaloğu.
+- [ ] Klasik + English: yazılar oyunun fontu (FRIZQT). Klasik + Türkçe: ARIALN, `ğ ş İ` kutu değil; dil değişince font anında değişiyor.
+- [ ] Ana pencere açıkken Ayarlar → Tema → Modern ↔ Klasik birkaç kez: her şey anında değişiyor, yarım kalan parça yok (marka, kapatma düğmesi, anahtar boyutu, açık sayfa, kenar çubuğu seçimi), `/reload` gerekmiyor. `/reload` sonrası seçilen tema korunuyor.
+- [ ] `/craftbuddy theme` mevcut temayı, `/craftbuddy theme classic|modern` değiştiriyor, `/craftbuddy theme retro` uyarıyor; mesajlar iki dilde.
+- [ ] Pseudo-loc (`/craftbuddy debug locale long`) ve %80 / %130 ölçek iki temada: taşma yok, kırmızı düğmeler metne göre genişliyor.
+- [ ] Modern temada hiçbir klasik parça yok (CraftBuddy'yi Modern'de açıp `/fstack` ile metal, kaya, kırmızı düğme görünmüyor).
 
 ### Senaryolar: Minimap waypoint'i
 
@@ -194,7 +221,7 @@ CraftBuddy kendi kendine test
 - [ ] Ayarlar: tüm toggle'lar anında etkili. Dil ve terim modu değişimi reload'suz uygulanır.
 - [ ] Modül kapat: sidebar'dan ve Genel bakış'tan kaybolur. Aç: geri gelir.
 - [ ] Destek (ADR-035): kenar çubuğunda Ayarlar'ın üstünde, kalp glifi. "Linki kopyala" / "Adresi kopyala" kısa pencereyi metin seçili açar; Ctrl+C ile kopyalanan link tarayıcıda, adres cüzdanda doğru. Ayarlar → Hakkında'dan kapatınca öğe çıkar, `/craftbuddy support` yine açar. CraftBuddy hiçbir yerde kendiliğinden bağış istemez (sohbet, popup, toast yok). Teşekkürler kartı: `thanks` boşken görünmez; adlar varken alfabetik, sararak ve tutarsız (TR'de Ç, C'den sonra).
-- [ ] Mockup ile yan yana ekran görüntüsü: renkler, boşluklar, hiyerarşi tutarlı.
+- [ ] Mockup ile yan yana ekran görüntüsü: renkler, boşluklar, hiyerarşi tutarlı (Modern); Klasik'te oyunun kendi pencereleriyle yan yana.
 
 ### Senaryolar: Uyumluluk (yayın öncesi, bkz. 12 §6)
 
@@ -210,6 +237,7 @@ Her set için:
 - [ ] Diğer addonların özellikleri değişmemiş (CraftBuddy'yi kapatıp açarak karşılaştır).
 - [ ] BugSack temiz, `taint.log` içinde `CraftBuddy` yok.
 - [ ] `/craftbuddy debug addons` doğru entegrasyon durumlarını gösteriyor.
+- [ ] Klasik tema UI overhaul addonuyla (ElvUI vb.): CraftBuddy'nin klasik pencereleri oyunun dokularıyla çiziliyor, fontu değişmiyor; ElvUI'ın kendi çerçeveleri etkilenmiyor.
 - [ ] `/craftbuddy safe` sonrası CraftBuddy'nin hiçbir kancası kalmıyor; `/craftbuddy safe off` ile geri geliyor.
 - [ ] CraftBuddy'yi oyun içinde kapat/aç + `/reload`: yükleme sırası farkı hata üretmiyor.
 
