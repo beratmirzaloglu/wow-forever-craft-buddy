@@ -1,5 +1,29 @@
 # CraftBuddy
 
+## 0.2.24
+
+- **New: Layers** (Social > Layers). See which layer you are on, read from the NPCs around you. It also shows on the
+  info bar, as the new Layer element.
+  - A chat line tells you when your layer changes.
+  - Friends and guild members who use CraftBuddy share their layers with you. Their layer shows on the Layers page
+    and on their player tooltip. Battle.net friends count too. It is sent as hidden addon messages, never in chat.
+  - **Change layer:** right-click the CraftBuddy button > Change layer > `name - Layer 3`. It lists friends in your
+    zone on another layer. Your friend invites you and CraftBuddy accepts it. Once you are on the new layer, you leave
+    the group.
+  - On by default; every part can be turned off on the Layers page.
+
+**Türkçe**
+
+- **Yeni: Katmanlar** (Sosyal > Katmanlar). Çevrendeki NPC'lerden okunan katmanını gör. Bilgi çubuğunda da görünür
+  (yeni Katman öğesi).
+  - Katmanın değişince sohbete bir satır yazılır.
+  - CraftBuddy kullanan arkadaşların ve lonca üyelerin katmanlarını seninle paylaşır. Katmanları Katmanlar sayfasında
+    ve oyuncu tooltip'lerinde görünür. Battle.net arkadaşları da dahil. Gizli addon mesajıyla gider, sohbette görünmez.
+  - **Katman değiştir:** CraftBuddy düğmesine sağ tıkla > Katman değiştir > `ad - Katman 3`. Bölgende başka
+    katmandaki arkadaşların listelenir. Arkadaşın seni davet eder, CraftBuddy kabul eder. Yeni katmana geçince gruptan
+    ayrılırsın.
+  - Varsayılan açık; her parçası Katmanlar sayfasından kapatılabilir.
+
 ## 0.2.23
 
 - **Two themes: Modern and Classic.** Classic draws CraftBuddy with the game's own frames: the metal window frame on
