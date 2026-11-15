@@ -320,13 +320,30 @@ local function onPosition(pos)
     route.continent = pos.continentID
     return progress("continent")
   end
-  if Pure.IsRide(route.legs[1]) and Pure.Reached(route.legs[1], pos) then progress("docked") end
+  local leg = route.legs[1]
+  if Pure.IsRide(leg) and Pure.Reached(leg, pos) then return progress("docked") end
+  -- off the taxi at the flight's end: the landing's own event may have come while the client still said "on taxi"
+  if leg and leg.kind == "fly" and not Compat.IsOnTaxi() and Pure.Reached(leg, pos) then progress("landed") end
+end
+
+-- The flight ended (PLAYER_CONTROL_GAINED). The client can still say "on taxi" at that moment (user report
+-- 2026-11-15: landed at Sentinel Hill, the step stayed "Fly"): looked at again a few times, LANDED_RETRY apart.
+Pure.LANDED_RETRY, Pure.LANDED_TRIES = 0.5, 6
+local function onLanded(try)
+  if not route then return end
+  if Compat.IsOnTaxi() then
+    if (try or 0) < Pure.LANDED_TRIES then
+      C_Timer.After(Pure.LANDED_RETRY, function() Util.SafeCallAs("routes:landed", onLanded, (try or 0) + 1) end)
+    end
+    return
+  end
+  progress("landed")
 end
 
 local function watch()
   Bus:Listen("CRAFTBUDDY_POSITION_CHANGED", onPosition, OWNER)
   Events:On("ZONE_CHANGED_NEW_AREA", function() progress("zone") end, OWNER)
-  Events:On("PLAYER_CONTROL_GAINED", function() progress("landed") end, OWNER)
+  Events:On("PLAYER_CONTROL_GAINED", function() onLanded(0) end, OWNER)
 end
 
 local function minutesText(seconds)

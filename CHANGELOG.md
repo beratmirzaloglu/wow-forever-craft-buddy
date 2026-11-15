@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.22
+
+- **Routes after a flight:** landing moves the route on to the next step. Sometimes it kept saying "Fly" until Plan
+  again: the game still said "on the flight" for a moment as control came back.
+
+**Türkçe**
+
+- **Uçuştan sonra yol tarifi:** iniş rotayı bir sonraki adıma geçiriyor. Bazen "Plan again"e kadar "Uç" demeye devam
+  ediyordu: kontrol geri gelirken oyun bir an hâlâ "uçuşta" diyordu.
+
 ## 0.2.21
 
 - **Missing recipes: Sort by upgrade** (off by default): the biggest upgrade comes first. The next rank's book or quest

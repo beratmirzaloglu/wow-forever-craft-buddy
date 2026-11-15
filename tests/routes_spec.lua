@@ -173,6 +173,32 @@ describe("Routes", function()
     expect(t.state.routes).toEqual({ "start", "replan" })
   end)
 
+  it("moves on after a flight when the client still says on taxi as control comes back", function()
+    -- user report 2026-11-15: landed at Sentinel Hill, the step stayed "Fly" until Plan again
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.move(100, 0.1, 0.1)
+    expect(t.kinds()).toEqual({ "fly", "walk", "boat", "walk" })
+    t.state.taxi = true
+    t.move(100, 0.9, 0.1)
+    t.ctl.Fire("PLAYER_CONTROL_GAINED") -- control back, the taxi flag not cleared yet
+    expect(t.kinds()).toEqual({ "fly", "walk", "boat", "walk" })
+    t.state.taxi = false
+    t.ctl.Advance(t.Routes.Pure.LANDED_RETRY)
+    expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
+  end)
+
+  it("moves on after a flight on the next position once off the taxi", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.move(100, 0.1, 0.1)
+    t.state.taxi = true
+    t.move(100, 0.9, 0.1)
+    t.state.taxi = false -- no landing event at all
+    t.move(100, 0.9, 0.101)
+    expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
+  end)
+
   it("uses every flight point of the faction when asked", function()
     local t = start({ saved = { settings = { routes = { flights = "all" } } } })
     t.Waypoints:Set(GOAL, "Thrall")
