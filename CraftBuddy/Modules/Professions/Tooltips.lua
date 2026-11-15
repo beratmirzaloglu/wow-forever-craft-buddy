@@ -168,7 +168,7 @@ local function add(tooltip, itemID)
   local alt = Professions.AltDisenchant
   for _, line in ipairs(Tooltips.Lines(itemID, alt and alt:AddsLine(tooltip))) do
     local r, g, b = Theme.color("accent")
-    tooltip:AddLine(L:F("TOOLTIP_PREFIX", { text = line }), r, g, b, true)
+    ns.UI.Tooltip.AddForeignLine(tooltip, L:F("TOOLTIP_PREFIX", { text = line }), r, g, b, true)
   end
 end
 

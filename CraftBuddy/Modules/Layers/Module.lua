@@ -332,7 +332,7 @@ local function addTooltip(tooltip, unit)
   local line = M.TooltipLine(unit)
   if not line or type(tooltip.AddLine) ~= "function" then return end
   local r, g, b = ns.UI.Theme.color("accent")
-  tooltip:AddLine(L:F("TOOLTIP_PREFIX", { text = line }), r, g, b, true)
+  ns.UI.Tooltip.AddForeignLine(tooltip, L:F("TOOLTIP_PREFIX", { text = line }), r, g, b, true)
 end
 
 ---------------------------------------------------------------------------

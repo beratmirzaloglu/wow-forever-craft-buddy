@@ -145,7 +145,20 @@ describe("Flight times in the flight points' tooltips", function()
     local t = start({ saved = ON })
     t.ns.Locale:Set("trTR")
     t.open()
+    -- the game's line font (FRIZQT) has no ş: CraftBuddy's line gets a Turkish-capable copy until the tooltip hides
+    -- (user report 2026-11-15: "Uçu□:")
+    local line = { font = "GAME" }
+    function line:SetFontObject(f) self.font = f end
+    function line:GetFontObject() return self.font end
+    function line:GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
+    t.env.GameTooltipTextLeft2 = line
     expect(t.hover(12)[1]).toBe("CraftBuddy · Uçuş: ~2 dk 40 sn · 1 aktarma")
+    expect(line.font ~= "GAME" and line.font ~= nil).toBe(true)
+    t.env.GameTooltip:Hide()
+    expect(line.font).toBe("GAME")
+    expect({ t.ns.UI.Tooltip.NeedsTurkishFont("Uçuş"), t.ns.UI.Tooltip.NeedsTurkishFont("İç"),
+      t.ns.UI.Tooltip.NeedsTurkishFont("CraftBuddy · Flight: ~1 min"), t.ns.UI.Tooltip.NeedsTurkishFont("Üç çöp") })
+      .toEqual({ true, true, false, false })
     t.ctl.Fire("TAXIMAP_CLOSED")
     expect(t.hover(12)).toEqual({})
     t.ns.Integrations:SetSafeMode(true)

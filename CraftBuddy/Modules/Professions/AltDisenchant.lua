@@ -74,7 +74,7 @@ local function onTooltip(tooltip, itemID)
   local value = m.db.disenchantTip and m.db.disenchantTip.enabled == true
     and Professions.Disenchant.Value(item.itemID, item.quality) or nil
   local r, g, b = Theme.color("accent")
-  tooltip:AddLine(L:F(value and "ALTDE_TIP_VALUE" or "ALTDE_TIP", { value = value and Compat.CoinText(value) or "" }), r, g, b)
+  ns.UI.Tooltip.AddForeignLine(tooltip, L:F(value and "ALTDE_TIP_VALUE" or "ALTDE_TIP", { value = value and Compat.CoinText(value) or "" }), r, g, b)
   if not Compat.IsAltKeyDown() then return end
   if not button and not build() then return end
   Compat.SetMacroText(button, Professions.Disenchant.Macro(item, Compat.GetSpellName(Professions.Disenchant.SPELL) or "Disenchant"))
