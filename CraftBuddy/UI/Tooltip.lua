@@ -22,7 +22,7 @@ local ADDON_NAME, ns = ...
 
 local Theme, Util = ns.UI.Theme, ns.Util
 local L = ns.L
-local ipairs, type = ipairs, type
+local ipairs, pairs, pcall, type = ipairs, pairs, pcall, type
 
 local Tooltip = {}
 ns.UI.Tooltip = Tooltip
@@ -34,6 +34,57 @@ local frame
 function Tooltip:Get()
   if not frame then frame = CreateFrame("GameTooltip", NAME, UIParent, "GameTooltipTemplate") end
   return frame
+end
+
+---------------------------------------------------------------------------
+-- A line on someone else's tooltip (the game's GameTooltip: flight map, item, unit tooltips). The game draws it in
+-- FRIZQT, which has no ğ Ğ ş Ş İ ı (ADR-014: user report 2026-11-15, "Uçu□:" on the flight map). A line with one of
+-- them gets a Turkish-capable copy of its font; the game's font goes back when that tooltip is cleared or hides, so
+-- whatever the next owner writes on that line keeps the game's look.
+---------------------------------------------------------------------------
+
+Tooltip.TURKISH_ONLY = { "ğ", "Ğ", "ş", "Ş", "İ", "ı" } -- letters FRIZQT draws as boxes
+
+-- Whether a text has a letter the game's font cannot draw.
+function Tooltip.NeedsTurkishFont(text)
+  if type(text) ~= "string" then return false end
+  for _, letter in ipairs(Tooltip.TURKISH_ONLY) do
+    if text:find(letter, 1, true) then return true end
+  end
+  return false
+end
+
+local swapped = setmetatable({}, { __mode = "k" }) -- tooltip -> { [fontString] = the game's font object }
+local watched = setmetatable({}, { __mode = "k" })
+
+local function giveBack(tt)
+  local list = swapped[tt]
+  if not list then return end
+  swapped[tt] = nil
+  for fs, font in pairs(list) do pcall(fs.SetFontObject, fs, font) end
+end
+
+local function watch(tt)
+  if watched[tt] or type(tt.HookScript) ~= "function" then return end
+  watched[tt] = true
+  pcall(tt.HookScript, tt, "OnTooltipCleared", giveBack)
+  pcall(tt.HookScript, tt, "OnHide", giveBack)
+end
+
+-- Adds a line to another tooltip (AddLine's arguments) in a font that draws it.
+function Tooltip.AddForeignLine(tt, text, r, g, b, wrap)
+  if type(tt) ~= "table" or type(tt.AddLine) ~= "function" then return end
+  tt:AddLine(text, r, g, b, wrap)
+  if not Tooltip.NeedsTurkishFont(text) then return end
+  local name = type(tt.GetName) == "function" and tt:GetName()
+  local n = type(tt.NumLines) == "function" and tt:NumLines()
+  local fs = type(name) == "string" and n and _G[name .. "TextLeft" .. n]
+  if type(fs) ~= "table" or type(fs.SetFontObject) ~= "function" then return end
+  local list = swapped[tt] or {}
+  if list[fs] == nil then list[fs] = fs.GetFontObject and fs:GetFontObject() or GameTooltipText end
+  swapped[tt] = list
+  fs:SetFontObject(Theme.turkishFontFor(fs))
+  watch(tt)
 end
 
 local function addLine(tt, line)

@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.25
+
+- **Turkish letters on the game's tooltips:** CraftBuddy's lines on the flight map ("Uçuş: ~1 dk 10 sn"), on items
+  and on players drew ş, ğ and İ as boxes. Those lines now use a font that has them; the game's own lines are
+  untouched.
+
+**Türkçe**
+
+- **Oyunun tooltip'lerinde Türkçe harfler:** CraftBuddy'nin uçuş haritasındaki ("Uçuş: ~1 dk 10 sn"), eşyalardaki
+  ve oyunculardaki satırları ş, ğ ve İ harflerini kutu olarak çiziyordu. Bu satırlar artık o harfleri çizen bir
+  fontla yazılıyor; oyunun kendi satırlarına dokunulmuyor.
+
 ## 0.2.24
 
 - **New: Layers** (Social > Layers). See which layer you are on, read from the NPCs around you. It also shows on the

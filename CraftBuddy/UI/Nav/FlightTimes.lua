@@ -170,7 +170,7 @@ local function addLines(tooltip)
   local r, g, b = Theme.color("accent")
   local mr, mg, mb = Theme.color("text.secondary")
   for i, line in ipairs(FlightTimes.TooltipLines(row, names)) do
-    if i == 1 then tooltip:AddLine(line, r, g, b) else tooltip:AddLine(line, mr, mg, mb, true) end
+    if i == 1 then ns.UI.Tooltip.AddForeignLine(tooltip, line, r, g, b) else ns.UI.Tooltip.AddForeignLine(tooltip, line, mr, mg, mb, true) end
   end
   tooltip:Show() -- resizes to the new lines
   adding = false
