@@ -3,9 +3,12 @@
 -- parameter (tests/layers_spec.lua).
 --
 -- Messages (prefix Logic.PREFIX, at most 255 bytes, fields split by "|"):
---   S|1|<map>|<id>|<r|->   my layer (id 0: not known yet); r: "tell me yours" (sent at login)
---   H|1|<map>|<id>          "invite me: I want your layer" (sent to one friend)
---   N|1|<reason>            "I cannot invite you": off | combat | instance | group | layer
+--   S|1|<map>|<id>|<r|->|<guid>|<invite>   my layer (id 0: not known yet); r: "tell me yours" (sent at login)
+--   H|1|<map>|<id>|<guid>|<invite>          "invite me: I want your layer" (sent to one friend)
+--   N|1|<reason>            "I cannot invite you": off | combat | instance | group | layer | fail
+-- guid: the sender's player GUID (matches their invite and their tooltip); invite: the name the game invites them by
+-- ("Name-Realm"). Both came in 0.2.27: the name an addon message arrives from is not always one the game can invite
+-- (user report 2026-11-15: "Cannot find player 'Vanlera Unseen-CAMWOWEU5Realm6PvP'"). Older clients leave them out.
 local ADDON_NAME, ns = ...
 
 local type, tonumber, strsplit = type, tonumber, strsplit
@@ -16,14 +19,26 @@ ns.Modules.Layers.Logic = Logic
 
 Logic.PREFIX = "CraftBuddyL"
 Logic.VERSION = "1"
-Logic.REASONS = { off = true, combat = true, instance = true, group = true, layer = true }
+Logic.REASONS = { off = true, combat = true, instance = true, group = true, layer = true, fail = true }
 
-function Logic.Status(map, id, reply)
-  return "S|" .. Logic.VERSION .. "|" .. (tonumber(map) or 0) .. "|" .. (tonumber(id) or 0) .. "|" .. (reply and "r" or "-")
+-- A field as sent: "" for none; a "|" could never be read back, so a value with one is left out.
+local function field(v)
+  if type(v) ~= "string" or v:find("|", 1, true) then return "" end
+  return v
 end
 
-function Logic.Hop(map, id)
-  return "H|" .. Logic.VERSION .. "|" .. (tonumber(map) or 0) .. "|" .. (tonumber(id) or 0)
+local function value(v)
+  if type(v) ~= "string" or v == "" then return nil end
+  return v
+end
+
+function Logic.Status(map, id, reply, guid, invite)
+  return "S|" .. Logic.VERSION .. "|" .. (tonumber(map) or 0) .. "|" .. (tonumber(id) or 0) .. "|" .. (reply and "r" or "-")
+    .. "|" .. field(guid) .. "|" .. field(invite)
+end
+
+function Logic.Hop(map, id, guid, invite)
+  return "H|" .. Logic.VERSION .. "|" .. (tonumber(map) or 0) .. "|" .. (tonumber(id) or 0) .. "|" .. field(guid) .. "|" .. field(invite)
 end
 
 function Logic.No(reason)
@@ -34,16 +49,16 @@ end
 -- message included: its first field is the same, its version is not).
 function Logic.Decode(text)
   if type(text) ~= "string" then return nil end
-  local kind, version, a, b, c = strsplit("|", text)
+  local kind, version, a, b, c, d, e = strsplit("|", text)
   if version ~= Logic.VERSION then return nil end
   if kind == "S" then
     local map, id = tonumber(a), tonumber(b)
     if not (map and id) then return nil end
-    return { kind = "status", map = map, id = id, reply = c == "r" }
+    return { kind = "status", map = map, id = id, reply = c == "r", guid = value(d), invite = value(e) }
   elseif kind == "H" then
     local map, id = tonumber(a), tonumber(b)
     if not (map and id and id > 0) then return nil end
-    return { kind = "hop", map = map, id = id }
+    return { kind = "hop", map = map, id = id, guid = value(c), invite = value(d) }
   elseif kind == "N" then
     if not Logic.REASONS[a] then return nil end
     return { kind = "no", reason = a }
@@ -70,6 +85,41 @@ function Logic.SameName(a, b)
   local bn, br = b:match("^([^%-]+)%-(.+)$")
   if ar and br then return false end
   return (an or a) == (bn or b)
+end
+
+-- The names to invite a friend by, in order (deduplicated): the name they sent, the name their message came from,
+-- then shorter forms of it: "Vanlera Unseen-Realm" -> "Vanlera-Realm", "Vanlera Unseen", "Vanlera". The game says
+-- "Cannot find player" for a wrong one, and the next is tried.
+function Logic.InviteNames(invite, sender)
+  local out, seen = {}, {}
+  local function add(n)
+    if type(n) == "string" and n ~= "" and not seen[n] then
+      seen[n] = true
+      out[#out + 1] = n
+    end
+  end
+  add(invite)
+  add(sender)
+  if type(sender) == "string" then
+    local base, realm = sender:match("^(.-)%-([^%-]+)$")
+    local first = (base or sender):match("^(%S+)")
+    if realm and first then add(first .. "-" .. realm) end
+    add(base)
+    add(first)
+  end
+  return out
+end
+
+-- Whether an invite or a message (name, guid) comes from a friend (peer: { name, invite, guid }).
+function Logic.Matches(name, guid, peer)
+  if type(peer) ~= "table" then return false end
+  if guid and peer.guid then return guid == peer.guid end
+  if Logic.SameName(name, peer.name) or Logic.SameName(name, peer.invite) then return true end
+  local function first(n)
+    local f = type(n) == "string" and n:match("^([^%s%-]+)")
+    return f and f:lower() or nil
+  end
+  return first(name) ~= nil and (first(name) == first(peer.name) or first(name) == first(peer.invite))
 end
 
 -- The host's answer to a layer change request: "invite", or the reason it cannot (Logic.REASONS).

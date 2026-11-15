@@ -110,8 +110,15 @@ end
 
 local function statusText(reply)
   local here = Service:Get()
-  if here then return Logic.Status(here.map, here.id, reply) end
-  return Logic.Status(Compat.GetPlayerZoneMap() or 0, 0, reply)
+  local guid, invite = Compat.UnitGUID("player"), Compat.GetPlayerInviteName()
+  if here then return Logic.Status(here.map, here.id, reply, guid, invite) end
+  return Logic.Status(Compat.GetPlayerZoneMap() or 0, 0, reply, guid, invite)
+end
+
+-- How a friend is shown: the name they invite by, without the player's own realm, else the name their message came from.
+function M.NameOf(p)
+  if type(p) ~= "table" then return "?" end
+  return (p.invite and Compat.ShortName(p.invite)) or p.name or "?"
 end
 
 -- Tells the guild and friends your layer. reply: everyone online is asked for theirs (the hello); otherwise only the
@@ -167,7 +174,7 @@ end
 -- Layer change (hop): the asking side and the host side
 ---------------------------------------------------------------------------
 
-local pending -- { name, bnet, map, id, phase = "asked" | "joined", timer, watch }
+local pending -- { name, invite, guid, bnet, map, id, phase = "asked" | "joined", timer, watch }
 
 local function endHop()
   if not pending then return end
@@ -191,34 +198,37 @@ function M:RequestHop(peer)
   local reason = Logic.CannotAsk({ pending = pending ~= nil, inCombat = Compat.InCombat(), inInstance = inInstance,
     inGroup = Compat.IsInGroup(), here = Service:Get(), target = { map = peer.map, id = peer.id } })
   if reason then
-    say("LAYERS_HOP_CANNOT_" .. reason:upper(), { name = peer.name })
+    say("LAYERS_HOP_CANNOT_" .. reason:upper(), { name = M.NameOf(peer) })
     return false
   end
-  pending = { name = peer.name, bnet = peer.bnet, map = peer.map, id = peer.id, phase = "asked" }
+  pending = { name = peer.name, invite = peer.invite, guid = peer.guid, shown = M.NameOf(peer), bnet = peer.bnet,
+    map = peer.map, id = peer.id, phase = "asked" }
   Service:Acquire(HOP)
   ns.Events:On("PARTY_INVITE_REQUEST", function(...) Util.SafeCallAs("layers:invite", M.OnInvite, M, ...) end, HOP)
   pending.timer = C_Timer.NewTimer(M.ASK_TIMEOUT, function()
     if pending and pending.phase == "asked" then
-      say("LAYERS_HOP_NO_INVITE", { name = pending.name })
+      say("LAYERS_HOP_NO_INVITE", { name = pending.shown })
       endHop()
     end
   end)
-  sendTo(peer, Logic.Hop(peer.map, peer.id))
-  say("LAYERS_HOP_ASKED", { name = peer.name, layer = self:LayerText(peer.map, peer.id) })
+  sendTo(peer, Logic.Hop(peer.map, peer.id, Compat.UnitGUID("player"), Compat.GetPlayerInviteName()))
+  say("LAYERS_HOP_ASKED", { name = pending.shown, layer = self:LayerText(peer.map, peer.id) })
   return true
 end
 
--- PARTY_INVITE_REQUEST while a change is asked for: the friend's invite is accepted, any other is the player's.
-function M:OnInvite(name)
-  if not (pending and pending.phase == "asked" and Logic.SameName(name, pending.name)) then return end
+-- PARTY_INVITE_REQUEST (name, isTank, isHealer, isDamage, isNativeRealm, allowMultipleRoles, inviterGUID) while a
+-- change is asked for: the friend's invite is accepted (by GUID when both are known), any other is the player's.
+function M:OnInvite(name, _, _, _, _, _, guid)
+  if type(guid) ~= "string" or Compat.IsSecret(guid) then guid = nil end
+  if not (pending and pending.phase == "asked" and Logic.Matches(name, guid, pending)) then return end
   if not Compat.AcceptGroupInvite() then return end
   pending.phase = "joined"
   if pending.timer then pending.timer:Cancel() end
-  say("LAYERS_HOP_JOINED", { name = pending.name })
+  say("LAYERS_HOP_JOINED", { name = pending.shown })
   pending.watch = C_Timer.NewTicker(M.WATCH_TICK, function() Util.SafeCallAs("layers:watch", Service.Scan, Service) end)
   pending.timer = C_Timer.NewTimer(M.WATCH, function()
     if pending and pending.phase == "joined" then
-      say("LAYERS_HOP_NOT_MOVED", { name = pending.name })
+      say("LAYERS_HOP_NOT_MOVED", { name = pending.shown })
       endHop()
     end
   end)
@@ -232,10 +242,49 @@ local function onHopLayer(layer)
     return
   end
   if layer.id ~= pending.id then return end
-  local name = pending.name
+  local name = pending.shown
   endHop()
   Compat.LeaveGroup()
   say("LAYERS_HOP_DONE", { name = name, layer = M:LayerText(layer.map, layer.id) })
+end
+
+-- Inviting a friend who asked: the names Logic.InviteNames gives, one after the other while the game answers
+-- "Cannot find player" for the last one (it says so in chat within a moment).
+M.INVITE_CHECK = 2 -- seconds the game has to say it found nobody by that name
+local HOST = "Layers.Host"
+local inviting -- { peer, names, i, timer }
+
+local function stopInviting()
+  if not inviting then return end
+  if inviting.timer then inviting.timer:Cancel() end
+  inviting = nil
+  ns.Events:OffAll(HOST)
+end
+
+local function tryInvite()
+  local job = inviting
+  if not job then return end
+  local name = job.names[job.i]
+  if not name then
+    stopInviting()
+    sendTo(job.peer, Logic.No("fail"))
+    say("LAYERS_HOST_INVITE_FAILED", { name = M.NameOf(job.peer) })
+    return
+  end
+  Compat.InviteToGroup(name)
+  if job.timer then job.timer:Cancel() end
+  job.timer = C_Timer.NewTimer(M.INVITE_CHECK, function()
+    if inviting ~= job then return end
+    stopInviting()
+    say("LAYERS_HOST_INVITED", { name = M.NameOf(job.peer) })
+  end)
+end
+
+local function onSystemMessage(text)
+  if not inviting or type(text) ~= "string" or Compat.IsSecret(text) then return end
+  if text ~= Compat.BadPlayerText(inviting.names[inviting.i]) then return end
+  inviting.i = inviting.i + 1
+  tryInvite()
 end
 
 -- A friend asked for your layer.
@@ -247,12 +296,15 @@ local function onHopRequest(peer, msg)
     sendTo(peer, Logic.No(answer))
     return
   end
-  if Compat.InviteToGroup(peer.name) then say("LAYERS_HOST_INVITED", { name = peer.name }) end
+  stopInviting()
+  inviting = { peer = peer, names = Logic.InviteNames(msg.invite or peer.invite, peer.name), i = 1 }
+  ns.Events:On("CHAT_MSG_SYSTEM", function(text) Util.SafeCallAs("layers:invited", onSystemMessage, text) end, HOST)
+  tryInvite()
 end
 
 local function onNo(peer, msg)
-  if not (pending and pending.phase == "asked" and Logic.SameName(peer.name, pending.name)) then return end
-  say("LAYERS_HOP_REFUSED_" .. msg.reason:upper(), { name = pending.name })
+  if not (pending and pending.phase == "asked" and Logic.Matches(peer.name, peer.guid, pending)) then return end
+  say("LAYERS_HOP_REFUSED_" .. msg.reason:upper(), { name = pending.shown })
   endHop()
 end
 
@@ -267,9 +319,12 @@ function M:Receive(text, via, name, bnet, channel)
   if not msg then return end
   local short = Compat.ShortName(name) or name
   talkers[short] = true
-  local peer = { name = short, bnet = bnet }
+  local known = Service:GetPeer(short)
+  local peer = { name = short, bnet = bnet, guid = msg.guid or (known and known.guid),
+    invite = msg.invite or (known and known.invite) }
   if msg.kind == "status" then
-    Service:SetPeer(short, { map = msg.map, id = msg.id, zone = Compat.GetMapName(msg.map), via = via, bnet = bnet })
+    Service:SetPeer(short, { map = msg.map, id = msg.id, zone = Compat.GetMapName(msg.map), via = via, bnet = bnet,
+      guid = msg.guid, invite = msg.invite })
     if msg.reply then
       C_Timer.After(math_random() * M.REPLY_JITTER, function() Util.SafeCallAs("layers:reply", sendTo, peer, statusText(false)) end)
     end
@@ -319,7 +374,7 @@ local hooked = false
 function M.TooltipLine(unit)
   if not M:Tooltips() or Compat.UnitIsPlayer(unit) ~= true then return nil end
   local name = Compat.UnitFullName(unit)
-  local p = name and Service:GetPeer(name)
+  local p = Service:GetPeerByGUID(Compat.UnitGUID(unit)) or (name and Service:GetPeer(name))
   if not (p and p.id and p.id > 0) then return nil end
   local here = Service:Get()
   if here and here.map == p.map and here.id == p.id then
@@ -350,14 +405,14 @@ function M.BuildMenu(root)
   local hosts = Service:Hosts()
   if #hosts == 0 then dim(Menu.Styled(sub:CreateButton(here and L.LAYERS_MENU_NONE or L.LAYERS_MENU_UNKNOWN))) end
   for _, p in ipairs(hosts) do
-    Menu.Styled(sub:CreateButton(L:F("LAYERS_MENU_HOST", { name = p.name, layer = M:LayerText(p.map, p.id) }),
+    Menu.Styled(sub:CreateButton(L:F("LAYERS_MENU_HOST", { name = M.NameOf(p), layer = M:LayerText(p.map, p.id) }),
       function() M:RequestHop(p) end))
   end
   if not here then return end
   -- friends on your own layer: shown, not clickable (user request 2026-11-15)
   for _, p in ipairs(Service:GetPeers()) do
     if p.map == here.map and p.id == here.id then
-      dim(Menu.Styled(sub:CreateButton(L:F("LAYERS_MENU_SAME", { name = p.name, layer = M:LayerText(p.map, p.id) }))))
+      dim(Menu.Styled(sub:CreateButton(L:F("LAYERS_MENU_SAME", { name = M.NameOf(p), layer = M:LayerText(p.map, p.id) }))))
     end
   end
 end
@@ -407,6 +462,7 @@ function M:Refresh()
   end
   if self:Sharing() then startComms() else stopComms() end
   if not self:Hopping() then endHop() end
+  if not self:Hosting() then stopInviting() end
   if self:Tooltips() and not hooked then
     hooked = Compat.AddUnitTooltipCall(function(tooltip, unit) Util.SafeCallAs("layers:tooltip", addTooltip, tooltip, unit) end)
   end

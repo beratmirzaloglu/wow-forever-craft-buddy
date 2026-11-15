@@ -41,9 +41,11 @@ Addon mesajı, ön ek `CraftBuddyL`, alanlar `|` ile (`Logic.lua`):
 
 | Mesaj | Anlam |
 |---|---|
-| `S\|1\|<map>\|<id>\|r` veya `…\|-` | Benim katmanım (id 0: henüz bilinmiyor). `r`: "seninkini de söyle" |
-| `H\|1\|<map>\|<id>` | "Beni davet et, senin katmanına geçmek istiyorum" (tek bir arkadaşa) |
-| `N\|1\|<sebep>` | "Davet edemiyorum": `off`, `combat`, `instance`, `group`, `layer` |
+| `S\|1\|<map>\|<id>\|r\|<guid>\|<davet adı>` veya `…\|-\|…` | Benim katmanım (id 0: henüz bilinmiyor). `r`: "seninkini de söyle" |
+| `H\|1\|<map>\|<id>\|<guid>\|<davet adı>` | "Beni davet et, senin katmanına geçmek istiyorum" (tek bir arkadaşa) |
+| `N\|1\|<sebep>` | "Davet edemiyorum": `off`, `combat`, `instance`, `group`, `layer`, `fail` (oyun adı bulamadı) |
+
+`guid` gönderenin oyuncu GUID'i, `davet adı` oyunun onu davet ettiği ad (`Ad-Realm`, `GetNormalizedRealmName`). 0.2.27'de eklendi. Addon mesajının geldiği ad her zaman davet edilebilir bir ad değil: kullanıcı raporu (2026-11-15) `Cannot find player 'Vanlera Unseen-CAMWOWEU5Realm6PvP'`. Eski istemciler bu alanları göndermez, yenisi onların mesajını yine okur.
 
 Sürüm alanı değişirse eski istemci yeni mesajı yok sayar.
 
@@ -88,6 +90,8 @@ Sürüm alanı değişirse eski istemci yeni mesajı yok sayar.
 **Ev sahibi** (`Logic.HostAnswer`, `hop.host`, varsayılan açık):
 
 - Fısıltıyla gelen `H` için davet atılır (`C_PartyInfo.InviteUnit`), ancak şu koşullarda: ayar açık, savaşta değil, zindanda değil, grupta değil ve istenen katmanda.
+- Davet adı sırası (`Logic.InviteNames`): arkadaşın gönderdiği davet adı, mesajın geldiği ad, sonra onun kısaltmaları (`Vanlera Unseen-Realm` > `Vanlera-Realm` > `Vanlera Unseen` > `Vanlera`). Oyun 2 sn içinde "Cannot find player '<ad>'" derse (`CHAT_MSG_SYSTEM`, `ERR_BAD_PLAYER_NAME_S`) sıradaki denenir. Hiçbiri olmazsa arkadaşa `N|fail` gider, iki tarafa da sohbet satırı yazılır.
+- İsteyen taraf daveti GUID ile tanır (`PARTY_INVITE_REQUEST` 7. argümanı, `Logic.Matches`). GUID yoksa ad ya da adın ilk kelimesi kullanılır. Oyuncu tooltip'i de arkadaşı önce GUID ile bulur.
 - Aksi halde `N|sebep` gönderilir.
 - Lonca kanalından gelen `H` yok sayılır.
 

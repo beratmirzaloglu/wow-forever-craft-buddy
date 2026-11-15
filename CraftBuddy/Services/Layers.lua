@@ -205,7 +205,7 @@ local function key(name)
   return Compat.ShortName(name) or name
 end
 
--- info = { map, id (0: not known), zone (the client's zone name), via = "guild" | "friend" | "bnet", bnet }
+-- info = { map, id (0: not known), zone (the client's zone name), via = "guild" | "friend" | "bnet", bnet, guid, invite }
 function Layers:SetPeer(name, info)
   if type(name) ~= "string" or type(info) ~= "table" then return end
   local k = key(name)
@@ -222,6 +222,15 @@ function Layers:GetPeer(name)
     return nil
   end
   return p
+end
+
+-- The friend with this player GUID, or nil.
+function Layers:GetPeerByGUID(guid)
+  if type(guid) ~= "string" then return nil end
+  for _, p in pairs(peers) do
+    if p.guid == guid and GetTime() - p.at <= Layers.PEER_TTL then return p end
+  end
+  return nil
 end
 
 function Layers:ForgetPeer(name)
