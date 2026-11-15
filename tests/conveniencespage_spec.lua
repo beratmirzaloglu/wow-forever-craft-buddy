@@ -76,7 +76,7 @@ describe("Conveniences page", function()
     for _, s in ipairs(page.sectionTops) do keys[#keys + 1] = s.key end
     for _, card in ipairs(page.cards) do ids[#ids + 1] = card.group.id end
     expect(keys).toEqual({ "CONV_SECTION_VENDOR", "CONV_SECTION_LOOT", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME", "SETTINGS_GENERAL" })
-    expect(ids).toEqual({ "repair", "junk", "food", "loot", "rewards", "bop", "duel", "invite", "resurrect", "audio", "cursor", "general" })
+    expect(ids).toEqual({ "repair", "junk", "food", "loot", "rewards", "bop", "duel", "invite", "resurrect", "audio", "cursor", "bars", "general" })
     expect({ page.chips:IsShown(), #page.chips.segments, page.sectionHeaders.CONV_SECTION_LOOT.label:GetText() })
       .toEqual({ true, 5, "LOOT" })
     expect(page.currentSection).toBe("CONV_SECTION_VENDOR")

@@ -310,3 +310,60 @@ function Logic.BestReward(choices, final)
   if tie or not best then return nil, {}, waiting end
   return "value", { best }, waiting
 end
+
+---------------------------------------------------------------------------
+-- Game bars (Bars.lua, docs/13-FEATURE-CONVENIENCES.md §Oyun çubukları, ADR-025, ADR-084): the pieces of the client's
+-- own interface the player can tuck away, their modes, and what a piece looks like now.
+---------------------------------------------------------------------------
+
+-- Every piece in page order: the bars, then the minimap's buttons. The minimap's tracking button is never one of them:
+-- the game's own herb and mineral tracking lives there.
+Logic.BAR_PIECES = { "stance", "pet", "bags", "micro", "xpbar", "tracker", "zoom", "clock", "calendar" }
+
+-- "shown": the client's own look, CraftBuddy touches nothing. "mouseover": drawn only while the pointer is over its
+-- place. "combat": drawn out of combat only. "hidden": not drawn and takes no clicks (key bindings still work).
+Logic.BAR_MODES = { "shown", "mouseover", "combat", "hidden" }
+local BAR_KNOWN = {}
+for _, mode in ipairs(Logic.BAR_MODES) do BAR_KNOWN[mode] = true end
+
+-- A saved mode made safe: anything unknown is "shown".
+function Logic.BarMode(mode)
+  return BAR_KNOWN[mode] and mode or "shown"
+end
+
+-- What a piece looks like now: visible (drawn), mouse (its buttons take clicks), and touched (false: give the piece
+-- its own alpha and mouse back). While Edit Mode is open every piece shows, so it can be found and moved.
+--   s = { mode, hovered, editing, inCombat }
+function Logic.BarState(s)
+  local mode = Logic.BarMode(s.mode)
+  if mode == "shown" or s.editing then return { visible = true, mouse = true, touched = false } end
+  if mode == "hidden" then return { visible = false, mouse = false, touched = true } end
+  -- In combat a protected frame's mouse cannot change, so a piece hidden for the fight keeps it.
+  if mode == "combat" then return { visible = s.inCombat ~= true, mouse = true, touched = true } end
+  -- Under the mouse it keeps its mouse: it is drawn the moment the pointer arrives, before a click.
+  return { visible = s.hovered == true, mouse = true, touched = true }
+end
+
+-- Whether CraftBuddy has anything to do with the bars: the card switched on (enabled), not in safe mode, and some
+-- piece not left as the client shows it. modes = { stance = mode, bags = mode, … }.
+function Logic.BarsActive(enabled, safeMode, modes)
+  if not enabled or safeMode or type(modes) ~= "table" then return false end
+  for _, piece in ipairs(Logic.BAR_PIECES) do
+    if Logic.BarMode(modes[piece]) ~= "shown" then return true end
+  end
+  return false
+end
+
+-- Whether any piece follows combat (then the start of combat is listened to).
+function Logic.BarsWantCombat(modes)
+  for _, piece in ipairs(Logic.BAR_PIECES) do
+    if Logic.BarMode(modes[piece]) == "combat" then return true end
+  end
+  return false
+end
+
+-- The alpha a piece's frame should have (pure): its own alpha (own) while visible, else 0.
+function Logic.BarAlpha(visible, own)
+  if not visible then return 0 end
+  return tonumber(own) or 1
+end

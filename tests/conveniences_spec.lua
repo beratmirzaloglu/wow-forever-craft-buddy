@@ -60,6 +60,8 @@ describe("Conveniences module", function()
       repair = { enabled = false, source = "guildFirst", keep = 0 },
       audio = { enabled = false },
       cursor = { enabled = false, size = 48, color = "accent", combat = false },
+      bars = { enabled = false, stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
+        tracker = "shown", zoom = "shown", clock = "shown", calendar = "shown" },
       junk = { enabled = false, buybackSafe = true, never = {}, always = {} },
       loot = { enabled = false },
       duel = { enabled = false }, invite = { enabled = false, from = "both" }, resurrect = { enabled = false },

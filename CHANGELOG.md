@@ -1,5 +1,27 @@
 # CraftBuddy
 
+## 0.2.30
+
+- **Game bars (Conveniences › Game).** Hide the game's own bars, or show them only while your mouse is over them:
+  the stance bar, the pet bar, the bag bar, the micro menu, the XP and reputation bar, the quest tracker and the
+  minimap's zoom buttons, clock and calendar button. Each one is Shown, On hover, Hidden in combat or Hidden. A hidden
+  bar takes no clicks, but its key bindings still work; Edit Mode shows every bar so you can move it. Off until you
+  switch the card on. `/craftbuddy debug bars` says which frame each bar is.
+- **On hover stays hidden.** In Nestie a bar "on hover" sometimes stayed visible with the mouse nowhere near it: the
+  game sets the bar's opacity itself after a loading screen or when leaving Edit Mode. CraftBuddy now notices that and
+  hides the bar again at once.
+
+**Türkçe**
+
+- **Oyun çubukları (Kolaylıklar › Oyun).** Oyunun kendi çubuklarını gizle ya da sadece fare üstündeyken göster: duruş
+  çubuğu, pet çubuğu, çanta çubuğu, mikro menü, XP ve itibar çubuğu, görev takipçisi ve minimap'in yakınlaştırma
+  düğmeleri, saati ve takvim düğmesi. Her biri Görünür, Fare üstünde, Savaşta gizli ya da Gizli. Gizli çubuk
+  tıklanmaz ama kısayol tuşları çalışır; Edit Mode'da bütün çubuklar görünür, taşıyabilirsin. Kartı açana kadar
+  kapalı. `/craftbuddy debug bars` her çubuğun hangi frame olduğunu yazar.
+- **Fare üstünde artık gizli kalıyor.** Nestie'de "fare üstünde" bir çubuk bazen fare yanında yokken de görünür
+  kalıyordu: oyun yükleme ekranından sonra ya da Edit Mode'dan çıkınca çubuğun opaklığını kendisi ayarlıyor.
+  CraftBuddy artık bunu fark edip çubuğu hemen yeniden gizliyor.
+
 ## 0.2.29
 
 - **Sound follows your device: leaving a party no longer restarts the sound.** Leaving (or joining) a group could

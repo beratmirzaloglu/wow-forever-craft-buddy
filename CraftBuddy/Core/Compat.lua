@@ -1125,6 +1125,14 @@ function Compat.GetUIFrame(names)
   return nil
 end
 
+-- Whether the client's Edit Mode is open now (its manager frame shown).
+function Compat.IsEditModeOpen()
+  local manager = resolve("EditModeManagerFrame")
+  if type(manager) ~= "table" then return false end
+  local ok, shown = pcall(manager.IsShown, manager)
+  return ok and shown == true
+end
+
 -- Blizzard's character panel, out of combat only (opening a panel in combat is blocked).
 function Compat.ToggleCharacter()
   if Compat.InCombat() or type(ToggleCharacter) ~= "function" then return false end

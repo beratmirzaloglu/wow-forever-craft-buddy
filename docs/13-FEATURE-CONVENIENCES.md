@@ -249,6 +249,28 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - CraftBuddy'nin kendi çerçevesi, `TOOLTIP` katmanında, fareyi almaz; doku `cursor-ring` (128 px, kalınlığı genişliğinin 1/16'sı: 48 px'de 3 px). İmleci `OnUpdate` ile izler; bu sadece halka görünürken çalışır. Kamera fareyle döndürülürken (`IsMouselooking`, imleç gizli) halka saydam olur. Kapalıyken çerçeve yapılmaz, olay dinlenmez (ADR-072).
 - Test: `tests/cursor_spec.lua`.
 
+## Oyun çubukları (`Bars.lua`, ADR-084, kullanıcı isteği 2026-11-15)
+
+- Oyunun kendi parçaları, her biri `Görünür` (varsayılan), `Fare üstünde`, `Savaşta gizli` veya `Gizli`. Kartın anahtarı `bars.enabled` (varsayılan kapalı); kapalıyken ya da her parça `Görünür`ken hiçbir frame'e dokunulmaz, olay dinlenmez (ADR-072). Ayarlar `bars.<parça>`.
+
+| Parça | Frame (ilk bulunan) |
+|---|---|
+| `stance` Duruş çubuğu | `StanceBar`, `StanceBarFrame`, `ShapeshiftBarFrame` |
+| `pet` Pet çubuğu | `PetActionBar`, `PetActionBarFrame` |
+| `bags` Çanta çubuğu | `BagsBar` |
+| `micro` Mikro menü | `MicroMenu`, yoksa `MicroMenuContainer` (konteyner LFG gözünü de taşır) |
+| `xpbar` XP ve itibar | `MainStatusTrackingBarContainer` (yoksa `StatusTrackingBarManager`) ve `SecondaryStatusTrackingBarContainer` |
+| `tracker` Görev takipçisi | `ObjectiveTrackerFrame`, yoksa `QuestWatchFrame`; sonradan gelen modül ve bloklar `AddModule`/`AddBlock` kancasıyla |
+| `zoom` Minimap + / − | `Minimap.ZoomIn`/`ZoomOut` (yoksa `MinimapZoomIn`/`MinimapZoomOut`) |
+| `clock`, `calendar` | `TimeManagerClockButton`, `GameTimeFrame` |
+
+- **Sadece alpha ve fare** (ADR-025): `SetAlpha`, `EnableMouse`. Gizli parçanın düğmeleri fareyi bırakır, kısayol tuşları çalışır. Korumalı düğmenin (duruş, pet, görev eşyası) faresi savaşta değişmez, `PLAYER_REGEN_ENABLED`'da tamamlanır.
+- **Fare üstünde:** düğmelere bir kez `HookScript("OnEnter")`; imleç gelince çizilir, sadece imleç üstündeyken 0,2 sn'lik ticker çıkışı yoklar.
+- **İstemcinin alpha'sı (hata düzeltmesi, ADR-084):** tutulan her frame'in `SetAlpha`'sı `hooksecurefunc` ile izlenir; istemcinin değeri frame'in kendi alpha'sı olur, gizli tutulan frame hemen 0'a döner. Etkinken `PLAYER_ENTERING_WORLD` ve Edit Mode çıkışından bir frame sonra yeniden uygulanır.
+- **Edit Mode** açıkken her parça görünür. **Güvenli mod** veya modül kapalı: her şey geri verilir.
+- Başka addonlar (`bars = true`): ForeverPlus, EllesmereUI Action Bars, Bartender4, Dominos, ElvUI; kartta uyarı bandı.
+- Hata ayıklama: `/craftbuddy debug bars`. Test: `tests/bars_spec.lua`.
+
 ## Karakter başına ayar (P22-4)
 
 - Genel kartında `Bu karakter için ayrı ayarlar` (karakterde `CraftBuddyCharDB.modules.Conveniences.own`, varsayılan kapalı).

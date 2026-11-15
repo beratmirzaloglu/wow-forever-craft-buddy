@@ -1064,3 +1064,14 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Geçitli yol düz çizgiden %25'ten uzunsa yürüme bacağı geçit geçit bölünür ve ok geçidi gösterir; kısa dolanmada ok düz kalır (geçit koordinatı yaklaşıktır, kısa yolda yanlış yönlendirmesin).
   - Saf mantık `Services/Routing.Pure.Walker`'da; veri yokken (eski veri, testler) yürüme eskisi gibi düz.
 - **Sonuç:** Veri 14 KB → 20 KB (bütçe 40 KB). Rota denetimi geçitli yürümeyle çalışır. Geçit konumları oyunda doğrulanacak (V151); yanlış bir geçit rotayı yanlış yöne çekebilir, düzeltmesi tek satır.
+
+## ADR-084 · Oyun çubukları Kolaylıklar'da: gizle, fare üstünde göster, savaşta gizle
+
+- **Durum:** Kabul (2026-11-15, kullanıcı isteği: "Kolaylıklar menüsünde duruş çubuğu, çanta çubuğu, mikro menü, pet çubuğu gibi şeyleri gizleyebilelim ya da fare üstündeyken gösterebilelim"). ADR-071'de çıkarılan Arayüz modülünün (ADR-025) yerine.
+- **Bağlam:** ADR-071 arayüz çubuklarını kapsam dışı bırakmıştı. Kullanıcı geri istedi ve eski kodda bir hata bildirdi: "fare üstünde" modunda çubuk bazen imleç yokken de görünüyordu.
+- **Hatanın nedeni:** Eski kod alpha'yı sadece kendi olaylarında (ayar, savaş, Edit Mode, fare) yazıyordu. İstemci bu frame'lerin alpha'sını kendisi de yazıyor: yükleme ekranından sonra Edit Mode düzeni, Edit Mode'dan çıkış (Nestie'nin callback'inden **sonra**), opaklık ayarı, araç çubuğu. Bunu duymayan kod çubuğu imleç gelip gidene kadar açık bırakıyordu.
+- **Karar:**
+  - Ayrı modül değil, Kolaylıklar'da tek kart (`bars`, Oyun bölümü, varsayılan kapalı, ADR-044/072). Parçalar: duruş (`StanceBar`), pet (`PetActionBar`), çanta, mikro menü, XP/itibar, görev takipçisi, minimap yakınlaştırma, saat, takvim. Modlar ADR-025'teki gibi: Görünür, Fare üstünde, Savaşta gizli, Gizli. Sadece `SetAlpha` ve `EnableMouse`; `Hide`/`SetParent` yok.
+  - **Düzeltme:** CraftBuddy'nin tuttuğu her frame'in `SetAlpha`'sı `hooksecurefunc` ile izlenir. İstemcinin değeri frame'in kendi alpha'sı olur (görünürken o kullanılır, kapatınca o geri verilir); CraftBuddy frame'i gizli tutuyorsa alpha hemen 0'a döner. Ayrıca etkinken `PLAYER_ENTERING_WORLD`'de ve Edit Mode'dan çıkıştan bir frame sonra bir kez daha uygulanır (animasyonla değişen alpha için).
+  - Kanca bir kez kurulur, kart kapalıyken hiçbir şey yapmaz (ADR-072'nin bilinen istisnası, ADR-025'teki `OnEnter` kancalarıyla aynı).
+- **Sonuç:** Duruş ve pet düğmeleri korumalı: savaşta faresi değişmez, savaş bitince tamamlanır; kısayol tuşları gizliyken de çalışır. V56'ya `StanceBar`, `PetActionBar` adları ve `SetAlpha` kancasının Forever'da taint üretmediği eklenir. Kontrol: `/craftbuddy debug bars`, 09 §0 9z3.

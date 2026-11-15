@@ -46,7 +46,7 @@ describe("Settings → Features", function()
     expect(cellIds(crafting)).toContain("professions.guide")
     expect(cellIds(gathering)).toContain("professions.sound")
     expect(cellIds(gathering)).toContain("professions.tracking")
-    expect({ #cellIds(tools), tools.header.label:GetText(), crafting.button.label:GetText() }).toEqual({ 16, "TOOLS · 0/16 ON", "Turn all on" })
+    expect({ #cellIds(tools), tools.header.label:GetText(), crafting.button.label:GetText() }).toEqual({ 17, "TOOLS · 0/17 ON", "Turn all on" })
     expect(view:GetCell("conveniences.repair").label:GetText()).toBe("Auto-repair")
   end)
 
@@ -82,7 +82,7 @@ describe("Settings → Features", function()
     ctl.Advance(0)
     expect({ ns.DB:Get("modules.Conveniences.repair.enabled"), cell.toggle:GetChecked(), view:GetBand().title:GetText(),
       view:GetSection("tools").header.label:GetText(), view:GetBand().button.label:GetText() })
-      .toEqual({ true, true, "1 of " .. select(2, Features:Count()) .. " features on", "TOOLS · 1/16 ON", "Turn everything off" })
+      .toEqual({ true, true, "1 of " .. select(2, Features:Count()) .. " features on", "TOOLS · 1/17 ON", "Turn everything off" })
   end)
 
   it("turns a whole section on, then off", function()

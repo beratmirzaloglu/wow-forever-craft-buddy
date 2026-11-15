@@ -7,8 +7,8 @@
 -- one chat line (Logic.Summary). Nothing happens in combat, in safe mode or while Shift is held.
 -- Selling only runs while the visit is open: the client's sell call uses the item otherwise.
 -- Fast loot takes every loot slot at once when the client would loot the window by itself anyway.
--- Also here: the junk lists (M:SetListed, /craftbuddy junk), /craftbuddy debug merchant (V40–V45) and
--- /craftbuddy debug loot (V46).
+-- Also here: the junk lists (M:SetListed, /craftbuddy junk), /craftbuddy debug merchant (V40–V45),
+-- /craftbuddy debug loot (V46) and /craftbuddy debug bars (V56, the game bars of Bars.lua).
 -- The page (Page.lua) is where the player sets all of it.
 local ADDON_NAME, ns = ...
 
@@ -41,6 +41,9 @@ local M = ns.ModuleManager:Register("Conveniences", {
     audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
     cursor = { enabled = false, size = 48, color = "accent", combat = false }, -- Cursor.lua: the mouse circle;
       -- color: "accent" | "class" | "white"; combat: only while fighting
+    -- Bars.lua (ADR-084): the game's own bars, each "shown" | "mouseover" | "combat" | "hidden" (Logic.BAR_MODES)
+    bars = { enabled = false, stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
+      tracker = "shown", zoom = "shown", clock = "shown", calendar = "shown" },
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
     rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)
@@ -140,7 +143,11 @@ Conveniences.OTHER_ADDONS = {
   { name = "Scrap", folder = "Scrap", repair = true, junk = true },
   { name = "Leatrix Plus", folder = "Leatrix_Plus", repair = true, junk = true, loot = true, audio = true },
   { name = "AudioDeviceSync", folder = "AudioDeviceSync", audio = true },
-  { name = "ElvUI", folder = "ElvUI", repair = true, junk = true },
+  { name = "ElvUI", folder = "ElvUI", repair = true, junk = true, bars = true },
+  { name = "ForeverPlus", folder = "ForeverPlus", bars = true },
+  { name = "EllesmereUI Action Bars", folder = "EllesmereUIActionBars", bars = true },
+  { name = "Bartender4", folder = "Bartender4", bars = true },
+  { name = "Dominos", folder = "Dominos", bars = true },
   { name = "AutoVendor", folder = "AutoVendor", repair = true, junk = true },
   { name = "SpeedyAutoLoot", folder = "SpeedyAutoLoot", loot = true },
   { name = "AutoLootPlus", folder = "AutoLootPlus", loot = true },
@@ -359,6 +366,7 @@ M.FEATURES = {
   { "invite", "CONV_INVITE_TITLE", "CONV_INVITE_DESC", "chat" }, { "resurrect", "CONV_RESURRECT_TITLE", "CONV_RESURRECT_DESC", "spark" },
   { "audio", "CONV_AUDIO_TITLE", "CONV_AUDIO_DESC", "sound" },
   { "cursor", "CONV_CURSOR_TITLE", "CONV_CURSOR_DESC", "target" },
+  { "bars", "CONV_BARS_TITLE", "CONV_BARS_DESC", "layout" },
 }
 
 function M:OnEnable()
@@ -381,6 +389,7 @@ function M:OnEnable()
   Conveniences.Social:Refresh()
   Conveniences.Audio:Refresh()
   Conveniences.Cursor:Refresh()
+  Conveniences.Bars:Refresh()
   Conveniences.Food:Refresh()
   Conveniences.Rewards:Refresh()
   self:AddSwitches()
@@ -393,6 +402,7 @@ function M:OnEnable()
     end
     if own or key:match("^audio") then Conveniences.Audio:Refresh() end
     if own or key:match("^cursor") then Conveniences.Cursor:Refresh() end
+    if own or key:match("^bars") then Conveniences.Bars:Refresh() end
     if own or key:match("^food") then Conveniences.Food:Refresh() end
     if own or key:match("^rewards") then Conveniences.Rewards:Refresh() end
   end)
@@ -400,6 +410,7 @@ function M:OnEnable()
     Conveniences.Social:Refresh()
     Conveniences.Audio:Refresh()
     Conveniences.Cursor:Refresh()
+    Conveniences.Bars:Refresh()
     Conveniences.Food:Refresh()
     Conveniences.Rewards:Refresh()
   end)
@@ -419,6 +430,7 @@ M.SWITCHES = {
   { key = "rewards.enabled", labelKey = "CONV_REWARDS_TITLE" },
   { key = "audio.enabled", labelKey = "CONV_AUDIO_TITLE" },
   { key = "cursor.enabled", labelKey = "CONV_CURSOR_TITLE" },
+  { key = "bars.enabled", labelKey = "CONV_BARS_TITLE" },
 }
 
 function M:AddSwitches()
@@ -438,6 +450,7 @@ function M:OnDisable()
   Conveniences.Social:Stop()
   Conveniences.Audio:Stop()
   Conveniences.Cursor:Stop()
+  Conveniences.Bars:Stop()
   Conveniences.Food:Stop()
   ns.UI.QuickMenu:RemoveSwitches(self.name)
   local v = visit
@@ -598,4 +611,22 @@ ns.Slash:RegisterDebug("loot", function()
   Util.Print(L:F("DEBUG_LOOT_SLOTS", { list = table_concat(parts, L.LIST_COMMA) }))
   local plan = Logic.LootPlan(slots, free)
   Util.Print(L:F("DEBUG_LOOT_PLAN", { list = #plan > 0 and table_concat(plan, L.LIST_COMMA) or L.DEBUG_VALUE_NONE }))
+end)
+
+---------------------------------------------------------------------------
+-- /craftbuddy debug bars (V56, docs/09-TESTING.md §0 9z3): every piece's frame, mode and muted buttons
+---------------------------------------------------------------------------
+
+ns.Slash:RegisterDebug("bars", function()
+  local Bars = Conveniences.Bars
+  for _, piece in ipairs(Logic.BAR_PIECES) do
+    local frame, name = Bars:FrameOf(piece)
+    Util.Print(L:F("DEBUG_BARS_PIECE", {
+      piece = L["CONV_BARS_" .. piece:upper()], frame = name or L.DEBUG_VALUE_NONE,
+      mode = L["CONV_BARS_MODE_" .. Bars:ModeOf(piece):upper()], muted = Bars:MutedCount(piece),
+    }))
+    if not frame then Util.Print(L:F("DEBUG_BARS_TRIED", { list = table_concat(Bars:NamesOf(piece), L.LIST_COMMA) })) end
+  end
+  local active, watching, editing = Bars:State()
+  Util.Print(L:F("DEBUG_BARS_STATE", { active = yesNo(active), watching = yesNo(watching), editing = yesNo(editing) }))
 end)

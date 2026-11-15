@@ -79,6 +79,12 @@
 | [~] | C7-5 | Hızlı menü: `Katman değiştir ▸ xyz - Katman 3`; davet iste, kabul et, katman değişince gruptan ayrıl; ev sahibi otomatik davet | C7-2 |
 | [ ] | C7-6 | Oyunda doğrulama: V145–V150, 09 §0 9z39 | C7-1 … C7-5 |
 
+## C8 · Kolaylıklar
+
+| Durum | ID | Görev | Bağımlı |
+|---|---|---|---|
+| [~] | C8-1 | Oyun çubukları kartı (Kolaylıklar › Oyun): duruş, pet, çanta çubuğu, mikro menü, XP çubuğu, görev takipçisi, minimap düğmeleri; her biri Görünür / Fare üstünde / Savaşta gizli / Gizli. Nestie'nin Arayüz kodu geri geldi; oyun alpha'yı kendisi geri açınca "fare üstünde" çubuğun açık kalması düzeldi (ADR-084, kullanıcı isteği 2026-11-15). Oyun içi: 09 §0 9z3 | — |
+
 ## C6 · Test paketi
 
 | Durum | ID | Görev | Bağımlı |

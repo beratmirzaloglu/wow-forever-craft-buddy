@@ -13,7 +13,8 @@
 --   ┌ [▢] Auto-sell junk                              [ ] ┐   switched off: only the header
 --   └──────────────────────────────────────────────────────┘
 --   … Best food at vendors · LOOT: Fast loot, Confirm bind-on-pickup loot · SOCIAL: Decline
---   duels, Accept group invites, Accept resurrection · GENERAL
+--   duels, Accept group invites, Accept resurrection · GAME: Sound follows your device, Mouse circle, Game bars
+--   (stance, pet, bag, micro menu … each Shown / On hover / Hidden in combat / Hidden) · GENERAL
 --
 -- A card's switch turns its feature on; while off the card folds to its header. The guild choices are
 -- locked outside a guild and without the rank's repair right, the description says what happens then.
@@ -118,6 +119,30 @@ function Page.UpgradeOptions()
     options[#options + 1] = { value = src.id, text = src.labelKey and L[src.labelKey] or src.label }
   end
   return options
+end
+
+-- The game bars' modes (Bars.lua): four do not fit a segmented control, so each piece picks from a dropdown.
+local BAR_MODE_OPTIONS = {
+  { value = "shown", textKey = "CONV_BARS_MODE_SHOWN" },
+  { value = "mouseover", textKey = "CONV_BARS_MODE_MOUSEOVER" },
+  { value = "combat", textKey = "CONV_BARS_MODE_COMBAT" },
+  { value = "hidden", textKey = "CONV_BARS_MODE_HIDDEN" },
+}
+
+local function barRow(piece)
+  local key = "CONV_BARS_" .. piece:upper()
+  return { type = "select", labelKey = key, descKey = key .. "_DESC", options = BAR_MODE_OPTIONS,
+    get = function() return Conveniences.Bars:ModeOf(piece) end, set = write("bars." .. piece) }
+end
+
+-- The game bars card's rows: the other addons, every piece, then what Edit Mode and safe mode do.
+local function barRows()
+  local rows = { otherRow("bars", "CONV_OTHER_BARS") }
+  for _, piece in ipairs(Logic.BAR_PIECES) do rows[#rows + 1] = barRow(piece) end
+  rows[#rows + 1] = { type = "info", labelKey = "CONV_BARS_EDIT_MODE", descKey = "CONV_BARS_EDIT_MODE_DESC" }
+  rows[#rows + 1] = { type = "info", labelKey = "CONV_SAFE_MODE", descKey = "CONV_BARS_SAFE_MODE_DESC",
+    visible = function() return ns.Integrations:IsSafeMode() end }
+  return rows
 end
 
 -- Every card in page order.
@@ -226,6 +251,10 @@ function Page.Groups()
         { type = "toggle", labelKey = "CONV_CURSOR_COMBAT", descKey = "CONV_CURSOR_COMBAT_DESC",
           get = function() return M:Settings().cursor.combat == true end, set = write("cursor.combat") },
       } },
+    -- The game's own bars: shown, on hover, hidden in combat or hidden (Bars.lua, ADR-084)
+    { id = "bars", titleKey = "CONV_BARS_TITLE", descKey = "CONV_BARS_DESC", icon = "layout", section = GAME,
+      switch = { get = function() return M:Settings().bars.enabled == true end, set = write("bars.enabled") },
+      rows = barRows() },
     { id = "general", titleKey = "SETTINGS_GENERAL", section = "SETTINGS_GENERAL", rows = {
         { type = "toggle", labelKey = "CONV_PER_CHAR", descKey = "CONV_PER_CHAR_DESC",
           get = function() return M:IsOwn() end, set = function(value) M:SetOwn(value) end },
