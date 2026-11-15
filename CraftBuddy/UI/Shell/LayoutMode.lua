@@ -186,7 +186,7 @@ local function refreshGrid()
 end
 
 local function buildBar()
-  bar = UI.Panel:Create(UIParent, { variant = "window", name = LayoutMode.BAR_NAME })
+  bar = UI.Panel:Create(UIParent, { variant = "window", name = LayoutMode.BAR_NAME, classic = "tooltip" })
   bar:Hide()
   bar:SetFrameStrata("DIALOG")
   bar:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, Theme.space[6] * 4)

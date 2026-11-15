@@ -123,7 +123,7 @@ end
 
 local function build(parent)
   local space = Theme.space
-  card = UI.Panel:Create(parent, { variant = "window" })
+  card = UI.Panel:Create(parent, { variant = "window", classic = "tooltip" })
   card:SetWidth(Theme.size.routeCard)
   card:EnableMouse(true)
   card:Hide()

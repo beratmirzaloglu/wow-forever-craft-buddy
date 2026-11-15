@@ -306,7 +306,7 @@ local function newCell(i)
 end
 
 local function buildFlyout()
-  flyout = UI.Panel:Create(UIParent, { variant = "window", name = ButtonBin.FLYOUT })
+  flyout = UI.Panel:Create(UIParent, { variant = "window", name = ButtonBin.FLYOUT, classic = "tooltip" })
   flyout:SetFrameStrata("DIALOG")
   flyout:SetClampedToScreen(true)
   flyout:EnableMouse(true)

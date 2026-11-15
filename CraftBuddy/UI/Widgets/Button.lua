@@ -6,6 +6,9 @@
 --   danger     danger fill, dark text          (reset)
 --
 --   ns.UI.Button:Create(parent, { variant = "primary", textKey = "ACTION_DIRECTIONS", onClick = fn })
+--
+-- Classic theme (ADR-081): every variant is the game's red panel button (UIPanelButtonTemplate, UI/Widgets/Skin.lua),
+-- its label gold, white on hover and grey when disabled, as on the game's own panels.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
@@ -27,6 +30,18 @@ local Methods = {}
 function Methods:Paint()
   local v = Button.VARIANTS[self.variant]
   local state = self.enabled and self.state or "normal"
+  local Skin = ns.UI.Skin
+  if Skin.Controls() then
+    Widgets.SetSurface(self, nil, nil)
+    Widgets.PaintOrHide(self.overlay, nil)
+    local token = Skin.PanelButton(self, true, state, self.enabled)
+    Widgets.TextColor(self.label, token)
+    if self.icon then Widgets.Paint(self.icon, token) end
+    self:SetAlpha(1)
+    return
+  end
+  Skin.PanelButton(self, false)
+  if self.icon then Widgets.Paint(self.icon, v.text) end
   local fill = (state == "pressed" and v.pressedFill) or (state ~= "normal" and v.hoverFill) or v.fill
   Widgets.SetSurface(self, fill, v.border)
   local overlay = v.overlay and ((state == "pressed" and "state.pressed") or (state == "hover" and "state.hover")) or nil
@@ -152,6 +167,7 @@ function Button:Create(parent, opts)
   if b.icon then Widgets.Paint(b.icon, Button.VARIANTS[b.variant].text) end
   b:Fit()
   Widgets.FollowLanguage(b)
+  Widgets.FollowTheme(b, "Paint")
   return b
 end
 
@@ -199,7 +215,22 @@ function Button:CreateMacro(owner, opts)
     self:SetWidth(math_max(Theme.size.control * 3, Widgets.TextWidth(self.label) + 2 * Theme.space[3]))
   end
   b:SetTextKey(opts.textKey, opts.textArgs)
-  b:HookScript("OnEnter", function(self) Widgets.SetSurface(self, v.fill, "border.strong") end)
-  b:HookScript("OnLeave", function(self) Widgets.SetSurface(self, v.fill, v.border) end)
+  -- Paint(hovered): the variant's surface, or the red panel button in the classic theme
+  b.Paint = function(self, hovered)
+    if hovered == nil then hovered = self.hovered end
+    self.hovered = hovered == true
+    if ns.UI.Skin.Controls() then
+      Widgets.SetSurface(self, nil, nil)
+      Widgets.TextColor(self.label, ns.UI.Skin.PanelButton(self, true, self.hovered and "hover" or "normal", true))
+      return
+    end
+    ns.UI.Skin.PanelButton(self, false)
+    Widgets.SetSurface(self, v.fill, self.hovered and "border.strong" or v.border)
+    Widgets.TextColor(self.label, v.text)
+  end
+  b:HookScript("OnEnter", function(self) self:Paint(true) end)
+  b:HookScript("OnLeave", function(self) self:Paint(false) end)
+  b:Paint(false)
+  Widgets.FollowTheme(b, "Paint")
   return b
 end

@@ -59,6 +59,7 @@ UI\Theme.lua
 UI\Text.lua
 UI\Tooltip.lua
 UI\Widgets\Base.lua
+UI\Widgets\Skin.lua
 UI\Widgets\Panel.lua
 UI\Widgets\Button.lua
 UI\Widgets\IconButton.lua

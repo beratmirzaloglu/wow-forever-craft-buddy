@@ -116,6 +116,29 @@ local function onMouseUp(slider)
   end
 end
 
+-- Classic theme (ADR-081): the game's slider bar and thumb (UISliderTemplate, UI/Widgets/Skin.lua) instead of the
+-- thin track; the modern thumb, track and fill come back with the modern theme.
+function Methods:ApplyTheme()
+  local s = self.slider
+  local thumb = ns.UI.Skin.Controls() and ns.UI.Skin.SliderBar(s, true) or nil
+  if thumb then
+    s.track:Hide()
+    s.fill:Hide()
+    s.thumb:Hide()
+    s:SetHeight(ns.UI.Skin.SLIDER_HEIGHT)
+    s:SetThumbTexture(thumb)
+    thumb:Show()
+  else
+    ns.UI.Skin.SliderBar(s, false)
+    if s.skinSlider then s.skinSlider.thumb:Hide() end
+    s.track:Show()
+    s.fill:Show()
+    s:SetHeight(Theme.size.sliderThumb)
+    s:SetThumbTexture(s.thumb)
+    s.thumb:Show()
+  end
+end
+
 local function onEnter(slider) Widgets.Paint(slider.thumb, slider.owner.enabled and "accent" or "text.primary") end
 local function onLeave(slider) Widgets.Paint(slider.thumb, "text.primary") end
 
@@ -173,7 +196,9 @@ function Slider:Create(parent, opts)
   s:SetScript("OnLeave", onLeave)
 
   w:SetEnabled(w.enabled)
+  if ns.UI.Skin.Controls() then w:ApplyTheme() end
   w:Relayout()
   Widgets.FollowLanguage(w)
+  Widgets.FollowTheme(w, "ApplyTheme")
   return w
 end

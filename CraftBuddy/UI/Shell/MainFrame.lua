@@ -18,6 +18,10 @@
 -- is selected and shows the placeholder. An unknown id or a disabled module shows it too, with no
 -- current page. When the remembered page is gone, Open() starts on DefaultPage().
 -- There is no Overview (docs/26 §11): the window opens on the last page, else the first profession.
+--
+-- Classic theme (ADR-081): the window is the game's panel frame (UI/Widgets/Skin.lua "window"): the metal frame over
+-- the rock, "CraftBuddy" in gold in the title strip (which moves the window), the red close button in its corner, and
+-- the sidebar in an inset panel under the strip. MainFrame.ApplyTheme lays the parts out for the theme in use.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -327,6 +331,10 @@ local function buildBody()
   sidebar:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
   sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, 0)
   sidebar:SetWidth(Theme.size.sidebar)
+  Widgets.Surface(sidebar, "card") -- the classic inset panel; the modern look is sidebar.bg and the edge
+  sidebar.skinKind, sidebar.skinAlways = "inset", true
+  sidebar.border:Hide()
+  sidebar.fill:Hide()
   sidebar.bg = Widgets.RoundedTexture(sidebar, "BACKGROUND", "window", 1, 2)
   sidebar.bg:ClearAllPoints()
   sidebar.bg:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 1, -1)
@@ -338,6 +346,7 @@ local function buildBody()
   if PixelUtil and PixelUtil.SetWidth then PixelUtil.SetWidth(edge, 1) else edge:SetWidth(1) end
   edge:SetPoint("TOPRIGHT", sidebar, "TOPRIGHT", 0, -1)
   edge:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", 0, 1)
+  sidebar.skinModernOnly = { sidebar.bg, edge }
   window.sidebar = sidebar
 
   local header = CreateFrame("Frame", nil, window)
@@ -352,13 +361,9 @@ local function buildBody()
 
   window.close = UI.IconButton:Create(window, { icon = "close", tooltipKey = "ACTION_CLOSE",
     onClick = function() window:Hide() end })
-  window.close:SetPoint("TOPRIGHT", window, "TOPRIGHT", -Theme.space[3], -Theme.space[3])
   window.close:SetFrameLevel(header:GetFrameLevel() + 5)
 
-  local pad = Theme.space[6]
   local content = CreateFrame("Frame", nil, window)
-  content:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", pad, -(Theme.space[4] + Theme.space[1]))
-  content:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -pad, Theme.space[4])
   content:SetFrameLevel(header:GetFrameLevel() + 1)
   window.content = content
 
@@ -370,7 +375,6 @@ local function buildBody()
   -- Resize grip in the bottom-right corner.
   local grip = CreateFrame("Button", nil, window)
   grip:SetSize(GRIP, GRIP)
-  grip:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -Theme.space[1], Theme.space[1])
   grip:SetFrameLevel(content:GetFrameLevel() + 5)
   grip.icon = grip:CreateTexture(nil, "ARTWORK")
   grip.icon:SetAllPoints(grip)
@@ -388,6 +392,48 @@ local function buildBody()
   window.grip = grip
 end
 
+-- Lays the window's parts out for the theme in use: the modern window (the sidebar the full height, the close button
+-- in the corner, the strip over the page area moves the window) or the game's panel frame (the title strip moves
+-- it, the sidebar and the page area sit inside the metal frame).
+function MainFrame.ApplyTheme()
+  if not window then return end
+  local sidebar, header, close, content, grip = window.sidebar, window.header, window.close, window.content, window.grip
+  local classic = ns.UI.Skin.Applies(window)
+  sidebar:ClearAllPoints()
+  header:ClearAllPoints()
+  close:ClearAllPoints()
+  content:ClearAllPoints()
+  grip:ClearAllPoints()
+  if classic then
+    local w = ns.UI.Skin.WINDOW
+    sidebar:SetPoint("TOPLEFT", window, "TOPLEFT", w.insetLeft, -w.insetTop)
+    sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", w.insetLeft, w.insetBottom)
+    header:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
+    header:SetPoint("TOPRIGHT", window, "TOPRIGHT", -w.close, 0)
+    header:SetHeight(w.title)
+    close:SetSize(w.close, w.close)
+    close:SetPoint("TOPRIGHT", window, "TOPRIGHT", w.closeX, w.closeY)
+    local pad = Theme.space[4]
+    content:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", pad, -Theme.space[3])
+    content:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -(w.insetRight + pad), w.insetBottom + Theme.space[3])
+    grip:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -(w.insetRight + 2), w.insetBottom + 2)
+  else
+    sidebar:SetPoint("TOPLEFT", window, "TOPLEFT", 0, 0)
+    sidebar:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 0, 0)
+    header:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 0, 0)
+    header:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, 0)
+    header:SetHeight(Theme.size.header)
+    close:SetSize(Theme.size.iconButton, Theme.size.iconButton)
+    close:SetPoint("TOPRIGHT", window, "TOPRIGHT", -Theme.space[3], -Theme.space[3])
+    local pad = Theme.space[6]
+    content:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", pad, -(Theme.space[4] + Theme.space[1]))
+    content:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -pad, Theme.space[4])
+    grip:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -Theme.space[1], Theme.space[1])
+  end
+  close:Paint()
+  if UI.Sidebar and UI.Sidebar.ApplyTheme then UI.Sidebar:ApplyTheme() end
+end
+
 -- The sidebar's brand moves the window too (UI.Sidebar calls this with its brand frame).
 function MainFrame:MakeDragHandle(frame)
   frame:EnableMouse(true)
@@ -397,7 +443,8 @@ function MainFrame:MakeDragHandle(frame)
 end
 
 local function build()
-  window = UI.Panel:Create(UIParent, { variant = "window", name = NAME })
+  window = UI.Panel:Create(UIParent, { variant = "window", name = NAME, classic = "window" })
+  ns.UI.Skin.SetTitle(window, "CraftBuddy")
   window:Hide() -- before its scripts: building it is not closing it
   window:SetFrameStrata("HIGH")
   window:SetToplevel(true)
@@ -412,9 +459,13 @@ local function build()
   window.shadow:SetPoint("TOPLEFT", window, "TOPLEFT", -Theme.space[2], -Theme.space[1])
   window.shadow:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", Theme.space[2], -Theme.space[4])
   Widgets.Paint(window.shadow, "shadow")
+  window.skinModernOnly = { window.shadow }
+  Widgets.SetSurface(window, window.surfaceTokens[1], window.surfaceTokens[2]) -- the shadow follows the theme too
 
   buildBody()
   if UI.Sidebar then UI.Sidebar:Build(window.sidebar) end
+  Widgets.SetSurface(window.sidebar, nil, nil)
+  MainFrame.ApplyTheme()
   applyPlace()
   applyScale()
 
@@ -427,6 +478,7 @@ local function build()
   ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
     if path == "settings.uiScale" or path == "*" then applyScale() end
   end, OWNER)
+  ns.Bus:Listen("CRAFTBUDDY_THEME_CHANGED", MainFrame.ApplyTheme, OWNER)
   ns.Events:On("PLAYER_REGEN_DISABLED", function()
     -- before the lockdown: a window with a secure button on it (Enchanting's) could not be closed in the fight
     -- ("Interface action failed", user report 2026-11-14), so it steps aside now and comes back after

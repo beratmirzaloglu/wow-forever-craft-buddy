@@ -83,6 +83,21 @@ Slash:Register("lang", function(arg)
   if not Locale:Set(arg) then Util.Print(L:F("LANG_UNKNOWN", { input = arg })) end
 end, "HELP_LANG", "<tr|en>")
 
+-- /craftbuddy theme [modern|classic] (ADR-081)
+Slash:Register("theme", function(arg)
+  local Theme = ns.UI.Theme
+  local function name(theme) return theme == "classic" and L.THEME_CLASSIC or L.THEME_MODERN end
+  if arg == "" then
+    Util.Print(L:F("THEME_CURRENT", { name = name(Theme.Current()) }))
+    return
+  end
+  if Theme.Set(arg) then
+    Util.Print(L:F("THEME_SET", { name = name(Theme.Current()) }))
+  else
+    Util.Print(L:F("THEME_UNKNOWN", { input = arg }))
+  end
+end, "HELP_THEME", "<modern|classic>")
+
 Slash:Register("safe", function(arg)
   local on = arg:lower() ~= "off"
   if not ns.Integrations:SetSafeMode(on) then

@@ -15,6 +15,37 @@
 
 ## 2. Token'lar (`UI/Theme.lua`)
 
+### 2.0 Temalar: Modern ve Klasik (ADR-081)
+
+İki tema var; `settings.theme`, ilk kurulumun ikinci adımı, Ayarlar → Genel → **Tema** ve `/craftbuddy theme modern|classic` ile seçilir, `/reload` olmadan anında uygulanır.
+
+- **Modern** (varsayılan): bu bölümün token'ları, CraftBuddy'nin kendi koyu, yuvarlak köşeli görünümü (`ui-mockup-v4.html`).
+- **Klasik:** oyunun kendi görünümü. Her yüzey Forever'ın aynı işi gören şablonunun dokusuyla çizilir (`UI/Widgets/Skin.lua`); hiçbir resim CraftBuddy'nin değildir.
+
+| Yüzey / bileşen | Modern | Klasik (oyunun şablonu) |
+|---|---|---|
+| Ana pencere | `Panel(window)`, yuvarlak 14 | `DefaultPanelTemplate`: metal nine-slice `ButtonFrameTemplateNoPortrait`, `UI-Background-Rock`, başlık şeridinde altın "CraftBuddy", `RedButton-Exit` 28 px; kenar çubuğu ve sayfa alanı şeridin altında (`Skin.WINDOW`) |
+| Diyalog (ilk kurulum, kopyalama) | `Panel(window)` | `DialogBorderDarkTemplate` (`Dialog` nine-slice, `UI-DialogBox-Background-Dark`) |
+| Yüzer paneller (Nav Pill, bilgi çubuğu, rehber, oturum, rota kartı) | `Panel(window)` | `TooltipDefaultLayout`, merkez `TOOLTIP_DEFAULT_BACKGROUND_COLOR` |
+| Kart, kenar çubuğu, metin alanı | `bg.raised` + kenar | `InsetFrameTemplate` (`UI-Background-Marble` + iç kenar) |
+| Flyout / menü | `bg.raised` | `common-dropdown-bg` (MenuStyle1) |
+| Button (her varyant) | dolgu + kenar | `UIPanelButtonTemplate` (`UI-Panel-Button-Up/Down/Disabled/Highlight`, 22 px); 32 px ve üstü `128-RedButton` |
+| Toggle | 28 × 16 anahtar | `UICheckButtonTemplate` onay kutusu, 26 × 26 |
+| Segmented | kuyu + seçili hap | her seçenek kırmızı düğme, seçili olan basılı ve beyaz |
+| Dropdown | dolgu + chevron | `WowStyle1DropdownTemplate` (`common-dropdown-textholder` + `common-dropdown-a-button*`) |
+| Slider | ince ray + nokta | `UISliderTemplate` (`SliderBar` nine-slice, `UI-SliderBar-Button-Horizontal`) |
+| SearchBox | dolgu + kenar | `InputBoxTemplate` (`common-search-border-*`) |
+| Kenar çubuğu seçimi | `bg.selected` + accent çubuk | Ayarlar kategori listesi: `Options_List_Active` / `Options_List_Hover` |
+| Oyun ikonu | yuvarlak köşe maskesi | kare (oyundaki gibi) |
+
+**Renkler (klasik palet):** Forever'ın `GlobalColor` tablosundan: `text.heading` = `NORMAL_FONT_COLOR` #FFD200, `text.primary` = beyaz, `text.secondary` = `VERY_LIGHT_GRAY_COLOR` #E5E5E5, `text.muted` = `LIGHTGRAY_FONT_COLOR` #999999, `success` #19FF19, `warning` #FF8040, `danger` #FF2020; dolgular kayanın üstünde koyu kuyu (`bg.raised` siyah %40), kahverengi karo (`bg.selected` #33281A), altın-kahve çizgiler. Eşya kaliteleri, meslek ve rota renkleri iki temada aynı. Her iki palet aynı token'lara sahiptir (`tests/themes_spec.lua`).
+
+**Altın yazı kuralı (`Theme.textToken`):** klasik temada başlık fontları (`title`, `heading`, `strong`, `overline`, `wordmark`) hangi metin token'ı verilirse verilsin altın; kontrol fontları (`label`, `button`) normalde altın, üzerine gelince ve seçilince beyaz (GameFontNormal → GameFontHighlight). Widget'lar rol token'ını vermeye devam eder; renk temadan çözülür.
+
+**Fontlar:** klasik temada İngilizce `Fonts\FRIZQT__.TTF`, oyunun font nesnelerinin boyutlarıyla (`display` 24, `title` 16, `heading` 14, gövde ve kontroller 12, `caption`/`overline` 10) ve 1 px siyah gölgeyle. FRIZQT `ğ Ğ ş Ş İ` çizemez (V27, ADR-014): Türkçede `ARIALN` bir boy büyük. `numeric` her dilde ARIALN.
+
+**Kodda:** `Theme.Use(name)` paleti ve font nesnelerini değiştirir; `Theme.Set(name)` kaydeder, `CRAFTBUDDY_THEME_CHANGED` sonra `CRAFTBUDDY_LANGUAGE_CHANGED` (aynı dil) gönderir. `Widgets.Paint`/`TextColor` bölgeleri zayıf bir kayıtta tutar ve `Widgets.RepaintAll` yeniden boyar; `Widgets.Surface` yüzeyleri `ResurfaceAll` ile yeniden çizilir; görünümü renkten fazlası olan widget'lar `Widgets.FollowTheme(widget, "Paint")` ile kaydolur. Bir yüzeye klasik görünüm: `frame.skinKind = "window" | "dialog" | "tooltip" | "menu" | "inset" | "input"` (veya `Panel:Create(…, { classic = … })`); sadece modern görünümde olan parçalar `frame.skinModernOnly`.
+
 ### 2.1 Renkler
 
 | Token | Hex | RGBA (0–1) | Kullanım |
@@ -419,7 +450,9 @@ Kart grupları halinde, her biri `SectionHeader` + satırlar:
 - 360 px genişlik, `Panel(window)` zemin, ESC ve dışarı tıklama kapatmaz (seçim istenir), sağ üstte küçük ✕ var (bkz. 11 §2 varsayılan davranış).
 - Seçim yapılınca pencere 120 ms'de kaybolur ve ilk kullanım ipucu (`07` §6) seçilen dilde gösterilir.
 
-**İkinci adım (P23-14, ADR-048):** dil seçilince pencere kapanmaz, seçilen dilde 420 px'e genişler: üç seçenek kartı **Sade** · **Önerilen** (seçili gelir, `ÖNERİLEN` rozeti) · **Kendim seçeceğim**, altında `Geri` ve `Başla`. Önerilen `Data/Presets.lua` listesindeki altı özelliği açar; Kendim seçeceğim ana pencereyi Genel bakış'ta açar; Sade hiçbir şeyi değiştirmez. Dil daha önce seçilmişse (güncelleyen oyuncu) pencere hiç görünmez.
+**İkinci adım: görünüm (ADR-081).** Dil seçilince pencere seçilen dilde 420 px'e genişler: `Adım 2 / 3`, "Bir görünüm seç", yan yana iki kart **Modern** ve **Klasik**. Her kartın üstünde kendi temasının parçalarıyla çizilmiş küçük bir resim (Modern: koyu pencere, altın çubuklu seçili satır, altın düğme ve anahtar; Klasik: oyunun kayası, kırmızı panel düğmesi, işaretli onay kutusu, altın yazı). Karta tıklamak temayı hemen uygular (pencerenin kendisi değişir); seçili kartın accent kenarı ve tiki var. `Geri` dile, `İleri` üçüncü adıma. ✕ dili ve temayı bırakır, ilgi alanı uygulanmaz.
+
+**Üçüncü adım (P23-14, ADR-048):** dil seçilince pencere kapanmaz, seçilen dilde 420 px'e genişler: üç seçenek kartı **Sade** · **Önerilen** (seçili gelir, `ÖNERİLEN` rozeti) · **Kendim seçeceğim**, altında `Geri` ve `Başla`. Önerilen `Data/Presets.lua` listesindeki altı özelliği açar; Kendim seçeceğim ana pencereyi Genel bakış'ta açar; Sade hiçbir şeyi değiştirmez. Dil daha önce seçilmişse (güncelleyen oyuncu) pencere hiç görünmez.
 
 **Kodda (P7-5, `UI/Shell/WelcomeDialog.lua`):** `CraftBuddyWelcomeDialog`, `DIALOG` katmanı, `Panel(window)`. Metinler mevcut dilden değil, her biri kendi sözlüğünden (`Locale:GetDictionary`): başlık Türkçe `WELCOME_TITLE`, alt satır İngilizce; iki dipnot. Butonlar `font.heading`, 40 px (`size.buttonLarge`), eşit genişlik (150), hover'da accent kenar. `UISpecialFrames`'e eklenmez (ESC kapatmaz); ✕ `dismiss`. Açılış `Widgets.FadeIn`, kapanış Alpha animasyonu (azaltılmış harekette anında). `/craftbuddy debug welcome` pencereyi sayaca dokunmadan gösterir.
 

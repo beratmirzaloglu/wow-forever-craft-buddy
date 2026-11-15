@@ -67,6 +67,7 @@ function SearchBox:Create(parent, opts)
   box.onChange, box.placeholderKey = opts.onChange, opts.placeholderKey
   box:SetSize(opts.width or Theme.size.search, Theme.size.control)
   Widgets.Surface(box, "control")
+  box.skinKind = "input" -- classic theme: the game's text box (ADR-081, UI/Widgets/Skin.lua)
 
   box.glyph = box:CreateTexture(nil, "ARTWORK")
   box.glyph:SetTexture(Theme.texture("search"))

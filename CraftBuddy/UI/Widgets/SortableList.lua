@@ -72,6 +72,7 @@ local function bind(list, row, entry, first, last)
   else
     row.icon:SetTexture(entry.icon)
     row.icon:SetVertexColor(1, 1, 1, 1)
+    row.icon.craftbuddyToken = nil
   end
   if entry.textKey then
     UI.Text.Set(row.label, entry.textKey)

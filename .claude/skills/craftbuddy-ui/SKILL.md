@@ -26,6 +26,16 @@ Theme.size.rowHeight                   --> 44
 - `SetTextColor(0.6, 0.6, 0.6)` gibi sayısal değerler **yasak**. Token yoksa önce `04-UI-UX.md` tablosuna ve `Theme.lua`'ya ekle.
 - Boşluklar sadece `Theme.space[n]` (4 px grid).
 
+## 1b. İki tema: Modern ve Klasik (ADR-081, 04 §2.0)
+
+- `Theme.Current()` / `Theme.IsClassic()`; oyuncunun seçimi `Theme.Set(name)` (kaydeder, `/reload` olmadan her şeyi günceller).
+- Renkleri her zaman `Widgets.Paint` / `Widgets.TextColor` ile ver: bölge kayda girer ve tema değişince yeniden boyanır. Doğrudan `SetVertexColor`/`SetTextColor` yapıp eski token'ı bırakma (`craftbuddyToken = nil`).
+- Klasik temada başlık fontları altın, kontrol etiketleri altın → beyaz (`Theme.textToken`); widget sadece rol token'ı verir.
+- Bir yüzey klasik görünüm istiyorsa `frame.skinKind = "window" | "dialog" | "tooltip" | "menu" | "inset" | "input"` (veya `Panel:Create(…, { classic = "tooltip" })`), sonra `Widgets.SetSurface` normal çağrılır. Yalnız modern görünümde kalan parçalar (gölge) `frame.skinModernOnly`.
+- Görünümü renkten fazlası olan widget (durum, boyut, doku): `Widgets.FollowTheme(widget, "Paint")` ve `Paint`/`Refresh` içinde `ns.UI.Skin.Controls()` dalı. Klasik dal oyunun şablonunun dokusunu ve ölçüsünü kullanır (Forever arayüz kaynağı, `Gethe/wow-ui-source` `forever` dalı); kendi resmini çizme.
+- Yerleşimi temaya göre değişen kabuk (ana pencere) `CRAFTBUDDY_THEME_CHANGED` dinler; yazı ölçüleri `CRAFTBUDDY_LANGUAGE_CHANGED` ile yeniden kurulur.
+- Testte klasik çizimi görmek için `NineSliceUtil` ve `C_Texture.GetAtlasInfo` taklidi ver (`tests/themes_spec.lua`).
+
 ## 2. Widget kullan, frame icat etme
 
 ```lua

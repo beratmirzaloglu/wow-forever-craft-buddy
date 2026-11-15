@@ -3,6 +3,7 @@
 CraftBuddy, **World of Warcraft: Forever** için yazılan, modüler ve **hafif** bir **meslek** addon'udur. Nestie 3.7.1'in kodundan doğdu (ADR-071); Nestie'nin geçmişi `beratmirzaloglu/nestie-wow-forever-addon` reposunda.
 Modülleri: **Meslekler** (tek tuşla balık, ses güçlendirici, yem, toplama oturumu, nerede tutulur, beceri rehberi, deri yüzülebilir ceset, takip hatırlatıcısı), **Kolaylıklar** (otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek), **Bilgi çubuğu**, yön oku (Nav Pill) ve adım adım yol tarifi.
 Ana yüzey CraftBuddy'nin penceresidir. Minimap butonunun sağ tıkı hızlı menüyü açar. Yeni arayüz ve meslek özellikleri planı: [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md), görsel hedef [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html).
+İki tema var: **Modern** (CraftBuddy'nin kendi görünümü) ve **Klasik** (oyunun kendi çerçeveleri, renkleri ve fontu; `UI/Widgets/Skin.lua`, ADR-081, [docs/04-UI-UX.md](docs/04-UI-UX.md) §2.0). Yeni her frame iki temada da doğru görünmeli.
 **Her özellik kapatılabilir; hepsi kapalıyken addon yüklü değilmiş gibi olmalı** (olay, kanca, frame yok; ADR-072).
 Meslek alanında başka addonlarla daha iyi deneyimle yarışırız (ADR-073); başka alanlarda ADR-060 geçerli: "başka bir addon bunu zaten iyi yapıyor mu?" Görevler, tehdit, savaş yazısı, arayüz çubukları, ekipman danışmanı ve buff hatırlatıcısı bilerek yok.
 
@@ -49,7 +50,7 @@ Meslek alanında başka addonlarla daha iyi deneyimle yarışırız (ADR-073); b
 2. **Lua 5.1.** `goto`, `//`, bitwise operatörler, `_ENV`, `require` yok. Bit işlemleri için `bit` kütüphanesi.
 3. **Global kirletme yok.** Her dosya `local ADDON_NAME, ns = ...` ile başlar. Tek public global: `CraftBuddy`.
 4. **Modüller birbirini çağırmaz.** Sadece `ns.Services.*`, `ns.UI.*`, `ns.Data.*` ve olay veri yolunu (`ns.Bus`) kullanır.
-5. **Renk, font, boşluk hardcode edilmez.** Hepsi `ns.UI.Theme` token'larından gelir.
+5. **Renk, font, boşluk hardcode edilmez.** Hepsi `ns.UI.Theme` token'larından gelir. Token rol bildirir; rengi ve fontu tema çözer (Modern / Klasik, ADR-081). Klasik görünüm resim çizmez, oyunun şablonunu kullanır (`UI/Widgets/Skin.lua`).
 6. **Addon baştan sona Türkçe ve İngilizce.** Kullanıcıya görünen her metin `L` üzerinden gelir (`L.KEY`, `L:F`, `L:P`, `L:Term`). Her anahtar hem `enUS` hem `trTR` dosyasında bulunur; parite testi (`tests/locale_spec.lua`) kırılırsa görev bitmemiştir. Oyun terimleri (silah, meslek, sınıf) `L:Term` ile. Bkz. `docs/11-LOCALIZATION.md`.
 7. **Hard dependency yok.** TomTom gibi addonlar `OptionalDeps` ve özellik algılama ile kullanılır.
 8. **Saf mantık WoW API'sinden ayrı tutulur** (`Modules/*/Logic.lua`, `Services/Routing` rota bulma vb.). Böylece `tests/` altında offline test edilebilir.
