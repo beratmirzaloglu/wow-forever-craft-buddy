@@ -263,6 +263,7 @@ ns.Locale:Register("trTR", {
   PROFPAGE_TAB_QUEUE = "Kuyruk",
   GUIDE_REAGENT = "{mark} {name} {have}/{need}",
   GUIDE_QUEUE = "{n} tanesini kuyruğa ekle",
+  GUIDE_QUEUE_SHORT = "Kuyruğa {n}",
   GUIDE_SHOW_IN_WINDOW = "Meslek penceresinde göster",
   GUIDE_NOW = "Şimdi · adım {n} / {total}",
   GUIDE_LEARN_TITLE = "Bir eğitmenden {rank} öğren",

@@ -262,6 +262,7 @@ ns.Locale:Register("enUS", {
   PROFPAGE_TAB_QUEUE = "Queue",
   GUIDE_REAGENT = "{mark} {name} {have}/{need}",
   GUIDE_QUEUE = "Queue {n}",
+  GUIDE_QUEUE_SHORT = "Queue {n}",
   GUIDE_SHOW_IN_WINDOW = "Show in the trade window",
   GUIDE_NOW = "Now · step {n} of {total}",
   GUIDE_LEARN_TITLE = "Learn {rank} at a trainer",

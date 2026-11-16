@@ -11,7 +11,7 @@
 -- Profit: the known recipes by profit (sale − reagents); a row queues it.
 -- Queue: the crafts waiting for this profession; "Craft next" while its trade window is open. Under them every reagent
 -- the queue needs, what the bags and the bank hold, what is missing and what that costs; "Send to Auctionator".
--- A guide step's row queues it too (its value says so on hover; the caption shows how many wait).
+-- A guide step's row has its own "Queue n" button (the caption shows how many wait).
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -146,23 +146,28 @@ local function newRow(parent, area)
   row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
   row.title:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
   row.caption:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
-  -- hoverValue: what a click does, shown in place of the value while the pointer is on the row
-  row:SetScript("OnEnter", function()
-    if row.onClick then Widgets.PaintOrHide(row.bg, "bg.hover") end
-    if row.hoverValue then
-      row.restValue = row.value:GetText()
-      local hint = Theme.wrap("accent", row.hoverValue)
-      row.value:SetText(hint)
-    end
-  end)
-  row:SetScript("OnLeave", function()
-    Widgets.PaintOrHide(row.bg, nil)
-    if row.restValue then row.value:SetText(row.restValue) end
-    row.restValue = nil
-  end)
+  row:SetScript("OnEnter", function() if row.onClick then Widgets.PaintOrHide(row.bg, "bg.hover") end end)
+  row:SetScript("OnLeave", function() Widgets.PaintOrHide(row.bg, nil) end)
   row:SetScript("OnClick", function(_, button) if row.onClick then row.onClick(button) end end)
+  row.area = area
   if area then area:Wheel(row) end
   return row
+end
+
+-- A button at the row's right ("Queue 69"), the value moving to its left; made on first use.
+local function setAction(row, key, args, fn)
+  if not row.action then
+    row.action = UI.Button:Create(row, { variant = "secondary", textKey = key, onClick = function()
+      if row.onAction then row.onAction() end
+    end })
+    row.action:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
+    if row.area then row.area:Wheel(row.action) end
+  end
+  row.action:SetTextKey(key, args)
+  row.onAction = fn
+  row.action:Show()
+  row.value:ClearAllPoints()
+  row.value:SetPoint("RIGHT", row.action, "LEFT", -Theme.space[3], 0)
 end
 
 local function rowPool(view)
@@ -176,7 +181,12 @@ local function nextRow(view)
     row = newRow(view.area.child, view.area)
     view.rows[view.used] = row
   end
-  row.onClick, row.hoverValue, row.restValue = nil, nil, nil
+  row.onClick, row.onAction = nil, nil
+  if row.action then
+    row.action:Hide()
+    row.value:ClearAllPoints()
+    row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
+  end
   row.icon:SetIcon(nil)
   row.icon:SetLocked(false)
   Widgets.Paint(row.icon.rim, "icon.rim")
@@ -458,11 +468,10 @@ local function guideRelayout(view)
         end
         row.caption:SetText(caption .. queuedNote(s.recipe.spell))
         row.value:SetText(coin(s.net))
-        row.hoverValue = L:F("GUIDE_QUEUE", { n = s.crafts })
-        row.onClick = function()
+        setAction(row, "GUIDE_QUEUE_SHORT", { n = s.crafts }, function()
           Queue:Add(s.recipe.spell, s.crafts, view.line, name)
           Widgets.Flash(row, 0.3)
-        end
+        end)
       end
       y = placeRow(view, row, y)
     end

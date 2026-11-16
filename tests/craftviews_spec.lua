@@ -99,22 +99,21 @@ describe("Tailoring page tabs", function()
     expect({ P.Queue:Count(197), q.empty:IsShown() }).toEqual({ 0, true })
   end)
 
-  it("queues a later step from its row, says so on hover, and sums the queue's reagents", function()
+  it("queues a later step from its own button, not from the row, and sums the queue's reagents", function()
     local page = ProfPage:GetPage("TAILORING")
     page:SelectTab("guide")
     ctl.Advance(1)
     local view = page:GetTabFrame("guide")
     local row
     for _, r in ipairs(view.rows) do
-      if r:IsShown() and r.hoverValue then row = r break end
+      if r:IsShown() and r.action and r.action:IsShown() then row = r break end
     end
     expect(row).toBeTruthy()
-    local value = row.value:GetText()
-    row:GetScript("OnEnter")(row)
-    expect(row.value:GetText()).toContain("Queue")
-    row:GetScript("OnLeave")(row)
-    expect(row.value:GetText()).toBe(value)
-    row:GetScript("OnClick")(row, "LeftButton")
+    expect(row.action.label:GetText()).toContain("Queue")
+    row:GetScript("OnClick")(row, "LeftButton") -- the row itself does nothing
+    ctl.Advance(1)
+    expect(P.Queue:Count(197)).toBe(0)
+    row.action:GetScript("OnClick")(row.action, "LeftButton")
     ctl.Advance(1)
     expect(P.Queue:Count(197)).toBe(1)
     expect(row.caption:GetText()).toContain("in the queue")

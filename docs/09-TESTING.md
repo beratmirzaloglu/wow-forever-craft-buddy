@@ -206,7 +206,7 @@ CraftBuddy kendi kendine test
 
 ### Senaryolar: Meslek rehberi ve kuyruk (ADR-085, ADR-086)
 
-- [ ] Rehberde bir alt adımın üstüne gel: sağda "N tanesini kuyruğa ekle". Tıkla: satır yanıp söner, altyazıda "kuyrukta N".
+- [ ] Rehberdeki alt adımların sağında "Kuyruğa N" düğmesi. Satıra tıklamak bir şey eklemez; düğmeye tıkla: satır yanıp söner, altyazıda "kuyrukta N".
 - [ ] Kuyruk sekmesi: kuyruktaki tarifler, altında bütün malzemeler (çanta + banka), eksikler ve fiyatları; Auctionator yüklüyse "Auctionator'a gönder" Auctionator'da tek liste açar.
 - [ ] "Sıradakini yap" (sekmede ve meslek penceresinin yanındaki panelde): her yapımda sayı bir azalır; düğmeye iki kez basınca iki azalmaz.
 - [ ] Malzeme satırındaki işaretler kutu değil, yeşil tik / turuncu çarpı (Klasik ve Modern tema).
