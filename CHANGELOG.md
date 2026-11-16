@@ -1,5 +1,39 @@
 # CraftBuddy
 
+## 0.2.32
+
+- **Queue any step of the guide.** Hover a step under the current one: "Queue 11" shows on the right; click it and
+  the caption says how many wait. Queue the steps up to where you want to go, one after another.
+- **The Queue tab adds up the reagents.** Under the queued crafts: every reagent the queue needs, what your bags and
+  bank hold, what is missing and what that costs. "Send to Auctionator" makes one shopping list of the missing ones.
+- **"Craft next" counts down as you craft.** The count goes down by one with each craft, also when the game reports
+  the craft under another ID, and a second click no longer counts each craft twice.
+- **The guide really is the cheapest way.** It now picks by what a craft costs after its products are sold back to
+  a vendor, pays a trainer's price only once (it was counted again past a rank's cap), and leaves out a trainer
+  recipe when the way is cheaper without it. A way that stops (Blacksmithing at 285) says where it stops.
+- **One price for both guides.** The panel beside the profession window and the guide in CraftBuddy's window count
+  a reagent the same way: the cheaper of the vendor and the auction house, else an estimate marked "≈".
+- **Three ways to level:** Cheapest (the default, now purely the cheapest), Recommended (the recipes an experienced
+  player would pick, where they give points) and I gather.
+- **No more empty boxes** next to reagents: the marks are icons now, in both themes.
+
+**Türkçe**
+
+- **Rehberin her adımını kuyruğa ekle.** Şu anki adımın altındaki bir adımın üstüne gel: sağda "11 tanesini kuyruğa
+  ekle" çıkar; tıkla, altyazı kaç tane beklediğini söyler. Gitmek istediğin yere kadar adımları sırayla ekle.
+- **Kuyruk sekmesi malzemeyi topluyor.** Kuyruktaki tariflerin altında: kuyruğun bütün malzemesi, çantanda ve
+  bankanda olan, eksik olan ve eksiğin fiyatı. "Auctionator'a gönder" eksiklerden tek bir alışveriş listesi yapar.
+- **"Sıradakini yap" yaptıkça azalıyor.** Her yapımda sayı bir azalır; oyun yapımı başka bir kimlikle bildirse de.
+  Düğmeye ikinci kez basmak artık her yapımı iki kez saymıyor.
+- **Rehber gerçekten en ucuz yolu gösteriyor.** Artık ürünün satıcıya satışından döneni düşerek seçiyor, eğitmen
+  fiyatını bir kez sayıyor (rütbe sınırından sonra tekrar sayılıyordu) ve onsuz yol daha ucuzsa eğitmen tarifini
+  almıyor. Bir yerde biten yol (Demircilik 285'te) nerede bittiğini söylüyor.
+- **İki rehber, tek fiyat.** Meslek penceresinin yanındaki panel ve CraftBuddy penceresindeki rehber malzemeyi aynı
+  sayıyor: satıcı ile müzayededen ucuz olanı, yoksa "≈" işaretli bir tahmin.
+- **Üç yol:** En ucuz (varsayılan, artık saf en ucuz), Önerilen (deneyimli bir oyuncunun seçeceği tarifler, puan
+  verdikleri yerde) ve Kendim toplarım.
+- **Malzemelerin yanında boş kutu yok:** işaretler artık ikon, iki temada da.
+
 ## 0.2.31
 
 - **Change layer accepts your friend's invite by itself again.** The game could show its "accept the invite?" window

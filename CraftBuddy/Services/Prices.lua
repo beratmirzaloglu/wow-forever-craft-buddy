@@ -4,6 +4,7 @@
 --
 --   Prices:Value(itemID, "auction" | "vendor") -> copper, from ("auction" | "vendor"), or nil
 --   Prices:HasAuction()                        -> Auctionator is there and on
+--   Prices:Guide(itemID, mode)                 -> copper, estimated: what a reagent costs in the skill-up guides
 local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
@@ -93,6 +94,19 @@ end
 function Prices:Cost(itemID, mode)
   if mode == "gather" and Prices.IsGathered(itemID) then return 0, "gather" end
   return Prices.Cheapest((self:VendorBuy(itemID)), self:Auction(itemID))
+end
+
+-- What a reagent costs in the skill-up guides (the profession page and the trade window panel, ADR-086): Cost, else
+-- an estimate, ESTIMATE times what a vendor pays for it, else FALLBACK (the item is not in the client's cache yet).
+-- -> copper, estimated (true when it is a guess).
+Prices.ESTIMATE = 4
+Prices.FALLBACK = 100
+function Prices:Guide(itemID, mode)
+  local price = self:Cost(itemID, mode)
+  if price then return price, false end
+  local sell = Compat.GetItemSellPrice(itemID)
+  if type(sell) == "number" and sell > 0 then return sell * Prices.ESTIMATE, true end
+  return Prices.FALLBACK, true
 end
 
 -- What one product brings back for sure: the vendor's price; with useAuction, the auction price after the cut

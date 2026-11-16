@@ -28,8 +28,6 @@ local CraftViews = {}
 Professions.CraftViews = CraftViews
 
 CraftViews.TIMELINE = 12 -- next steps shown under the card
-CraftViews.ESTIMATE = 4 -- without a price, a reagent counts as this many times its vendor sell price
-CraftViews.FALLBACK = 100 -- copper, for a reagent with no price at all (not yet in the client's cache)
 CraftViews.WIDTH = 560 -- before the window has laid the view out
 local ROW = 40
 local ICON = 28
@@ -41,16 +39,13 @@ local function db() return M().db.craft end
 -- The numbers
 ---------------------------------------------------------------------------
 
--- What a reagent costs in the guide: the cheapest source, else an estimate (flagged in `estimates`).
+-- What a reagent costs in the guide (Prices:Guide: the cheapest source, else an estimate flagged in `estimates`).
 local function costFn(mode, estimates)
   local Prices = ns.Services.Prices
   return function(id)
-    local price = Prices:Cost(id, mode)
-    if price then return price end
-    estimates[id] = true
-    local sell = Compat.GetItemSellPrice(id)
-    if sell and sell > 0 then return sell * CraftViews.ESTIMATE end
-    return CraftViews.FALLBACK
+    local price, estimated = Prices:Guide(id, mode)
+    if estimated then estimates[id] = true end
+    return price
   end
 end
 
@@ -95,7 +90,8 @@ function CraftViews.Compute(key)
   local path = Logic.FullPath({ recipes = recipes, from = rank, max = max, to = Logic.SKILL_TOP, priceOf = priceOf,
     known = function(r) return set ~= nil and set[r.spell] == true end,
     sellOf = function(id) return (ns.Services.Prices:Sale(id, auctionSale)) end,
-    prefer = Logic.GuidePrefer(ns.Data.Guides.Crafting[key]),
+    -- the hand-picked recipes lead only when asked for (ADR-086): "Cheapest" is the cheapest way
+    prefer = db().mode == "recommended" and Logic.GuidePrefer(ns.Data.Guides.Crafting[key]) or nil,
     rankOf = function(cap) return CraftViews.RankOf(line, cap) end })
   local estimated = 0
   for _ in pairs(estimates) do estimated = estimated + 1 end
@@ -401,13 +397,15 @@ local function guideRelayout(view)
     -- a gap ends the way there (user report 2026-11-16: "132-300" over a way that stopped at 285)
     view.summary:SetText(L:F("GUIDE_SUMMARY", { from = c.rank, to = path.gap or Logic.SKILL_TOP, steps = steps, cost = coin(path.net) }))
   end
-  view.summary:ClearAllPoints()
-  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
+  -- row 1: how the way is chosen; row 2: where it goes and what it costs (as the Profit tab)
   view.mode:ClearAllPoints()
-  view.mode:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+  view.mode:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   view.mode:Refresh()
-  view.summary:SetPoint("RIGHT", view.mode, "LEFT", -Theme.space[3], 0)
   y = y + Theme.size.control + Theme.space[3]
+  view.summary:SetWidth(view.area.child:GetWidth())
+  view.summary:ClearAllPoints()
+  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  y = y + Widgets.TextHeight(view.summary) + Theme.space[3]
   -- notes
   local noteKey, noteArgs, warn
   if c.noData then
@@ -488,9 +486,13 @@ end
 local function createGuide(parent, key)
   local view = newView(parent)
   view.key = key
-  view.summary = fontString(view.area.child, "body", "text.secondary")
+  view.summary = fontString(view.area.child, "body", "text.secondary", true)
   view.mode = UI.Segmented:Create(view.area.child, {
-    options = { { value = "cheapest", textKey = "GUIDE_MODE_CHEAPEST" }, { value = "gather", textKey = "GUIDE_MODE_GATHER" } },
+    options = {
+      { value = "cheapest", textKey = "GUIDE_MODE_CHEAPEST", tooltip = "GUIDE_MODE_CHEAPEST_TIP" },
+      { value = "recommended", textKey = "GUIDE_MODE_RECOMMENDED", tooltip = "GUIDE_MODE_RECOMMENDED_TIP" },
+      { value = "gather", textKey = "GUIDE_MODE_GATHER", tooltip = "GUIDE_MODE_GATHER_TIP" },
+    },
     get = function() return db().mode end,
     set = function(v) ns.DB:Set(M().PATH .. "craft.mode", v) end })
   view.note, view.note2 = newNote(view), newNote(view)

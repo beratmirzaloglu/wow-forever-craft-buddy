@@ -204,6 +204,16 @@ CraftBuddy kendi kendine test
 - [ ] Destek (ADR-035): kenar çubuğunda Ayarlar'ın üstünde, kalp glifi. "Linki kopyala" / "Adresi kopyala" kısa pencereyi metin seçili açar; Ctrl+C ile kopyalanan link tarayıcıda, adres cüzdanda doğru. Ayarlar → Hakkında'dan kapatınca öğe çıkar, `/craftbuddy support` yine açar. CraftBuddy hiçbir yerde kendiliğinden bağış istemez (sohbet, popup, toast yok). Teşekkürler kartı: `thanks` boşken görünmez; adlar varken alfabetik, sararak ve tutarsız (TR'de Ç, C'den sonra).
 - [ ] Mockup ile yan yana ekran görüntüsü: renkler, boşluklar, hiyerarşi tutarlı.
 
+### Senaryolar: Meslek rehberi ve kuyruk (ADR-085, ADR-086)
+
+- [ ] Rehberde bir alt adımın üstüne gel: sağda "N tanesini kuyruğa ekle". Tıkla: satır yanıp söner, altyazıda "kuyrukta N".
+- [ ] Kuyruk sekmesi: kuyruktaki tarifler, altında bütün malzemeler (çanta + banka), eksikler ve fiyatları; Auctionator yüklüyse "Auctionator'a gönder" Auctionator'da tek liste açar.
+- [ ] "Sıradakini yap" (sekmede ve meslek penceresinin yanındaki panelde): her yapımda sayı bir azalır; düğmeye iki kez basınca iki azalmaz.
+- [ ] Malzeme satırındaki işaretler kutu değil, yeşil tik / turuncu çarpı (Klasik ve Modern tema).
+- [ ] Rehber modları: En ucuz / Önerilen / Kendim toplarım. "En ucuz"da hiçbir adımda "önerilen" yazmaz; "Önerilen"de ilk seviyelerde yazar.
+- [ ] Panel ve sayfa aynı fiyatı kullanır: Auctionator taramasından sonra ikisinde de aynı malzeme aynı fiyat; fiyatsız malzemeli satır panelde "≈" ile.
+- [ ] Yol bir boşlukta bitince özet orada biter (Demircilik: "…-285").
+
 ### Senaryolar: Uyumluluk (yayın öncesi, bkz. 12 §6)
 
 | Set | Addonlar (Forever'da hangisi varsa) |

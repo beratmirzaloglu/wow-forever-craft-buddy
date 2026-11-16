@@ -57,6 +57,7 @@ local dismissed, dismissedLine, shownLine = false, nil, nil -- × and the profes
 local hooked = {} -- profession windows the guide follows
 local close, opened, dismiss -- below
 local plan = {}
+local guessed = {} -- reagents whose cost is an estimate (Prices:Guide), per update
 local route, routeKey -- the route shown (Logic.RoutePlan) and what it was worked out for
 local routeTarget
 
@@ -209,6 +210,7 @@ function Guide.EntryLines(e)
   lines[#lines + 1] = { L:F("GUIDE_TIP_CHANCE", { chance = L:F("VALUE_PERCENT", { value = math.floor(e.chance * 100 + 0.5) }) }), "text.secondary" }
   lines[#lines + 1] = { L:F("GUIDE_TIP_COST", { value = Compat.CoinText(e.cost) }), "text.secondary" }
   if e.unknown then lines[#lines + 1] = { L.GUIDE_TIP_UNKNOWN, "warning" } end
+  if e.estimated then lines[#lines + 1] = { L.GUIDE_TIP_ESTIMATE, "warning" } end
   lines[#lines + 1] = { L:P("GUIDE_TIP_CAN_MAKE", e.canMake), e.canMake > 0 and "success" or "text.muted" }
   lines[#lines + 1] = Guide.OpenLine(e.recipe)
   return lines
@@ -477,7 +479,8 @@ function Guide.PaintPlan(y, filter)
     showArrow(row, e.recipe.item)
     row.name:SetText(e.recipe.name or "?")
     Widgets.TextColor(row.name, "skill." .. e.recipe.difficulty)
-    row.cost:SetText(e.unknown and L.GUIDE_NO_PRICE or L:F("GUIDE_PER_POINT", { value = Compat.CoinText(math.floor(e.perPoint + 0.5)) }))
+    row.cost:SetText(e.unknown and L.GUIDE_NO_PRICE or L:F(e.estimated and "GUIDE_PER_POINT_ESTIMATE" or "GUIDE_PER_POINT",
+      { value = Compat.CoinText(math.floor(e.perPoint + 0.5)) }))
     put(row, y)
     y = y + Theme.size.rowCompact
   end
@@ -902,12 +905,23 @@ function Guide:Update()
   end
   shownLine = line
   live = recipes
-  local source = M().db.sessions.price
-  local function priceOf(id) return (ns.Services.Prices:Value(id, source)) end
+  -- the same costs as the profession page's guide (ADR-086): the cheapest of vendor and auction, else an estimate
+  local mode = M().db.craft and M().db.craft.mode or "cheapest"
+  guessed = {}
+  local function priceOf(id)
+    local price, estimated = ns.Services.Prices:Guide(id, mode)
+    if estimated then guessed[id] = true end
+    return price
+  end
   local filter = filterNow()
   plan = Logic.SkillUpPlan(recipes, priceOf, Compat.GetItemCount, Logic.GUIDE_ROWS, Logic.SKILLUP_CHANCE[filter] and filter or nil)
+  for _, e in ipairs(plan) do
+    for _, r in ipairs(e.recipe.reagents) do
+      if guessed[r.itemID] then e.estimated = true end
+    end
+  end
   counts = Logic.ColorCounts(recipes)
-  Guide.UpdateRoute(recipes, rank, max, line, priceOf, source)
+  Guide.UpdateRoute(recipes, rank, max, line, priceOf, mode)
   Guide.UpdateUpgrades(recipes, rank, line, priceOf)
   if not frame then build() end
   paint(rank, max)

@@ -159,12 +159,26 @@ describe("Tailoring page tabs", function()
     expect(profit.note.text:GetText()).toContain("Open your Tailoring window once")
   end)
 
+  it("follows the hand-picked recipes only in Recommended", function()
+    local function recommended()
+      local n = 0
+      for _, st in ipairs(P.CraftViews.Compute("TAILORING").path.steps) do
+        if st.recommended then n = n + 1 end
+      end
+      return n
+    end
+    expect(recommended()).toBe(0) -- Cheapest
+    ns.DB:Set(P.Module.PATH .. "craft.mode", "recommended")
+    expect(recommended() > 0).toBe(true)
+    ns.DB:Set(P.Module.PATH .. "craft.mode", "cheapest")
+  end)
+
   it("writes the tabs in Turkish", function()
     ns.Locale:Set("trTR")
     local page = ProfPage:GetPage("TAILORING")
     page:SelectTab("guide")
     ctl.Advance(1)
-    expect(page:GetTabFrame("guide").mode.segments[2].label:GetText()).toBe("Kendim toplarım")
+    expect(page:GetTabFrame("guide").mode.segments[3].label:GetText()).toBe("Kendim toplarım")
     ns.Locale:Set("enUS")
     expect(ctl.errors).toEqual({})
   end)

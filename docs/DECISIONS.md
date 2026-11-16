@@ -1087,3 +1087,13 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Özet boşlukta biter: "132-285".
   - Kuyruk sekmesi kuyruğun bütün malzemesini (çanta + banka), eksiği ve eksiğin maliyetini gösterir, Auctionator'a gönderir; rehberin her adım satırı tıkla kuyruğa ekler (fare üstünde "N tanesini kuyruğa ekle", altyazıda "kuyrukta N").
 - **Sonuç:** Demircilik 1-300 hesabı ~2 ms'den ~16 ms'ye çıktı (masaüstü Lua 5.1); rehber yenilemesi 0,1 s ile toplanıyor, kabul edilebilir. Açık kalanlar: rehber omurgası "En ucuz" modda da en ucuzun önüne geçiyor (docs/26 §11.1 kararı); kendi meslekle yapılan ara ürünler (bileği taşı, kumaş topu) müzayede fiyatıyla sayılıyor, yapım maliyetiyle değil; tek puanlık adımlar yukarı yuvarlamayla bir yapım fazla gösterebilir.
+
+## ADR-086 · İki rehber tek kural: aynı fiyat, "En ucuz" saf en ucuz, omurga "Önerilen" modunda
+
+- **Durum:** Kabul (2026-11-16, kullanıcı isteği: "meslek penceresinin yanındaki guide'ı çok beğendim, app içindekinden emin değilim … birleştirmeyi yap"). docs/26 §11.1'deki "varsayılan her zaman omurga" kararını değiştirir.
+- **Bağlam:** Meslek penceresinin yanındaki panel (`Guide.lua`) malzemeyi `Prices:Value` ile (müzayede, yoksa satıcının **ödediği** fiyat) sayıyordu; sayfadaki rehber (`CraftViews`) `Prices:Cost` ile (müzayede ile satıcının **sattığı** fiyattan ucuzu, yoksa tahmin). Aynı malzeme iki ekranda iki fiyattı. Sayfa ayrıca "En ucuz" modunda da rehber omurgasını (`Data/Guides/Crafting`) öne alıyordu; panel saf en ucuzdu.
+- **Karar:**
+  - Tek fiyat kuralı `Prices:Guide(itemID, mode)`: `Cost` (satıcı ya da müzayede, ucuz olan; "Kendim toplarım"da toplanan bedava), yoksa satıcının ödediğinin 4 katı, o da yoksa 1 gümüş, tahmin işaretiyle. Panel de sayfa da bunu ve aynı ayarı (`craft.mode`) kullanır. Panelde tahminli satır "≈" ile, ipucunda bir uyarıyla.
+  - Sayfanın modları: **En ucuz** (varsayılan, omurga yok), **Önerilen** (omurga puan verdiği yerde önde, çok daha ucuz bir tarif notla), **Kendim toplarım** (omurga yok). Her birinin ipucu ne yaptığını söyler. Mod düğmeleri kendi satırında, özet altında (Kâr sekmesi gibi).
+  - Toplama oturumlarının "Fiyat" ayarı (`sessions.price`) sadece toplanan eşyanın değeri içindir; rehberler onu artık okumaz.
+- **Sonuç:** Var olan "cheapest" ayarlı oyuncular saf en ucuz yolu görür. Panelin "Önerilen" desteği yok (o anki iş için). Auctionator yokken tahminler kaba kalır; not ve "≈" bunu söyler.

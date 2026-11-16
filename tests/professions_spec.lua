@@ -1188,7 +1188,9 @@ describe("Skill-up guide", function()
     for i, e in ipairs(t.P.Guide:GetPlan()) do names[i] = e.recipe.name end
     expect({ frame:IsShown(), names, frame.skill:GetText(), frame.rows[1].name.craftbuddyToken })
       .toEqual({ true, { "Rough Blasting Powder", "Handful of Copper Bolts" }, "60/75", "skill.optimal" })
-    expect(frame.rows[1].cost:GetText()).toBe("13|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t / point")
+    -- no vendor sells it and no auction price: an estimate, 4 times what a vendor pays (Prices:Guide, ADR-086)
+    expect(frame.rows[1].cost:GetText()).toBe("≈ 52|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t / point")
+    expect(t.P.Guide.EntryLines(frame.rows[1].entry)).toContain({ "A reagent has no price yet, so this cost is an estimate. With Auctionator, a scan makes it exact.", "warning" })
     t.ctl.Fire("TRADE_SKILL_CLOSE")
     expect({ frame:IsShown(), t.ns.Events:Has("TRADE_SKILL_UPDATE") }).toEqual({ false, false }) -- the guide stops; the characters store keeps TRADE_SKILL_LIST_UPDATE
   end)
@@ -1369,7 +1371,7 @@ describe("Skill-up guide", function()
     local ups, total, waiting, source = t.P.Guide:GetUpgrades()
     expect({ #ups, total, waiting, source }).toEqual({ 1, 1, 0, "pawn" })
     expect({ names(frame.ups, true), frame.ups[1].info:GetText(), frame.upTitle:GetText() })
-      .toEqual({ { "Brown Linen Vest:true" }, "26|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t", "UPGRADES · PAWN" })
+      .toEqual({ { "Brown Linen Vest:true" }, "1|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 4|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t", "UPGRADES · PAWN" }) -- the vendor's thread, estimated cloth
     expect({ names(frame.rows), frame.routeTitle:IsShown(), frame.note:IsShown() }).toEqual({ {}, false, false })
     local lines = t.P.Guide.UpgradeLines(ups[1])
     expect({ lines[2][1], lines[3][1], lines[5][1] }).toEqual({ "An upgrade for you · Pawn", "You know it",
