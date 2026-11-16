@@ -213,6 +213,8 @@ CraftBuddy kendi kendine test
 - [ ] Rehber modları: En ucuz / Önerilen / Kendim toplarım. "En ucuz"da hiçbir adımda "önerilen" yazmaz; "Önerilen"de ilk seviyelerde yazar.
 - [ ] Panel ve sayfa aynı fiyatı kullanır: Auctionator taramasından sonra ikisinde de aynı malzeme aynı fiyat; fiyatsız malzemeli satır panelde "≈" ile.
 - [ ] Yol bir boşlukta bitince özet orada biter (Demircilik: "…-285").
+- [ ] Demircilik "Önerilen": 245'e kadar her aralıkta "önerilen" adımlar; hiçbir adım birkaç puan için onlarca yapım istemez. Thorium planlarını bilen karakterde 300'e kadar gider.
+- [ ] Eksik tarifler (ve Eşyalar) satırında eşya ipucu açıkken Shift: yanında "Giyili" başlıklı giyilen eşya (yüzük ve tılsımda iki); Shift bırakılınca kapanır; ekranın sağında yer yoksa sola açılır.
 
 ### Senaryolar: Uyumluluk (yayın öncesi, bkz. 12 §6)
 

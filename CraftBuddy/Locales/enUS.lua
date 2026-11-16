@@ -264,6 +264,7 @@ ns.Locale:Register("enUS", {
   GUIDE_QUEUE = "Queue {n}",
   GUIDE_QUEUE_SHORT = "Queue {n}",
   GUIDE_QUEUED = "In the queue",
+  TOOLTIP_EQUIPPED = "Equipped",
   GUIDE_SHOW_IN_WINDOW = "Show in the trade window",
   GUIDE_NOW = "Now · step {n} of {total}",
   GUIDE_LEARN_TITLE = "Learn {rank} at a trainer",

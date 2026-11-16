@@ -153,7 +153,15 @@ function Tooltip:ShowItemUnder(itemID)
     itemTip = CreateFrame("GameTooltip", ITEM_NAME, UIParent, "GameTooltipTemplate")
     itemTip:SetClampedToScreen(true)
     frame:HookScript("OnHide", function() itemTip:Hide() end)
+    itemTip:HookScript("OnHide", function() Tooltip:Compare(nil) end)
+    -- Shift held: what the character wears in that slot beside it (user request 2026-11-16)
+    itemTip:HookScript("OnUpdate", function()
+      local want = itemTip.itemID ~= nil and ns.Compat.IsShiftKeyDown() == true
+      if want ~= (itemTip.comparing == true) then Tooltip:Compare(want and itemTip.itemID or nil) end
+    end)
   end
+  itemTip.itemID, itemTip.comparing = itemID, nil
+  Tooltip:Compare(nil)
   itemTip:SetOwner(frame, "ANCHOR_NONE")
   itemTip:ClearAllPoints()
   itemTip:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -Theme.space[1])
@@ -167,6 +175,82 @@ function Tooltip:ShowItemUnder(itemID)
 end
 
 function Tooltip:GetItemTooltip() return itemTip end
+
+-- The worn slots an item would go in (inventory slot IDs), by its equip location.
+Tooltip.EQUIP_SLOTS = {
+  INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_BODY = { 4 }, INVTYPE_CHEST = { 5 },
+  INVTYPE_ROBE = { 5 }, INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 }, INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 },
+  INVTYPE_HAND = { 10 }, INVTYPE_FINGER = { 11, 12 }, INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 },
+  INVTYPE_WEAPON = { 16, 17 }, INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 },
+  INVTYPE_SHIELD = { 17 }, INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 },
+  INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 }, INVTYPE_TABARD = { 19 },
+}
+
+local COMPARE_NAME = "CraftBuddyCompareTooltip"
+local compareTips = {}
+
+local function compareTip(i)
+  local tip = compareTips[i]
+  if not tip then
+    tip = CreateFrame("GameTooltip", COMPARE_NAME .. i, UIParent, "GameTooltipTemplate")
+    tip:SetClampedToScreen(true)
+    tip.header = tip:CreateFontString(nil, "OVERLAY")
+    tip.header:SetFontObject(Theme.font("caption"))
+    tip.header:SetPoint("BOTTOMLEFT", tip, "TOPLEFT", 4, 2)
+    compareTips[i] = tip
+  end
+  return tip
+end
+
+-- The worn items an item compares with: { slot, ... } that hold something.
+function Tooltip.CompareSlots(itemID)
+  local info = ns.Compat.GetItemEquipInfo(itemID)
+  local slots = info and Tooltip.EQUIP_SLOTS[info.equipLoc]
+  local out = {}
+  if not slots or type(GetInventoryItemLink) ~= "function" then return out end
+  for _, slot in ipairs(slots) do
+    local ok, link = pcall(GetInventoryItemLink, "player", slot)
+    if ok and link then out[#out + 1] = slot end
+  end
+  return out
+end
+
+-- Shows (itemID) or hides (nil) the worn items beside the item tooltip, right of it and of CraftBuddyTooltip
+-- (left when the screen has no room). Returns how many are shown.
+function Tooltip:Compare(itemID)
+  for _, tip in ipairs(compareTips) do tip:Hide() end
+  if itemTip then itemTip.comparing = itemID ~= nil end
+  if not (itemID and itemTip and itemTip:IsShown()) then return 0 end
+  local slots = Tooltip.CompareSlots(itemID)
+  local right = math.max(itemTip.GetRight and itemTip:GetRight() or 0, frame and frame.GetRight and frame:GetRight() or 0)
+  local screen = UIParent.GetRight and UIParent:GetRight() or 0
+  local shown, prev = 0, nil
+  for i, slot in ipairs(slots) do
+    local tip = compareTip(i)
+    tip:SetOwner(itemTip, "ANCHOR_NONE")
+    local ok = type(tip.SetInventoryItem) == "function" and pcall(tip.SetInventoryItem, tip, "player", slot)
+    if ok and (tip:NumLines() or 0) > 0 then
+      tip.header:SetText(L.TOOLTIP_EQUIPPED)
+      tip.header:SetTextColor(Theme.color("text.muted"))
+      tip:ClearAllPoints()
+      local leftSide = screen > 0 and right + 2 * (tip.GetWidth and tip:GetWidth() or 0) > screen
+      if prev then
+        if leftSide then tip:SetPoint("TOPRIGHT", prev, "TOPLEFT", -Theme.space[1], 0)
+        else tip:SetPoint("TOPLEFT", prev, "TOPRIGHT", Theme.space[1], 0) end
+      elseif leftSide then
+        tip:SetPoint("TOPRIGHT", itemTip, "TOPLEFT", -Theme.space[1], 0)
+      else
+        local gap = math.max(0, right - (itemTip.GetRight and itemTip:GetRight() or right))
+        tip:SetPoint("TOPLEFT", itemTip, "TOPRIGHT", gap + Theme.space[1], 0)
+      end
+      tip:Show()
+      prev, shown = tip, shown + 1
+    else
+      tip:Hide()
+    end
+  end
+  return shown
+end
 
 function Tooltip:Hide()
   if frame then frame:Hide() end

@@ -1,5 +1,25 @@
 # CraftBuddy
 
+## 0.2.34
+
+- **Blacksmithing's Recommended way goes to 300.** The well-known route on Forever's skill ranges: stones, copper and
+  bronze belts and bracers, the grinding stones later recipes need, green iron, golden scale, heavy mithril and the
+  steel helm. From 245 the Thorium and Imperial Plate plans count once you know them.
+- **No step asks for dozens of crafts for a few points.** A recipe that has nearly turned grey is not chosen while a
+  recipe with a fair chance of a point is there (both in Cheapest and in Recommended).
+- **Hold Shift to compare.** On an item's tooltip in Missing recipes and Items, Shift shows what you wear in that
+  slot beside it (both rings or trinkets).
+
+**Türkçe**
+
+- **Demircilik'in Önerilen yolu 300'e kadar.** Bilinen yol, Forever'ın beceri aralıklarıyla: taşlar, bakır ve bronz
+  kemer ve bilezikler, sonraki tariflerin istediği bileği taşları, green iron, golden scale, heavy mithril ve steel
+  helm. 245'ten sonra Thorium ve Imperial Plate planları, biliyorsan, sayılıyor.
+- **Hiçbir adım birkaç puan için onlarca yapım istemiyor.** Neredeyse griye dönmüş bir tarif, puan şansı makul bir
+  tarif varken seçilmiyor (En ucuz'da da Önerilen'de de).
+- **Kıyaslamak için Shift.** Eksik tarifler ve Eşyalar'daki eşya ipucunda Shift, o yuvada giydiğini yanında gösteriyor
+  (yüzük ve tılsımda ikisini).
+
 ## 0.2.33
 
 - **The guide no longer asks for dozens of crafts.** 0.2.32 counted what products sell back for when it chose a

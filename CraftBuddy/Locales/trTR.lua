@@ -265,6 +265,7 @@ ns.Locale:Register("trTR", {
   GUIDE_QUEUE = "{n} tanesini kuyruğa ekle",
   GUIDE_QUEUE_SHORT = "Kuyruğa {n}",
   GUIDE_QUEUED = "Kuyrukta",
+  TOOLTIP_EQUIPPED = "Giyili",
   GUIDE_SHOW_IN_WINDOW = "Meslek penceresinde göster",
   GUIDE_NOW = "Şimdi · adım {n} / {total}",
   GUIDE_LEARN_TITLE = "Bir eğitmenden {rank} öğren",
