@@ -265,6 +265,13 @@ describe("Recommended recipes", function()
     expect(Logic.GuidePrefer({})).toBeNil()
   end)
 
+  it("has a recommended list for every crafting profession", function()
+    for _, key in ipairs({ "ALCHEMY", "BLACKSMITHING", "ENCHANTING", "ENGINEERING", "LEATHERWORKING", "TAILORING",
+      "COOKING", "FIRST_AID" }) do
+      expect(#(ns.Data.Guides.Crafting[key] or {}) >= 10).toBe(true)
+    end
+  end)
+
   it("has backbones that only name items or spells the recipe data knows", function()
     for key, ranges in pairs(ns.Data.Guides.Crafting) do
       local made = {}

@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.36
+
+- **Recommended goes to 300 in every crafting profession.** Alchemy, Enchanting, Engineering, Leatherworking,
+  Tailoring and Cooking now have a recommended recipe in every range, on Forever's own skill ranges (Forever's
+  "Discolored" healing potions included). Recipes from vendors, drops and quests count once you know them.
+
+**Türkçe**
+
+- **Önerilen her üretim mesleğinde 300'e kadar.** Simya, Büyücülük, Mühendislik, Deri işçiliği, Terzilik ve Aşçılık
+  artık her aralıkta önerilen bir tarif gösteriyor, Forever'ın kendi beceri aralıklarıyla (Forever'ın "Discolored"
+  iyileştirme iksirleri dahil). Satıcıdan, düşmeyle ya da görevle gelen tarifler, biliyorsan, sayılıyor.
+
 ## 0.2.35
 
 - **Shift compares on plans and patterns, too.** In Missing recipes, Shift on a recipe from a vendor or a drop
