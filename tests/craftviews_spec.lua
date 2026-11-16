@@ -77,7 +77,7 @@ describe("Tailoring page tabs", function()
     local page = ProfPage:GetPage("TAILORING")
     local view = page:GetTabFrame("guide")
     expect({ page:GetTab(), view:IsShown() }).toEqual({ "guide", true })
-    expect(view.summary:GetText()).toContain("1-300")
+    expect(view.summary:GetText()).toContain("1-" .. (view.data.path.gap or 300)) -- a gap ends the way there
     expect(view.note.text:GetText()).toContain("Open your Tailoring window once")
     expect({ view.hero:IsShown(), view.hero.overline:GetText():match("^NOW") ~= nil }).toEqual({ true, true })
     expect(view.hero.queue:IsShown()).toBe(true)
@@ -97,6 +97,54 @@ describe("Tailoring page tabs", function()
     q.rows[1]:GetScript("OnClick")(q.rows[1], "LeftButton")
     ctl.Advance(1)
     expect({ P.Queue:Count(197), q.empty:IsShown() }).toEqual({ 0, true })
+  end)
+
+  it("queues a later step from its row, says so on hover, and sums the queue's reagents", function()
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("guide")
+    ctl.Advance(1)
+    local view = page:GetTabFrame("guide")
+    local row
+    for _, r in ipairs(view.rows) do
+      if r:IsShown() and r.hoverValue then row = r break end
+    end
+    expect(row).toBeTruthy()
+    local value = row.value:GetText()
+    row:GetScript("OnEnter")(row)
+    expect(row.value:GetText()).toContain("Queue")
+    row:GetScript("OnLeave")(row)
+    expect(row.value:GetText()).toBe(value)
+    row:GetScript("OnClick")(row, "LeftButton")
+    ctl.Advance(1)
+    expect(P.Queue:Count(197)).toBe(1)
+    expect(row.caption:GetText()).toContain("in the queue")
+    page:SelectTab("queue")
+    ctl.Advance(1)
+    local q = page:GetTabFrame("queue")
+    expect({ q.reagents:IsShown(), #q.list > 0, q.send:IsShown() }).toEqual({ true, true, false }) -- no Auctionator
+    expect(q.reagents:GetText()).toContain("reagents for the queue")
+    local shown = 0
+    for _, r in ipairs(q.rows) do if r:IsShown() then shown = shown + 1 end end
+    expect(shown).toBe(1 + #q.list) -- the queued craft, then each reagent
+    P.Queue:Clear(197)
+    ctl.Advance(1)
+    expect({ q.reagents:IsShown(), q.empty:IsShown() }).toEqual({ false, true })
+  end)
+
+  it("counts a queued craft down once a cast, by name when the cast reports another ID", function()
+    env.C_TradeSkillUI = { CraftRecipe = function() end }
+    env.C_Spell = { GetSpellName = function(id) return (id == 9001 or id == 5001) and "Bolt" or nil end }
+    P.Queue:Add(5001, 3, 197, "Bolt")
+    P.Queue:CraftNext(197)
+    P.Queue:CraftNext(197) -- a second click: still one count a cast
+    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 5001)
+    expect(P.Queue:Queued(5001)).toBe(2)
+    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 9001)
+    expect(P.Queue:Queued(5001)).toBe(1)
+    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 7777) -- something else
+    expect(P.Queue:Queued(5001)).toBe(1)
+    P.Queue:Clear(197)
+    env.C_TradeSkillUI, env.C_Spell = nil, nil
   end)
 
   it("counts every reagent of the way in Shopping, and lists Profit", function()
@@ -119,6 +167,56 @@ describe("Tailoring page tabs", function()
     expect(page:GetTabFrame("guide").mode.segments[2].label:GetText()).toBe("Kendim toplarım")
     ns.Locale:Set("enUS")
     expect(ctl.errors).toEqual({})
+  end)
+end)
+
+describe("Skill-up route: the cost", function()
+  local function r(spell, price, yellow, gray, reagent, opts)
+    local t = { spell = spell, learn = 1, yellow = yellow, gray = gray, source = "trainer", price = price, ups = 1,
+      item = spell + 1000, made = 1, reagents = { { itemID = reagent, count = 1 } } }
+    for k, v in pairs(opts or {}) do t[k] = v end
+    return t
+  end
+
+  it("buys a trainer recipe once, though the way goes on past a rank's cap", function()
+    local only = r(1, 500, 160, 200, 100)
+    local path = Logic.FullPath({ recipes = { only }, from = 145, max = 150, to = 160, priceOf = function() return 10 end })
+    local learn, makes = 0, 0
+    for _, s in ipairs(path.steps) do
+      if s.kind == "make" then makes, learn = makes + 1, learn + s.learnCost end
+    end
+    expect({ makes, learn }).toEqual({ 2, 500 })
+  end)
+
+  it("picks by what a craft costs after its products are sold back", function()
+    local sells = r(1, 0, 50, 80, 100) -- 100 a craft, sells back for 90
+    local plain = r(2, 0, 50, 80, 101) -- 50 a craft, sells for nothing
+    local priceOf = function(id) return id == 100 and 100 or 50 end
+    local sellOf = function(id) return id == 1001 and 90 or nil end
+    local plan = Logic.RoutePlan({ recipes = { sells, plain }, from = 1, to = 10, priceOf = priceOf, sellOf = sellOf })
+    expect(plan.steps[1].recipe.spell).toBe(1)
+    plan = Logic.RoutePlan({ recipes = { sells, plain }, from = 1, to = 10, priceOf = priceOf })
+    expect(plan.steps[1].recipe.spell).toBe(2)
+  end)
+
+  it("leaves out a trainer recipe whose price is more than it saves", function()
+    local known = r(1, 0, 50, 80, 100, { source = "item" }) -- 12 a craft
+    local trainer = r(2, 1000, 50, 80, 101) -- 10 a craft, 1000 to learn
+    local priceOf = function(id) return id == 100 and 12 or 10 end
+    local isKnown = function(x) return x.spell == 1 end
+    local plan = Logic.RoutePlan({ recipes = { known, trainer }, from = 1, to = 10, priceOf = priceOf, known = isKnown })
+    expect({ #plan.steps, plan.steps[1].recipe.spell, plan.learnCost }).toEqual({ 1, 1, 0 })
+    trainer.price = 5 -- now it pays for itself
+    plan = Logic.RoutePlan({ recipes = { known, trainer }, from = 1, to = 10, priceOf = priceOf, known = isKnown })
+    expect({ plan.steps[1].recipe.spell, plan.learnCost }).toEqual({ 2, 5 })
+  end)
+
+  it("sums a queue's reagents", function()
+    local recipes = { [1] = r(1, 0, 50, 80, 100), [2] = r(2, 0, 50, 80, 100) }
+    recipes[2].reagents[2] = { itemID = 101, count = 3 }
+    local need = Logic.QueueReagents({ { spell = 1, count = 4 }, { spell = 2, count = 2 }, { spell = 9, count = 1 } },
+      function(spell) return recipes[spell] end)
+    expect(need).toEqual({ [100] = 6, [101] = 6 })
   end)
 end)
 

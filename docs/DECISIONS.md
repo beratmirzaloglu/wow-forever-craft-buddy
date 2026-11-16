@@ -1075,3 +1075,15 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - **Düzeltme:** CraftBuddy'nin tuttuğu her frame'in `SetAlpha`'sı `hooksecurefunc` ile izlenir. İstemcinin değeri frame'in kendi alpha'sı olur (görünürken o kullanılır, kapatınca o geri verilir); CraftBuddy frame'i gizli tutuyorsa alpha hemen 0'a döner. Ayrıca etkinken `PLAYER_ENTERING_WORLD`'de ve Edit Mode'dan çıkıştan bir frame sonra bir kez daha uygulanır (animasyonla değişen alpha için).
   - Kanca bir kez kurulur, kart kapalıyken hiçbir şey yapmaz (ADR-072'nin bilinen istisnası, ADR-025'teki `OnEnter` kancalarıyla aynı).
 - **Sonuç:** Duruş ve pet düğmeleri korumalı: savaşta faresi değişmez, savaş bitince tamamlanır; kısayol tuşları gizliyken de çalışır. V56'ya `StanceBar`, `PetActionBar` adları ve `SetAlpha` kancasının Forever'da taint üretmediği eklenir. Kontrol: `/craftbuddy debug bars`, 09 §0 9z3.
+
+## ADR-085 · Beceri yolu: net maliyet, eğitmen fiyatı seçimde, kuyrukta malzeme toplamı
+
+- **Durum:** Kabul (2026-11-16, kullanıcı isteği: "bu guide gerçekten level atlamak için en ucuz yolu mu gösteriyor, çok detaylı kontrol et"). ADR-053'ün seçim kuralını değiştirir.
+- **Bağlam:** İnceleme `Logic.RoutePlan` / `Logic.FullPath`'te dört sorun buldu: (1) rütbe sınırını aşan bir eğitmen tarifinin fiyatı iki kez sayılıyordu (her rütbe ayrı planlanıyor, "alındı" bilgisi taşınmıyordu); (2) seçim brüt malzeme maliyetine bakıyordu, ekran ise satıcıya satıştan dönenle net maliyeti gösteriyordu; (3) eğitmen fiyatı seçimde yoktu, sonradan ekleniyordu: birkaç puan için pahalı bir tarif alınabiliyordu; (4) yol bir boşlukta (ör. Demircilik 285) bitince özet yine "…-300" diyordu.
+- **Karar:**
+  - Her puanda puan başına **net** beklenen maliyet: (malzeme − ürünün satıcıya kesin satışı × adet) / (olasılık × puan). Müzayede satışı sadece oyuncu açtıysa (`craft.auctionSale`).
+  - Eğitmen fiyatı yol boyunca bir kez: `FullPath` alınanları rütbeden rütbeye taşır.
+  - Yolun aldığı her eğitmen tarifi (en pahalısından, en çok `Logic.ROUTE_TRIES` = 12) bir kez onsuz denenir; tam kuruş ve eğitmen fiyatıyla toplam ucuzlarsa dışarıda kalır. Önerilen tarifler (rehber omurgası) denenmez. Önce denenen kısa yol ("ikinci en iyiye göre kazanç") kötüleştirdiği için bırakıldı.
+  - Özet boşlukta biter: "132-285".
+  - Kuyruk sekmesi kuyruğun bütün malzemesini (çanta + banka), eksiği ve eksiğin maliyetini gösterir, Auctionator'a gönderir; rehberin her adım satırı tıkla kuyruğa ekler (fare üstünde "N tanesini kuyruğa ekle", altyazıda "kuyrukta N").
+- **Sonuç:** Demircilik 1-300 hesabı ~2 ms'den ~16 ms'ye çıktı (masaüstü Lua 5.1); rehber yenilemesi 0,1 s ile toplanıyor, kabul edilebilir. Açık kalanlar: rehber omurgası "En ucuz" modda da en ucuzun önüne geçiyor (docs/26 §11.1 kararı); kendi meslekle yapılan ara ürünler (bileği taşı, kumaş topu) müzayede fiyatıyla sayılıyor, yapım maliyetiyle değil; tek puanlık adımlar yukarı yuvarlamayla bir yapım fazla gösterebilir.

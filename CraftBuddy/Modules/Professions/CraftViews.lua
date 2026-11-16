@@ -9,13 +9,15 @@
 -- Shopping: every reagent the whole way needs, what the bags and the bank hold, what is missing and what that costs;
 -- "Send to Auctionator" makes a shopping list there when Auctionator is loaded.
 -- Profit: the known recipes by profit (sale − reagents); a row queues it.
--- Queue: the crafts waiting for this profession; "Craft next" while its trade window is open.
+-- Queue: the crafts waiting for this profession; "Craft next" while its trade window is open. Under them every reagent
+-- the queue needs, what the bags and the bank hold, what is missing and what that costs; "Send to Auctionator".
+-- A guide step's row queues it too (its value says so on hover; the caption shows how many wait).
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
 local L = ns.L
 local UI = ns.UI
-local ipairs, pairs, type, tostring, math_floor, math_max, math_min = ipairs, pairs, type, tostring, math.floor, math.max, math.min
+local ipairs, pairs, next, type, tostring, math_floor, math_max, math_min = ipairs, pairs, next, type, tostring, math.floor, math.max, math.min
 
 local Professions = ns.Modules.Professions
 local Logic = Professions.Logic
@@ -148,8 +150,20 @@ local function newRow(parent, area)
   row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
   row.title:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
   row.caption:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
-  row:SetScript("OnEnter", function() if row.onClick then Widgets.PaintOrHide(row.bg, "bg.hover") end end)
-  row:SetScript("OnLeave", function() Widgets.PaintOrHide(row.bg, nil) end)
+  -- hoverValue: what a click does, shown in place of the value while the pointer is on the row
+  row:SetScript("OnEnter", function()
+    if row.onClick then Widgets.PaintOrHide(row.bg, "bg.hover") end
+    if row.hoverValue then
+      row.restValue = row.value:GetText()
+      local hint = Theme.wrap("accent", row.hoverValue)
+      row.value:SetText(hint)
+    end
+  end)
+  row:SetScript("OnLeave", function()
+    Widgets.PaintOrHide(row.bg, nil)
+    if row.restValue then row.value:SetText(row.restValue) end
+    row.restValue = nil
+  end)
   row:SetScript("OnClick", function(_, button) if row.onClick then row.onClick(button) end end)
   if area then area:Wheel(row) end
   return row
@@ -166,7 +180,7 @@ local function nextRow(view)
     row = newRow(view.area.child, view.area)
     view.rows[view.used] = row
   end
-  row.onClick = nil
+  row.onClick, row.hoverValue, row.restValue = nil, nil, nil
   row.icon:SetIcon(nil)
   row.icon:SetLocked(false)
   Widgets.Paint(row.icon.rim, "icon.rim")
@@ -264,6 +278,12 @@ local function reagentLine(recipe, crafts)
   return table.concat(parts, L.LIST_SEPARATOR)
 end
 
+-- " · 11 in the queue" after a step's caption, or "".
+local function queuedNote(spell)
+  local n = Queue:Queued(spell)
+  return n > 0 and (L.LIST_SEPARATOR .. Theme.wrap("accent", L:F("GUIDE_IN_QUEUE", { n = n }))) or ""
+end
+
 local function buildHero(view)
   local hero = CreateFrame("Frame", nil, view.area.child)
   Widgets.Surface(hero, "card")
@@ -332,7 +352,7 @@ local function layoutHero(view, hero, step, index, total, y)
         and L:F("GUIDE_FROM_TRAINER", { price = coin(step.learnCost or step.recipe.price or 0) }) or L.GUIDE_NOT_KNOWN)
     end
     if step.recommended then caption = caption .. L.LIST_SEPARATOR .. L.GUIDE_RECOMMENDED end
-    hero.caption:SetText(caption)
+    hero.caption:SetText(caption .. queuedNote(step.recipe.spell))
     hero.cost:SetText(coin(step.net))
     hero.costLabel:SetText(step.sell > 0 and L:F("GUIDE_NET", { sell = coin(step.sell) }) or L.GUIDE_REAGENTS_COST)
     hero.costLabel:SetWidth(math_min(Widgets.TextWidth(hero.costLabel) + 2, width * 0.35))
@@ -378,7 +398,8 @@ local function guideRelayout(view)
   if c.rank >= Logic.SKILL_TOP then
     view.summary:SetText(L.GUIDE_DONE_ALL)
   else
-    view.summary:SetText(L:F("GUIDE_SUMMARY", { from = c.rank, to = Logic.SKILL_TOP, steps = steps, cost = coin(path.net) }))
+    -- a gap ends the way there (user report 2026-11-16: "132-300" over a way that stopped at 285)
+    view.summary:SetText(L:F("GUIDE_SUMMARY", { from = c.rank, to = path.gap or Logic.SKILL_TOP, steps = steps, cost = coin(path.net) }))
   end
   view.summary:ClearAllPoints()
   view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
@@ -437,9 +458,13 @@ local function guideRelayout(view)
         if not s.known then
           caption = caption .. L.LIST_SEPARATOR .. (s.recipe.source == "trainer" and L.GUIDE_TRAINER_SHORT or L.GUIDE_NOT_KNOWN)
         end
-        row.caption:SetText(caption)
+        row.caption:SetText(caption .. queuedNote(s.recipe.spell))
         row.value:SetText(coin(s.net))
-        row.onClick = function() Queue:Add(s.recipe.spell, s.crafts, view.line, name) end
+        row.hoverValue = L:F("GUIDE_QUEUE", { n = s.crafts })
+        row.onClick = function()
+          Queue:Add(s.recipe.spell, s.crafts, view.line, name)
+          Widgets.Flash(row, 0.3)
+        end
       end
       y = placeRow(view, row, y)
     end
@@ -505,33 +530,21 @@ function CraftViews.SendToAuctionator(name, list)
   return (Util.SafeCallAs("integration:auctionator:list", api.CreateShoppingList, ns.Services.Prices.CALLER, name, terms))
 end
 
-local function shoppingRelayout(view)
-  local width = view:GetWidth() or 0
-  if width <= 0 then width = CraftViews.WIDTH end
-  view.area.child:SetWidth(width - Theme.space[2])
-  local c = CraftViews.Compute(view.key)
-  local Chars = ns.Services.Characters
-  local list = Logic.ShoppingList(c.path.reagents, function(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end)
-  view.list = list
-  rowPool(view)
-  local missingCost, missing = 0, 0
+-- What a list of reagents costs to buy: the missing ones at the cheapest price, and how many are missing.
+local function missingCost(list, priceOf)
+  local cost, missing = 0, 0
   for _, e in ipairs(list) do
     if e.missing > 0 then
       missing = missing + 1
-      missingCost = missingCost + e.missing * c.priceOf(e.itemID)
+      cost = cost + e.missing * priceOf(e.itemID)
     end
   end
-  local y = 0
-  view.summary:SetText(#list == 0 and L.SHOP_NOTHING or L:F("SHOP_SUMMARY", { n = #list, missing = missing, cost = coin(missingCost) }))
-  view.summary:ClearAllPoints()
-  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
-  view.send:ClearAllPoints()
-  view.send:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
-  view.send:SetShown(auctionatorList() ~= nil and missing > 0)
-  view.summary:SetPoint("RIGHT", view.area.child, "RIGHT", -(view.send:IsShown() and view.send:GetWidth() + Theme.space[3] or 0), 0)
-  y = y + Theme.size.control + Theme.space[3]
-  y = showNote(view, view.note, y, "SHOP_COUNTED")
-  local Prices = ns.Services.Prices
+  return cost, missing
+end
+
+-- A row for each reagent of a Logic.ShoppingList: have/need, where it is bought, alts' count, what is missing.
+local function reagentRows(view, list, y)
+  local Prices, Chars = ns.Services.Prices, ns.Services.Characters
   for _, e in ipairs(list) do
     local row = nextRow(view)
     local name, quality, icon = itemName(e.itemID)
@@ -554,6 +567,30 @@ local function shoppingRelayout(view)
     end
     y = placeRow(view, row, y)
   end
+  return y
+end
+
+local function shoppingRelayout(view)
+  local width = view:GetWidth() or 0
+  if width <= 0 then width = CraftViews.WIDTH end
+  view.area.child:SetWidth(width - Theme.space[2])
+  local c = CraftViews.Compute(view.key)
+  local Chars = ns.Services.Characters
+  local list = Logic.ShoppingList(c.path.reagents, function(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end)
+  view.list = list
+  rowPool(view)
+  local cost, missing = missingCost(list, c.priceOf)
+  local y = 0
+  view.summary:SetText(#list == 0 and L.SHOP_NOTHING or L:F("SHOP_SUMMARY", { n = #list, missing = missing, cost = coin(cost) }))
+  view.summary:ClearAllPoints()
+  view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
+  view.send:ClearAllPoints()
+  view.send:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+  view.send:SetShown(auctionatorList() ~= nil and missing > 0)
+  view.summary:SetPoint("RIGHT", view.area.child, "RIGHT", -(view.send:IsShown() and view.send:GetWidth() + Theme.space[3] or 0), 0)
+  y = y + Theme.size.control + Theme.space[3]
+  y = showNote(view, view.note, y, "SHOP_COUNTED")
+  y = reagentRows(view, list, y)
   hideRest(view)
   view.area:SetContentHeight(y + Theme.space[4])
 end
@@ -687,6 +724,8 @@ local function queueRelayout(view)
   local line = lineOf(view.key)
   view.line = line
   local entries = Queue:List(line)
+  local bySpell = {}
+  for _, r in ipairs(M():RecipesFor(line)) do bySpell[r.spell] = r end
   rowPool(view)
   local y = 0
   local nextEntry = entries[1] and entries[1].entry
@@ -713,11 +752,12 @@ local function queueRelayout(view)
   else
     view.empty:Hide()
   end
+  local plain = {}
   for _, it in ipairs(entries) do
     local e = it.entry
+    plain[#plain + 1] = e
     local row = nextRow(view)
-    local recipe
-    for _, r in ipairs(M():RecipesFor(line)) do if r.spell == e.spell then recipe = r break end end
+    local recipe = bySpell[e.spell]
     local name, quality, icon
     if recipe then name, quality, icon = recipeTitle(recipe) end
     row.icon.glyph:Hide()
@@ -730,6 +770,26 @@ local function queueRelayout(view)
     local index = it.index
     row.onClick = function() Queue:Remove(index) end
     y = placeRow(view, row, y)
+  end
+  -- every reagent the queue needs: what the bags and the bank hold, what is missing, what that costs
+  local list = Logic.ShoppingList(Logic.QueueReagents(plain, function(spell) return bySpell[spell] end), Compat.GetItemCountAll)
+  view.list = list
+  view.reagents:SetShown(#list > 0)
+  view.send:SetShown(#list > 0 and auctionatorList() ~= nil and list[1].missing > 0)
+  if #list > 0 then
+    local estimates = {}
+    local cost, missing = missingCost(list, costFn(db().mode, estimates))
+    local estimated = next(estimates) ~= nil
+    y = y + Theme.space[3]
+    view.reagents:SetText(L:F(estimated and "QUEUE_REAGENTS_ESTIMATE" or "QUEUE_REAGENTS",
+      { n = #list, missing = missing, cost = coin(cost) }))
+    view.reagents:ClearAllPoints()
+    view.reagents:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
+    view.send:ClearAllPoints()
+    view.send:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+    view.reagents:SetPoint("RIGHT", view.area.child, "RIGHT", -(view.send:IsShown() and view.send:GetWidth() + Theme.space[3] or 0), 0)
+    y = y + Theme.size.control + Theme.space[2]
+    y = reagentRows(view, list, y)
   end
   hideRest(view)
   view.area:SetContentHeight(y + Theme.space[4])
@@ -747,6 +807,13 @@ local function createQueue(parent, key)
   view.note = newNote(view)
   view.empty = UI.EmptyState:Create(view.area.child, { variant = "neutral", icon = "hammer",
     titleKey = "QUEUE_EMPTY_TITLE", bodyKey = "QUEUE_EMPTY_BODY" })
+  view.reagents = fontString(view.area.child, "body", "text.secondary")
+  view.send = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "SHOP_SEND", onClick = function()
+    local name = L:F("QUEUE_LIST_NAME", { profession = L:Term("PROF_" .. view.key) })
+    if CraftViews.SendToAuctionator(name, view.list or {}) then
+      Util.Print(L:F("SHOP_SENT", { name = name }))
+    end
+  end })
   view.Relayout = queueRelayout
   view.Schedule = schedule
   return view

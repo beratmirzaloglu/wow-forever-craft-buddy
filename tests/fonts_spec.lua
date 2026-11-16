@@ -131,3 +131,29 @@ describe("Locale text and the fonts", function()
     end)
   end
 end)
+
+-- Symbols the game's fonts (Classic theme, chat) do not have: they draw as an empty box (2026-11-16 user report: the
+-- guide's reagent marks ✓ and ●). Code draws them as CraftBuddy textures instead (Theme.iconMarkup).
+local BOXES = { [0x2713] = "✓", [0x2714] = "✔", [0x2717] = "✗", [0x2718] = "✘", [0x25CF] = "●", [0x25CB] = "○",
+  [0x25BE] = "▾", [0x2192] = "→", [0x2190] = "←", [0x2605] = "★" }
+
+describe("Code text and the game's fonts", function()
+  it("puts no symbol the game draws as a box in a string", function()
+    local found = {}
+    for _, rel in ipairs(T.ListFiles("CraftBuddy", "%.lua$")) do
+      local fh = assert(io.open(T.root .. rel, "r"))
+      local n = 0
+      for line in fh:lines() do
+        n = n + 1
+        local code = line:gsub("%-%-.*$", "")
+        for literal in code:gmatch('"([^"]*)"') do
+          for _, cp in ipairs(codepoints(literal)) do
+            if BOXES[cp] then found[#found + 1] = rel .. ":" .. n .. " " .. BOXES[cp] end
+          end
+        end
+      end
+      fh:close()
+    end
+    expect(found).toEqual({})
+  end)
+end)

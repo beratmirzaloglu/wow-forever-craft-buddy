@@ -311,7 +311,7 @@ function builders.controls(page)
     },
     get = function() return samples.filter or "all" end, set = function(v) samples.filter = v end,
   })
-  s:Row({ page.marked }, "segmented ●")
+  s:Row({ page.marked }, "segmented marks")
   page.dropdown = UI.Dropdown:Create(child, {
     options = providerOptions(), bounds = window,
     get = function() return samples.provider end,
