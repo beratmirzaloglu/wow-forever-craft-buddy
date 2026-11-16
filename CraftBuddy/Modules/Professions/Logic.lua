@@ -595,12 +595,18 @@ end
 -- The recipes worth a craft now, cheapest point first: { { recipe, chance, cost, perPoint, canMake, unknown } }
 -- (cost: copper of one craft's reagents; perPoint: cost / chance; unknown: a reagent has no price; canMake: crafts
 -- the bags hold the reagents for). priceOf(itemID) -> copper or nil; have(itemID) -> count. At most `max`;
--- color ("optimal", "medium", "easy") keeps that colour only.
-function Logic.SkillUpPlan(recipes, priceOf, have, max, color)
+-- color ("optimal", "medium", "easy") keeps that colour only. opts (ADR-087, the same scoring as the route):
+--   chanceOf(recipe) -> odds of a point | nil (the recipe's thresholds; nil: the colour's SKILLUP_CHANCE)
+--   sellOf(itemID) -> copper | nil: what a product sells back for (back, per craft; shown, it does not rank)
+function Logic.SkillUpPlan(recipes, priceOf, have, max, color, opts)
   local out = {}
+  local chanceOf = opts and opts.chanceOf or function() return nil end
+  local sellOf = opts and opts.sellOf or function() return nil end
   for _, r in ipairs(recipes or {}) do
     local chance = Logic.SKILLUP_CHANCE[r.difficulty] or 0
     if worthACraft(r) and (color == nil or r.difficulty == color) then
+      local exact = chanceOf(r)
+      if type(exact) == "number" and exact > 0 then chance = exact end
       local cost, unknown, canMake = 0, false, nil
       for _, reagent in ipairs(r.reagents) do
         local price = priceOf(reagent.itemID)
@@ -608,8 +614,9 @@ function Logic.SkillUpPlan(recipes, priceOf, have, max, color)
         local n = math_floor((tonumber(have(reagent.itemID)) or 0) / reagent.count)
         if canMake == nil or n < canMake then canMake = n end
       end
-      out[#out + 1] = { recipe = r, chance = chance, cost = cost, perPoint = cost / chance, canMake = canMake or 0,
-        unknown = unknown }
+      local back = (r.item and sellOf(r.item) or 0) * (r.made or 1)
+      out[#out + 1] = { recipe = r, chance = chance, cost = cost, back = back, perPoint = cost / chance,
+        canMake = canMake or 0, unknown = unknown }
     end
   end
   table_sort(out, function(a, b)
@@ -755,10 +762,11 @@ end
 --   { steps = { { from, to, recipe, crafts, cost, learnCost } }, cost, crafts, learnCost, reagents = { [itemID] = n },
 --     gap = skill | nil, unpriced = n }
 -- opts = { recipes = { decoded }, from, to, priceOf(itemID) -> copper | nil, known(recipe) -> bool,
---          sellOf(itemID) -> copper | nil, paid = { [recipe] = true } (trainer recipes bought earlier on the way) }
+--          paid = { [recipe] = true } (trainer recipes bought earlier on the way) }
 -- A recipe counts when the character knows it, or a trainer (or the profession itself) teaches it at that skill.
--- At each point the recipe with the least expected cost per point wins: (craft cost − what its products sell back
--- for) / (odds × points per craft). A trainer's price is paid once, the first time its recipe is used; each trainer
+-- At each point the recipe with the least expected cost per point wins: what a craft's reagents cost / (odds ×
+-- points per craft). What the products sell back for is shown (FullPath: sell, net) but does not choose (ADR-087:
+-- counting it chose 69 knives for 5 points, a near-gray recipe whose product sells back almost all of its cost). A trainer's price is paid once, the first time its recipe is used; each trainer
 -- recipe the route buys is tried without (the most expensive first, Logic.ROUTE_TRIES), and stays out when the
 -- whole route, its price included, comes out cheaper. gap: the first point no usable recipe covers.
 Logic.ROUTE_TRIES = 12
@@ -775,7 +783,7 @@ local function routePass(opts, usable, left)
       if u.learn <= skill and not left[u.recipe] then
         local chance = Logic.SkillChance(skill, u.recipe.yellow, u.recipe.gray) * (u.recipe.ups or 1)
         if chance > 0 then
-          local per = u.net / chance
+          local per = u.cost / chance
           if not best or per < bestPer or (per == bestPer and chance > bestChance)
             or (per == bestPer and chance == bestChance and u.recipe.spell < best.recipe.spell) then
             best, bestPer, bestChance = u, per, chance
@@ -798,7 +806,7 @@ local function routePass(opts, usable, left)
     local crafts = 1 / bestChance
     if not step or step.recipe ~= best.recipe then
       step = { from = skill, to = skill + 1, recipe = best.recipe, crafts = 0, cost = 0, learnCost = 0,
-        known = best.known, unitCost = best.cost, unitNet = best.net, recommended = pick ~= nil, cheaper = cheaper }
+        known = best.known, unitCost = best.cost, recommended = pick ~= nil, cheaper = cheaper }
       if not best.known and not paid[best.recipe] then
         paid[best.recipe] = true
         step.learnCost = best.recipe.price or 0
@@ -812,22 +820,20 @@ local function routePass(opts, usable, left)
   end
   -- what the route costs in the end: whole crafts at their net cost, and the trainers
   local total = plan.learnCost
-  for _, st in ipairs(plan.steps) do total = total + math_ceil(st.crafts - 1e-9) * st.unitNet end
+  for _, st in ipairs(plan.steps) do total = total + math_ceil(st.crafts - 1e-9) * st.unitCost end
   plan.total = total
   return plan
 end
 
 function Logic.RoutePlan(opts)
   local priceOf, known = opts.priceOf, opts.known or function() return false end
-  local sellOf = opts.sellOf or function() return nil end
   local usable, unpriced = {}, 0
   for _, r in ipairs(opts.recipes or {}) do
     local isKnown = known(r) == true
     if isKnown or r.source == "trainer" or r.source == "profession" then
       local cost = craftCost(r, priceOf)
       if cost then
-        local back = r.item and sellOf(r.item) or 0
-        usable[#usable + 1] = { recipe = r, cost = cost, net = cost - back * (r.made or 1), known = isKnown,
+        usable[#usable + 1] = { recipe = r, cost = cost, known = isKnown,
           learn = isKnown and 0 or (r.learn or r.yellow) }
       else
         unpriced = unpriced + 1
@@ -923,7 +929,7 @@ function Logic.FullPath(opts)
     end
     local segTo = math_min(max, to)
     local plan = Logic.RoutePlan({ recipes = opts.recipes, from = skill, to = segTo, priceOf = opts.priceOf, known = opts.known,
-      prefer = opts.prefer, sellOf = opts.sellOf, paid = paid })
+      prefer = opts.prefer, paid = paid })
     for _, s in ipairs(plan.steps) do
       s.kind = "make"
       local each = s.recipe.item and sellOf(s.recipe.item) or nil

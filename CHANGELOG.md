@@ -1,5 +1,25 @@
 # CraftBuddy
 
+## 0.2.33
+
+- **The guide no longer asks for dozens of crafts.** 0.2.32 counted what products sell back for when it chose a
+  recipe, so a nearly grey recipe whose product sells back almost all of its cost looked cheap: 69 knives for 5
+  points. It chooses by what you buy again; what sells back is still shown.
+- **The panel beside the profession window and the guide agree.** Both rank recipes by the same odds of a point
+  (from each recipe's skill range, not only its colour) and the same prices, so they show the same recipes.
+- **A Queue button on every step.** Clicking a step's row does nothing now; its "Queue 69" button adds it, then
+  says "In the queue" until the recipe leaves the queue, so a step is not queued twice by accident.
+
+**Türkçe**
+
+- **Rehber artık onlarca yapım istemiyor.** 0.2.32 tarif seçerken ürünün satıcıya satışından döneni sayıyordu; ürünü
+  maliyetinin neredeyse tamamına satılan, griye yakın bir tarif ucuz görünüyordu: 5 puan için 69 bıçak. Seçim yine
+  satın aldığına göre; satıştan dönen yine gösteriliyor.
+- **Meslek penceresinin yanındaki panel ile rehber aynı şeyi söylüyor.** İkisi de tarifleri aynı puan olasılığıyla
+  (sadece renginden değil, tarifin beceri aralığından) ve aynı fiyatlarla sıralıyor; aynı tarifleri gösteriyorlar.
+- **Her adımda Kuyruğa düğmesi.** Adımın satırına tıklamak artık bir şey yapmıyor; "Kuyruğa 69" düğmesi ekliyor,
+  sonra tarif kuyruktan çıkana kadar "Kuyrukta" yazıyor; bir adım yanlışlıkla iki kez eklenmiyor.
+
 ## 0.2.32
 
 - **Queue any step of the guide.** Hover a step under the current one: "Queue 11" shows on the right; click it and

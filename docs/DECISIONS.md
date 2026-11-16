@@ -1081,7 +1081,7 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Durum:** Kabul (2026-11-16, kullanıcı isteği: "bu guide gerçekten level atlamak için en ucuz yolu mu gösteriyor, çok detaylı kontrol et"). ADR-053'ün seçim kuralını değiştirir.
 - **Bağlam:** İnceleme `Logic.RoutePlan` / `Logic.FullPath`'te dört sorun buldu: (1) rütbe sınırını aşan bir eğitmen tarifinin fiyatı iki kez sayılıyordu (her rütbe ayrı planlanıyor, "alındı" bilgisi taşınmıyordu); (2) seçim brüt malzeme maliyetine bakıyordu, ekran ise satıcıya satıştan dönenle net maliyeti gösteriyordu; (3) eğitmen fiyatı seçimde yoktu, sonradan ekleniyordu: birkaç puan için pahalı bir tarif alınabiliyordu; (4) yol bir boşlukta (ör. Demircilik 285) bitince özet yine "…-300" diyordu.
 - **Karar:**
-  - Her puanda puan başına **net** beklenen maliyet: (malzeme − ürünün satıcıya kesin satışı × adet) / (olasılık × puan). Müzayede satışı sadece oyuncu açtıysa (`craft.auctionSale`).
+  - ~~Her puanda puan başına **net** beklenen maliyet~~ (ADR-087 ile geri alındı: seçim yine satın alınana göre).
   - Eğitmen fiyatı yol boyunca bir kez: `FullPath` alınanları rütbeden rütbeye taşır.
   - Yolun aldığı her eğitmen tarifi (en pahalısından, en çok `Logic.ROUTE_TRIES` = 12) bir kez onsuz denenir; tam kuruş ve eğitmen fiyatıyla toplam ucuzlarsa dışarıda kalır. Önerilen tarifler (rehber omurgası) denenmez. Önce denenen kısa yol ("ikinci en iyiye göre kazanç") kötüleştirdiği için bırakıldı.
   - Özet boşlukta biter: "132-285".
@@ -1097,3 +1097,13 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Sayfanın modları: **En ucuz** (varsayılan, omurga yok), **Önerilen** (omurga puan verdiği yerde önde, çok daha ucuz bir tarif notla), **Kendim toplarım** (omurga yok). Her birinin ipucu ne yaptığını söyler. Mod düğmeleri kendi satırında, özet altında (Kâr sekmesi gibi).
   - Toplama oturumlarının "Fiyat" ayarı (`sessions.price`) sadece toplanan eşyanın değeri içindir; rehberler onu artık okumaz.
 - **Sonuç:** Var olan "cheapest" ayarlı oyuncular saf en ucuz yolu görür. Panelin "Önerilen" desteği yok (o anki iş için). Auctionator yokken tahminler kaba kalır; not ve "≈" bunu söyler.
+
+## ADR-087 · Seçim satın alınana göre; panel ve sayfa aynı puanlama; kuyruk düğmesi bir kez
+
+- **Durum:** Kabul (2026-11-16, kullanıcı raporu: sayfa 132-140 için Golden Rod ×10 ve **Big Bronze Knife ×69** gösterdi, panel Patterned Bronze Bracers; "meslek penceresindeki en ucuz tarifler ile guide'dakiler farklı"). ADR-085'in net maliyet kararını geri alır.
+- **Bağlam:** Net seçim (malzeme − satıcıya satış) neredeyse gri bir tarifi, ürünü maliyetinin neredeyse tamamına satıldığı için "ucuz" buldu: 5 puan için 69 yapım, ~20 altın peşin malzeme, 69 eşyayı satma işi. Panel ise satın alınana göre ve rengin kaba olasılığıyla (sarı 0,75, yeşil 0,25) sıralıyordu; iki ekran farklı tarif gösteriyordu.
+- **Karar:**
+  - Yol ve paneldeki "şu an en ucuz" listesi puan başına **satın alınanla** (malzeme / olasılık; eğitmen fiyatı yolda bir kez) seçer. Satıcıya satıştan dönen gösterilir (sayfada "… back from selling", panel ipucunda), seçmez.
+  - Panel olasılığı tarifin eşiklerinden alır (`Logic.SkillChance`, sayfadaki gibi); veride olmayan tarifte rengin olasılığı kalır.
+  - Rehber satırındaki "Kuyruğa N" düğmesi basılınca "Kuyrukta" olur ve kapanır; tarif kuyruktan çıkınca geri gelir (bir adım yanlışlıkla altı kez eklenmez).
+- **Sonuç:** Aynı fiyat (ADR-086), aynı olasılık, aynı ölçüt: panelin rotası ile sayfanın yolu aynı rütbe içinde aynı adımları verir. Sayfanın ilk adımı eğitmenden alınacak bir tarif olabilir, panelin "şu an" listesi sadece bilinenleri gösterir.

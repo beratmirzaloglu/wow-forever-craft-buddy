@@ -17,7 +17,7 @@ local ADDON_NAME, ns = ...
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
 local L = ns.L
 local UI = ns.UI
-local ipairs, pairs, next, type, tostring, math_floor, math_max, math_min = ipairs, pairs, next, type, tostring, math.floor, math.max, math.min
+local ipairs, pairs, next, type, tonumber, tostring, math_floor, math_max, math_min = ipairs, pairs, next, type, tonumber, tostring, math.floor, math.max, math.min
 
 local Professions = ns.Modules.Professions
 local Logic = Professions.Logic
@@ -164,6 +164,7 @@ local function setAction(row, key, args, fn)
     if row.area then row.area:Wheel(row.action) end
   end
   row.action:SetTextKey(key, args)
+  row.action:SetEnabled(fn ~= nil)
   row.onAction = fn
   row.action:Show()
   row.value:ClearAllPoints()
@@ -315,6 +316,7 @@ local function buildHero(view)
   hero.queue = UI.Button:Create(hero, { variant = "primary", textKey = "GUIDE_QUEUE", onClick = function()
     local s = hero.step
     if s and s.kind == "make" then
+      view.added[s.recipe.spell .. ":" .. s.from] = true
       Queue:Add(s.recipe.spell, s.crafts, view.line, (recipeTitle(s.recipe)))
       Widgets.Flash(hero.queue, 0.4)
     end
@@ -367,7 +369,9 @@ local function layoutHero(view, hero, step, index, total, y)
       reagents = Theme.wrap("warning", L:F("GUIDE_CHEAPER", { name = (recipeTitle(step.cheaper)) })) .. "\n" .. reagents
     end
     hero.reagents:SetText(reagents)
-    hero.queue:SetTextKey("GUIDE_QUEUE", { n = step.crafts })
+    local queued = view.added[step.recipe.spell .. ":" .. step.from]
+    if queued then hero.queue:SetTextKey("GUIDE_QUEUED") else hero.queue:SetTextKey("GUIDE_QUEUE", { n = step.crafts }) end
+    hero.queue:SetEnabled(not queued)
     hero.queue:Show()
     hero.open:SetShown(Compat.CanOpenRecipe() and step.known == true)
   end
@@ -396,6 +400,10 @@ local function guideRelayout(view)
   view.area.child:SetWidth(width - Theme.space[2])
   local c = CraftViews.Compute(view.key)
   view.line, view.data = c.line, c
+  view.added = view.added or {}
+  for k in pairs(view.added) do
+    if Queue:Queued(tonumber(k:match("^(%d+):"))) == 0 then view.added[k] = nil end
+  end
   local path = c.path
   rowPool(view)
   local y = 0
@@ -468,10 +476,18 @@ local function guideRelayout(view)
         end
         row.caption:SetText(caption .. queuedNote(s.recipe.spell))
         row.value:SetText(coin(s.net))
-        setAction(row, "GUIDE_QUEUE_SHORT", { n = s.crafts }, function()
-          Queue:Add(s.recipe.spell, s.crafts, view.line, name)
-          Widgets.Flash(row, 0.3)
-        end)
+        -- once queued, the button says so until the recipe leaves the queue (user report 2026-11-16: clicks
+        -- without feedback queued 6 × 69 knives)
+        local stepKey = s.recipe.spell .. ":" .. s.from
+        if view.added[stepKey] then
+          setAction(row, "GUIDE_QUEUED", nil, nil)
+        else
+          setAction(row, "GUIDE_QUEUE_SHORT", { n = s.crafts }, function()
+            view.added[stepKey] = true
+            Queue:Add(s.recipe.spell, s.crafts, view.line, name)
+            Widgets.Flash(row, 0.3)
+          end)
+        end
       end
       y = placeRow(view, row, y)
     end

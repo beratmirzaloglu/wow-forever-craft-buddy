@@ -209,6 +209,7 @@ function Guide.EntryLines(e)
   lines[#lines + 1] = Guide.UpgradeLine(e.recipe.item)
   lines[#lines + 1] = { L:F("GUIDE_TIP_CHANCE", { chance = L:F("VALUE_PERCENT", { value = math.floor(e.chance * 100 + 0.5) }) }), "text.secondary" }
   lines[#lines + 1] = { L:F("GUIDE_TIP_COST", { value = Compat.CoinText(e.cost) }), "text.secondary" }
+  if (e.back or 0) > 0 then lines[#lines + 1] = { L:F("GUIDE_TIP_BACK", { value = Compat.CoinText(e.back) }), "text.secondary" } end
   if e.unknown then lines[#lines + 1] = { L.GUIDE_TIP_UNKNOWN, "warning" } end
   if e.estimated then lines[#lines + 1] = { L.GUIDE_TIP_ESTIMATE, "warning" } end
   lines[#lines + 1] = { L:P("GUIDE_TIP_CAN_MAKE", e.canMake), e.canMake > 0 and "success" or "text.muted" }
@@ -818,7 +819,7 @@ local function knownSets(recipes)
 end
 
 -- Works out the route again when the profession, the skill, the known recipes or the price setting changed.
-function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source)
+function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source, sellOf)
   if M().db.guide.route == false or not rank then
     route, routeKey = nil, nil
     return
@@ -833,7 +834,8 @@ function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source)
   elseif not routeTarget then
     route = { steps = {}, cost = 0, atCap = true }
   else
-    route = Logic.RoutePlan({ recipes = data, from = rank, to = routeTarget, priceOf = priceOf, known = knownSets(recipes) })
+    route = Logic.RoutePlan({ recipes = data, from = rank, to = routeTarget, priceOf = priceOf, known = knownSets(recipes),
+      sellOf = sellOf })
   end
 end
 
@@ -913,15 +915,27 @@ function Guide:Update()
     if estimated then guessed[id] = true end
     return price
   end
+  -- scored as the profession page's guide does (ADR-087): the odds from the recipe's thresholds at this skill, and
+  -- the cost less what the product sells back for
+  local craft = M().db.craft or {}
+  local auctionSale = craft.auctionSale == true
+  local function sellOf(id) return (ns.Services.Prices:Sale(id, auctionSale)) end
+  local bySpell = {}
+  for _, d in ipairs(M():RecipesFor(line)) do bySpell[d.spell] = d end
+  local function chanceOf(r)
+    local d = r.spell and bySpell[r.spell]
+    if d and rank then return Logic.SkillChance(rank, d.yellow, d.gray) * (d.ups or 1) end
+  end
   local filter = filterNow()
-  plan = Logic.SkillUpPlan(recipes, priceOf, Compat.GetItemCount, Logic.GUIDE_ROWS, Logic.SKILLUP_CHANCE[filter] and filter or nil)
+  plan = Logic.SkillUpPlan(recipes, priceOf, Compat.GetItemCount, Logic.GUIDE_ROWS, Logic.SKILLUP_CHANCE[filter] and filter or nil,
+    { chanceOf = chanceOf, sellOf = sellOf })
   for _, e in ipairs(plan) do
     for _, r in ipairs(e.recipe.reagents) do
       if guessed[r.itemID] then e.estimated = true end
     end
   end
   counts = Logic.ColorCounts(recipes)
-  Guide.UpdateRoute(recipes, rank, max, line, priceOf, mode)
+  Guide.UpdateRoute(recipes, rank, max, line, priceOf, mode, sellOf)
   Guide.UpdateUpgrades(recipes, rank, line, priceOf)
   if not frame then build() end
   paint(rank, max)

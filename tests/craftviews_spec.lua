@@ -117,6 +117,7 @@ describe("Tailoring page tabs", function()
     ctl.Advance(1)
     expect(P.Queue:Count(197)).toBe(1)
     expect(row.caption:GetText()).toContain("in the queue")
+    expect({ row.action.label:GetText(), row.action:IsEnabled() }).toEqual({ "In the queue", false }) -- not twice
     page:SelectTab("queue")
     ctl.Advance(1)
     local q = page:GetTabFrame("queue")
@@ -128,6 +129,9 @@ describe("Tailoring page tabs", function()
     P.Queue:Clear(197)
     ctl.Advance(1)
     expect({ q.reagents:IsShown(), q.empty:IsShown() }).toEqual({ false, true })
+    page:SelectTab("guide")
+    ctl.Advance(1)
+    expect({ row.action.label:GetText():match("^Queue") ~= nil, row.action:IsEnabled() }).toEqual({ true, true })
   end)
 
   it("counts a queued craft down once a cast, by name when the cast reports another ID", function()
@@ -201,15 +205,17 @@ describe("Skill-up route: the cost", function()
     expect({ makes, learn }).toEqual({ 2, 500 })
   end)
 
-  it("picks by what a craft costs after its products are sold back", function()
-    local sells = r(1, 0, 50, 80, 100) -- 100 a craft, sells back for 90
-    local plain = r(2, 0, 50, 80, 101) -- 50 a craft, sells for nothing
-    local priceOf = function(id) return id == 100 and 100 or 50 end
-    local sellOf = function(id) return id == 1001 and 90 or nil end
-    local plan = Logic.RoutePlan({ recipes = { sells, plain }, from = 1, to = 10, priceOf = priceOf, sellOf = sellOf })
-    expect(plan.steps[1].recipe.spell).toBe(1)
-    plan = Logic.RoutePlan({ recipes = { sells, plain }, from = 1, to = 10, priceOf = priceOf })
-    expect(plan.steps[1].recipe.spell).toBe(2)
+  it("picks by what you buy, not by what the products sell back for", function()
+    -- a near-gray recipe whose product sells back almost all of its cost (user report 2026-11-16: 69 knives for
+    -- 5 points) against an orange one
+    local knife = r(1, 0, 10, 20, 100) -- at 19: one point in ten crafts; 100 a craft, sells back for 99
+    local bracer = r(2, 0, 30, 60, 101) -- orange: a point a craft for 300
+    local priceOf = function(id) return id == 100 and 100 or 300 end
+    local sellOf = function(id) return id == 1001 and 99 or nil end
+    local plan = Logic.RoutePlan({ recipes = { knife, bracer }, from = 19, to = 20, priceOf = priceOf, sellOf = sellOf })
+    expect({ plan.steps[1].recipe.spell, plan.steps[1].crafts }).toEqual({ 2, 1 })
+    local path = Logic.FullPath({ recipes = { knife, bracer }, from = 19, max = 75, to = 20, priceOf = priceOf, sellOf = sellOf })
+    expect({ path.steps[1].sell, path.net }).toEqual({ 0, 300 }) -- what sells back is still shown
   end)
 
   it("leaves out a trainer recipe whose price is more than it saves", function()
