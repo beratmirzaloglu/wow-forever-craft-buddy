@@ -2228,6 +2228,15 @@ function Compat.LeaveGroup()
   return (pcall(fn))
 end
 
+-- The game's soft target icon on a Blizzard nameplate (plate.UnitFrame.SoftTargetFrame: the pick, the flower or the cog
+-- over the object in front), or nil when the nameplate has none (another client, a nameplate addon's own frame).
+function Compat.GetSoftTargetIconFrame(plate)
+  local uf = type(plate) == "table" and plate.UnitFrame
+  local f = type(uf) == "table" and uf.SoftTargetFrame
+  if type(f) == "table" and type(f.SetAlpha) == "function" and type(f.GetAlpha) == "function" then return f end
+  return nil
+end
+
 -- Calls fn(tooltip, unit) after the client fills a unit's tooltip (TooltipDataProcessor, the supported hook). Cannot
 -- be undone: the caller installs it once, the first time its feature turns on, and returns early while off.
 function Compat.AddUnitTooltipCall(fn)

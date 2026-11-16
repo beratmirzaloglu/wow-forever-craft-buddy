@@ -174,6 +174,33 @@ describe("Glows", function()
     C.GetSoftInteractGUID, C.UnitCursorTexture, Guard.Apply, Guard.Release = guidOf, cursorOf, apply, release
   end)
 
+  it("hides the game's icon above the object while the beacon marks it, and gives it back", function()
+    local G, C = P.Glows, ns.Compat
+    local guidOf, cursorOf, getPlate = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate
+    local plate = env.CreateFrame("Frame", nil, env.UIParent)
+    plate.UnitFrame = env.CreateFrame("Frame", nil, plate)
+    plate.UnitFrame.SoftTargetFrame = env.CreateFrame("Frame", nil, plate.UnitFrame)
+    local icon = plate.UnitFrame.SoftTargetFrame
+    local shown = plate
+    C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1617-ABC" end
+    C.UnitCursorTexture = function() return 131025 end -- a vein
+    C.GetNamePlate = function() return shown end
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    -- user request 2026-11-16: the beacon in the middle, not the game's icon above it too
+    expect({ ns.UI.NameplateBeacons:Get("softinteract") ~= nil, icon:GetAlpha(), G:IconQuieted() }).toEqual({ true, 0, true })
+    ctl.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1") -- the nameplate goes back to the pool: its icon first
+    expect(icon:GetAlpha()).toBe(1)
+    shown = nil
+    ctl.Advance(0.01)
+    expect({ ns.UI.NameplateBeacons:Get("softinteract"), G:IconQuieted() }).toEqual({ nil, false })
+    shown = plate
+    G:Evaluate()
+    expect(icon:GetAlpha()).toBe(0)
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    expect({ icon:GetAlpha(), G:IconQuieted() }).toEqual({ 1, false })
+    C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate = guidOf, cursorOf, getPlate
+  end)
+
   it("tells a quest object by its name in the quest log, whatever the cursor", function()
     local Q = P.Glows.IsQuestObject
     local log = { "Gnoll Paw: 3/8", "0/6 Bundle of Wood", "Kill Murlocs: 2/10" }

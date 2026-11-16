@@ -164,7 +164,24 @@ local function showIcon(want)
   end
 end
 
+-- One mark per object (user request 2026-11-16: the beacon in the middle and the game's icon above it): while the beacon
+-- hangs on the object's nameplate, the game's icon on that same nameplate is made see-through. The icon options stay
+-- held (they may be what gives the object its nameplate); the icon marks the object alone when no beacon can hang.
+-- Only the alpha is changed and it is given back (another object, the glows off, a fight, the nameplate gone).
+local quieted, quietedAlpha -- the game's icon frame made see-through, and its alpha before
+local function quietIcon(frame)
+  if frame == quieted then return end
+  if quieted then pcall(quieted.SetAlpha, quieted, quietedAlpha or 1) end
+  quieted, quietedAlpha = nil, nil
+  if not frame then return end
+  local ok, a = pcall(frame.GetAlpha, frame)
+  if pcall(frame.SetAlpha, frame, 0) then quieted, quietedAlpha = frame, ok and type(a) == "number" and a or 1 end
+end
+
+function Glows:IconQuieted() return quieted ~= nil end
+
 local function release()
+  quietIcon(nil)
   showIcon(false)
   ns.Services.CVarGuard:Release(Glows.REACH_OWNER)
   ns.Services.CVarGuard:Release(Glows.GATE_OWNER)
@@ -245,9 +262,11 @@ function Glows:Evaluate()
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
     local plate = Compat.GetNamePlate(Glows.SOFT) or Compat.GetNamePlateByGUID(Compat.GetSoftInteractGUID())
-    ns.UI.NameplateBeacons:Set(Glows.SOFT, look, plate)
+    local placed = ns.UI.NameplateBeacons:Set(Glows.SOFT, look, plate)
+    quietIcon(placed and Compat.GetSoftTargetIconFrame(plate) or nil)
   else
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
+    quietIcon(nil)
   end
 end
 
@@ -259,6 +278,11 @@ function Glows:Refresh()
     fighting = Compat.InCombat()
     Events:On("PLAYER_SOFT_INTERACT_CHANGED", evaluate, OWNER)
     Events:On("NAME_PLATE_UNIT_ADDED", evaluate, OWNER)
+    -- a nameplate going back to the pool gets its icon back first, then the one in front is looked at again
+    Events:On("NAME_PLATE_UNIT_REMOVED", function()
+      quietIcon(nil)
+      C_Timer.After(0, evaluate)
+    end, OWNER)
     Events:On("QUEST_LOG_UPDATE", function() objectives = nil end, OWNER)
     Events:On("PLAYER_REGEN_DISABLED", function()
       fighting = true

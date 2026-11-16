@@ -8,6 +8,9 @@
   invite from someone else says who it came from.
 - **A friend on another realm gets your invite.** A layer request from a guild member the guild roster did not list
   (another realm, a roster not loaded yet) was dropped without an answer; now it is answered.
+- **One mark on veins, herbs and quest objects.** The object in front showed CraftBuddy's glow in the middle and the
+  game's own icon above it. While the glow is on the object, the game's icon there is hidden; it still marks the
+  object when no glow can be shown.
 
 **Türkçe**
 
@@ -17,6 +20,9 @@
   kimden geldiğini söylüyor.
 - **Başka realm'deki arkadaşına davet gidiyor.** Lonca listesinde görünmeyen (başka realm, liste henüz yüklenmemiş)
   bir lonca üyesinin katman isteği cevapsız kalıyordu; artık cevaplanıyor.
+- **Maden, bitki ve görev nesnesinde tek işaret.** Öndeki nesnede ortada CraftBuddy'nin ışığı, üstünde de oyunun
+  kendi ikonu çıkıyordu. Işık nesnenin üzerindeyken oradaki oyun ikonu gizleniyor; ışık gösterilemezse nesneyi yine
+  oyunun ikonu işaretliyor.
 
 ## 0.2.30
 
