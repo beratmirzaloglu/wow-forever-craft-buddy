@@ -1227,7 +1227,7 @@ function Compat.DeclineDuel()
 end
 
 function Compat.AcceptGroupInvite()
-  return answer(AcceptGroup, { "PARTY_INVITE" })
+  return answer(AcceptGroup, { "PARTY_INVITE", "PARTY_INVITE_XREALM" }) -- XREALM: a cross-realm invite on some clients
 end
 
 function Compat.AcceptResurrection()

@@ -1475,6 +1475,7 @@ ns.Locale:Register("trTR", {
   LAYERS_HOP_JOINED = "{name} ile gruptasın: yeni katman bekleniyor. Görmek için bir NPC'nin üzerine gel.",
   LAYERS_HOP_DONE = "Artık {layer} katmanındasın: {name} ile kurulan gruptan ayrıldın.",
   LAYERS_HOP_NO_INVITE = "{name} davet göndermedi.",
+  LAYERS_HOP_OTHER_INVITE = "Davet {from} adlı oyuncudan geldi, {name} değil. Arkadaşınsa kabul et, katman değişikliği sürer.",
   LAYERS_HOP_NOT_MOVED = "Henüz yeni katman görülmedi: {name} ile grupta kalıyorsun. Hazır olunca gruptan ayrıl.",
   LAYERS_HOP_CANNOT_PENDING = "Zaten bir katman değişikliği sürüyor.",
   LAYERS_HOP_CANNOT_COMBAT = "Savaşta olmaz.",

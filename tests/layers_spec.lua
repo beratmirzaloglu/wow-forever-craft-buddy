@@ -326,9 +326,10 @@ describe("Layers module", function()
     expect(t.last()).toBe("Asked Fren for an invite to Layer 2.")
     t.ctl.Fire("PARTY_INVITE_REQUEST", "Stranger")
     expect(t.s.calls).toEqual({})
+    expect(t.last()).toBe("An invite came from Stranger, not from Fren. If it is theirs, accept it and the layer change goes on.")
     t.ctl.Fire("PARTY_INVITE_REQUEST", "Fren-Home")
     expect(t.s.calls).toEqual({ "AcceptGroup" })
-    expect(t.s.popups).toEqual({ "PARTY_INVITE" })
+    expect(t.s.popups).toEqual({ "PARTY_INVITE", "PARTY_INVITE_XREALM" })
     t.s.group = true
     -- the world around shows Fren's layer: two NPCs on nameplates, read by the watch
     t.s.guids.mouseover = nil
@@ -355,6 +356,36 @@ describe("Layers module", function()
     t.s.group = true
     expect(t.M:RequestHop(fren)).toBe(false)
     expect(t.last()).toBe("Leave your group first: Fren cannot invite you while you are in one.")
+  end)
+
+  it("goes on when the invite is accepted by hand", function()
+    local t = start()
+    t.hover(100, "a")
+    t.message("S|1|1411|300|-", "WHISPER", "Fren-Home")
+    expect(t.M:RequestHop(t.Service:GetPeer("Fren"))).toBe(true)
+    t.ctl.Fire("GROUP_ROSTER_UPDATE") -- not in a group yet: nothing
+    expect(t.M:Pending().phase).toBe("asked")
+    t.s.group = true
+    t.ctl.Fire("GROUP_ROSTER_UPDATE")
+    expect({ t.M:Pending().phase, t.last() })
+      .toEqual({ "joined", "In Fren's group: waiting for the new layer. Hover over an NPC to check it." })
+    t.ctl.Advance(t.M.ASK_TIMEOUT + 0.1)
+    expect(t.last() ~= "Fren did not invite you.").toBe(true)
+    t.s.guids.nameplate1, t.s.guids.nameplate2 = guid(300, "p1"), guid(300, "p2")
+    t.ctl.Advance(t.M.WATCH_TICK + 0.1)
+    expect(t.s.calls).toEqual({ "LeaveParty" })
+    expect(#t.ctl.errors).toBe(0)
+  end)
+
+  it("answers a guild member it heard on the guild channel though the roster does not list them", function()
+    local t = start()
+    t.hover(100, "a")
+    t.message("S|1|1411|200|-", "GUILD", "Far-Away")
+    t.message("H|1|1411|100", "WHISPER", "Far-Away")
+    expect(t.s.calls).toEqual({ "InviteUnit:Far-Away" })
+    t.s.calls = {}
+    t.message("H|1|1411|100", "WHISPER", "Unheard-Away") -- never heard: still nothing
+    expect(t.s.calls).toEqual({})
   end)
 
   it("invites a friend who asks for its layer, and says why not when it cannot", function()
@@ -411,10 +442,14 @@ describe("Layers module", function()
     local p = t.Service:GetPeer("Vanlera Unseen-Realm6")
     expect({ p.guid, p.invite, t.M.NameOf(p) }).toEqual({ "Player-6-VAN", "Vanlera-Realm6", "Vanlera-Realm6" })
     expect(t.M:RequestHop(p)).toBe(true)
-    t.ctl.Fire("PARTY_INVITE_REQUEST", "Vanlera", nil, nil, nil, nil, nil, "Player-6-OTHER")
-    expect(t.s.calls).toEqual({})
-    t.ctl.Fire("PARTY_INVITE_REQUEST", "Vanlera", nil, nil, nil, nil, nil, "Player-6-VAN")
+    t.ctl.Fire("PARTY_INVITE_REQUEST", "Vanlera Seen", nil, nil, nil, nil, nil, "Player-6-OTHER")
+    expect(t.s.calls).toEqual({}) -- another GUID: the first word of the name is not enough
+    t.ctl.Fire("PARTY_INVITE_REQUEST", "Someone", nil, nil, nil, nil, nil, "Player-6-VAN")
     expect(t.s.calls).toEqual({ "AcceptGroup" })
+    -- a GUID the client gives otherwise does not hide the friend's own name (user report 2026-11-16)
+    t.M:Pending().phase = "asked"
+    t.ctl.Fire("PARTY_INVITE_REQUEST", "Vanlera-Realm6", nil, nil, nil, nil, nil, "Player-99-VAN")
+    expect(t.s.calls).toEqual({ "AcceptGroup", "AcceptGroup" })
     -- and their tooltip, by GUID
     t.s.guids.party1 = "Player-6-VAN"
     t.s.names = { party1 = "Vanlera" }

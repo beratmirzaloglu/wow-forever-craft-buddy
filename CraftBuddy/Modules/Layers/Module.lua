@@ -159,10 +159,14 @@ local function isGuildMember(name)
   return short ~= nil and guildNames[short] == true
 end
 
--- "guild" | "friend" | nil for a whisper's sender.
+-- "guild" | "friend" | nil for a whisper's sender. A friend already heard through an allowed way (a guild message, a
+-- friend's whisper) counts as that, even when the friend list or the guild roster does not find their name (another
+-- realm, a roster not loaded yet): their request for your layer is not dropped unanswered.
 local function whisperRelation(name)
   if Compat.IsFriendName(name) then return "friend" end
   if isGuildMember(name) then return "guild" end
+  local known = Service:GetPeer(Compat.ShortName(name) or name)
+  if type(known) == "table" and (known.via == "guild" or known.via == "friend") then return known.via end
   return nil
 end
 
@@ -205,6 +209,7 @@ function M:RequestHop(peer)
     map = peer.map, id = peer.id, phase = "asked" }
   Service:Acquire(HOP)
   ns.Events:On("PARTY_INVITE_REQUEST", function(...) Util.SafeCallAs("layers:invite", M.OnInvite, M, ...) end, HOP)
+  ns.Events:On("GROUP_ROSTER_UPDATE", function() Util.SafeCallAs("layers:group", M.OnGroup, M) end, HOP)
   pending.timer = C_Timer.NewTimer(M.ASK_TIMEOUT, function()
     if pending and pending.phase == "asked" then
       say("LAYERS_HOP_NO_INVITE", { name = pending.shown })
@@ -216,12 +221,8 @@ function M:RequestHop(peer)
   return true
 end
 
--- PARTY_INVITE_REQUEST (name, isTank, isHealer, isDamage, isNativeRealm, allowMultipleRoles, inviterGUID) while a
--- change is asked for: the friend's invite is accepted (by GUID when both are known), any other is the player's.
-function M:OnInvite(name, _, _, _, _, _, guid)
-  if type(guid) ~= "string" or Compat.IsSecret(guid) then guid = nil end
-  if not (pending and pending.phase == "asked" and Logic.Matches(name, guid, pending)) then return end
-  if not Compat.AcceptGroupInvite() then return end
+-- In the friend's group: CraftBuddy watches the NPCs around for their layer.
+local function startWatch()
   pending.phase = "joined"
   if pending.timer then pending.timer:Cancel() end
   say("LAYERS_HOP_JOINED", { name = pending.shown })
@@ -232,6 +233,28 @@ function M:OnInvite(name, _, _, _, _, _, guid)
       endHop()
     end
   end)
+end
+
+-- PARTY_INVITE_REQUEST (name, isTank, isHealer, isDamage, isNativeRealm, allowMultipleRoles, inviterGUID) while a
+-- change is asked for: the friend's invite is accepted (Logic.Matches), any other is the player's to answer, and
+-- the chat says whose it is.
+function M:OnInvite(name, _, _, _, _, _, guid)
+  if type(guid) ~= "string" or Compat.IsSecret(guid) then guid = nil end
+  if not (pending and pending.phase == "asked") then return end
+  if not Logic.Matches(name, guid, pending) then
+    if type(name) == "string" and name ~= "" and not Compat.IsSecret(name) then
+      say("LAYERS_HOP_OTHER_INVITE", { from = Compat.ShortName(name) or name, name = pending.shown })
+    end
+    return
+  end
+  if not Compat.AcceptGroupInvite() then return end
+  startWatch()
+end
+
+-- GROUP_ROSTER_UPDATE while the invite is awaited: you were in no group when you asked (Logic.CannotAsk), so a group
+-- now is the invite accepted by hand. The change goes on as if CraftBuddy had accepted it.
+function M:OnGroup()
+  if pending and pending.phase == "asked" and Compat.IsInGroup() then startWatch() end
 end
 
 -- The layer changed while a change is in progress: the friend's layer reached, the group is left.

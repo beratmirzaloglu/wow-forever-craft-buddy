@@ -1474,6 +1474,7 @@ ns.Locale:Register("enUS", {
   LAYERS_HOP_JOINED = "In {name}'s group: waiting for the new layer. Hover over an NPC to check it.",
   LAYERS_HOP_DONE = "You are on {layer} now: left {name}'s group.",
   LAYERS_HOP_NO_INVITE = "{name} did not invite you.",
+  LAYERS_HOP_OTHER_INVITE = "An invite came from {from}, not from {name}. If it is theirs, accept it and the layer change goes on.",
   LAYERS_HOP_NOT_MOVED = "No new layer seen yet: you stay in {name}'s group. Leave it when you are ready.",
   LAYERS_HOP_CANNOT_PENDING = "A layer change is already under way.",
   LAYERS_HOP_CANNOT_COMBAT = "Not in combat.",

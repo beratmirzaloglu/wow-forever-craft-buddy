@@ -110,11 +110,16 @@ function Logic.InviteNames(invite, sender)
   return out
 end
 
--- Whether an invite or a message (name, guid) comes from a friend (peer: { name, invite, guid }).
+-- Whether an invite or a message (name, guid) comes from a friend (peer: { name, invite, guid }): the same GUID, else
+-- the same name. Two GUIDs that differ do not rule the friend out: the client's inviter GUID (PARTY_INVITE_REQUEST's
+-- 7th argument, V91) is not verified, and with it alone the friend's own invite went unaccepted (user report
+-- 2026-11-16: the game asked to accept, then "did not invite you"). Only the first word of a name counts when no GUID
+-- can tell the two apart.
 function Logic.Matches(name, guid, peer)
   if type(peer) ~= "table" then return false end
-  if guid and peer.guid then return guid == peer.guid end
+  if guid and peer.guid and guid == peer.guid then return true end
   if Logic.SameName(name, peer.name) or Logic.SameName(name, peer.invite) then return true end
+  if guid and peer.guid then return false end
   local function first(n)
     local f = type(n) == "string" and n:match("^([^%s%-]+)")
     return f and f:lower() or nil

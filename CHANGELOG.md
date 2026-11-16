@@ -1,5 +1,23 @@
 # CraftBuddy
 
+## 0.2.31
+
+- **Change layer accepts your friend's invite by itself again.** The game could show its "accept the invite?" window
+  and CraftBuddy then said "did not invite you": it knew the friend only by an ID the game gave differently. It now
+  also knows them by name. If you accept an invite yourself while a layer change waits, the change goes on, and an
+  invite from someone else says who it came from.
+- **A friend on another realm gets your invite.** A layer request from a guild member the guild roster did not list
+  (another realm, a roster not loaded yet) was dropped without an answer; now it is answered.
+
+**Türkçe**
+
+- **Katman değiştir arkadaşının davetini yine kendisi kabul ediyor.** Oyun "daveti kabul et?" penceresini açabiliyor,
+  CraftBuddy de "davet göndermedi" diyordu: arkadaşını sadece oyunun farklı verdiği bir kimlikle tanıyordu. Artık
+  adıyla da tanıyor. Katman değişikliği beklerken daveti kendin kabul edersen değişiklik sürüyor; başka birinin daveti
+  kimden geldiğini söylüyor.
+- **Başka realm'deki arkadaşına davet gidiyor.** Lonca listesinde görünmeyen (başka realm, liste henüz yüklenmemiş)
+  bir lonca üyesinin katman isteği cevapsız kalıyordu; artık cevaplanıyor.
+
 ## 0.2.30
 
 - **Game bars (Conveniences › Game).** Hide the game's own bars, or show them only while your mouse is over them:

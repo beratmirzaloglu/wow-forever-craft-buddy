@@ -83,7 +83,7 @@ Sürüm alanı değişirse eski istemci yeni mesajı yok sayar.
 **İsteyen taraf:**
 
 1. `Logic.CannotAsk` kontrol eder: süren istek, savaş, zindan, grupta olmak, bilinmeyen katman, başka bölge, aynı katman. Engel varsa sohbete sebebi yazar.
-2. Arkadaşa `H` gönderir ve 30 sn davet bekler (`PARTY_INVITE_REQUEST`). Sadece o arkadaşın daveti otomatik kabul edilir (`AcceptGroup` + `PARTY_INVITE` penceresini kapat). Başka davetler oyuncunundur.
+2. Arkadaşa `H` gönderir ve 30 sn davet bekler (`PARTY_INVITE_REQUEST`). Sadece o arkadaşın daveti otomatik kabul edilir (`AcceptGroup` + `PARTY_INVITE` / `PARTY_INVITE_XREALM` penceresini kapat). Başka davetler oyuncunundur; sohbete davetin kimden geldiği yazılır (`{from} davet gönderdi, {name} değil`). Bu arada oyuncu gruba girerse (`GROUP_ROSTER_UPDATE`, daveti kendisi kabul etti) değişiklik 3. adımdan sürer; "davet göndermedi" yazılmaz (0.2.31).
 3. Gruba girince 90 sn boyunca saniyede bir çevre okunur. Arkadaşın katmanı (`map` ve `id`) görülünce `C_PartyInfo.LeaveParty()` çağrılır; iki kişilik grup bununla dağılır. Sohbete `Artık Katman 3 katmanındasın` yazılır.
 4. 90 sn içinde yeni katman görülmezse grupta kalınır, sohbete yazılır. Gruptan ayrılmak oyuncunundur: katman değişmişken ayrılmanın geri gönderip göndermediği V148'de doğrulanacak.
 
@@ -91,7 +91,8 @@ Sürüm alanı değişirse eski istemci yeni mesajı yok sayar.
 
 - Fısıltıyla gelen `H` için davet atılır (`C_PartyInfo.InviteUnit`), ancak şu koşullarda: ayar açık, savaşta değil, zindanda değil, grupta değil ve istenen katmanda.
 - Davet adı sırası (`Logic.InviteNames`): arkadaşın gönderdiği davet adı, mesajın geldiği ad, sonra onun kısaltmaları (`Vanlera Unseen-Realm` > `Vanlera-Realm` > `Vanlera Unseen` > `Vanlera`). Oyun 2 sn içinde "Cannot find player '<ad>'" derse (`CHAT_MSG_SYSTEM`, `ERR_BAD_PLAYER_NAME_S`) sıradaki denenir. Hiçbiri olmazsa arkadaşa `N|fail` gider, iki tarafa da sohbet satırı yazılır.
-- İsteyen taraf daveti GUID ile tanır (`PARTY_INVITE_REQUEST` 7. argümanı, `Logic.Matches`). GUID yoksa ad ya da adın ilk kelimesi kullanılır. Oyuncu tooltip'i de arkadaşı önce GUID ile bulur.
+- İsteyen taraf daveti GUID ile tanır (`PARTY_INVITE_REQUEST` 7. argümanı, `Logic.Matches`). GUID tutmazsa ad yine denenir: 7. argüman Forever'da doğrulanmadı (V91) ve 0.2.27'de sadece GUID'e bakmak arkadaşın kendi davetini kabul ettirmedi (kullanıcı raporu 2026-11-16: oyun kabul penceresi açtı, sonra "davet göndermedi"). Adın ilk kelimesi sadece iki taraftan birinde GUID yoksa yeter.
+- Fısıltının geldiği kişi arkadaş listesinde ya da lonca listesinde bulunmazsa (başka realm, liste henüz yüklenmedi) ama daha önce lonca kanalından ya da arkadaş fısıltısından duyulmuşsa, isteği yine cevaplanır (0.2.31). Oyuncu tooltip'i de arkadaşı önce GUID ile bulur.
 - Aksi halde `N|sebep` gönderilir.
 - Lonca kanalından gelen `H` yok sayılır.
 
