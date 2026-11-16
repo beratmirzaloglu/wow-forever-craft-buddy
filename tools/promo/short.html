@@ -1,0 +1,647 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CraftBuddy Short</title>
+<style>
+  @font-face { font-family: InterL; src: url(../../CraftBuddy/Media/Fonts/Inter-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: InterL; src: url(../../CraftBuddy/Media/Fonts/Inter-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: InterL; src: url(../../CraftBuddy/Media/Fonts/Inter-SemiBold.ttf); font-weight: 600; }
+  :root {
+    --page: #08090B; --bg: rgba(16,17,21,.97); --s1: #16181D; --s2: #1D2026; --s3: #262A32;
+    --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
+    --t1: #F4F2EE; --t2: #A9ABB2; --t3: #6F727B;
+    --gold: #F2B45C; --gold-soft: rgba(242,180,92,.12); --gold-rim: rgba(242,180,92,.40); --on-gold: #1B1206;
+    --ok: #6FD39A; --ok-soft: rgba(111,211,154,.14); --bad: #EE7A68;
+    --tail: #A88BF5; --mine: #E0955E; --fish: #52BCD2; --herb: #74CF87; --skin: #CFA77C;
+    --ye: #FFFF00; --gr: #40BF40; --or: #FF8040;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { color: var(--t1); font: 400 30px/1.35 InterL, Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; overflow: hidden;
+    background: radial-gradient(1200px 900px at 10% 0%, rgba(92,120,78,.55), transparent 62%),
+                radial-gradient(1100px 900px at 100% 100%, rgba(70,78,140,.55), transparent 62%),
+                linear-gradient(165deg, #1d2619, #101317 55%, #161726); }
+  .blob { position: absolute; border-radius: 50%; opacity: .5; }
+  #dust i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FFD98A; box-shadow: 0 0 12px #FFB04D; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+
+  /* headline */
+  .hl { position: absolute; left: 70px; right: 70px; top: 200px; font-family: "Inter Display", InterL; font-weight: 800;
+        font-size: 104px; line-height: 1.02; letter-spacing: -.025em; text-shadow: 0 6px 30px rgba(0,0,0,.5); }
+  .hl .ln { display: block; white-space: nowrap; }
+  .hl .w { display: inline-block; margin-right: .22em; transform-origin: 50% 80%; }
+  .gold { color: var(--gold); } .okc { color: var(--ok); } .mute { color: var(--t2); }
+  .kicker { position: absolute; left: 74px; top: 140px; font: 600 28px InterL; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+
+  /* parts (mockup tokens, scaled for 1080 px) */
+  .card { position: absolute; background: var(--bg); border-radius: 32px; box-shadow: 0 0 0 2px var(--line2), 0 40px 90px rgba(0,0,0,.6); padding: 40px; }
+  .hero { background: linear-gradient(180deg, rgba(242,180,92,.13), rgba(242,180,92,.04)), var(--s1); border-radius: 24px; box-shadow: inset 0 0 0 2px var(--gold-rim); padding: 30px; }
+  .row { display: flex; align-items: center; gap: 22px; }
+  .col { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .ico { width: 72px; height: 72px; border-radius: 18px; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.16); }
+  .ico.sm { width: 56px; height: 56px; border-radius: 14px; }
+  .tint { background: color-mix(in srgb, var(--h) 18%, transparent); color: var(--h); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--h) 34%, transparent); }
+  .h1 { font-size: 46px; font-weight: 600; letter-spacing: -.01em; }
+  .h2 { font-size: 34px; font-weight: 600; }
+  .sub { color: var(--t2); } .cap { font-size: 25px; color: var(--t3); }
+  .over { font-size: 23px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .num { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+  .bar { height: 14px; border-radius: 7px; background: rgba(255,255,255,.08); position: relative; overflow: hidden; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: var(--h, var(--gold)); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 76px; padding: 0 30px; border-radius: 18px; font-weight: 600; font-size: 31px; white-space: nowrap; color: var(--t1); background: var(--s3); box-shadow: inset 0 0 0 2px var(--line2); }
+  .btn.pri { background: var(--gold); color: var(--on-gold); box-shadow: 0 10px 30px rgba(242,180,92,.25); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px; font-size: 25px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.gold { background: var(--gold-soft); color: var(--gold); } .pill.mute { background: rgba(255,255,255,.07); color: var(--t2); }
+  .chk { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-soft); color: var(--ok); flex: none; }
+  .div { height: 2px; background: var(--line); }
+  svg.i { width: 1em; height: 1em; flex: none; }
+  .it-wool { background: linear-gradient(145deg,#c4b394,#5b4f3b); } .it-thread { background: linear-gradient(145deg,#dccb8f,#7c6a35); }
+  .it-bolt { background: linear-gradient(145deg,#cfc8b5,#6d6656); } .it-glove { background: linear-gradient(145deg,#8f7a5c,#3e3225); }
+  .it-silk { background: linear-gradient(145deg,#ded7f2,#7b70a6); } .it-moon { background: linear-gradient(145deg,#e6eeff,#7d8db8); }
+  .it-mage { background: linear-gradient(145deg,#c58ad9,#4f2a66); } .it-dye { background: linear-gradient(145deg,#d65a4c,#6b1f1a); }
+  .it-bag { background: linear-gradient(145deg,#d65a4c,#5a2a1a); } .it-rune { background: linear-gradient(145deg,#9fd8e8,#2e5d7a); }
+  .it-vest { background: linear-gradient(145deg,#6b6f85,#1f2130); } .it-fish { background: linear-gradient(145deg,#7fc6d8,#2a5866); }
+
+  /* hook: browser tabs */
+  .tab { position: absolute; width: 520px; height: 300px; border-radius: 18px; background: #eceef2; box-shadow: 0 24px 60px rgba(0,0,0,.55); overflow: hidden; color: #222; }
+  .tab .tb { height: 58px; background: #d5d8de; display: flex; align-items: flex-end; padding: 0 14px; }
+  .tab .tt { height: 46px; background: #eceef2; border-radius: 12px 12px 0 0; padding: 0 18px; display: flex; align-items: center; gap: 12px; font: 600 24px InterL; max-width: 440px; white-space: nowrap; overflow: hidden; }
+  .tab .fav { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .tab .ln { height: 18px; border-radius: 9px; background: #cfd3da; margin: 22px 26px 0; }
+
+  /* cursor */
+  #ptr { position: absolute; left: 0; top: 0; width: 64px; height: 64px; z-index: 50; opacity: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+  .ripple { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 5px solid rgba(255,255,255,.9); opacity: 0; z-index: 49; }
+
+  /* gather scene */
+  .world { position: absolute; border-radius: 32px; overflow: hidden; box-shadow: 0 0 0 2px var(--line2), 0 40px 90px rgba(0,0,0,.6);
+    background: radial-gradient(500px 340px at 30% 75%, rgba(70,100,60,.9), transparent 70%), radial-gradient(600px 360px at 85% 20%, rgba(120,140,170,.5), transparent 70%), linear-gradient(170deg,#3d4a5c,#2b3424 55%,#1f2618); }
+  .world::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .world > * { position: absolute; z-index: 1; }
+  .glow { border-radius: 50%; }
+  .obj-lbl { font-size: 27px; font-weight: 500; color: #f3e7c4; text-shadow: 0 2px 6px #000; white-space: nowrap; transform: translateX(-50%); }
+  .mm { border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px #5b4a32, 0 0 0 9px #2a2218, 0 30px 60px rgba(0,0,0,.6);
+    background: radial-gradient(160px 120px at 30% 35%, rgba(130,160,95,.7), transparent 70%), radial-gradient(180px 140px at 70% 70%, rgba(150,125,80,.6), transparent 70%), linear-gradient(160deg,#4d5c3d,#3b3b2d 60%,#4b4131); }
+
+  /* fishing */
+  .water { position: absolute; border-radius: 32px; overflow: hidden; box-shadow: 0 0 0 2px var(--line2), 0 40px 90px rgba(0,0,0,.6);
+    background: radial-gradient(500px 260px at 50% 0%, rgba(140,190,220,.35), transparent 70%), linear-gradient(180deg,#1d4152,#0f2734 60%,#0a1b25); }
+  .keycap { position: absolute; width: 190px; height: 190px; border-radius: 34px; background: linear-gradient(#3a3f4a,#22252c); box-shadow: inset 0 -12px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.18), 0 20px 40px rgba(0,0,0,.6);
+    display: grid; place-items: center; font: 800 110px "Inter Display"; color: var(--t1); }
+  .toast { position: absolute; background: rgba(8,9,12,.95); border-radius: 22px; padding: 22px 28px; box-shadow: 0 0 0 2px rgba(255,255,255,.14), 0 20px 50px rgba(0,0,0,.6); }
+
+  /* search */
+  .search { display: flex; align-items: center; gap: 20px; height: 104px; padding: 0 30px; border-radius: 24px; background: var(--s1); box-shadow: inset 0 0 0 2px var(--gold-rim), 0 0 0 8px rgba(242,180,92,.08); font-size: 40px; }
+  .caret { display: inline-block; width: 3px; height: 46px; background: var(--gold); vertical-align: middle; margin-left: 4px; }
+  .step { display: flex; gap: 24px; align-items: center; padding: 18px 0; position: relative; }
+  .navpill { position: absolute; display: flex; align-items: center; gap: 22px; height: 110px; padding: 0 38px 0 26px; border-radius: 55px; background: rgba(12,13,16,.94); box-shadow: 0 0 0 2px var(--gold-rim), 0 20px 50px rgba(0,0,0,.6); font-size: 40px; font-weight: 600; white-space: nowrap; }
+
+  /* end */
+  .chip { display: inline-flex; align-items: center; gap: 12px; height: 72px; padding: 0 30px; border-radius: 36px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 2px var(--line2); font-size: 32px; font-weight: 600; white-space: nowrap; }
+  #flash { position: absolute; inset: 0; background: #FFE9BF; opacity: 0; z-index: 60; pointer-events: none; }
+  #vign { position: absolute; inset: 0; z-index: 55; pointer-events: none; background: radial-gradient(1300px 1700px at 50% 45%, transparent 55%, rgba(0,0,0,.55)); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#F2B45C"/><stop offset="1" stop-color="#B9772D"/></linearGradient>
+  <radialGradient id="tileNavy" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#26324F"/><stop offset="1" stop-color="#0C1120"/></radialGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".55"/></filter>
+  <symbol id="needle" viewBox="0 0 24 24"><path d="M19 5 6.5 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 19l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><ellipse cx="17.6" cy="6.4" rx="2.4" ry="1.1" transform="rotate(-45 17.6 6.4)" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="pick" viewBox="0 0 24 24"><path d="M4 8.5c4.5-4.5 11.5-4.5 16 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 5.8 8 20.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="fish" viewBox="0 0 24 24"><path d="M16.8 14.4C15.5 16.2 13.2 17 10.6 17 6.6 17 3.5 14.8 3.5 12s3.1-5 7.1-5c2.6 0 4.9.8 6.2 2.6L20.5 7v10l-3.7-2.6Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10 5.5 19.5 4.5c0 9.5-5 14.5-14.5 14.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 19 13 11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.2 15.2 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 2.5 19.5 20.5 12 16.3 4.5 20.5Z" fill="currentColor"/></symbol>
+  <symbol id="walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2" fill="currentColor"/><path d="M10.5 21l2-6 2.5 2.5V21M12.5 15l-1-5.5 3.5 2.5 2.5.5M11.5 9.5 8 11.5 7 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="flight" viewBox="0 0 24 24"><path d="M2 13.5c3.5-.2 6.5-1.6 9-4.6l1.2 3.3L22 6.5c-2.2 5-6 8.6-11.2 10.2l-.6-3.2c-2.5.9-5.2 1-8.2 0Z" fill="currentColor"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.3-5.6-6.3-11.2a6.3 6.3 0 0 1 12.6 0C18.3 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9.8" r="2.3" fill="currentColor"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5C7 4 10 4 12 6c2-2 5-2 8-.5V19c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.6l2.2 11h10.4L20.5 8H7.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="paw" viewBox="0 0 24 24"><ellipse cx="12" cy="15.6" rx="4.6" ry="3.9" fill="currentColor"/><circle cx="5.8" cy="10" r="2.1" fill="currentColor"/><circle cx="18.2" cy="10" r="2.1" fill="currentColor"/><circle cx="9.4" cy="5.8" r="2.1" fill="currentColor"/><circle cx="14.6" cy="5.8" r="2.1" fill="currentColor"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2.5 14.6 9.4 21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6Z" fill="currentColor"/></symbol>
+  <symbol id="cursor" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.2 1.4 3.6 6.6-2.6 1.4-3.6-6.6L5.5 18.6Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <!-- the app icon: the smiling anvil (docs/icon-proposals.html, proposal C), eyes and mouth split out to animate -->
+  <symbol id="anvil" viewBox="0 0 128 128">
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#tileNavy)"/>
+    <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#9FB3FF" stroke-opacity=".3" stroke-width="3"/>
+    <g filter="url(#shadow)">
+      <path d="M22 50h70c0 9 7 14 16 15l-2 9c-11 0-19-4-24-10v16c0 6-5 10-11 10H50c-6 0-11-4-11-10V66c-9-2-15-8-17-16Z" fill="url(#goldG)"/>
+      <path d="M22 50h70" stroke="#FFF3D6" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="44" y="90" width="34" height="14" rx="4" fill="#B9772D"/>
+    </g>
+    <path d="M55 76c4 4 10 4 14 0" fill="none" stroke="#1B1206" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="47" cy="74" r="3.5" fill="#E8836B" opacity=".55"/>
+    <circle cx="77" cy="74" r="3.5" fill="#E8836B" opacity=".55"/>
+  </symbol>
+</defs></svg>
+
+<div id="stage">
+  <div class="blob" id="b1" style="width:700px;height:700px;background:radial-gradient(circle,#4b6a3a,transparent 68%)"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:radial-gradient(circle,#3d3f7a,transparent 68%)"></div>
+  <div class="blob" id="b3" style="width:500px;height:500px;background:radial-gradient(circle,#7a5a2a,transparent 68%)"></div>
+  <div id="dust"></div>
+  <div id="scenes"></div>
+  <svg id="ptr"><use href="#cursor"/></svg>
+  <div class="ripple" id="ripple"></div>
+  <div id="vign"></div>
+  <div id="flash"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------------------------
+// Deterministic timeline: window.render(t) draws the frame at t seconds. tools/promo/render.js
+// steps t at 30 fps and screenshots each frame. ?lang=tr|en, ?t=<s> previews a single frame.
+// ---------------------------------------------------------------------------------------------
+const Q = new URLSearchParams(location.search);
+const LANG = Q.get("lang") === "en" ? "en" : "tr";
+const DURATION = 34;
+
+const T = {
+  tr: {
+    hook1: [["Meslek", "kasmak"], ["için..."]], hookN: (n) => [["hâlâ", `${n}`, "sekme", "mi?"]],
+    tag: "WoW Forever için meslek arkadaşın",
+    k3: "300'e rehber", h3: [["1'den", "300'e", "g"], ["adım", "adım"]],
+    guide: "Terzilik rehberi", guideSub: (s) => `${s} → 300 · ≈ 24g 30s · ~3 sa`,
+    now: "Şimdi · Adım 10 / 23", stepRange: "142 → 148 · tarif sarıya dönene kadar", craftN: (n) => `${n} tanesini yap`,
+    done: "Adım tamam", trainer: "Expert Terzilik'i öğren", trainerSub: "Eğitmen · Georgio Bolero · Stormwind",
+    pattern: "Pattern: Red Woolen Bag satın al", patternSub: "Satıcı · Rungor · Stormwind · 50s",
+    silk: "Bolt of Silk Cloth ×24", silkSub: "150 → 165 · AH'den al ya da topla",
+    k4: "Alışveriş", h4: [["Ne", "lazım,"], ["kaç", "tane?", "g"]],
+    shop: "Alışveriş · 300'e kadar", scan: "Çanta · Banka · Diğer karakterler",
+    need: "lazım", have: "sende", missing: "eksik", vendor: "satıcı",
+    send: "Eksikleri Auctionator'a gönder", sent: "Auctionator listesi hazır · 3 eşya",
+    k5: "Kâr", h5: [["Hangi", "tarif"], ["kâr", "ettirir?", "g"]],
+    profit: "En çok kazandıranlar", profitNote: "Her malzeme en ucuz yerinden: satıcı, müzayede ya da kendi yapımın",
+    k6: "Toplama", h6: [["Önündekini"], ["kaçırma.", "g"]],
+    hint: "Önündeki hedef parlar", skinnable: "Plainstrider · yüzülebilir",
+    mining: "Madencilik", perHour: "/sa", nodes: "maden", skill: "beceri", route: "Toplama rotası",
+    k7: "Balıkçılık", h7: [["Tek", "tuşla"], ["balık.", "g"]],
+    loud: "Şamandıra sesi yükseltildi", caught: "Yakaladın", where: "Becerine göre: Hillsbrad Foothills",
+    k8: "Yol tarifi", h8: [["Oraya", "nasıl"], ["giderim?", "g"]],
+    find: "Ara veya git", total: "≈ 6 dk", walkTo: "Gryphon Master'a yürü", walkSub: "Stormwind · 40 sn",
+    flyTo: "Uç: Booty Bay", flySub: "Stormwind → Booty Bay · 5 dk", arrive: "Booty Bay", arriveSub: "Varış",
+    h9: [["Ücretsiz."], ["Türkçe", "&", "English."]],
+    cta: "CurseForge'da ara", chips: ["Her özellik kapatılabilir", "Rehber · Kâr · Kuyruk", "Toplama · Balık · Yol"],
+    tabs: ["Tailoring 1-300 rehberi", "Silk Cloth nerede düşer", "Mining haritası", "AH fiyatları.xlsx", "Balık nerede kasılır", "Booty Bay'e nasıl gidilir", "Red Woolen Bag tarifi", "Kâr hesabı", "Herbalism 1-300", "Saatlik altın notları", "Enchanting DE listesi", "Cooking 1-300"],
+  },
+  en: {
+    hook1: [["Leveling", "your"], ["profession..."]], hookN: (n) => [["with", `${n}`, "tabs?"]],
+    tag: "Your profession companion for WoW Forever",
+    k3: "Guide to 300", h3: [["1 to", "300,", "g"], ["step", "by", "step"]],
+    guide: "Tailoring guide", guideSub: (s) => `${s} → 300 · ≈ 24g 30s · ~3 h`,
+    now: "Now · Step 10 / 23", stepRange: "142 → 148 · until the recipe turns yellow", craftN: (n) => `Craft all ${n}`,
+    done: "Step done", trainer: "Learn Expert Tailoring", trainerSub: "Trainer · Georgio Bolero · Stormwind",
+    pattern: "Buy Pattern: Red Woolen Bag", patternSub: "Vendor · Rungor · Stormwind · 50s",
+    silk: "Bolt of Silk Cloth ×24", silkSub: "150 → 165 · buy on the AH or gather",
+    k4: "Shopping", h4: [["What", "to", "buy,"], ["how", "many?", "g"]],
+    shop: "Shopping · all the way to 300", scan: "Bags · Bank · Your other characters",
+    need: "need", have: "have", missing: "missing", vendor: "vendor",
+    send: "Send missing to Auctionator", sent: "Auctionator list ready · 3 items",
+    k5: "Profit", h5: [["Which", "recipe"], ["pays?", "g"]],
+    profit: "Top earners", profitNote: "Every reagent from its cheapest source: vendor, AH or your own craft",
+    k6: "Gathering", h6: [["Miss"], ["nothing.", "g"]],
+    hint: "The target in front of you glows", skinnable: "Plainstrider · skinnable",
+    mining: "Mining", perHour: "/h", nodes: "nodes", skill: "skill", route: "Gathering route",
+    k7: "Fishing", h7: [["One-key"], ["fishing.", "g"]],
+    loud: "Bobber sound boosted", caught: "Caught", where: "At your skill: Hillsbrad Foothills",
+    k8: "Directions", h8: [["How", "do", "I"], ["get", "there?", "g"]],
+    find: "Search or go", total: "≈ 6 min", walkTo: "Walk to the Gryphon Master", walkSub: "Stormwind · 40 s",
+    flyTo: "Fly: Booty Bay", flySub: "Stormwind → Booty Bay · 5 min", arrive: "Booty Bay", arriveSub: "Arrive",
+    h9: [["Free."], ["English", "&", "Turkish."]],
+    cta: "Search on CurseForge", chips: ["Every feature can be turned off", "Guide · Profit · Queue", "Gathering · Fishing · Routes"],
+    tabs: ["Tailoring 1-300 guide", "Where does Silk Cloth drop", "Mining map", "AH prices.xlsx", "Best fishing spots", "How to get to Booty Bay", "Red Woolen Bag pattern", "Profit calculator", "Herbalism 1-300", "Gold per hour notes", "Enchanting DE list", "Cooking 1-300"],
+  },
+}[LANG];
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const outBack = (x) => { const c1 = 2.0, c3 = c1 + 1; return x <= 0 ? 0 : 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const inBack = (x) => { const c1 = 1.7, c3 = c1 + 1; return c3 * x * x * x - c1 * x * x; };
+const css = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const ico = (id, size, color) => `<svg class="i" style="width:${size}px;height:${size}px;${color ? "color:" + color : ""}"><use href="#${id}"/></svg>`;
+const gold = (c) => { const g = Math.floor(c / 100), s = c % 100; return (g ? `<span style="color:#F2CB5A">${g}g</span> ` : "") + `<span style="color:#C9CED6">${s}s</span>`; };
+function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+const scenes = [];
+function scene(id, a, b, html, draw, opt = {}) {
+  const el = document.createElement("div");
+  el.className = "scene"; el.id = id; el.innerHTML = html;
+  $("#scenes").appendChild(el);
+  scenes.push({ el, a, b, draw, opt });
+}
+function headline(lines) {
+  return `<div class="hl">` + lines.map((ln) => {
+    const hi = ln[ln.length - 1] === "g";
+    const words = hi ? ln.slice(0, -1) : ln;
+    return `<span class="ln">` + words.map((w) => `<span class="w ${hi ? "gold" : ""}">${w}</span>`).join("") + `</span>`;
+  }).join("") + `</div>`;
+}
+// words pop in one after another, on the beat
+function popWords(root, t, start, step = .11) {
+  root.querySelectorAll(".hl .w").forEach((w, i) => {
+    const k = seg(t, start + i * step, start + i * step + .32);
+    css(w, { opacity: clamp(k * 2.5), transform: `translateY(${(1 - outCubic(k)) * 50}px) scale(${lerp(.6, 1, outBack(k))})` });
+  });
+}
+function kicker(text) { return `<div class="kicker">${text}</div>`; }
+function showK(root, t, a) { const k = $(".kicker", root); if (k) css(k, { opacity: seg(t, a, a + .3), transform: `translateX(${(1 - outCubic(seg(t, a, a + .4))) * -40}px)` }); }
+// a block slides up into place
+function rise(el, t, a, d = .45, dist = 70) {
+  const k = seg(t, a, a + d);
+  css(el, { opacity: clamp(k * 1.8), transform: `translateY(${(1 - outCubic(k)) * dist}px) scale(${lerp(.96, 1, outCubic(k))})` });
+}
+const cursor = $("#ptr"), ripple = $("#ripple");
+function pointer(t, path, clickAt) {
+  // path: [[time, x, y], ...]
+  if (t < path[0][0] - .2 || t > path[path.length - 1][0] + .5) return false;
+  path = path.map(([tt, x, y]) => { if (typeof x === "string") { const r = document.querySelector(x).getBoundingClientRect(); return [tt, r.left + r.width * .55, r.top + r.height * .6]; } return [tt, x, y]; });
+  let x = path[0][1], y = path[0][2];
+  for (let i = 1; i < path.length; i++) {
+    if (t >= path[i - 1][0]) { const k = inOut(seg(t, path[i - 1][0], path[i][0])); x = lerp(path[i - 1][1], path[i][1], k); y = lerp(path[i - 1][2], path[i][2], k); }
+  }
+  const press = clickAt != null ? 1 - .18 * Math.sin(Math.PI * seg(t, clickAt - .06, clickAt + .12)) : 1;
+  css(cursor, { opacity: Math.min(seg(t, path[0][0] - .2, path[0][0]), 1 - seg(t, path[path.length - 1][0] + .2, path[path.length - 1][0] + .5)),
+    transform: `translate(${x - 8}px, ${y - 4}px) scale(${press})` });
+  if (clickAt != null) {
+    const r = seg(t, clickAt, clickAt + .45);
+    css(ripple, { left: x + "px", top: y + "px", opacity: r > 0 && r < 1 ? 1 - r : 0, transform: `scale(${.3 + r})` });
+  }
+  return true;
+}
+function press(el, t, at) { const k = Math.sin(Math.PI * seg(t, at - .05, at + .15)); el.style.transform = `scale(${1 - .07 * k})`; el.style.filter = `brightness(${1 + .25 * k})`; }
+
+// ---------- background ----------
+function drawBg(t) {
+  css($("#b1"), { left: 80 + Math.sin(t * .4) * 120 - 350 + "px", top: 200 + Math.cos(t * .33) * 140 - 350 + "px" });
+  css($("#b2"), { left: 700 + Math.cos(t * .29) * 140 - 400 + "px", top: 1500 + Math.sin(t * .37) * 160 - 400 + "px" });
+  css($("#b3"), { left: 560 + Math.sin(t * .23 + 2) * 260 - 250 + "px", top: 900 + Math.cos(t * .31) * 300 - 250 + "px", opacity: .25 + .1 * Math.sin(t) });
+}
+const dust = $("#dust");
+for (let i = 0; i < 46; i++) dust.appendChild(document.createElement("i"));
+function drawDust(t) {
+  [...dust.children].forEach((d, i) => {
+    const sp = 40 + rnd(i) * 70, y = (rnd(i + 50) * 2100 - t * sp) % 2100;
+    const yy = y < 0 ? y + 2100 : y;
+    const x = rnd(i + 99) * 1080 + Math.sin(t * .7 + i) * 24;
+    const s = .4 + rnd(i + 7) * 1.1;
+    css(d, { transform: `translate(${x}px, ${yy - 90}px) scale(${s})`, opacity: (.25 + .45 * Math.abs(Math.sin(t * 1.3 + i))) * (t > 3 ? 1 : .35) });
+  });
+}
+
+// ================================ SCENES ================================
+
+// 1 · Hook (0 – 3.0): tabs pile up, then get sucked into the buddy
+(() => {
+  const pos = [[60, 640, -8], [500, 700, 6], [130, 930, 4], [470, 1010, -7], [40, 1240, 7], [520, 1300, -4], [210, 790, 10], [380, 1160, -10], [100, 1480, -3], [460, 1530, 8], [280, 1020, 2], [300, 1380, -6]];
+  const cols = ["#E0955E", "#74CF87", "#52BCD2", "#A88BF5", "#F2B45C", "#EE7A68"];
+  const tabs = T.tabs.map((s, i) => `<div class="tab" data-i="${i}"><div class="tb"><div class="tt"><i class="fav" style="background:${cols[i % 6]}"></i>${s}</div></div>
+     <div class="ln" style="width:80%"></div><div class="ln" style="width:62%"></div><div class="ln" style="width:72%"></div><div class="ln" style="width:44%"></div></div>`).join("");
+  scene("s1", 0, 3.05, `${headline(T.hook1).replace('class="hl"', 'class="hl" style="z-index:30"')}<div class="hl n2" style="top:410px;z-index:30"></div><div id="tabs">${tabs}</div>`, (t, root) => {
+    popWords(root, t, .0, .12);
+    const n = Math.max(1, Math.min(12, Math.floor(seg(t, .3, 2.3) * 12) + 1));
+    const n2 = $(".n2", root);
+    if (n2.dataset.n != n) { n2.dataset.n = n; n2.innerHTML = T.hookN(n).map((ln) => `<span class="ln">${ln.map((w, i) => `<span class="w${/\d/.test(w) ? " gold" : ""}">${w}</span>`).join("")}</span>`).join(""); }
+    n2.querySelectorAll(".w").forEach((w, i) => { const k = seg(t, .35 + i * .1, .65 + i * .1); css(w, { opacity: k, transform: `translateY(${(1 - outCubic(k)) * 40}px)` }); });
+    const numW = [...n2.querySelectorAll(".w")].find((w) => /\d/.test(w.textContent));
+    if (numW) { const ph = (t * 6) % 1; numW.style.transform += ` scale(${1 + .12 * (1 - ph) * (t < 2.4 ? 1 : 0)})`; }
+    const suck = seg(t, 2.45, 3.0);
+    root.querySelectorAll(".tab").forEach((el, i) => {
+      const at = .3 + i * .17, k = seg(t, at, at + .3);
+      const [x, y, r] = pos[i];
+      const shake = t > 1.6 && t < 2.45 ? Math.sin(t * 60 + i) * 4 * seg(t, 1.6, 2.2) : 0;
+      const s = inBack(suck);
+      const cx = lerp(x, 540 - 260, s), cy = lerp(y, 1150 - 150, s);
+      css(el, { opacity: k > 0 ? Math.min(1, k * 3) * (1 - seg(suck, .7, 1)) : 0,
+        transform: `translate(${cx + shake}px, ${cy - (1 - outBack(k)) * 260}px) rotate(${r * (1 - s) + s * 200}deg) scale(${lerp(lerp(1.25, 1, outCubic(k)), .05, s)})`, zIndex: i });
+    });
+    root.querySelectorAll(".hl").forEach((h) => css(h, { opacity: 1 - seg(t, 2.6, 2.95), transform: `scale(${1 - .1 * inBack(seg(t, 2.55, 3))})` }));
+  }, { noExit: true, noEnter: true });
+})();
+
+// 2 · Logo (3.0 – 5.5)
+scene("s2", 3.0, 5.6, `
+  <div id="burst" style="position:absolute;left:540px;top:820px"></div>
+  <div id="buddy" style="position:absolute;left:340px;top:560px;width:400px;height:400px">
+    <svg viewBox="0 0 128 128" width="400" height="400" style="overflow:visible"><use href="#anvil"/>
+      <g id="eyes"><circle cx="54" cy="68" r="4.5" fill="#1B1206"/><circle cx="70" cy="68" r="4.5" fill="#1B1206"/><circle cx="55.5" cy="66.5" r="1.4" fill="#fff"/><circle cx="71.5" cy="66.5" r="1.4" fill="#fff"/></g></svg></div>
+  <div id="word" style="position:absolute;left:0;right:0;top:1010px;text-align:center;font:800 150px/1 'Inter Display';letter-spacing:-.035em">Craft<span class="gold">Buddy</span></div>
+  <div id="tag" style="position:absolute;left:0;right:0;top:1190px;text-align:center;font-size:40px;color:var(--t2);font-weight:500">${T.tag}</div>
+  <div id="wf" style="position:absolute;left:0;right:0;top:1290px;text-align:center"><span class="pill gold" style="height:58px;font-size:28px;padding:0 26px">World of Warcraft: Forever</span></div>`,
+  (t, root) => {
+    const b = $("#buddy", root), k = seg(t, 0, .55);
+    const bob = Math.sin((t - .6) * Math.PI * 2) * 8 * seg(t, .6, 1);
+    css(b, { transform: `translateY(${bob}px) scale(${outBack(k) * (1 + .04 * Math.sin(Math.PI * seg(t, .5, 1.0)))}) rotate(${(1 - outCubic(k)) * -25}deg)` });
+    const blink = seg(t, 1.6, 1.68) - seg(t, 1.7, 1.78);
+    $("#eyes", root).setAttribute("transform", `translate(0 ${68 * blink * .9}) scale(1 ${1 - blink * .9})`);
+    const burst = $("#burst", root);
+    if (!burst.children.length) for (let i = 0; i < 3; i++) { const d = document.createElement("div"); d.style.cssText = "position:absolute;border-radius:50%;border:6px solid #F2B45C"; burst.appendChild(d); }
+    [...burst.children].forEach((d, i) => { const r = seg(t, .02 + i * .12, .9 + i * .12); const s = 120 + outCubic(r) * 900; css(d, { width: s + "px", height: s + "px", left: -s / 2 + "px", top: -s / 2 - 60 + "px", opacity: r > 0 ? (1 - r) * .7 : 0 }); });
+    rise($("#word", root), t, .3, .5, 80);
+    rise($("#tag", root), t, .55, .5, 40);
+    rise($("#wf", root), t, .8, .5, 40);
+  }, { noEnter: true });
+
+// 3 · Guide to 300 (5.5 – 10.5)
+scene("s3", 5.5, 10.6, `${kicker(T.k3)}${headline(T.h3)}
+  <div class="card" id="g" style="left:56px;right:56px;top:500px">
+    <div class="row"><div class="ico tint" style="--h:var(--tail)">${ico("needle", 40)}</div>
+      <div class="col"><div class="h1">${T.guide}</div><div class="sub num" id="gsub" style="font-size:28px"></div></div></div>
+    <div class="bar" style="margin:30px 0 30px;--h:var(--tail)"><i id="gbar"></i></div>
+    <div class="hero" id="hero">
+      <div class="row" style="align-items:flex-start"><div class="ico it-glove" style="width:84px;height:84px"></div>
+        <div class="col"><div class="over" id="nowl">${T.now}</div><div class="h2" style="color:var(--ye);font-size:40px">Heavy Woolen Gloves <span id="gx">×9</span></div>
+        <div class="sub" style="font-size:26px">${T.stepRange}</div></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px 26px;margin:24px 0 26px;font-size:26px;color:var(--t2)">
+        <span class="row" style="gap:10px">${ico("check", 28, "var(--ok)")}Bolt of Woolen Cloth 18/18</span>
+        <span class="row" style="gap:10px">${ico("check", 28, "var(--ok)")}Wool Cloth 60/60</span>
+        <span class="row" style="gap:10px">${ico("check", 28, "var(--ok)")}Coarse Thread 9/9</span></div>
+      <div class="row"><span class="btn pri" id="craft">${T.craftN(9)}</span><span class="pill ok" id="donep" style="opacity:0">${ico("check", 26)} ${T.done}</span>
+        <span style="margin-left:auto;font-size:56px;font-weight:600" class="num" id="skill">142</span></div>
+    </div>
+    <div id="next" style="margin-top:24px">
+      <div class="step"><div class="ico sm tint" style="--h:var(--gold);border-radius:50%">${ico("book", 30)}</div><div class="col"><div style="font-size:31px;font-weight:500">${T.trainer}</div><div class="cap">${T.trainerSub}</div></div></div>
+      <div class="step"><div class="ico sm it-bag" style="border-radius:50%"></div><div class="col"><div style="font-size:31px;font-weight:500;color:var(--gr)">${T.pattern}</div><div class="cap">${T.patternSub}</div></div></div>
+      <div class="step"><div class="ico sm it-silk" style="border-radius:50%"></div><div class="col"><div style="font-size:31px;font-weight:500;color:var(--or)">${T.silk}</div><div class="cap">${T.silkSub}</div></div></div>
+    </div>
+  </div>`,
+  (t, root) => {
+    showK(root, t, .05); popWords(root, t, .1);
+    rise($("#g", root), t, .35, .5, 120);
+    const prog = seg(t, 2.25, 3.65); // crafting
+    const made = Math.floor(prog * 9 + 1e-6);
+    const sk = 142 + Math.floor(prog * 6 + 1e-6);
+    $("#skill", root).textContent = sk;
+    $("#gsub", root).textContent = T.guideSub(sk);
+    $("#gx", root).textContent = "×" + (9 - made);
+    $("#craft", root).textContent = T.craftN(9 - made);
+    $("#gbar", root).style.width = (lerp(142, 148, prog) / 300 * 100) + "%";
+    press($("#craft", root), t, 2.1);
+    const pulse = (t - 2.25) * 9 / 1.4; const ph = pulse % 1;
+    $("#skill", root).style.transform = prog > 0 && prog < 1 ? `scale(${1 + .15 * (1 - ph)})` : "";
+    $("#skill", root).style.color = prog >= 1 ? "var(--ok)" : "";
+    const d = seg(t, 3.7, 4.0);
+    css($("#donep", root), { opacity: d, transform: `scale(${outBack(d)})` });
+    $("#hero", root).style.boxShadow = d > 0 ? `inset 0 0 0 2px rgba(111,211,154,${.3 + .5 * d}), 0 0 ${60 * d}px rgba(111,211,154,.25)` : "";
+    root.querySelectorAll("#next .step").forEach((s, i) => rise(s, t, .9 + i * .14, .4, 40));
+    pointer(t, [[1.3, 900, 1750], [2.0, "#craft", 0], [2.6, "#craft", 0], [3.1, 820, 1750]], 2.1);
+  });
+
+// 4 · Shopping (10.5 – 14.5)
+scene("s4", 10.5, 14.6, `${kicker(T.k4)}${headline(T.h4)}
+  <div class="card" id="sh" style="left:56px;right:56px;top:500px">
+    <div class="row"><div class="ico tint" style="--h:var(--gold)">${ico("cart", 40)}</div><div class="col"><div class="h1">${T.shop}</div>
+      <div class="sub" style="font-size:27px" id="scan">${T.scan}</div></div></div>
+    <div class="div" style="margin:30px 0 10px"></div>
+    ${[["it-silk", "Silk Cloth", 96, 41], ["it-mage", "Mageweave Cloth", 120, 64], ["it-thread", "Silken Thread", 30, 30], ["it-dye", "Red Dye", 12, 0, 1]].map(([c, n, need, have, v], i) => `
+    <div class="row sr" style="padding:22px 0;border-bottom:2px solid var(--line)"><div class="ico sm ${c}"></div>
+      <div class="col"><div style="font-size:32px;font-weight:500">${n}</div><div class="cap"><span class="num">${need}</span> ${T.need} · ${T.have} <span class="num hv" data-v="${have}">0</span></div></div>
+      <span class="pill st" data-miss="${need - have}" data-v="${v || 0}"></span></div>`).join("")}
+    <div style="margin-top:36px"><span class="btn" id="send" style="width:100%;height:92px;font-size:33px">${ico("cart", 36)} ${T.send}</span></div>
+  </div>
+  <div class="toast row" id="sent" style="left:120px;right:120px;top:1500px;justify-content:center;gap:16px;font-size:31px;font-weight:600"><span class="chk">${ico("check", 22)}</span>${T.sent}</div>`,
+  (t, root) => {
+    showK(root, t, .05); popWords(root, t, .1);
+    rise($("#sh", root), t, .3, .5, 120);
+    $("#scan", root).style.color = t > .8 && t < 1.9 ? `rgba(242,180,92,${.6 + .4 * Math.sin(t * 14)})` : "";
+    root.querySelectorAll(".sr").forEach((r, i) => {
+      rise(r, t, .6 + i * .13, .35, 30);
+      const hv = $(".hv", r), v = +hv.dataset.v, k = outCubic(seg(t, .9 + i * .1, 1.7 + i * .1));
+      hv.textContent = Math.round(v * k);
+      const st = $(".st", r), miss = +st.dataset.miss, fin = k >= 1;
+      if (!fin) { st.className = "pill mute st"; st.textContent = "…"; }
+      else if (miss <= 0) { st.className = "pill ok st"; st.innerHTML = ico("check", 24) + " " + "OK"; }
+      else if (st.dataset.v === "1") { st.className = "pill mute st"; st.textContent = `${miss} · ${T.vendor}`; }
+      else { st.className = "pill gold st"; st.textContent = `${miss} ${T.missing}`; }
+      const pk = seg(t, 1.7 + i * .1, 1.95 + i * .1); st.style.transform = `scale(${fin ? lerp(1.25, 1, outCubic(pk)) : 1})`;
+    });
+    const send = $("#send", root);
+    rise(send.parentElement, t, 1.2, .4, 30);
+    press(send, t, 2.75);
+    if (t > 2.75) { send.className = "btn pri"; } else send.className = "btn";
+    const st = seg(t, 2.9, 3.25);
+    css($("#sent", root), { opacity: st, transform: `translateY(${(1 - outBack(st)) * 80}px)` });
+    pointer(t, [[1.9, 950, 1750], [2.6, "#send", 0], [3.3, "#send", 0]], 2.75);
+    const sb = $("#sh", root).getBoundingClientRect(); $("#sent", root).style.top = (sb.bottom + 40) + "px";
+  });
+
+// 5 · Profit (14.5 – 18.5)
+scene("s5", 14.5, 18.6, `${kicker(T.k5)}${headline(T.h5)}
+  <div class="card" id="pf" style="left:56px;right:56px;top:500px">
+    <div class="row"><div class="ico tint" style="--h:var(--gold)">${ico("coin", 40)}</div><div class="col"><div class="h1">${T.profit}</div><div class="cap" style="font-size:24px">${T.profitNote}</div></div></div>
+    <div class="div" style="margin:30px 0 8px"></div>
+    ${[["it-rune", "Runecloth Bag", 427], ["it-moon", "Mooncloth", 380], ["it-vest", "Black Mageweave Vest", 195], ["it-bag", "Red Woolen Bag", 62], ["it-glove", "Heavy Woolen Gloves", -12]].map(([c, n, v], i) => `
+    <div class="pr" style="padding:20px 18px;margin:0 -18px;border-radius:20px">
+      <div class="row"><div class="ico sm ${c}"></div><div class="col" style="font-size:31px;font-weight:500">${n}</div>
+        <div class="num pv" data-v="${v}" style="font-size:34px;font-weight:600"></div></div>
+      <div class="bar" style="margin:14px 0 0 78px;height:12px;--h:${v < 0 ? "var(--bad)" : "var(--gold)"}"><i data-w="${Math.abs(v) / 427 * 100}"></i></div></div>`).join("")}
+  </div>
+  <div id="coins" style="position:absolute;left:0;top:0"></div>`,
+  (t, root) => {
+    showK(root, t, .05); popWords(root, t, .1);
+    rise($("#pf", root), t, .3, .5, 120);
+    root.querySelectorAll(".pr").forEach((r, i) => {
+      rise(r, t, .6 + i * .12, .35, 30);
+      const k = outCubic(seg(t, .8 + i * .12, 1.9 + i * .12));
+      const v = +$(".pv", r).dataset.v, cur = Math.round(v * k);
+      $(".pv", r).innerHTML = (cur < 0 ? `<span style="color:var(--bad)">−${Math.abs(cur)}s</span>` : "+" + gold(cur));
+      $(".bar i", r).style.width = ($(".bar i", r).dataset.w * k) + "%";
+      if (i === 0) { const h = seg(t, 2.3, 2.6); r.style.background = `rgba(242,180,92,${.12 * h})`; r.style.boxShadow = `inset 0 0 0 ${2 * h}px rgba(242,180,92,${.45 * h})`; r.style.transform = `scale(${1 + .03 * Math.sin(Math.PI * h)})`; }
+    });
+    const coins = $("#coins", root);
+    if (!coins.children.length) for (let i = 0; i < 18; i++) { const c = document.createElement("div"); c.style.cssText = "position:absolute;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#F2CB5A 45%,#B9772D);box-shadow:inset 0 0 0 4px rgba(120,70,20,.45),0 0 18px rgba(242,180,92,.7)"; coins.appendChild(c); }
+    [...coins.children].forEach((c, i) => {
+      const k = seg(t, 2.35 + rnd(i) * .2, 3.4 + rnd(i) * .3), a = rnd(i + 3) * Math.PI * 2, d = 120 + rnd(i + 9) * 380;
+      const x = 860 + Math.cos(a) * d * outCubic(k), y = 760 + Math.sin(a) * d * outCubic(k) * .6 + 500 * k * k;
+      css(c, { opacity: k > 0 && k < 1 ? 1 - k * k : 0, transform: `translate(${x}px, ${y}px) rotate(${k * 400 * (rnd(i) - .5)}deg)` });
+    });
+  });
+
+// 6 · Gathering (18.5 – 23)
+scene("s6", 18.5, 23.1, `${kicker(T.k6)}${headline(T.h6)}
+  <div class="world" id="w" style="left:56px;right:56px;top:500px;height:660px">
+    <div class="pill" style="left:30px;top:28px;background:#FFE08A;color:#2a1d00;font-size:25px">${ico("spark", 26)} ${T.hint}</div>
+    <div class="glow" id="gl1" style="left:110px;top:230px;width:300px;height:300px;background:radial-gradient(circle,rgba(224,149,94,.85),rgba(224,149,94,0) 65%)"></div>
+    <div id="o1" style="left:200px;top:320px;width:120px;height:100px;border-radius:30px 40px 20px 36px;background:linear-gradient(145deg,#c78a52,#57331a);box-shadow:inset 0 3px 0 rgba(255,255,255,.2)"></div>
+    <div class="obj-lbl" style="left:260px;top:470px">Copper Vein</div>
+    <div class="glow" id="gl2" style="left:520px;top:110px;width:260px;height:260px;background:radial-gradient(circle,rgba(116,207,135,.85),rgba(116,207,135,0) 65%)"></div>
+    <div id="o2" style="left:600px;top:190px;color:#9be3a9">${ico("leaf", 100)}</div>
+    <div class="obj-lbl" style="left:650px;top:320px">Peacebloom</div>
+    <div class="glow" id="gl3" style="left:560px;top:380px;width:280px;height:280px;background:radial-gradient(circle,rgba(255,214,128,.8),rgba(255,214,128,0) 65%)"></div>
+    <div id="o3" style="left:650px;top:460px;color:#ffe2a6">${ico("paw", 100)}</div>
+    <div id="sparks"></div>
+    <div class="obj-lbl" style="left:700px;top:580px">${T.skinnable}</div>
+  </div>
+  <div class="card" id="ses" style="left:56px;width:560px;top:1200px;height:330px;padding:32px">
+    <div class="row" style="gap:16px"><div class="ico sm tint" style="--h:var(--mine)">${ico("pick", 32)}</div><div class="h2" style="font-size:32px">${T.mining}</div>
+      <span style="margin-left:auto;width:16px;height:16px;border-radius:50%;background:var(--bad)" id="rec"></span></div>
+    <div class="num" id="clock" style="font:600 92px/1.1 'Inter Display';margin:14px 0 8px;letter-spacing:-.02em"></div>
+    <div style="font-size:27px;display:flex;gap:22px;flex-wrap:wrap"><span><b class="num" id="nn"></b> <span class="sub">${T.nodes}</span></span><span class="num" style="color:var(--gold)" id="gph"></span><span class="num okc" id="skp"></span></div>
+  </div>
+  <div class="mm" id="mm" style="left:666px;top:1200px;width:330px;height:330px;position:absolute">
+    <svg width="330" height="330" viewBox="0 0 330 330" style="position:absolute;inset:0"><path id="rt" d="M70 230 L120 120 L210 90 L270 170 L220 260 L120 270 Z" fill="none" stroke="#FFE08A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 12"/>
+    ${[[70, 230], [120, 120], [210, 90], [270, 170], [220, 260], [120, 270]].map(([x, y], i) => `<circle class="nd" cx="${x}" cy="${y}" r="13" fill="${i % 3 === 1 ? "#74CF87" : "#E0955E"}" stroke="#000" stroke-opacity=".6" stroke-width="4"/>`).join("")}
+    <path d="M165 152 l12 28 -12 -6 -12 6 Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>
+    <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:21px;font-weight:600;color:#f3e7c4;text-shadow:0 1px 3px #000">${T.route}</div>
+  </div>`,
+  (t, root) => {
+    showK(root, t, .05); popWords(root, t, .1);
+    rise($("#w", root), t, .3, .5, 120);
+    [1, 2, 3].forEach((i) => {
+      const on = seg(t, .7 + i * .35, 1.0 + i * .35), p = 1 + .12 * Math.sin(t * 5 + i);
+      css($("#gl" + i, root), { opacity: on * (.75 + .25 * Math.sin(t * 5 + i)), transform: `scale(${outBack(on) * p})` });
+      css($("#o" + i, root), { transform: `scale(${1 + .08 * on * Math.sin(Math.PI * seg(t, .7 + i * .35, 1.1 + i * .35))})` });
+    });
+    const sp = $("#sparks", root);
+    if (!sp.children.length) for (let i = 0; i < 12; i++) { const d = document.createElement("div"); d.innerHTML = ico("spark", 22, "#FFE7A8"); d.style.cssText = "position:absolute"; sp.appendChild(d); }
+    [...sp.children].forEach((d, i) => { const ph = (t * .9 + rnd(i)) % 1, a = rnd(i + 4) * Math.PI * 2, r = 40 + ph * 110;
+      css(d, { left: 700 + Math.cos(a) * r - 11 + "px", top: 510 + Math.sin(a) * r * .7 - ph * 60 - 11 + "px", opacity: seg(t, 1.75, 2.0) * Math.sin(Math.PI * ph), transform: `scale(${.5 + ph})` }); });
+    rise($("#ses", root), t, .9, .45, 80);
+    rise($("#mm", root), t, 1.05, .45, 80);
+    const secs = 2512 + Math.floor(seg(t, 1, 4.5) * 18);
+    $("#clock", root).textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+    const nk = seg(t, 1.2, 3.6);
+    $("#nn", root).textContent = 27 + Math.floor(nk * 4);
+    $("#gph", root).innerHTML = gold(400 + Math.round(27 * outCubic(nk))) + T.perHour;
+    $("#skp", root).textContent = `+${4 + Math.floor(nk * 2)} ${T.skill}`;
+    $("#rec", root).style.opacity = .4 + .6 * (Math.sin(t * 6) > 0 ? 1 : 0);
+    const rt = $("#rt", root), L = 900;
+    rt.style.strokeDashoffset = -t * 60;
+    rt.style.opacity = seg(t, 1.6, 2.2);
+    rt.setAttribute("stroke-dasharray", `${14 * seg(t, 1.5, 2.6) + .01} 12`);
+    root.querySelectorAll(".nd").forEach((c, i) => { const k = seg(t, 1.4 + i * .1, 1.7 + i * .1); c.setAttribute("r", 13 * outBack(k)); });
+  });
+
+// 7 · Fishing (23 – 26.5)
+scene("s7", 23.0, 26.6, `${kicker(T.k7)}${headline(T.h7)}
+  <div class="water" id="wt" style="left:56px;right:56px;top:500px;height:760px">
+    <svg width="968" height="760" style="position:absolute;inset:0">
+      <path id="line" d="" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>
+      ${[0, 1, 2].map((i) => `<ellipse class="rip" cx="560" cy="430" rx="10" ry="4" fill="none" stroke="rgba(200,235,255,.7)" stroke-width="4"/>`).join("")}
+    </svg>
+    <div id="bob" style="position:absolute;left:530px;top:380px;width:60px;height:80px">
+      <div style="position:absolute;left:14px;top:0;width:32px;height:38px;border-radius:16px 16px 6px 6px;background:linear-gradient(#ff6a55,#b52a1d)"></div>
+      <div style="position:absolute;left:14px;top:34px;width:32px;height:30px;border-radius:6px 6px 16px 16px;background:linear-gradient(#f4f2ee,#b9bcc4)"></div></div>
+    <div id="spl"></div>
+    <div id="bang" style="position:absolute;left:600px;top:250px;font:800 120px 'Inter Display';color:#FFE08A;text-shadow:0 4px 20px rgba(0,0,0,.6)">!</div>
+    <div class="pill" id="loud" style="position:absolute;left:28px;top:28px;background:rgba(82,188,210,.18);color:#9fe3f1;font-size:25px">${ico("sound", 28)} ${T.loud}</div>
+    <div class="keycap" id="key" style="left:70px;top:500px">F</div>
+  </div>
+  <div class="toast row" id="catch" style="left:56px;right:56px;top:1300px;gap:24px">
+    <div class="ico it-fish" style="width:96px;height:96px"></div>
+    <div class="col"><div class="over" style="color:var(--fish)">${T.caught}</div><div style="font-size:38px;font-weight:600">Oily Blackmouth <span class="sub">×1</span></div>
+      <div class="cap" style="font-size:25px">${T.where}</div></div>
+    <div class="num okc" style="font-size:36px;font-weight:600">212 → 213</div></div>`,
+  (t, root) => {
+    showK(root, t, .05); popWords(root, t, .1);
+    rise($("#wt", root), t, .3, .5, 120);
+    const key = $("#key", root), kp = Math.sin(Math.PI * seg(t, .75, .95));
+    css(key, { transform: `translateY(${kp * 12}px)`, boxShadow: `inset 0 ${-12 + kp * 9}px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.18), 0 ${20 - kp * 10}px 40px rgba(0,0,0,.6), 0 0 ${kp * 60}px rgba(242,180,92,.6)`, opacity: seg(t, .5, .7) });
+    // cast: bobber flies from the key to the water
+    const c = seg(t, .9, 1.4), cx = lerp(200, 530, outCubic(c)), cy = lerp(520, 380, c) - Math.sin(Math.PI * c) * 260;
+    const bite = t > 1.85 && t < 2.15 ? Math.sin(t * 70) * 10 : 0, under = seg(t, 1.9, 2.0) * 22;
+    const idle = c >= 1 ? Math.sin(t * 4) * 5 : 0;
+    css($("#bob", root), { opacity: c > 0 ? 1 : 0, transform: `translate(${cx - 530}px, ${cy - 380 + idle + bite + under}px) rotate(${(1 - c) * -30}deg)` });
+    $("#line", root).setAttribute("d", c > 0 ? `M180 560 Q ${(180 + cx + 30) / 2} ${Math.min(560, cy) - 120 * (1 - c)} ${cx + 30} ${cy + idle + bite + under}` : "");
+    root.querySelectorAll(".rip").forEach((r, i) => { const k = (t - 1.4 - i * .35) % 1.1 / 1.1; const on = t > 1.4 + i * .35;
+      r.setAttribute("rx", 10 + k * 120); r.setAttribute("ry", 4 + k * 40); r.setAttribute("opacity", on ? (1 - k) : 0); });
+    const b = seg(t, 1.85, 2.05);
+    css($("#bang", root), { opacity: b * (1 - seg(t, 2.5, 2.7)), transform: `scale(${outBack(b)}) rotate(${Math.sin(t * 30) * 6}deg)` });
+    css($("#loud", root), { opacity: seg(t, 1.85, 2.05), transform: `scale(${1 + .06 * Math.sin(t * 20) * (t < 2.4 ? 1 : 0)})` });
+    const spl = $("#spl", root);
+    if (!spl.children.length) for (let i = 0; i < 16; i++) { const d = document.createElement("div"); d.style.cssText = "position:absolute;width:14px;height:14px;border-radius:50%;background:#cdeefa"; spl.appendChild(d); }
+    [...spl.children].forEach((d, i) => { const k = seg(t, 2.15, 2.75), a = -Math.PI * (.1 + .8 * rnd(i)), v = 120 + rnd(i + 5) * 200;
+      css(d, { left: 560 + Math.cos(a) * v * k + "px", top: 410 + Math.sin(a) * v * k + 300 * k * k + "px", opacity: k > 0 && k < 1 ? 1 - k : 0 }); });
+    const ct = seg(t, 2.35, 2.7);
+    css($("#catch", root), { opacity: ct, transform: `translateY(${(1 - outBack(ct)) * 100}px)` });
+  });
+
+// 8 · Directions (26.5 – 29.5)
+scene("s8", 26.5, 29.6, `${kicker(T.k8)}${headline(T.h8)}
+  <div class="card" id="rt8" style="left:56px;right:56px;top:500px;padding:34px">
+    <div class="search">${ico("search", 44, "var(--t3)")}<span id="q"></span><span class="caret" id="caret"></span><span class="pill mute" style="margin-left:auto;font-size:24px">${T.find}</span></div>
+    <div class="row" style="margin:34px 0 8px"><div class="over">Booty Bay</div><span class="pill gold" style="margin-left:auto" id="tot">${T.total}</span></div>
+    <div id="steps">
+      <div class="step"><div class="ico sm tint" style="--h:var(--ok);border-radius:50%">${ico("walk", 32)}</div><div class="col"><div style="font-size:32px;font-weight:500">${T.walkTo}</div><div class="cap">${T.walkSub}</div></div></div>
+      <div class="step"><div class="ico sm tint" style="--h:var(--fish);border-radius:50%">${ico("flight", 32)}</div><div class="col"><div style="font-size:32px;font-weight:500">${T.flyTo}</div><div class="cap">${T.flySub}</div></div></div>
+      <div class="step"><div class="ico sm tint" style="--h:var(--gold);border-radius:50%">${ico("pin", 32)}</div><div class="col"><div style="font-size:32px;font-weight:500">${T.arrive}</div><div class="cap">${T.arriveSub}</div></div></div>
+    </div>
+  </div>
+  <div class="navpill" id="np" style="left:50%;top:1420px"><span id="arr" style="color:var(--gold);display:inline-flex">${ico("arrow", 62)}</span><span class="num" id="dist"></span><span class="sub" style="font-weight:500">Gryphon Master</span></div>`,
+  (t, root) => {
+    showK(root, t, .05); popWords(root, t, .1);
+    rise($("#rt8", root), t, .3, .5, 120);
+    const q = "Booty Bay", n = Math.floor(seg(t, .75, 1.35) * q.length + 1e-6);
+    $("#q", root).textContent = q.slice(0, n);
+    $("#caret", root).style.opacity = Math.floor(t * 3) % 2 || n < q.length ? 1 : 0;
+    root.querySelectorAll("#steps .step").forEach((s, i) => rise(s, t, 1.45 + i * .14, .35, 40));
+    const tt = seg(t, 1.45, 1.75); css($("#tot", root), { opacity: tt, transform: `scale(${outBack(tt)})` });
+    const np = seg(t, 1.95, 2.3);
+    css($("#np", root), { opacity: np, transform: `translateX(-50%) translateY(${(1 - outBack(np)) * 80}px)` });
+    $("#arr", root).style.transform = `rotate(${Math.sin(t * 2.4) * 25 + 20}deg)`;
+    $("#dist", root).textContent = Math.max(12, Math.round(84 - seg(t, 2.0, 3.0) * 60)) + " m";
+  });
+
+// 9 · CTA (29.5 – 34)
+scene("s9", 29.5, 34.0, `
+  <div id="b9" style="position:absolute;left:390px;top:200px;width:300px;height:300px">
+    <svg viewBox="0 0 128 128" width="300" height="300"><use href="#anvil"/>
+      <g id="eyes9"><circle cx="54" cy="68" r="4.5" fill="#1B1206"/><circle cx="70" cy="68" r="4.5" fill="#1B1206"/><circle cx="55.5" cy="66.5" r="1.4" fill="#fff"/><circle cx="71.5" cy="66.5" r="1.4" fill="#fff"/></g></svg></div>
+  <div id="w9" style="position:absolute;left:0;right:0;top:530px;text-align:center;font:800 130px/1 'Inter Display';letter-spacing:-.035em">Craft<span class="gold">Buddy</span></div>
+  <div class="hl" style="top:720px;text-align:center;font-size:92px">${headline(T.h9).replace(/^<div class="hl">|<\/div>$/g, "")}</div>
+  <div id="chips" style="position:absolute;left:60px;right:60px;top:950px;display:flex;flex-direction:column;align-items:center;gap:20px">
+    ${T.chips.map((c) => `<span class="chip">${ico("check", 30, "var(--ok)")} ${c}</span>`).join("")}</div>
+  <div id="cta" style="position:absolute;left:90px;right:90px;top:1290px">
+    <div style="text-align:center;font-size:32px;color:var(--t2);font-weight:500;margin-bottom:18px">${T.cta}</div>
+    <div class="search" style="height:120px;font-size:52px;font-weight:600;justify-content:center">${ico("search", 54, "var(--gold)")}<span id="q9"></span><span class="caret" id="c9" style="height:56px"></span></div>
+  </div>`,
+  (t, root) => {
+    const k = seg(t, 0, .5);
+    css($("#b9", root), { transform: `translateY(${Math.sin(t * 3) * 8}px) scale(${outBack(k)}) rotate(${Math.sin(t * 2) * 3}deg)` });
+    const blink = seg(t, 2.4, 2.48) - seg(t, 2.5, 2.58);
+    $("#eyes9", root).setAttribute("transform", `translate(0 ${68 * blink * .9}) scale(1 ${1 - blink * .9})`);
+    rise($("#w9", root), t, .15, .45, 60);
+    popWords(root, t, .4, .13);
+    root.querySelectorAll(".chip").forEach((c, i) => rise(c, t, 1.0 + i * .15, .4, 40));
+    rise($("#cta", root), t, 1.6, .45, 60);
+    const q = "CraftBuddy", n = Math.floor(seg(t, 2.0, 2.7) * q.length + 1e-6);
+    $("#q9", root).textContent = q.slice(0, n);
+    $("#c9", root).style.opacity = Math.floor(t * 3) % 2 || n < q.length ? 1 : 0;
+    const s = $("#cta .search", root), g = seg(t, 2.8, 3.1);
+    s.style.boxShadow = `inset 0 0 0 3px rgba(242,180,92,${.4 + .6 * g}), 0 0 ${10 + 70 * g * (.7 + .3 * Math.sin(t * 6))}px rgba(242,180,92,${.35 * g})`;
+  }, { noExit: true });
+
+// ---------- frame ----------
+window.render = function (t) {
+  drawBg(t); drawDust(t);
+  css(cursor, { opacity: 0 }); css(ripple, { opacity: 0 });
+  for (const s of scenes) {
+    const on = t >= s.a && t < s.b;
+    s.el.style.display = on ? "block" : "none";
+    if (!on) continue;
+    const lt = t - s.a;
+    const ein = s.opt.noEnter ? 1 : seg(lt, 0, .3), eout = s.opt.noExit ? 0 : seg(t, s.b - .28, s.b);
+    css(s.el, { opacity: Math.min(ein, 1 - eout), transform: `translateY(${(1 - outCubic(ein)) * 60 - inOut(eout) * 120}px) scale(${lerp(1.04, 1, outCubic(ein)) * (1 - .06 * eout)})`, filter: eout > 0 ? `blur(${eout * 12}px)` : "none" });
+    s.draw(lt, s.el);
+  }
+  // white flash on the drop
+  css($("#flash"), { opacity: .85 * (1 - seg(t, 3.0, 3.35)) * (t >= 3.0 ? 1 : 0) });
+  // final fade
+  css($("#stage"), { filter: `brightness(${1 - .9 * seg(t, DURATION - .35, DURATION)})` });
+};
+window.DURATION = DURATION;
+window.ready = document.fonts.ready.then(() => true);
+render(+(Q.get("t") || 0));
+</script>
+</body>
+</html>

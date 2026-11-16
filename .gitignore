@@ -17,3 +17,6 @@ CraftBuddy-*.zip
 
 # Python bytecode (tools/gallery/shrink.py)
 __pycache__/
+
+# Promo video output (tools/promo/README.md)
+tools/promo/out/
