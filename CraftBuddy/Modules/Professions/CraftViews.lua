@@ -360,6 +360,10 @@ local function layoutHero(view, hero, step, index, total, y)
         and L:F("GUIDE_FROM_TRAINER", { price = coin(step.learnCost or step.recipe.price or 0) }) or L.GUIDE_NOT_KNOWN)
     end
     if step.recommended then caption = caption .. L.LIST_SEPARATOR .. L.GUIDE_RECOMMENDED end
+    -- the count reaches the end 9 times in 10 (Logic.SURE_Z); the average says how often fewer do
+    if step.average and step.average < step.crafts then
+      caption = caption .. L.LIST_SEPARATOR .. L:F("GUIDE_OFTEN_ENOUGH", { n = step.average })
+    end
     hero.caption:SetText(caption .. queuedNote(step.recipe.spell))
     hero.cost:SetText(coin(step.net))
     hero.costLabel:SetText(step.sell > 0 and L:F("GUIDE_NET", { sell = coin(step.sell) }) or L.GUIDE_REAGENTS_COST)

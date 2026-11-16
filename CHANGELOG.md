@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.37
+
+- **"Craft 20 and you are at 85" now holds.** The guide gave the average number of crafts; on a yellow or green
+  recipe that gets you to the end of the step only about 6 times in 10, so many players stopped a point or two short.
+  Every step now asks for enough crafts to get there 9 times in 10 (a few more on yellow and green recipes, none
+  more on orange), and the current step says how many are often enough. The shopping list and costs follow.
+
+**Türkçe**
+
+- **"20 tane yap, 85 olursun" artık tutuyor.** Rehber ortalama yapım sayısını veriyordu; sarı ya da yeşil bir tarifte
+  bu, adımın sonuna 10'da 6 kez ulaştırıyordu, birçok oyuncu bir iki puan geride kalıyordu. Artık her adım 10'da 9 kez
+  sona ulaştıracak kadar yapım istiyor (sarı ve yeşilde birkaç fazla, turuncuda hiç), şu anki adım çoğu zaman kaçının
+  yettiğini de söylüyor. Alışveriş listesi ve maliyetler de buna göre.
+
 ## 0.2.36
 
 - **Recommended goes to 300 in every crafting profession.** Alchemy, Enchanting, Engineering, Leatherworking,

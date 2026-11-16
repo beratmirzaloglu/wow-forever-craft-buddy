@@ -1107,3 +1107,10 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Panel olasılığı tarifin eşiklerinden alır (`Logic.SkillChance`, sayfadaki gibi); veride olmayan tarifte rengin olasılığı kalır.
   - Rehber satırındaki "Kuyruğa N" düğmesi basılınca "Kuyrukta" olur ve kapanır; tarif kuyruktan çıkınca geri gelir (bir adım yanlışlıkla altı kez eklenmez).
 - **Sonuç:** Aynı fiyat (ADR-086), aynı olasılık, aynı ölçüt: panelin rotası ile sayfanın yolu aynı rütbe içinde aynı adımları verir. Sayfanın ilk adımı eğitmenden alınacak bir tarif olabilir, panelin "şu an" listesi sadece bilinenleri gösterir.
+
+## ADR-088 · Adımın yapım sayısı 10'da 9 yetecek kadar, ortalama değil
+
+- **Durum:** Kabul (2026-11-16, kullanıcı raporu: Deri işçiliğinde "20 tane yap, 85 olursun" diyen adım 20 yapımla 83-84'te bıraktı).
+- **Bağlam:** Yol her puan için beklenen yapımı (1 / olasılık) topluyordu. Simülasyon (8 meslek, 150 adım, adım başına 4000 deneme) ortalamanın doğru olduğunu ama sarı/yeşil tariflerde adımın sonuna sadece %59-61 ulaştırdığını gösterdi; bütün adımların ortalaması %81.
+- **Karar:** Adımın yapımı `ortalama + 1,28 × sapma` (geometrik çekilişlerin toplamı, normal yaklaşım; `Logic.SURE_Z`), yukarı yuvarlanır. Turuncuda sapma 0, değişmez. Adım ortalamayı da taşır (`average`); şu anki adımın kartı "çoğu zaman N yeter" der. Maliyet, alışveriş listesi ve kuyruk güvenli sayıyı kullanır; tarif seçimi ve eğitmen denemesi de.
+- **Sonuç:** Simülasyonda her adım en az %90, ortalama %96. Yol maliyeti biraz artar (fazla malzeme artar, kaybolmaz).

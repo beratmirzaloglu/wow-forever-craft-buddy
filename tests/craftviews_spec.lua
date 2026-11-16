@@ -228,6 +228,27 @@ describe("Skill-up route: the cost", function()
     expect(plan.steps[1].recipe.spell).toBe(1)
   end)
 
+  it("asks for enough crafts to reach a step's end 9 times in 10, not on average", function()
+    local yellow = r(1, 0, 10, 40, 100) -- from 10 the odds fall: 1, 29/30, 28/30 …
+    local plan = Logic.RoutePlan({ recipes = { yellow }, from = 10, to = 20, priceOf = function() return 1 end })
+    local s = plan.steps[1]
+    expect(s.crafts > s.average).toBe(true)
+    -- play the step many times: the crafts asked for reach 20 at least 9 times in 10
+    math.randomseed(3)
+    local reached = 0
+    for _ = 1, 2000 do
+      local skill, n = 10, 0
+      while skill < 20 do
+        n = n + 1
+        if math.random() < Logic.SkillChance(skill, 10, 40) then skill = skill + 1 end
+      end
+      if n <= s.crafts then reached = reached + 1 end
+    end
+    expect(reached / 2000 >= 0.88).toBe(true)
+    local orange = r(2, 0, 50, 60, 100) -- a point every craft: nothing more
+    expect(Logic.RoutePlan({ recipes = { orange }, from = 10, to = 20, priceOf = function() return 1 end }).steps[1].crafts).toBe(10)
+  end)
+
   it("leaves out a trainer recipe whose price is more than it saves", function()
     local known = r(1, 0, 50, 80, 100, { source = "item" }) -- 12 a craft
     local trainer = r(2, 1000, 50, 80, 101) -- 10 a craft, 1000 to learn

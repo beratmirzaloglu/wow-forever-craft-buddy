@@ -774,6 +774,15 @@ Logic.ROUTE_TRIES = 12
 -- cheap per point on paper but asks for dozens of crafts (user reports 2026-11-16: 69 knives for 5 points, 78
 -- grinding stones for 9). Guides switch recipes when one turns green, too.
 Logic.MIN_CHANCE = 0.3
+-- A step's crafts are enough to reach its end this often, not on average (user report 2026-11-16: "craft 20 and you
+-- are at 85" left a friend at 83-84; the average reaches it about 6 times in 10 on a yellow recipe). The normal
+-- approximation of a sum of geometric draws: mean + Z × sd, Z = 1.28 for 90 %.
+Logic.SURE_Z = 1.28
+
+-- Crafts that reach a step's end with SURE_Z confidence: mean and var of the crafts its points take.
+function Logic.SureCrafts(mean, var)
+  return math_ceil(mean + Logic.SURE_Z * math.sqrt(var or 0) - 1e-9)
+end
 
 local function routePass(opts, usable, left)
   local prefer = opts.prefer or function() return nil end
@@ -816,6 +825,8 @@ local function routePass(opts, usable, left)
       break
     end
     local crafts = 1 / bestChance
+    local p = math_min(1, bestChance)
+    local var = (1 - p) / (p * p) -- a geometric draw: crafts until the point comes
     if not step or step.recipe ~= best.recipe then
       step = { from = skill, to = skill + 1, recipe = best.recipe, crafts = 0, cost = 0, learnCost = 0,
         known = best.known, unitCost = best.cost, recommended = pick ~= nil, cheaper = cheaper }
@@ -829,10 +840,11 @@ local function routePass(opts, usable, left)
       step.to = skill + 1
     end
     step.crafts = step.crafts + crafts
+    step.var = (step.var or 0) + var
   end
   -- what the route costs in the end: whole crafts at their net cost, and the trainers
   local total = plan.learnCost
-  for _, st in ipairs(plan.steps) do total = total + math_ceil(st.crafts - 1e-9) * st.unitCost end
+  for _, st in ipairs(plan.steps) do total = total + Logic.SureCrafts(st.crafts, st.var) * st.unitCost end
   plan.total = total
   return plan
 end
@@ -881,7 +893,8 @@ function Logic.RoutePlan(opts)
   plan.paid = nil
   plan.unpriced = unpriced
   for _, s in ipairs(plan.steps) do
-    s.crafts = math_ceil(s.crafts - 1e-9)
+    s.average = math_ceil(s.crafts - 1e-9) -- what the step takes on average
+    s.crafts = Logic.SureCrafts(s.crafts, s.var)
     s.cost = s.crafts * s.unitCost
     plan.cost = plan.cost + s.cost
     plan.crafts = plan.crafts + s.crafts

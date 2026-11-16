@@ -51,8 +51,9 @@ describe("Logic.RoutePlan", function()
     expect(shape).toEqual({ { 10, 1, 27, 0 }, { 20, 27, 50, 500 } })
     expect(plan.learnCost).toBe(500)
     expect(plan.gap).toBeNil()
-    -- 19 orange crafts (1–19), then 20–26 at 1, 0.9 … 0.4: 10.96 more, rounded up once for the step
-    expect(plan.steps[1].crafts).toBe(30)
+    -- 19 orange crafts (1–19), then 20–26 at 1, 0.9 … 0.4: 10.96 more, 30 on average; enough for 9 in 10 players
+    -- (mean + 1.28 sd, sd from the geometric draws of 0.9 … 0.4): 34
+    expect({ plan.steps[1].average, plan.steps[1].crafts }).toEqual({ 30, 34 })
     expect(plan.reagents[1]).toBe(plan.steps[1].crafts)
     expect(plan.cost).toBe(plan.steps[1].cost + plan.steps[2].cost + 500)
   end)
