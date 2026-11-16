@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 0.2.35
+
+- **Shift compares on plans and patterns, too.** In Missing recipes, Shift on a recipe from a vendor or a drop
+  ("Plans: …") compares what it makes with what you wear; before, it compared the recipe item and showed nothing.
+
+**Türkçe**
+
+- **Shift planlarda ve kalıplarda da kıyaslıyor.** Eksik tarifler'de satıcıdan ya da düşmeyle gelen bir tarifte
+  ("Plans: …") Shift, tarifin yaptığı eşyayı giydiğinle kıyaslıyor; önce tarif eşyasını kıyaslıyor, bir şey göstermiyordu.
+
 ## 0.2.34
 
 - **Blacksmithing's Recommended way goes to 300.** The well-known route on Forever's skill ranges: stones, copper and

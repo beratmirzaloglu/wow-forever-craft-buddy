@@ -44,6 +44,18 @@ describe("Item tooltip comparison", function()
     expect({ one:IsShown(), two:IsShown() }).toEqual({ false, false })
   end)
 
+  it("compares what a recipe makes, while the recipe item is shown", function()
+    shift = false
+    Tooltip:Show(env.UIParent, "ANCHOR_RIGHT", { { "Plans", "text.primary" } })
+    local tip = Tooltip:ShowItemUnder(103, 101) -- the plans are not gear; the chest they make is
+    expect(tip.__lines[1]).toBe("item 103")
+    shift = true
+    update(tip)
+    expect({ env.CraftBuddyCompareTooltip1:IsShown(), env.CraftBuddyCompareTooltip1.__lines[1] }).toEqual({ true, "worn chest" })
+    shift = false
+    update(tip)
+  end)
+
   it("shows one for one slot, none for an empty slot or what is not gear, and goes with the item tooltip", function()
     shift = true
     local tip = show(101)

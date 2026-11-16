@@ -147,7 +147,9 @@ end
 -- GameTooltip of CraftBuddy's own, so the shared GameTooltip is left alone; it goes with CraftBuddyTooltip.
 local ITEM_NAME = "CraftBuddyItemTooltip"
 local itemTip
-function Tooltip:ShowItemUnder(itemID)
+-- compareID: what Shift compares with the worn items, when that is not the item shown (a recipe item: what it makes;
+-- user report 2026-11-16: Shift did nothing on a vendor's plans).
+function Tooltip:ShowItemUnder(itemID, compareID)
   if not (frame and frame:IsShown() and itemID) then return nil end
   if not itemTip then
     itemTip = CreateFrame("GameTooltip", ITEM_NAME, UIParent, "GameTooltipTemplate")
@@ -156,11 +158,11 @@ function Tooltip:ShowItemUnder(itemID)
     itemTip:HookScript("OnHide", function() Tooltip:Compare(nil) end)
     -- Shift held: what the character wears in that slot beside it (user request 2026-11-16)
     itemTip:HookScript("OnUpdate", function()
-      local want = itemTip.itemID ~= nil and ns.Compat.IsShiftKeyDown() == true
-      if want ~= (itemTip.comparing == true) then Tooltip:Compare(want and itemTip.itemID or nil) end
+      local want = itemTip.compareID ~= nil and ns.Compat.IsShiftKeyDown() == true
+      if want ~= (itemTip.comparing == true) then Tooltip:Compare(want and itemTip.compareID or nil) end
     end)
   end
-  itemTip.itemID, itemTip.comparing = itemID, nil
+  itemTip.compareID, itemTip.comparing = compareID or itemID, nil
   Tooltip:Compare(nil)
   itemTip:SetOwner(frame, "ANCHOR_NONE")
   itemTip:ClearAllPoints()

@@ -243,7 +243,7 @@ local function newRow(view)
   -- and the game's tooltip of what it makes (or of the recipe), stats and upgrade values with it, under ours
   row:HookScript("OnEnter", function()
     local e = row.entry
-    if e then UI.Tooltip:ShowItemUnder((e.recipe and e.recipe.item) or e.item) end
+    if e then UI.Tooltip:ShowItemUnder((e.recipe and e.recipe.item) or e.item, Missing.ProductOf(e)) end
   end)
   view.area:Wheel(row)
   return row
