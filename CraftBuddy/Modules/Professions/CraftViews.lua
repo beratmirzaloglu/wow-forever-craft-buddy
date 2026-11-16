@@ -258,7 +258,7 @@ local function reagentLine(recipe, crafts)
     local name = itemName(r.itemID) or ("#" .. r.itemID)
     local need = r.count * crafts
     local have = Compat.GetItemCountAll(r.itemID)
-    local mark = have >= need and Theme.wrap("success", "✓") or Theme.wrap("warning", "●")
+    local mark = have >= need and Theme.iconMarkup("check", "success") or Theme.iconMarkup("close", "warning")
     parts[#parts + 1] = L:F("GUIDE_REAGENT", { mark = mark, name = name, have = math_min(have, need), need = need })
   end
   return table.concat(parts, L.LIST_SEPARATOR)
@@ -549,8 +549,8 @@ local function shoppingRelayout(view)
       row.value:SetText(L:F("SHOP_MISSING", { n = e.missing }))
       Widgets.TextColor(row.value, "warning")
     else
-      row.value:SetText("✓")
-      Widgets.TextColor(row.value, "success")
+      local done = Theme.iconMarkup("check", "success") -- ✓ is not in the game font
+      row.value:SetText(done)
     end
     y = placeRow(view, row, y)
   end

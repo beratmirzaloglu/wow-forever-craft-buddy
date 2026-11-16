@@ -259,6 +259,17 @@ function Theme.texture(name)
   return TEXTURE_DIR .. name
 end
 
+-- A CraftBuddy texture inline in text (|T...|t), tinted with a token: Theme.iconMarkup("check", "success").
+-- Glyphs such as ✓ and ● are not in the game's fonts (Classic theme, chat) and draw as an empty box.
+local MARKUP_SOURCE = 64 -- Media/Textures/*.tga are 64 x 64
+function Theme.iconMarkup(name, token, size)
+  local r, g, b = Theme.color(token or "text.primary")
+  local function byte(v) return math.floor(v * 255 + 0.5) end
+  size = size or 0 -- 0 = the line's height
+  return string.format("|T%s:%d:%d:0:0:%d:%d:0:%d:0:%d:%d:%d:%d|t", Theme.texture(name), size, size,
+    MARKUP_SOURCE, MARKUP_SOURCE, MARKUP_SOURCE, MARKUP_SOURCE, byte(r), byte(g), byte(b))
+end
+
 ---------------------------------------------------------------------------
 -- Fonts (04 §2.2, ADR-007, ADR-014). CraftBuddy text is only ever drawn with CraftBuddy font objects:
 -- Inter, and Fonts\ARIALN.TTF when Inter cannot be loaded (V28). Never FRIZQT / GameFont*.

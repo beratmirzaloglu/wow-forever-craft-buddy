@@ -10,7 +10,7 @@ local ADDON_NAME, ns = ...
 local Theme, Util = ns.UI.Theme, ns.Util
 local L = ns.L
 local ipairs, tonumber, tostring, pcall, select = ipairs, tonumber, tostring, pcall, select
-local math_floor, string_format, table_concat = math.floor, string.format, table.concat
+local table_concat = table.concat
 
 local Diagnostics = {}
 ns.UI.Diagnostics = Diagnostics
@@ -21,12 +21,8 @@ Diagnostics.REQUIRED_APIS = { "BestMapForUnit", "PlayerMapPosition", "WorldPosit
 Diagnostics.AUTO_DELAY = 2 -- seconds after login before the debug-mode self-test
 
 -- ✓ / ✗ for chat lines: the chat font has no check mark glyph, so CraftBuddy's own icons, tinted.
-local ICON_SIZE = 64 -- check.tga, close.tga
 local function mark(ok)
-  local r, g, b = Theme.color(ok and "success" or "danger")
-  local function byte(v) return math_floor(v * 255 + 0.5) end
-  return string_format("|T%s:0:0:0:0:%d:%d:0:%d:0:%d:%d:%d:%d|t", Theme.texture(ok and "check" or "close"),
-    ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE, byte(r), byte(g), byte(b))
+  return Theme.iconMarkup(ok and "check" or "close", ok and "success" or "danger")
 end
 Diagnostics.Mark = mark
 
