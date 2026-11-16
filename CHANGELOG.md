@@ -9,6 +9,9 @@
 - **Shift shows what you gain and lose.** Under the item you wear, Shift lists the stat changes as the game does
   (damage per second, the primary stats, armor and the rest; gains green, losses red), for every recipe in Missing
   recipes, plans and patterns from vendors and drops included, and in Items.
+- **Ore you can smelt counts.** If you have Mining, the Queue and Shopping lists count the ore in your bags and bank
+  against the bars you need ("smelt 10 from your ore"), Bronze from Copper and Tin Ore too, so the missing count, its
+  cost and the Auctionator list only ask for the rest.
 
 **Türkçe**
 
@@ -19,6 +22,9 @@
 - **Shift ne kazanıp ne kaybettiğini gösteriyor.** Giydiğin eşyanın altında Shift, stat değişikliklerini oyunun
   yaptığı gibi listeliyor (saniye başı hasar, ana statlar, zırh ve diğerleri; kazanç yeşil, kayıp kırmızı). Eksik
   tarifler'deki her tarifte, satıcı ve düşen plan ve kalıplar dahil, ve Eşyalar'da.
+- **Eritebileceğin cevher sayılıyor.** Madencilik'in varsa Kuyruk ve Alışveriş listesi çantandaki ve bankandaki cevheri
+  lazım olan külçelerden düşüyor ("10 tanesini cevherinden erit"); Bronze da Copper ve Tin cevherinden. Eksik sayısı,
+  fiyatı ve Auctionator listesi sadece gerisini istiyor.
 
 ## 0.2.36
 

@@ -561,6 +561,30 @@ function CraftViews.SendToAuctionator(name, list)
   return (Util.SafeCallAs("integration:auctionator:list", api.CreateShoppingList, ns.Services.Prices.CALLER, name, terms))
 end
 
+-- The smelting recipes this character can use (Mining at their skill, known when the client has told): item ->
+-- { made, reagents }, the lowest skill's when several make it; {} without Mining.
+local MINING = 186
+function CraftViews.Smeltable()
+  local entry = ns.Services.Player:GetProfession("MINING")
+  if not entry then return {} end
+  local set = ns.Services.Characters:KnownSet(MINING)
+  local out, best = {}, {}
+  for _, r in ipairs(M():RecipesFor(MINING)) do
+    local learn = r.learn or r.yellow or 1
+    local usable = (set and set[r.spell]) or (not set and learn <= (entry.rank or 0))
+    if r.item and #r.reagents > 0 and usable and (not best[r.item] or learn < best[r.item]) then
+      best[r.item] = learn
+      out[r.item] = { made = r.made or 1, reagents = r.reagents }
+    end
+  end
+  return out
+end
+
+-- A list's missing bars that the ore in the bags and bank covers (Logic.SmeltCover).
+local function coverBySmelting(list)
+  return Logic.SmeltCover(list, CraftViews.Smeltable(), Compat.GetItemCountAll)
+end
+
 -- What a list of reagents costs to buy: the missing ones at the cheapest price, and how many are missing.
 local function missingCost(list, priceOf)
   local cost, missing = 0, 0
@@ -588,6 +612,7 @@ local function reagentRows(view, list, y)
     local caption = L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where
     local alts = Chars:AltCount(e.itemID)
     if alts > 0 then caption = caption .. L.LIST_SEPARATOR .. L:F("SHOP_ALTS", { n = alts }) end
+    if (e.smelt or 0) > 0 then caption = caption .. L.LIST_SEPARATOR .. Theme.wrap("accent", L:F("SHOP_SMELT", { n = e.smelt })) end
     row.caption:SetText(caption)
     if e.missing > 0 then
       row.value:SetText(L:F("SHOP_MISSING", { n = e.missing }))
@@ -607,7 +632,7 @@ local function shoppingRelayout(view)
   view.area.child:SetWidth(width - Theme.space[2])
   local c = CraftViews.Compute(view.key)
   local Chars = ns.Services.Characters
-  local list = Logic.ShoppingList(c.path.reagents, function(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end)
+  local list = coverBySmelting(Logic.ShoppingList(c.path.reagents, function(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end))
   view.list = list
   rowPool(view)
   local cost, missing = missingCost(list, c.priceOf)
@@ -803,7 +828,8 @@ local function queueRelayout(view)
     y = placeRow(view, row, y)
   end
   -- every reagent the queue needs: what the bags and the bank hold, what is missing, what that costs
-  local list = Logic.ShoppingList(Logic.QueueReagents(plain, function(spell) return bySpell[spell] end), Compat.GetItemCountAll)
+  local list = coverBySmelting(Logic.ShoppingList(Logic.QueueReagents(plain, function(spell) return bySpell[spell] end),
+    Compat.GetItemCountAll))
   view.list = list
   view.reagents:SetShown(#list > 0)
   view.send:SetShown(#list > 0 and auctionatorList() ~= nil and list[1].missing > 0)

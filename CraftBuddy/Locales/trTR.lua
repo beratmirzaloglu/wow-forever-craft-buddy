@@ -320,6 +320,7 @@ ns.Locale:Register("trTR", {
   SHOP_SOURCE_UNKNOWN = "henüz fiyat yok",
   SHOP_HAVE = "{have}/{need}",
   SHOP_MISSING = "{n} eksik",
+  SHOP_SMELT = "{n} tanesini cevherinden erit",
   SHOP_SEND = "Auctionator'a gönder",
   SHOP_LIST_NAME = "CraftBuddy · {profession}",
   SHOP_SENT = "Auctionator'da yeni bir alışveriş listesi var: {name}.",

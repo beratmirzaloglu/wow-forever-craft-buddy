@@ -319,6 +319,7 @@ ns.Locale:Register("enUS", {
   SHOP_SOURCE_UNKNOWN = "no price yet",
   SHOP_HAVE = "{have}/{need}",
   SHOP_MISSING = "{n} missing",
+  SHOP_SMELT = "smelt {n} from your ore",
   SHOP_SEND = "Send to Auctionator",
   SHOP_LIST_NAME = "CraftBuddy · {profession}",
   SHOP_SENT = "Auctionator has a new shopping list: {name}.",

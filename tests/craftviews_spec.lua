@@ -261,6 +261,27 @@ describe("Skill-up route: the cost", function()
     expect({ plan.steps[1].recipe.spell, plan.learnCost }).toEqual({ 2, 5 })
   end)
 
+  it("counts ore the character can smelt against the bars it needs, once", function()
+    local smelt = { [2840] = { made = 1, reagents = { { itemID = 2770, count = 1 } } },   -- Copper Bar <- Copper Ore
+      [3576] = { made = 1, reagents = { { itemID = 2771, count = 1 } } },                  -- Tin Bar <- Tin Ore
+      [2841] = { made = 2, reagents = { { itemID = 2840, count = 1 }, { itemID = 3576, count = 1 } } } } -- Bronze x2
+    local bags = { [2770] = 10, [2840] = 3 }
+    local have = function(id) return bags[id] or 0 end
+    -- the user's case: 50 Copper Bars, 3 in the bags, 10 Copper Ore: 37 left to buy
+    local list = Logic.SmeltCover(Logic.ShoppingList({ [2840] = 50 }, have), smelt, have)
+    expect({ list[1].missing, list[1].smelt }).toEqual({ 37, 10 })
+    -- two steps down: Bronze from the ore of both bars; the ore goes once
+    bags = { [2770] = 4, [2771] = 3 }
+    list = Logic.SmeltCover(Logic.ShoppingList({ [2841] = 10 }, have), smelt, have)
+    expect({ list[1].missing, list[1].smelt }).toEqual({ 4, 6 }) -- 3 batches (tin runs out) make 6
+    -- ore the list itself needs is not smelted away
+    bags = { [2770] = 5 }
+    list = Logic.SmeltCover(Logic.ShoppingList({ [2840] = 5, [2770] = 5 }, have), smelt, have)
+    for _, e in ipairs(list) do if e.itemID == 2840 then expect({ e.missing, e.smelt }).toEqual({ 5, nil }) end end
+    -- no Mining: nothing smelted
+    expect(P.CraftViews.Smeltable()).toEqual({})
+  end)
+
   it("sums a queue's reagents", function()
     local recipes = { [1] = r(1, 0, 50, 80, 100), [2] = r(2, 0, 50, 80, 100) }
     recipes[2].reagents[2] = { itemID = 101, count = 3 }

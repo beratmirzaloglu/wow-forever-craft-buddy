@@ -996,6 +996,60 @@ function Logic.ShoppingList(reagents, have)
   return list
 end
 
+-- What the character can smelt itself (user request 2026-11-16: 10 Copper Ore in the bags did not count against the
+-- 50 Copper Bars the queue needs). list: Logic.ShoppingList entries; smelt: item -> { made, reagents = { { itemID,
+-- count } } } of the recipes the character can use (Mining's, known); have(itemID) -> count in the bags and bank.
+-- Ore (and bars, Bronze from Copper and Tin) not needed elsewhere in the list is smelted up to SMELT_DEPTH steps
+-- down; each entry gets smelt = how many of its missing come from that, and missing goes down by it.
+Logic.SMELT_DEPTH = 2
+
+function Logic.SmeltCover(list, smelt, have)
+  local pool, needed = {}, {}
+  for _, e in ipairs(list) do needed[e.itemID] = e.need end
+  local function avail(id)
+    if pool[id] == nil then pool[id] = math_max(0, (tonumber(have(id)) or 0) - (needed[id] or 0)) end
+    return pool[id]
+  end
+  local take
+  -- one batch of a smelt recipe from the pool (all or nothing); depth: steps already gone down
+  local function batch(id, depth)
+    local s = smelt[id]
+    if not s or depth >= Logic.SMELT_DEPTH then return false end
+    local saved = {}
+    for k, v in pairs(pool) do saved[k] = v end
+    for _, r in ipairs(s.reagents) do
+      if not take(r.itemID, r.count, depth + 1) then
+        for k in pairs(pool) do pool[k] = saved[k] end
+        return false
+      end
+    end
+    pool[id] = avail(id) + (s.made or 1)
+    return true
+  end
+  function take(id, n, depth)
+    while avail(id) < n do
+      if not batch(id, depth) then return false end
+    end
+    pool[id] = pool[id] - n
+    return true
+  end
+  for _, e in ipairs(list) do
+    if e.missing > 0 and smelt[e.itemID] then
+      local got = 0
+      while got < e.missing and batch(e.itemID, 0) do
+        local made = smelt[e.itemID].made or 1
+        pool[e.itemID] = pool[e.itemID] - made
+        got = got + made
+      end
+      got = math_min(got, e.missing)
+      if got > 0 then
+        e.smelt, e.missing = got, e.missing - got
+      end
+    end
+  end
+  return list
+end
+
 -- Every reagent a queue needs: entries = { { spell, count } }, recipeOf(spell) -> recipe | nil.
 -- -> { [itemID] = n } (for Logic.ShoppingList); a queued recipe with no data adds nothing.
 function Logic.QueueReagents(entries, recipeOf)
