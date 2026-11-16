@@ -218,6 +218,16 @@ describe("Skill-up route: the cost", function()
     expect({ path.steps[1].sell, path.net }).toEqual({ 0, 300 }) -- what sells back is still shown
   end)
 
+  it("does not pick a near-gray recipe while one with a fair chance is there", function()
+    local stone = r(1, 0, 40, 50, 100) -- at 48: one point in five crafts, 10 a craft (50 a point)
+    local belt = r(2, 0, 40, 90, 101) -- at 48: a point in about 1.2 crafts, 80 a craft (~96 a point)
+    local priceOf = function(id) return id == 100 and 10 or 80 end
+    local plan = Logic.RoutePlan({ recipes = { stone, belt }, from = 48, to = 49, priceOf = priceOf })
+    expect(plan.steps[1].recipe.spell).toBe(2)
+    plan = Logic.RoutePlan({ recipes = { stone }, from = 48, to = 49, priceOf = priceOf }) -- the only one: still used
+    expect(plan.steps[1].recipe.spell).toBe(1)
+  end)
+
   it("leaves out a trainer recipe whose price is more than it saves", function()
     local known = r(1, 0, 50, 80, 100, { source = "item" }) -- 12 a craft
     local trainer = r(2, 1000, 50, 80, 101) -- 10 a craft, 1000 to learn
@@ -250,7 +260,7 @@ describe("Recommended recipes", function()
     local prefer = Logic.GuidePrefer({ 901 })
     local plan = Logic.RoutePlan({ recipes = { cheap, pick }, from = 1, to = 70, priceOf = priceOf, prefer = prefer })
     expect({ plan.steps[1].recipe.spell, plan.steps[1].recommended, plan.steps[1].cheaper.spell, plan.steps[1].to })
-      .toEqual({ 11, true, 10, 60 })
+      .toEqual({ 11, true, 10, 58 }) -- from 58 the pick is near gray (under MIN_CHANCE): the cheapest goes on
     expect({ plan.steps[2].recipe.spell, plan.steps[2].recommended }).toEqual({ 10, false })
     expect(Logic.GuidePrefer({})).toBeNil()
   end)

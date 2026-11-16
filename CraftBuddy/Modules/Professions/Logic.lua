@@ -770,30 +770,42 @@ end
 -- recipe the route buys is tried without (the most expensive first, Logic.ROUTE_TRIES), and stays out when the
 -- whole route, its price included, comes out cheaper. gap: the first point no usable recipe covers.
 Logic.ROUTE_TRIES = 12
+-- A recipe near gray (less than this chance of a point a craft) is not picked while one with more is there: it is
+-- cheap per point on paper but asks for dozens of crafts (user reports 2026-11-16: 69 knives for 5 points, 78
+-- grinding stones for 9). Guides switch recipes when one turns green, too.
+Logic.MIN_CHANCE = 0.3
 
 local function routePass(opts, usable, left)
   local prefer = opts.prefer or function() return nil end
   local plan = { steps = {}, cost = 0, crafts = 0, learnCost = 0, reagents = {} }
   local paid, step = opts.paid, nil
   for skill = opts.from, (opts.to or opts.from) - 1 do
-    local best, bestPer, bestChance
-    local pick, pickPer, pickChance -- the guide's recommended recipe at this skill, when usable
+    -- [1]: recipes with at least MIN_CHANCE a craft, [2]: any; the first that has one wins
+    local tiers = { {}, {} }
     local wanted = prefer(skill)
     for _, u in ipairs(usable) do
       if u.learn <= skill and not left[u.recipe] then
         local chance = Logic.SkillChance(skill, u.recipe.yellow, u.recipe.gray) * (u.recipe.ups or 1)
         if chance > 0 then
           local per = u.cost / chance
-          if not best or per < bestPer or (per == bestPer and chance > bestChance)
-            or (per == bestPer and chance == bestChance and u.recipe.spell < best.recipe.spell) then
-            best, bestPer, bestChance = u, per, chance
-          end
-          if wanted and (wanted[u.recipe.item or 0] or wanted[u.recipe.spell]) and (not pick or per < pickPer) then
-            pick, pickPer, pickChance = u, per, chance
+          local isWanted = wanted and (wanted[u.recipe.item or 0] or wanted[u.recipe.spell])
+          for t = (chance >= Logic.MIN_CHANCE) and 1 or 2, 2 do
+            local tier = tiers[t]
+            if not tier.best or per < tier.bestPer or (per == tier.bestPer and chance > tier.bestChance)
+              or (per == tier.bestPer and chance == tier.bestChance and u.recipe.spell < tier.best.recipe.spell) then
+              tier.best, tier.bestPer, tier.bestChance = u, per, chance
+            end
+            if isWanted and (not tier.pick or per < tier.pickPer) then
+              tier.pick, tier.pickPer, tier.pickChance = u, per, chance
+            end
           end
         end
       end
     end
+    local tier = tiers[1].best and tiers[1] or tiers[2]
+    local best, bestPer, bestChance = tier.best, tier.bestPer, tier.bestChance
+    -- the guide's recommended recipe at this skill, when usable (and not near gray while a better one is there)
+    local pick, pickPer, pickChance = tier.pick, tier.pickPer, tier.pickChance
     local cheaper -- a recipe much cheaper than the recommended one now (docs/26 §11.1: "X is 40 % cheaper now")
     if pick then
       if best ~= pick and bestPer < pickPer * Logic.CHEAPER then cheaper = best.recipe end

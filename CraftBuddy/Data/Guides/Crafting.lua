@@ -13,5 +13,10 @@ ns.Data.Guides.Crafting = {
   ALCHEMY = { 3385, 8949, 8951, 9154, 9187, 13443 },
   LEATHERWORKING = { 2304, 4231, 4239, 4246, 4233, 4249, 4236, 4265 },
   ENGINEERING = { 4357, 4359, 6219, 4361, 4362, 4364, 4404, 4371, 4374, 10505 },
-  BLACKSMITHING = { 2862, 3470, 2851 },
+  -- Blacksmithing to 300 (2026-11-16): the community route on Forever's thresholds. Sharpening and grinding stones,
+  -- copper and bronze belts, leggings and bracers; the grinding stones later recipes need (coarse, heavy, solid,
+  -- dense); green iron, golden scale, heavy mithril, steel helm, mithril coif and boots. From 245 on the trainer
+  -- teaches nothing cheap: the Thorium and Imperial Plate plans count once you know them.
+  BLACKSMITHING = { 2862, 3470, 2851, 3478, 2857, 6338, 2865, 3486, 2868, 3842, 3835, 7966, 6040, 7919, 7922, 7931,
+    12644, 7933, 12405, 12406, 12408, 12424, 12425, 12410, 12409, 12426, 12427, 12414, 12422 },
 }
