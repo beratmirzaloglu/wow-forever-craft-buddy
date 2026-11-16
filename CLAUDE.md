@@ -33,7 +33,7 @@ Meslek alanında başka addonlarla daha iyi deneyimle yarışırız (ADR-073); b
 | [docs/27-FEATURE-LAYERS.md](docs/27-FEATURE-LAYERS.md) | Katmanlar: NPC GUID'inden katman, arkadaş/lonca paylaşımı (addon mesajı), tooltip, bildirim, hızlı menüden katman değiştirme (ADR-082) |
 | [docs/26-V4-PROFESSIONS-PLAN.md](docs/26-V4-PROFESSIONS-PLAN.md) | **CraftBuddy planı**: kararlar, rakipler, "hepsi kapalı = yüklü değil", yeni arayüz, rehberler, kâr, kuyruk, disenchant, enchant, ışıltılar. Görsel: [docs/ui-mockup-v4.html](docs/ui-mockup-v4.html) |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Mimari karar kayıtları (ADR) |
-| [docs/curseforge/PROJECT.md](docs/curseforge/PROJECT.md) | CurseForge proje alanları, iki dilli açıklama, logo, galeri (`tools/gallery/shoot.js`), yeni sürüm yayınlama adımları |
+| [docs/curseforge/PROJECT.md](docs/curseforge/PROJECT.md) | CurseForge proje alanları, iki dilli açıklama, logo, galeri (`tools/gallery/compose.js`, oyun içi ekran görüntülerinden), yeni sürüm yayınlama adımları |
 | [docs/ui-mockup.html](docs/ui-mockup.html) | Bugünkü (Nestie 2.0) arayüzün mockup'ı; yeni arayüz `ui-mockup-v4.html`. Önizleme: `node tools/serve-docs.js` → http://localhost:8765 (veya `.claude/launch.json` içindeki `docs-mockup`) |
 | [tools/CraftBuddyProbe/README.md](tools/CraftBuddyProbe/README.md) | P0-2: Forever istemcisinde API doğrulama adımları |
 

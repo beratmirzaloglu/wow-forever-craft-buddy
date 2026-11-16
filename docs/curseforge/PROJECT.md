@@ -180,25 +180,23 @@ bash /tmp/release.sh -d -z -t . -r .release
 
 ## Galeri
 
-> Oyun 4 Kasım'da çıkana kadar galeri, mockup'tan üretilen **tasarım önizlemeleridir** (her resmin sol alt köşesinde "Design preview" / "Tasarım önizlemesi"). Çıkışta oyundan alınan ekran görüntüleriyle değiştirilir (ADR-034).
+> Galeri artık **oyundan alınmış ekran görüntüleridir** (2026-11-16, 0.2.33, Klasik tema, İngilizce arayüz). Oyun çıkana kadarki mockup'tan üretilen tasarım önizlemelerinin yerine geçti (ADR-034).
 
-- Resimler `docs/curseforge/gallery/en/` ve `tr/` altında, 1920 × 1080, iki dilde aynı sıra ve adla 10'ar resim (2026-11-05, 3.0 ile: kaldırılan özelliklerin resimleri çıktı). Paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
-- Yeni sette eski resimler yerine geçer: CurseForge'da önce eski resimleri sil, sonra bu 10'u sırayla yükle (ilk resim proje sayfasının vitrinidir: `01-overview.png`).
-- CurseForge resim başına en fazla **2 MB** alır. `shoot.js` 2 MB'ı aşan resmi `tools/gallery/shrink.py` ile küçültür (önce kayıpsız sıkıştırma, yetmezse 256 renk; Python 3 ve Pillow gerekir); küçültemezse hata verir.
-- Üretim: `node tools/gallery/shoot.js` (hepsi) veya `--only <ad>` (Playwright + Chromium). Her resim `docs/ui-mockup.html`'in bir bölümünün parçalarını kopyalar; görünüm mockup'la aynı kalır. Kenar çubuğundaki sürüm `CHANGELOG.md`'nin en üstteki sürümüdür.
-- Yükleme elle: CurseForge yazar paneli → proje → **Images** → yükle; her resme başlık ve tek satır açıklama girilir (aşağıdaki tablo). Önce İngilizce set; Türkçe arayüzü göstermek için Türkçe setten birkaç resim eklenebilir.
+- Resimler `docs/curseforge/gallery/` altında, 1920 × 1080, 6 resim. Her resimde solda başlık ve 2–3 madde, sağda oyun içi ekran görüntüsü, arkada aynı görüntünün bulanık hali. Paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
+- Kaynak ekran görüntüleri `docs/curseforge/gallery/raw/` altında (`guide.webp`, `shopping.webp` vb.). Bir sayfa değişince o sayfanın görüntüsü aynı adla değiştirilir, resim yeniden üretilir.
+- Üretim: `node tools/gallery/compose.js` (hepsi), `node tools/gallery/compose.js 01-guide` (tek resim) veya `node tools/gallery/compose.js clip` (sadece Reddit klibi). Playwright + Chromium; klip için `ffmpeg`. Başlıklar ve maddeler `compose.js` → `SLIDES`.
+- Reddit klibi: `tools/out/reddit/craftbuddy.mp4` (Reddit'e bu yüklenir) ve `craftbuddy.gif` (video oynamayan yerler için). Rehber → Kuyruk → Alışveriş → Kâr → Eksik tarifler → Toplama → Karakterler → kapanış kartı, geçişli. `tools/out/` git'e girmez; gerekince yeniden üretilir.
+- CurseForge resim başına en fazla **2 MB** alır. Bugünkü resimler 1–1,4 MB; `compose.js` 2 MB'ı aşanı uyarır, o zaman `tools/gallery/shrink.py` ile küçültülür.
+- Ekran görüntüsü alırken: kişisel bilgi (arkadaş ve lonca adları, sohbet) görünmesin; Katmanlar sayfası bu yüzden galeride yok. Uyarı bandı olmayan bir Rehber görüntüsü vitrin için daha iyidir (bugünkü görüntüde Demircilik'in 285 uyarısı duruyor).
+- Yükleme elle: CurseForge yazar paneli → proje → **Images**. Önce eski (mockup) resimleri sil, sonra bunları sırayla yükle; ilk resim proje sayfasının vitrinidir. Her resme başlık ve tek satır açıklama girilir (aşağıdaki tablo).
 
-| # | Dosya | Başlık (EN) | Başlık (TR) |
+| # | Dosya | Başlık | Açıklama |
 |---|---|---|---|
-| 1 | `01-overview.png` | Everything at a glance | Her şey bir bakışta |
-| 2 | `02-search.png` | Find anything | Her şeyi bul |
-| 3 | `03-routes.png` | Step-by-step routes | Adım adım yol tarifi |
-| 4 | `04-quests.png` | Quests | Görevler |
-| 5 | `05-screen.png` | Your screen in one place | Ekranın tek yerde |
-| 6 | `06-combat-gear.png` | Threat, reminders and gear | Tehdit, hatırlatmalar ve ekipman |
-| 7 | `07-conveniences.png` | QoL | Kolaylıklar |
-| 8 | `08-reminders.png` | Every reminder in one place | Bütün hatırlatıcılar tek yerde |
-| 9 | `09-layout.png` | Layout mode | Yerleşim modu |
-| 10 | `10-language.png` | English and Turkish, ready in two steps | Türkçe ve İngilizce, iki adımda hazır |
+| 1 | `01-guide.png` | Guide to 300 | Your road to 300 from your current skill, with what each step costs |
+| 2 | `02-shopping.png` | Shopping | Every reagent for the whole way, against your bags, bank and alts |
+| 3 | `03-profit.png` | Profit | Your recipes ranked by profit, from the cheapest source of each reagent |
+| 4 | `04-queue.png` | Craft queue | Queue steps or recipes, craft the next one in one click |
+| 5 | `05-missing-recipes.png` | Missing recipes | What you can still learn, where to get it, and how big an upgrade it is |
+| 6 | `06-gathering.png` | Gathering | Where to gather at your skill, with a waypoint to each zone |
 
-Açıklama alanına resimdeki alt metin yazılır (`tools/gallery/shoot.js` → `SHOTS`).
+`tools/gallery/shoot.js` (Nestie 2.0 mockup'ından) ve `shoot-v4.js` (4.0 önerisi) mockup görüntüleri içindir; CurseForge galerisi için kullanılmaz.
