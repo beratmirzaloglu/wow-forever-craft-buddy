@@ -177,6 +177,9 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 | (terim) grey quest | gri görev (seviyene göre çok kolay) | grey quest |
 | `MODULE_INFOBAR_TITLE` | Bilgi çubuğu | Info Bar |
 | (terim) durability | dayanıklılık | durability |
+| (stat) Stamina | Dayanım (dayanıklılık durability'dir) | Stamina |
+| (stat) Strength / Agility / Intellect / Spirit | Güç / Çeviklik / Zekâ / Ruh | aynı |
+| (stat) Armor / damage per second | Zırh / saniye başı hasar | aynı |
 | (terim) latency | ping | latency |
 | `MODULE_SKILLS_TITLE` | Bufflar (2.0'a kadar Yetenekler) | Buffs (2.0'a kadar Skills) |
 | `BUFFS_TITLE` | Eksik bufflar | Missing buffs |

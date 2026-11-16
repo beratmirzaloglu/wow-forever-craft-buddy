@@ -204,6 +204,70 @@ local function compareTip(i)
   return tip
 end
 
+-- What changes when an item replaces a worn one (pure): { { key, delta } } of the stats that differ, the damage per
+-- second first, then the primary stats in the game's order, then the rest by key. new, worn: Compat.GetItemStats.
+Tooltip.STAT_ORDER = { "ITEM_MOD_DAMAGE_PER_SECOND_SHORT", "ITEM_MOD_STRENGTH_SHORT", "ITEM_MOD_AGILITY_SHORT",
+  "ITEM_MOD_STAMINA_SHORT", "ITEM_MOD_INTELLECT_SHORT", "ITEM_MOD_SPIRIT_SHORT", "RESISTANCE0_NAME" }
+function Tooltip.StatDelta(new, worn)
+  local delta, keys = {}, {}
+  for key, v in pairs(new or {}) do delta[key] = v end
+  for key, v in pairs(worn or {}) do delta[key] = (delta[key] or 0) - v end
+  local rank = {}
+  for i, key in ipairs(Tooltip.STAT_ORDER) do rank[key] = i end
+  for key, d in pairs(delta) do
+    if math.abs(d) >= 0.05 then keys[#keys + 1] = key end
+  end
+  table.sort(keys, function(a, b)
+    local ra, rb = rank[a] or 100, rank[b] or 100
+    if ra ~= rb then return ra < rb end
+    return a < b
+  end)
+  local out = {}
+  for i, key in ipairs(keys) do out[i] = { key = key, delta = delta[key] } end
+  return out
+end
+
+-- A stat's name: CraftBuddy's term for the common ones (Turkish too), else the game's own string.
+Tooltip.STAT_TERMS = {
+  ITEM_MOD_DAMAGE_PER_SECOND_SHORT = "STAT_DPS", ITEM_MOD_STRENGTH_SHORT = "STAT_STRENGTH",
+  ITEM_MOD_AGILITY_SHORT = "STAT_AGILITY", ITEM_MOD_STAMINA_SHORT = "STAT_STAMINA",
+  ITEM_MOD_INTELLECT_SHORT = "STAT_INTELLECT", ITEM_MOD_SPIRIT_SHORT = "STAT_SPIRIT", RESISTANCE0_NAME = "STAT_ARMOR",
+}
+function Tooltip.StatName(key)
+  local term = Tooltip.STAT_TERMS[key]
+  if term then return L:Term(term) end
+  local game = _G[key]
+  if type(game) == "string" and game ~= "" then return game end
+  return (key:gsub("^ITEM_MOD_", ""):gsub("_SHORT$", ""):gsub("_", " "):lower())
+end
+
+-- "+5 Agility" / "-7,2 Damage per second": one decimal for a fraction (DPS), whole numbers otherwise.
+function Tooltip.StatLine(entry)
+  local d = entry.delta
+  local whole = math.abs(d - math.floor(d + 0.5)) < 0.05
+  local value = Util.FormatNumber(math.abs(d), whole and 0 or 1)
+  return L:F("TOOLTIP_STAT_DELTA", { sign = d > 0 and "+" or "-", value = value, stat = Tooltip.StatName(entry.key) })
+end
+
+-- The stat changes at the bottom of a worn item's tooltip (what the game's own comparison shows; user request
+-- 2026-11-16), when both items' stats are known.
+local function addStatChanges(tip, itemID, slot)
+  if type(GetInventoryItemLink) ~= "function" then return end
+  local ok, worn = pcall(GetInventoryItemLink, "player", slot)
+  local newStats, wornStats = ns.Compat.GetItemStats(itemID), ok and worn and ns.Compat.GetItemStats(worn)
+  if not (newStats and wornStats) then return end
+  local list = Tooltip.StatDelta(newStats, wornStats)
+  if #list == 0 then return end
+  tip:AddLine(SPACER)
+  local hr, hg, hb = Theme.color("accent")
+  tip:AddLine(L.TOOLTIP_STAT_CHANGES, hr, hg, hb, true)
+  for _, entry in ipairs(list) do
+    local r, g, b = Theme.color(entry.delta > 0 and "success" or "danger")
+    tip:AddLine(Tooltip.StatLine(entry), r, g, b)
+  end
+  tip:Show() -- measures the new lines
+end
+
 -- The worn items an item compares with: { slot, ... } that hold something.
 function Tooltip.CompareSlots(itemID)
   local info = ns.Compat.GetItemEquipInfo(itemID)
@@ -232,6 +296,7 @@ function Tooltip:Compare(itemID)
     tip:SetOwner(itemTip, "ANCHOR_NONE")
     local ok = type(tip.SetInventoryItem) == "function" and pcall(tip.SetInventoryItem, tip, "player", slot)
     if ok and (tip:NumLines() or 0) > 0 then
+      addStatChanges(tip, itemID, slot)
       tip.header:SetText(L.TOOLTIP_EQUIPPED)
       tip.header:SetTextColor(Theme.color("text.muted"))
       tip:ClearAllPoints()

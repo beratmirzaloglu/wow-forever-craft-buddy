@@ -1097,6 +1097,21 @@ end
 -- Items (the skill-up guide's Upgrades tab: which made items are worn gear). Read only.
 ---------------------------------------------------------------------------
 
+-- An item's stats (link, or an item ID): { ITEM_MOD_AGILITY_SHORT = 5, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 12.3, … }, or nil
+-- when the client cannot tell (not cached yet). Secret values are left out. V63: Pawn and the gear advisor read it.
+function Compat.GetItemStats(link)
+  if type(link) == "number" then link = "item:" .. link end
+  local fn = (C_Item and C_Item.GetItemStats) or GetItemStats
+  if type(fn) ~= "function" or type(link) ~= "string" then return nil end
+  local ok, stats = pcall(fn, link)
+  if not ok or type(stats) ~= "table" then return nil end
+  local out = {}
+  for key, value in pairs(stats) do
+    if type(key) == "string" and type(value) == "number" and not Compat.IsSecret(value) then out[key] = value end
+  end
+  return out
+end
+
 -- What an item is: { equipLoc, classID, subclassID, minLevel } (minLevel 0 while not cached), or nil.
 function Compat.GetItemEquipInfo(link)
   local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant

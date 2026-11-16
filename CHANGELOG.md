@@ -6,6 +6,9 @@
   recipe that gets you to the end of the step only about 6 times in 10, so many players stopped a point or two short.
   Every step now asks for enough crafts to get there 9 times in 10 (a few more on yellow and green recipes, none
   more on orange), and the current step says how many are often enough. The shopping list and costs follow.
+- **Shift shows what you gain and lose.** Under the item you wear, Shift lists the stat changes as the game does
+  (damage per second, the primary stats, armor and the rest; gains green, losses red), for every recipe in Missing
+  recipes, plans and patterns from vendors and drops included, and in Items.
 
 **Türkçe**
 
@@ -13,6 +16,9 @@
   bu, adımın sonuna 10'da 6 kez ulaştırıyordu, birçok oyuncu bir iki puan geride kalıyordu. Artık her adım 10'da 9 kez
   sona ulaştıracak kadar yapım istiyor (sarı ve yeşilde birkaç fazla, turuncuda hiç), şu anki adım çoğu zaman kaçının
   yettiğini de söylüyor. Alışveriş listesi ve maliyetler de buna göre.
+- **Shift ne kazanıp ne kaybettiğini gösteriyor.** Giydiğin eşyanın altında Shift, stat değişikliklerini oyunun
+  yaptığı gibi listeliyor (saniye başı hasar, ana statlar, zırh ve diğerleri; kazanç yeşil, kayıp kırmızı). Eksik
+  tarifler'deki her tarifte, satıcı ve düşen plan ve kalıplar dahil, ve Eşyalar'da.
 
 ## 0.2.36
 

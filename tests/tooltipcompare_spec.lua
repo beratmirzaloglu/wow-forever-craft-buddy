@@ -7,6 +7,9 @@ local env, ctl, ns = T.WoW.Boot({ globals = {
   C_Item = { GetItemInfoInstant = function(id)
     local loc = ({ [100] = "INVTYPE_FINGER", [101] = "INVTYPE_CHEST", [102] = "INVTYPE_FEET", [103] = "INVTYPE_BAG" })[id]
     return id, "Armor", "Misc", loc or "", 0, 4, 0
+  end, GetItemStats = function(link)
+    return ({ ["item:101"] = { ITEM_MOD_AGILITY_SHORT = 5, ITEM_MOD_STAMINA_SHORT = 3, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 4.8 },
+      chest = { ITEM_MOD_STAMINA_SHORT = 8, ITEM_MOD_INTELLECT_SHORT = 1, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 12 } })[link]
   end },
 } })
 local Tooltip = ns.UI.Tooltip
@@ -52,6 +55,24 @@ describe("Item tooltip comparison", function()
     shift = true
     update(tip)
     expect({ env.CraftBuddyCompareTooltip1:IsShown(), env.CraftBuddyCompareTooltip1.__lines[1] }).toEqual({ true, "worn chest" })
+    shift = false
+    update(tip)
+  end)
+
+  it("lists what changes, gains and losses, under the worn item", function()
+    shift = true
+    local tip = show(101)
+    update(tip)
+    local lines = env.CraftBuddyCompareTooltip1.__lines
+    expect(lines[1]).toBe("worn chest")
+    expect(lines[3]).toBe("If you replace this item, the following stat changes will occur:")
+    expect({ lines[4], lines[5], lines[6], lines[7] }).toEqual({ "-7.2 damage per second", "+5 Agility", "-5 Stamina", "-1 Intellect" })
+    expect(#ns.UI.Tooltip.StatDelta({ ITEM_MOD_STAMINA_SHORT = 3 }, { ITEM_MOD_STAMINA_SHORT = 3 })).toBe(0) -- nothing differs
+    ns.Locale:Set("trTR")
+    tip = show(101)
+    update(tip)
+    expect({ env.CraftBuddyCompareTooltip1.__lines[4], env.CraftBuddyCompareTooltip1.__lines[6] }).toEqual({ "-7,2 saniye başı hasar", "-5 Dayanım" })
+    ns.Locale:Set("enUS")
     shift = false
     update(tip)
   end)
