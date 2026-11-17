@@ -174,6 +174,14 @@ describe("Professions.Logic", function()
     answers = { [2570] = true, [2568] = true, [2580] = true }
     plan, total = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 2)
     expect({ #plan, total }).toEqual({ 2, 3 })
+    -- the biggest upgrade first, those without a percentage after them in the old order
+    local pct = { [2570] = 4.5, [2580] = 12 }
+    plan = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8, function(id) return pct[id] end)
+    out = {}
+    for i, c in ipairs(plan) do out[i] = c.item end
+    expect(out).toEqual({ 2580, 2570, 2568 })
+    plan, total = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 1, function(id) return pct[id] end)
+    expect({ plan[1].item, total }).toEqual({ 2580, 3 })
   end)
 
   it("raises effects and quiets the rest while fishing", function()

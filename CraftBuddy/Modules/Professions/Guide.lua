@@ -882,7 +882,7 @@ function Guide.UpdateUpgrades(recipes, rank, line, priceOf)
     known = knownSets(recipes), priceOf = priceOf, gear = isGear })
   local source = upSource
   ups, upTotal, upPending = Logic.UpgradePlan(candidates, function(itemID) return answer(source, itemID) end,
-    Logic.UPGRADE_ROWS)
+    Logic.UPGRADE_ROWS, function(itemID) return ns.Services.Upgrades:TooltipPercent(itemID) end)
 end
 
 -- Forgets every answer: the gear, the level or the source changed.

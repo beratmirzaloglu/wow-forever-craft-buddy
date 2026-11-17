@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 0.2.40
+
+- **Biggest upgrade first.** The skill guide's Upgrades tab now lists what the profession makes from the biggest
+  upgrade to the smallest, by the percentage Pawn or ForeverGear writes on the item's tooltip; items without one
+  follow, known recipes first and the cheaper craft first as before.
+
+**Türkçe**
+
+- **En büyük yükseltme üstte.** Beceri rehberinin Yükseltmeler sekmesi mesleğin yaptıklarını en büyük yükseltmeden en
+  küçüğe diziyor; yüzde, Pawn ya da ForeverGear'ın eşyanın tooltip'ine yazdığı. Yüzdesi olmayanlar arkadan, eskisi
+  gibi bilinen tarifler önce, ucuz yapım önce.
+
 ## 0.2.39
 
 - **Missing recipes by item type.** Under All · Trainer · Vendor · Drop · Quest, a second row picks what the recipe

@@ -685,20 +685,25 @@ function Logic.UpgradeCandidates(opts)
   return out
 end
 
--- The candidates whose item is an upgrade, known ones first, then the cheaper craft (no price last): the first
--- `max`, how many there are, and how many the source could not tell yet. check(itemID) -> true | false | nil.
-function Logic.UpgradePlan(candidates, check, max)
+-- The candidates whose item is an upgrade, the biggest upgrade first (user request 2026-11-17), then known ones,
+-- then the cheaper craft (no price last): the first `max`, how many there are, and how many the source could not
+-- tell yet. check(itemID) -> true | false | nil; pct(itemID) -> the upgrade percentage or nil (optional; those
+-- without one come after the ones with).
+function Logic.UpgradePlan(candidates, check, max, pct)
   local out, pending = {}, 0
   for i, c in ipairs(candidates or {}) do
     local answer = check(c.item)
     if answer == true then
       c.order = i
+      c.pct = pct and tonumber(pct(c.item)) or nil
       out[#out + 1] = c
     elseif answer == nil then
       pending = pending + 1
     end
   end
   table_sort(out, function(a, b)
+    if (a.pct == nil) ~= (b.pct == nil) then return a.pct ~= nil end
+    if a.pct and a.pct ~= b.pct then return a.pct > b.pct end
     if a.known ~= b.known then return a.known end
     if (a.cost == nil) ~= (b.cost == nil) then return a.cost ~= nil end
     if a.cost and a.cost ~= b.cost then return a.cost < b.cost end
