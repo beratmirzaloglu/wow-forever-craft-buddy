@@ -1549,6 +1549,41 @@ function Logic.MissingCounts(entries, onlyNow)
 end
 
 -- The entries a tab and the "learnable now" switch show (pure).
+-- What a recipe makes, by where it is worn (user request 2026-11-17: All · Weapon · Head · … under Missing recipes'
+-- source tabs): the slot groups in the order the row shows them; "other" is what is not worn (consumables, bags,
+-- reagents). A rank's row has none: it shows under All only.
+Logic.SLOT_KINDS = { "weapon", "head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet", "back", "offhand",
+  "jewelry", "other" }
+Logic.EQUIP_KIND = {
+  INVTYPE_WEAPON = "weapon", INVTYPE_2HWEAPON = "weapon", INVTYPE_WEAPONMAINHAND = "weapon", INVTYPE_WEAPONOFFHAND = "weapon",
+  INVTYPE_RANGED = "weapon", INVTYPE_RANGEDRIGHT = "weapon", INVTYPE_THROWN = "weapon",
+  INVTYPE_HEAD = "head", INVTYPE_SHOULDER = "shoulder", INVTYPE_CHEST = "chest", INVTYPE_ROBE = "chest", INVTYPE_BODY = "chest",
+  INVTYPE_WRIST = "wrist", INVTYPE_HAND = "hands", INVTYPE_WAIST = "waist", INVTYPE_LEGS = "legs", INVTYPE_FEET = "feet",
+  INVTYPE_CLOAK = "back", INVTYPE_SHIELD = "offhand", INVTYPE_HOLDABLE = "offhand",
+  INVTYPE_NECK = "jewelry", INVTYPE_FINGER = "jewelry", INVTYPE_TRINKET = "jewelry",
+}
+-- Enchanting makes no item: the slot an enchant goes on, from its name ("Enchant Bracer - Minor Stamina").
+Logic.ENCHANT_KIND = { ["2H Weapon"] = "weapon", Weapon = "weapon", Bracer = "wrist", Chest = "chest", Cloak = "back",
+  Boots = "feet", Gloves = "hands", Shield = "offhand" }
+
+-- The slot group of a recipe: by the made item's equip location, else an enchant's name, else "other".
+function Logic.SlotKind(equipLoc, spellName)
+  local kind = equipLoc and Logic.EQUIP_KIND[equipLoc]
+  if kind then return kind end
+  local target = type(spellName) == "string" and spellName:match("^Enchant (.-) %-")
+  return target and Logic.ENCHANT_KIND[target] or "other"
+end
+
+-- The entries of one slot group ("all" or nil: every one), and how many each group has: { all = n, weapon = n, … }.
+function Logic.SlotFilter(entries, slot)
+  local out, counts = {}, { all = #entries }
+  for _, e in ipairs(entries) do
+    if e.slot then counts[e.slot] = (counts[e.slot] or 0) + 1 end
+    if slot == nil or slot == "all" or e.slot == slot then out[#out + 1] = e end
+  end
+  return out, counts
+end
+
 function Logic.MissingFilter(entries, kind, onlyNow)
   local out = {}
   for _, e in ipairs(entries) do

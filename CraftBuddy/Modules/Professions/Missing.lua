@@ -218,7 +218,27 @@ function Missing:Entries(key)
       e.recipe.product = made[Missing.BareName(e.recipe.name)]
     end
   end
+  for _, e in ipairs(entries) do
+    if not e.rank then -- a rank shows under All only
+      local product = Missing.ProductOf(e)
+      local info = product and Compat.GetItemEquipInfo(product)
+      e.slot = Logic.SlotKind(info and info.equipLoc, e.recipe.spell and Compat.GetSpellName(e.recipe.spell) or e.recipe.name)
+    end
+  end
   return entries, Logic.MissingCounts(entries, db().onlyNow == true), known
+end
+
+-- The slot row's tabs: All, then each group that has a recipe (in Logic.SLOT_KINDS order); nil when only All and
+-- Other would show (Cooking, First Aid, Alchemy: nothing worn), so the row is left out.
+function Missing.SlotTabs(counts)
+  local defs, worn = { { value = "all", textKey = "MISSING_SLOT_ALL" } }, false
+  for _, kind in ipairs(Logic.SLOT_KINDS) do
+    if (counts[kind] or 0) > 0 then
+      defs[#defs + 1] = { value = kind, textKey = "MISSING_SLOT_" .. kind:upper() }
+      if kind ~= "other" then worn = true end
+    end
+  end
+  return worn and defs or nil
 end
 
 ---------------------------------------------------------------------------
@@ -380,6 +400,28 @@ local function relayout(view)
   for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
   view.tabs:Refresh()
   local shown = Logic.MissingFilter(entries, db().kind, db().onlyNow)
+  -- the slot row: All · Weapon · Head …, the groups this list has (user request 2026-11-17)
+  local _, slotCounts = Logic.SlotFilter(shown, "all")
+  local defs = Missing.SlotTabs(slotCounts)
+  local values = {}
+  for i, d in ipairs(defs or {}) do values[i] = d.value end
+  local signature = table.concat(values, ",")
+  if signature ~= view.slotSignature then
+    view.slotSignature = signature
+    if defs then view.slots:SetTabs(defs) end
+  end
+  view.slots:SetShown(defs ~= nil)
+  view.area:ClearAllPoints()
+  view.area:SetPoint("TOPLEFT", defs and view.slots or view.tabs, "BOTTOMLEFT", -Theme.space[2], -Theme.space[3])
+  view.area:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", 0, 0)
+  local slot = db().slot or "all"
+  if defs and slot ~= "all" and (slotCounts[slot] or 0) == 0 then slot = "all" end -- that group has none here
+  if defs then
+    for _, d in ipairs(defs) do view.slots:SetCount(d.value, slotCounts[d.value]) end
+    view.slotNow = slot
+    view.slots:Refresh()
+    shown = Logic.SlotFilter(shown, slot)
+  end
   if db().sortUpgrade == true and ns.Services.Upgrades:Resolve("auto") ~= nil then
     shown = Missing.SortByUpgrade(shown, function(e) return ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e)) end)
   end
@@ -459,6 +501,11 @@ local function create(parent, key)
       { value = "quest", textKey = "MISSING_KIND_QUEST" },
     },
     get = function() return db().kind or "all" end, set = function(v) db().kind = v; scheduleAll() end })
+  view.slots = UI.Tabs:Create(view, { tabs = { { value = "all", textKey = "MISSING_SLOT_ALL" } },
+    get = function() return view.slotNow or db().slot or "all" end, set = function(v) db().slot = v; scheduleAll() end })
+  view.slots:SetPoint("TOPLEFT", view.tabs, "BOTTOMLEFT", 0, -space[2])
+  view.slots:SetPoint("RIGHT", view, "RIGHT", -space[2], 0)
+  view.slots:Hide()
   view.area = UI.ScrollArea:Create(view)
   view.area:SetPoint("TOPLEFT", view.tabs, "BOTTOMLEFT", -space[2], -space[3])
   view.area:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", 0, 0)

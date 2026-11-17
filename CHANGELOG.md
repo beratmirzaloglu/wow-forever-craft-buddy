@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.39
+
+- **Missing recipes by item type.** Under All · Trainer · Vendor · Drop · Quest, a second row picks what the recipe
+  makes: Weapon, Head, Shoulder, Chest, Wrist, Hands, Waist, Legs, Feet, Back, Off hand, Jewelry or Other, each with
+  how many there are; only the groups a profession has show, and none at all where nothing is worn (Cooking, First
+  Aid, Alchemy). Enchanting's enchants go by the slot they enchant. In every crafting profession.
+
+**Türkçe**
+
+- **Eksik tarifler eşya türüne göre.** Hepsi · Eğitmen · Satıcı · Düşen · Görev'in altında ikinci bir sıra tarifin yaptığı
+  şeyi seçiyor: Silah, Kafa, Omuz, Göğüs, Bilek, Eller, Bel, Bacak, Ayak, Sırt, Yan el, Takı ya da Diğer, her birinde
+  kaç tane olduğuyla; sadece mesleğin sahip olduğu gruplar çıkıyor, giyilen bir şey yoksa sıra hiç çıkmıyor (Aşçılık,
+  İlk yardım, Simya). Büyücülük'te büyüler büyüledikleri yuvaya göre. Bütün üretim mesleklerinde.
+
 ## 0.2.38
 
 - **Missing recipes fits the smallest window.** Its three switches ran into each other and past the page's edge when

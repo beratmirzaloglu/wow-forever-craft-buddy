@@ -179,6 +179,34 @@ describe("Missing recipes tab", function()
     expect({ path.steps[1].kind, #path.steps[1].trainers, path.steps[1].level }).toEqual({ "learn", 3, 20 })
   end)
 
+  it("groups recipes by where what they make is worn, with a row of tabs for the groups there are", function()
+    expect({ Logic.SlotKind("INVTYPE_ROBE"), Logic.SlotKind("INVTYPE_2HWEAPON"), Logic.SlotKind("INVTYPE_FINGER"),
+      Logic.SlotKind(nil, "Enchant Bracer - Minor Stamina"), Logic.SlotKind(nil, "Enchant 2H Weapon - Impact"),
+      Logic.SlotKind("INVTYPE_BAG"), Logic.SlotKind(nil, "Bolt of Silk Cloth") })
+      .toEqual({ "chest", "weapon", "jewelry", "wrist", "weapon", "other", "other" })
+    expect(P.Missing.SlotTabs({ all = 3, other = 3 })).toBeNil() -- nothing worn (Cooking): no row
+    local defs = P.Missing.SlotTabs({ all = 4, other = 1, chest = 2, head = 1 })
+    expect({ defs[1].value, defs[2].value, defs[3].value, defs[4].value }).toEqual({ "all", "head", "chest", "other" })
+    -- Tailoring with chests and the rest: the row shows, a tab keeps only its group
+    env.C_Item = env.C_Item or {}
+    local instant = env.C_Item.GetItemInfoInstant
+    env.C_Item.GetItemInfoInstant = function(id) return id, "Armor", "Cloth", (id % 2 == 0) and "INVTYPE_CHEST" or "", 0, 4, 1 end
+    local view = P.Missing:GetView("TAILORING")
+    view.tabs:GetTab("all"):GetScript("OnClick")(view.tabs:GetTab("all"), "LeftButton")
+    ctl.Advance(1)
+    expect(view.slots:IsShown()).toBe(true)
+    local all = #view.shown
+    view.slots:GetTab("chest"):GetScript("OnClick")(view.slots:GetTab("chest"), "LeftButton")
+    ctl.Advance(1)
+    expect(#view.shown > 0 and #view.shown < all).toBe(true)
+    for _, e in ipairs(view.shown) do expect(e.slot).toBe("chest") end
+    view.slots:GetTab("all"):GetScript("OnClick")(view.slots:GetTab("all"), "LeftButton")
+    ctl.Advance(1)
+    expect(#view.shown).toBe(all)
+    env.C_Item.GetItemInfoInstant = instant
+    ctl.Advance(1)
+  end)
+
   it("puts the switches under the subtitle when the window is narrow, the tabs under them", function()
     local view = P.Missing:GetView("TAILORING")
     for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do t:Show(); t:SetWidth(180); t:SetHeight(26) end
