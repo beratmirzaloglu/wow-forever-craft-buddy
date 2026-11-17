@@ -48,6 +48,13 @@ function Widgets.TextColorRGB(fontString, r, g, b)
   colored[fontString] = nil
 end
 
+-- Takes a token's colour off a texture: drawn as it is again.
+function Widgets.Unpaint(texture)
+  texture:SetVertexColor(1, 1, 1, 1)
+  texture.craftbuddyToken = nil
+  painted[texture] = nil
+end
+
 -- Shows a texture painted with a token, or hides it when the token is nil.
 function Widgets.PaintOrHide(texture, token, alpha)
   if token then
@@ -325,6 +332,12 @@ function Tile:ApplyTheme()
     self.texture:AddMaskTexture(self.mask)
     self.masked = true
   end
+end
+
+-- A game icon in red, the way the game draws an item the character cannot use yet (bags, merchant).
+function Tile:SetUnusable(unusable)
+  self.unusable = unusable == true
+  if self.unusable then Widgets.Paint(self.texture, "icon.unusable") else Widgets.Unpaint(self.texture) end
 end
 
 function Tile:SetLocked(locked)

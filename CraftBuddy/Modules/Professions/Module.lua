@@ -30,7 +30,7 @@ local M = ns.ModuleManager:Register("Professions", {
       -- adopted: an older CraftBuddy's CRAFTBUDDY_FISHING key was looked for once
     sound = { enabled = false, volume = 100, quiet = true, background = true }, -- only while fishing, then back (ADR-041)
     lure = { enabled = false }, -- a reminder on the cast when the pole has no lure
-    guide = { enabled = false, route = true, filter = "all", upgrades = "auto", enchantKey = nil }, -- the cheapest skill-ups beside
+    guide = { enabled = false, route = true, filter = "all", upgrades = "auto", onlyLevel = false, enchantKey = nil }, -- the cheapest skill-ups beside
       -- the profession window; route: the whole way to the cap (P21-4b); filter: the tab shown (Logic.GUIDE_FILTERS,
       -- P35); upgrades: whose word the Upgrades tab takes ("auto" | an upgrade source's id, Services/Upgrades)
     autoOpen = { enabled = false }, -- the CraftBuddy window opens and closes with the profession window (AutoOpen.lua)

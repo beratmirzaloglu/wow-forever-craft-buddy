@@ -2,15 +2,23 @@
 
 ## 0.2.40
 
-- **Biggest upgrade first.** The skill guide's Upgrades tab now lists what the profession makes from the biggest
-  upgrade to the smallest, by the percentage Pawn or ForeverGear writes on the item's tooltip; items without one
-  follow, known recipes first and the cheaper craft first as before.
+- **Biggest upgrade first, with its percentage.** The skill guide's Upgrades tab lists what the profession makes from
+  the biggest upgrade to the smallest, by the percentage Pawn or ForeverGear writes on the item's tooltip, and shows
+  it beside the cost (green, red for a loss); items without one follow, known recipes first and the cheaper craft
+  first as before. The tooltip says it too.
+- **What your level cannot wear yet is red.** An upgrade that needs a higher level has a red icon, the way the game
+  shows it in your bags, and its tooltip says which level it needs. "Only what my level can wear" under the tabs
+  hides those and says how many it hid.
 
 **Türkçe**
 
-- **En büyük yükseltme üstte.** Beceri rehberinin Yükseltmeler sekmesi mesleğin yaptıklarını en büyük yükseltmeden en
-  küçüğe diziyor; yüzde, Pawn ya da ForeverGear'ın eşyanın tooltip'ine yazdığı. Yüzdesi olmayanlar arkadan, eskisi
-  gibi bilinen tarifler önce, ucuz yapım önce.
+- **En büyük yükseltme üstte, yüzdesiyle.** Beceri rehberinin Yükseltmeler sekmesi mesleğin yaptıklarını en büyük
+  yükseltmeden en küçüğe diziyor; yüzde, Pawn ya da ForeverGear'ın eşyanın tooltip'ine yazdığı ve fiyatın yanında
+  görünüyor (yeşil, kayıpsa kırmızı). Yüzdesi olmayanlar arkadan, eskisi gibi bilinen tarifler önce, ucuz yapım önce.
+  Tooltip de yüzdeyi söylüyor.
+- **Seviyenin yetmediği kırmızı.** Daha yüksek seviye isteyen yükseltmenin ikonu, oyunun çantada gösterdiği gibi
+  kırmızı; tooltip'i hangi seviyeyi istediğini söylüyor. Sekmelerin altındaki "Sadece seviyemin yettikleri" bunları
+  gizliyor ve kaçını gizlediğini yazıyor.
 
 ## 0.2.39
 

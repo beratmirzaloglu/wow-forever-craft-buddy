@@ -112,6 +112,14 @@ function Upgrades.PercentIn(texts, game)
   return nil
 end
 
+-- "+4.2%" ("+%4,2" in Turkish) and its colour token (success for a gain, danger for a loss), or nil for none or 0.
+function Upgrades.PercentLabel(value)
+  if type(value) ~= "number" or value == 0 or Compat.IsSecret(value) then return nil end
+  local n = ("%.1f"):format(math.abs(value)):gsub("%.0$", "")
+  if L.DECIMAL_SEPARATOR and L.DECIMAL_SEPARATOR ~= "." then n = n:gsub("%.", L.DECIMAL_SEPARATOR) end
+  return L:F("UPGRADE_PERCENT", { sign = value > 0 and "+" or "-", value = n }), value > 0 and "success" or "danger"
+end
+
 -- The same for an item, remembered until the equipment or an upgrade source changes (Upgrades:Forget): a number, or
 -- nil (nothing written, no data yet, safe mode). Weapons and armor only.
 local percents = {}

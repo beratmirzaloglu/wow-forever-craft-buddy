@@ -686,17 +686,27 @@ function Logic.UpgradeCandidates(opts)
 end
 
 -- The candidates whose item is an upgrade, the biggest upgrade first (user request 2026-11-17), then known ones,
--- then the cheaper craft (no price last): the first `max`, how many there are, and how many the source could not
--- tell yet. check(itemID) -> true | false | nil; pct(itemID) -> the upgrade percentage or nil (optional; those
--- without one come after the ones with).
-function Logic.UpgradePlan(candidates, check, max, pct)
-  local out, pending = {}, 0
+-- then the cheaper craft (no price last): the first `max`, how many there are, how many the source could not tell
+-- yet and how many were left out for the character's level. check(itemID) -> true | false | nil. opts (optional):
+-- pct(itemID) -> the upgrade percentage or nil (those without one come after the ones with); level (the
+-- character's), needs(itemID) -> the level the item needs or nil; onlyLevel: leave out what needs a higher level.
+-- c.needs is set on an item that needs a higher level than the character's.
+function Logic.UpgradePlan(candidates, check, max, opts)
+  opts = opts or {}
+  local level, needsOf, pct = tonumber(opts.level), opts.needs, opts.pct
+  local out, pending, tooHigh = {}, 0, 0
   for i, c in ipairs(candidates or {}) do
     local answer = check(c.item)
     if answer == true then
-      c.order = i
-      c.pct = pct and tonumber(pct(c.item)) or nil
-      out[#out + 1] = c
+      local needs = level and needsOf and tonumber(needsOf(c.item)) or nil
+      c.needs = (needs and needs > level) and needs or nil
+      if c.needs and opts.onlyLevel then
+        tooHigh = tooHigh + 1
+      else
+        c.order = i
+        c.pct = pct and tonumber(pct(c.item)) or nil
+        out[#out + 1] = c
+      end
     elseif answer == nil then
       pending = pending + 1
     end
@@ -711,7 +721,7 @@ function Logic.UpgradePlan(candidates, check, max, pct)
   end)
   local total = #out
   for i = total, (tonumber(max) or Logic.UPGRADE_ROWS) + 1, -1 do out[i] = nil end
-  return out, total, pending
+  return out, total, pending, tooHigh
 end
 
 ---------------------------------------------------------------------------

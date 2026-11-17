@@ -73,6 +73,7 @@
 | `warning.rim` | `#E8C25A` @ 28% | 0.910, 0.761, 0.353, 0.28 | Uyarı bandının kenarı (`notice` satırı, P23-5) |
 | `icon.rim` | `#000000` @ 60% | 0, 0, 0, 0.6 | Oyun ikonlarının 1 px çerçevesi |
 | `icon.scrim` | `#000000` @ 50% | 0, 0, 0, 0.5 | Kilitli satırda ikonun üstündeki karartma (kilit simgesinin altında) |
+| `icon.unusable` | `#FF1A1A` | 1, 0.1, 0.1, 1 | Karakterin henüz kullanamadığı eşyanın ikonu (oyunun çantadaki kırmızı ikonu; `IconTile:SetUnusable`) |
 | `shadow` | `#000000` @ 40% | 0, 0, 0, 0.4 | Flyout gölgesi (aşağı kaymış, yuvarlak) |
 | `faction.alliance` | `#4A7FD6` | | Küçük fraksiyon etiketi |
 | `faction.horde` | `#C8433A` | | Küçük fraksiyon etiketi |

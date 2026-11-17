@@ -63,8 +63,9 @@ local routeTarget
 
 Guide.RETRY, Guide.RETRIES = 1, 5 -- seconds, times: asks again for items an upgrade source could not tell yet
 
--- The Upgrades tab (Logic.UpgradePlan): the rows shown, how many there are, how many are not known yet, the source.
-local ups, upTotal, upPending, upSource = {}, 0, 0, nil
+-- The Upgrades tab (Logic.UpgradePlan): the rows shown, how many there are, how many are not known yet, how many the
+-- "only my level" switch left out, the source.
+local ups, upTotal, upPending, upTooHigh, upSource = {}, 0, 0, 0, nil
 local upItems = {} -- itemID -> true: an upgrade, the arrow on any row
 local answers, requested, retries = {}, {}, 0 -- per open window: "source:itemID" -> answer; items asked of the client
 local gearOf = {} -- itemID -> whether it is worn (an item's slot never changes)
@@ -285,7 +286,12 @@ end
 function Guide.UpgradeLines(c)
   local r = c.recipe
   local lines = { { r.name or recipeName(r), "skill." .. (c.color or "trivial") } }
-  lines[#lines + 1] = { L:F("GUIDE_UPGRADE_TIP", { source = sourceName() or "" }), "gear.up" }
+  local percent = ns.Services.Upgrades.PercentLabel(c.pct)
+  lines[#lines + 1] = percent and { L:F("GUIDE_UPGRADE_TIP_PERCENT", { percent = percent, source = sourceName() or "" }), "gear.up" }
+    or { L:F("GUIDE_UPGRADE_TIP", { source = sourceName() or "" }), "gear.up" }
+  if c.needs then
+    lines[#lines + 1] = { L:F("GUIDE_UPGRADE_NEEDS_LEVEL", { level = c.needs, now = Compat.UnitLevel("player") or "?" }), "danger" }
+  end
   if c.known then
     lines[#lines + 1] = { L.GUIDE_STEP_KNOWN, "success" }
   elseif r.source == "trainer" then
@@ -316,8 +322,12 @@ function Guide.UpgradeLines(c)
   return lines
 end
 
+-- An upgrade's row has a second column on the right: the upgrade percentage, before the cost.
 local function newUpgrade(i)
-  return listRow(frame.ups, i, "info", function(row) return row.up and Guide.UpgradeLines(row.up) or nil end)
+  local row = listRow(frame.ups, i, "info", function(row) return row.up and Guide.UpgradeLines(row.up) or nil end)
+  row.pct = fontString(row, "numeric", "success", "RIGHT")
+  row.pct:SetPoint("RIGHT", row.info, "LEFT", -Theme.space[2], 0)
+  return row
 end
 
 -- The Upgrades tab's own tooltip: what it lists and by whose word.
@@ -370,6 +380,13 @@ local function build()
   frame.routeNote = fontString(frame, "caption", "text.muted")
   frame.routeNote:SetWordWrap(true)
   frame.steps = {}
+  frame.onlyLevel = UI.Toggle:Create(frame, { labelKey = "GUIDE_UPGRADES_ONLY_LEVEL",
+    get = function() return M().db.guide.onlyLevel == true end,
+    set = function(v)
+      M().db.guide.onlyLevel = v
+      if open then Util.SafeCallAs("professions:guide", Guide.Update, Guide) end
+    end })
+  frame.onlyLevel:Hide()
   frame.upTitle = fontString(frame, "overline", "text.muted")
   frame.upNote = fontString(frame, "caption", "text.muted")
   frame.upNote:SetWordWrap(true)
@@ -505,7 +522,12 @@ function Guide.PaintUpgrades(y, filter)
   local list = shown and ups or {}
   frame.upTitle:SetShown(shown and upSource ~= nil)
   frame.upNote:Hide()
+  frame.onlyLevel:SetShown(shown and upSource ~= nil)
   if shown and upSource then
+    frame.onlyLevel:Refresh()
+    frame.onlyLevel:ClearAllPoints()
+    frame.onlyLevel:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+    y = y + frame.onlyLevel:GetHeight() + space[2]
     frame.upTitle:SetText(Util.Upper(L:F("GUIDE_UPGRADES_TITLE", { source = sourceName() })))
     put(frame.upTitle, y)
     y = y + Widgets.TextHeight(frame.upTitle) + space[1]
@@ -515,9 +537,14 @@ function Guide.PaintUpgrades(y, filter)
     row.up = c
     local r = c.recipe
     row.icon:SetIcon(recipeIcon(r))
+    row.icon:SetUnusable(c.needs ~= nil) -- red, as the game draws what the character cannot wear yet
     showArrow(row, c.item)
     row.name:SetText(r.name or recipeName(r))
     Widgets.TextColor(row.name, "skill." .. (c.color or "trivial"))
+    local percent, token = ns.Services.Upgrades.PercentLabel(c.pct)
+    row.pct:SetText(percent or "")
+    if token then Widgets.TextColor(row.pct, token) end
+    row.name:SetPoint("RIGHT", percent and row.pct or row.info, "LEFT", -space[2], 0)
     if c.known then
       row.info:SetText(c.cost and Compat.CoinText(c.cost) or L.GUIDE_NO_PRICE)
     elseif (c.learnCost or 0) > 0 then
@@ -536,10 +563,17 @@ function Guide.PaintUpgrades(y, filter)
   local note
   if not upSource then
     note = L.GUIDE_UPGRADES_NO_SOURCE
+  elseif #list == 0 and upPending > 0 then
+    note = L.GUIDE_UPGRADES_WAIT
+  elseif #list == 0 and upTooHigh > 0 then
+    note = L:P("GUIDE_UPGRADES_LEVEL_HIDDEN", upTooHigh)
   elseif #list == 0 then
-    note = upPending > 0 and L.GUIDE_UPGRADES_WAIT or L.GUIDE_UPGRADES_EMPTY
-  elseif upTotal > #list then
-    note = L:P("GUIDE_UPGRADES_MORE", upTotal - #list)
+    note = L.GUIDE_UPGRADES_EMPTY
+  else
+    local parts = {}
+    if upTotal > #list then parts[#parts + 1] = L:P("GUIDE_UPGRADES_MORE", upTotal - #list) end
+    if upTooHigh > 0 then parts[#parts + 1] = L:P("GUIDE_UPGRADES_LEVEL_HIDDEN", upTooHigh) end
+    if #parts > 0 then note = table.concat(parts, " ") end
   end
   if note then
     frame.upNote:SetText(note)
@@ -876,13 +910,17 @@ end
 -- Works out the Upgrades tab: which source, the recipes that make gear (known, and taught now), which are upgrades.
 function Guide.UpdateUpgrades(recipes, rank, line, priceOf)
   upSource = ns.Services.Upgrades:Resolve(M().db.guide.upgrades)
-  ups, upTotal, upPending, upItems = {}, 0, 0, {}
+  ups, upTotal, upPending, upTooHigh, upItems = {}, 0, 0, 0, {}
   if not upSource then return end
   local candidates = Logic.UpgradeCandidates({ recipes = recipes, data = M():RecipesFor(line), rank = rank,
     known = knownSets(recipes), priceOf = priceOf, gear = isGear })
   local source = upSource
-  ups, upTotal, upPending = Logic.UpgradePlan(candidates, function(itemID) return answer(source, itemID) end,
-    Logic.UPGRADE_ROWS, function(itemID) return ns.Services.Upgrades:TooltipPercent(itemID) end)
+  ups, upTotal, upPending, upTooHigh = Logic.UpgradePlan(candidates, function(itemID) return answer(source, itemID) end,
+    Logic.UPGRADE_ROWS, {
+      pct = function(itemID) return ns.Services.Upgrades:TooltipPercent(itemID) end,
+      level = Compat.UnitLevel("player"), needs = function(itemID) return select(2, Compat.GetItemLevels(itemID)) end,
+      onlyLevel = M().db.guide.onlyLevel == true,
+    })
 end
 
 -- Forgets every answer: the gear, the level or the source changed.
@@ -991,6 +1029,7 @@ function opened()
   end
   local function changed() -- what the character wears, its level or the upgrade source: every answer again
     forget()
+    ns.Services.Upgrades:Forget() -- the percentages too
     schedule()
   end
   Events:On("PLAYER_EQUIPMENT_CHANGED", changed, OPEN_OWNER)

@@ -117,6 +117,16 @@ describe("Upgrade percentages from tooltips", function()
     expect(P(lines("+5% chance"), 1)).toBeNil() -- only the game's
   end)
 
+  it("labels a percentage per language, green for a gain and red for a loss", function()
+    local t = start()
+    local P = t.U.PercentLabel
+    expect({ P(4.25) }).toEqual({ "+4.2%", "success" })
+    expect({ P(-3) }).toEqual({ "-3%", "danger" })
+    expect({ P(0), P(nil) }).toEqual({})
+    t.ns.Locale:Set("trTR")
+    expect({ P(12.5) }).toEqual({ "+%12,5", "success" })
+  end)
+
   it("asks the tooltip once per weapon or armor until the equipment or a source changes", function()
     local t = start()
     local C, asked = t.ns.Compat, 0

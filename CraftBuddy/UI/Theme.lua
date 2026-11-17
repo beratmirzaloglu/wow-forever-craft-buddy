@@ -72,6 +72,7 @@ local MODERN = {
   ["state.pressed"] = { 0, 0, 0, 0.16 },
   ["icon.rim"] = { 0, 0, 0, 0.6 }, -- 1 px frame around game icons
   ["icon.scrim"] = { 0, 0, 0, 0.5 }, -- darkens a locked row's icon under the lock
+  ["icon.unusable"] = { 1, 0.1, 0.1, 1 }, -- an item the character cannot use yet: the game's red bag icon
   ["shadow"] = { 0, 0, 0, 0.4 }, -- under flyouts
   ["faction.alliance"] = { 0.290, 0.498, 0.839, 1 },
   ["faction.horde"] = { 0.784, 0.263, 0.227, 1 },

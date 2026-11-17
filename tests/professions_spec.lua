@@ -164,7 +164,7 @@ describe("Professions.Logic", function()
     expect(out).toEqual({ "2570:true:medium:20", "2568:true:optimal:10", "2580:false:optimal:30" })
     expect(candidates[3].learnCost).toBe(200)
     local answers = { [2570] = true, [2568] = true, [2580] = true }
-    local plan, total, pending = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8)
+    local plan, total, pending, hidden = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8)
     out = {}
     for i, c in ipairs(plan) do out[i] = c.item end
     expect({ out, total, pending }).toEqual({ { 2568, 2570, 2580 }, 3, 0 })
@@ -176,12 +176,23 @@ describe("Professions.Logic", function()
     expect({ #plan, total }).toEqual({ 2, 3 })
     -- the biggest upgrade first, those without a percentage after them in the old order
     local pct = { [2570] = 4.5, [2580] = 12 }
-    plan = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8, function(id) return pct[id] end)
+    local byPct = { pct = function(id) return pct[id] end }
+    plan = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8, byPct)
     out = {}
     for i, c in ipairs(plan) do out[i] = c.item end
     expect(out).toEqual({ 2580, 2570, 2568 })
-    plan, total = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 1, function(id) return pct[id] end)
+    plan, total = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 1, byPct)
     expect({ plan[1].item, total }).toEqual({ 2580, 3 })
+    -- what needs a higher level: marked, or left out and counted with "only my level"
+    local needs = { [2580] = 20, [2570] = 5 }
+    local opts = { pct = byPct.pct, level = 10, needs = function(id) return needs[id] end }
+    plan, total, pending, hidden = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8, opts)
+    expect({ plan[1].item, plan[1].needs, plan[2].needs == nil, total, hidden }).toEqual({ 2580, 20, true, 3, 0 })
+    opts.onlyLevel = true
+    plan, total, pending, hidden = Logic.UpgradePlan(candidates, function(id) return answers[id] end, 8, opts)
+    out = {}
+    for i, c in ipairs(plan) do out[i] = c.item end
+    expect({ out, total, hidden }).toEqual({ { 2570, 2568 }, 2, 1 })
   end)
 
   it("raises effects and quiets the rest while fishing", function()
@@ -1392,6 +1403,36 @@ describe("Skill-up guide", function()
     t.ctl.Fire("PLAYER_EQUIPMENT_CHANGED", 15)
     t.ctl.Advance(0.3)
     expect({ t.s.pawnAsked, names(frame.ups) }).toEqual({ 4, { "Linen Cloak", "Brown Linen Vest" } }) -- cheaper first
+  end)
+
+  it("puts the biggest upgrade first with its percentage, red what the level cannot wear, and hides that on request", function()
+    local pawn = { [2568] = true, [2570] = true }
+    local t = start({ saved = { guide = { enabled = true, filter = "upgrades" } }, pawn = pawn })
+    tailor(t)
+    t.s.level = 10
+    local pct = { [2568] = 3, [2570] = 12.5 }
+    t.ns.Services.Upgrades.TooltipPercent = function(_, id) return pct[id] end
+    t.ns.Compat.GetItemLevels = function(id) return 20, id == 2570 and 15 or 5 end -- the cloak needs level 15
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    t.ctl.Advance(0.3)
+    local frame = t.P.Guide:GetFrame()
+    expect(names(frame.ups)).toEqual({ "Linen Cloak", "Brown Linen Vest" }) -- +12.5% before +3%, cheaper or not
+    expect({ frame.ups[1].pct:GetText(), frame.ups[2].pct:GetText() }).toEqual({ "+12.5%", "+3%" })
+    expect({ frame.ups[1].icon.unusable, frame.ups[2].icon.unusable }).toEqual({ true, false })
+    local lines = t.P.Guide.UpgradeLines(frame.ups[1].up)
+    expect({ lines[2], lines[3] }).toEqual({ { "An upgrade for you: +12.5% · Pawn", "gear.up" },
+      { "Requires level 15 (you are 10)", "danger" } })
+    expect({ frame.onlyLevel:IsShown(), frame.onlyLevel:GetChecked(), frame.upNote:IsShown() }).toEqual({ true, false, false })
+    frame.onlyLevel:SetChecked(true)
+    t.ctl.Advance(0.3)
+    expect({ names(frame.ups), frame.upNote:GetText(), tabs(frame)[5], t.M.db.guide.onlyLevel })
+      .toEqual({ { "Brown Linen Vest" }, "1 hidden: needs a higher level.", "1", true })
+    t.ns.Locale:Set("trTR")
+    t.ctl.Advance(0.3)
+    expect({ frame.ups[1].pct:GetText(), frame.upNote:GetText(), frame.onlyLevel.label:GetText() })
+      .toEqual({ "+%3", "1 tanesi gizli: seviyen yetmiyor.", "Sadece seviyemin yettikleri" })
+    click(frame, "all")
+    expect(frame.onlyLevel:IsShown()).toBe(false)
   end)
 
   it("asks again for what Pawn cannot tell yet, and says when there is no upgrade source", function()

@@ -302,10 +302,8 @@ end
 
 -- "+4.2%" in green, "-3%" in red, "" for none (also the tests').
 function Missing.PercentText(value)
-  if type(value) ~= "number" or value == 0 then return "" end
-  local n = ("%.1f"):format(math.abs(value)):gsub("%.0$", "")
-  if L.DECIMAL_SEPARATOR and L.DECIMAL_SEPARATOR ~= "." then n = n:gsub("%.", L.DECIMAL_SEPARATOR) end
-  return Theme.wrap(value > 0 and "success" or "danger", L:F("UPGRADE_PERCENT", { sign = value > 0 and "+" or "-", value = n }))
+  local text, token = ns.Services.Upgrades.PercentLabel(value)
+  return text and Theme.wrap(token, text) or ""
 end
 
 -- The list by upgrade (pure but for the percentages: pct(e) -> number | nil): the rank's book and quest first, then
