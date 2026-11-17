@@ -52,7 +52,8 @@ describe("Logic.FullPath", function()
     expect(learn).toEqual({ { 150, "Expert Cookbook" }, { 225, nil, true } })
     expect((P.CraftViews.LearnText(path.steps[1]))).toBe("Learn Expert from Expert Cookbook")
     expect(P.CraftViews.RankOf(185, 225).item).toBe(16072)
-    expect(P.CraftViews.RankOf(197, 225)).toBeNil() -- Tailoring: a trainer
+    local tailoring = P.CraftViews.RankOf(197, 225) -- Tailoring: only some trainers (Data/Recipes/RankTrainers.lua)
+    expect({ tailoring.item, #tailoring.t > 0, tailoring.level }).toEqual({ nil, true, 20 })
   end)
 
   it("lists what is missing first, then by how much is needed", function()

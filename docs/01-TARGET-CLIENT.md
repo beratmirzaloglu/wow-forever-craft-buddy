@@ -205,6 +205,7 @@ Durum: `?` doğrulanmadı · `✓` çalışıyor · `◐` kısmen doğrulandı (
 | V150 | `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, fn)` oyuncu tooltip'inde çağrılıyor mu, `tooltip:GetUnit()` 2. dönüşü birim (`mouseover`) mi; `UnitFullName` başka realm'deki oyuncu için realm veriyor mu | ? | Katman satırı tooltip'te |
 | V151 | Yol tarifinin bölgeler arası geçitleri (ADR-083, docs/22 §Yürüme, `travel_manual.lua` `walk.gates`): her geçidin konumu gerçekten yürünen yolda mı (Thandol Span, Dun Algaz, Thoradin's Wall, Great Lift, Talondeep Path, Timbermaw Hold, Blackrock Mountain …); eksik bir bağlantı var mı (Hinterlands ↔ Arathi, Badlands ↔ Searing Gorge, Riverglades ve Mount Hyjal'a giriş) | ? | Koordinatlar klasik haritalardan; birkaç yüz yard sapma süreyi bozmaz ama ok geçidi gösterdiğinde fark edilir. Kontrol: 09 §0 9z40 |
 | V142 | Disenchant: snippet'siz güvenli makro düğmesi (`/cast Disenchant`, `/use <çanta> <yuva>`) bir basışta sıradaki eşyayı bozuyor mu | ? | docs/26 §10.5. Kontrol: Test penceresi → `Sıradakini boz` |
+| V152 | Rütbe eğitmenleri: Forever'da Uzman/Usta rütbesini CMaNGOS'taki eğitmenler mi öğretiyor (Uzman Demircilik: Bengus Deepforge, Saru Steelfury, Brikk Keencraft; Usta: Brikk Keencraft), seviye 20 / 35 mi | ? | ADR-089. Kontrol: Demircilik 150'de rehberin "Yolu göster"i ve eğitmenin listesi |
 
 ## Geliştirme ortamı (Windows)
 

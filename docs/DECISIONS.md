@@ -1114,3 +1114,13 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Bağlam:** Yol her puan için beklenen yapımı (1 / olasılık) topluyordu. Simülasyon (8 meslek, 150 adım, adım başına 4000 deneme) ortalamanın doğru olduğunu ama sarı/yeşil tariflerde adımın sonuna sadece %59-61 ulaştırdığını gösterdi; bütün adımların ortalaması %81.
 - **Karar:** Adımın yapımı `ortalama + 1,28 × sapma` (geometrik çekilişlerin toplamı, normal yaklaşım; `Logic.SURE_Z`), yukarı yuvarlanır. Turuncuda sapma 0, değişmez. Adım ortalamayı da taşır (`average`); şu anki adımın kartı "çoğu zaman N yeter" der. Maliyet, alışveriş listesi ve kuyruk güvenli sayıyı kullanır; tarif seçimi ve eğitmen denemesi de.
 - **Sonuç:** Simülasyonda her adım en az %90, ortalama %96. Yol maliyeti biraz artar (fazla malzeme artar, kaybolmaz).
+
+## ADR-089 · Uzman ve Usta rütbesini sadece bazı eğitmenler öğretir
+
+- **Durum:** Kabul (2026-11-17, kullanıcı raporu: Demircilik 150/150'de rehber "her başkentteki eğitmen öğretir" dedi; Stormwind'deki eğitmen Uzman öğretmiyor).
+- **Bağlam:** Classic'te Çırak ve Kalfa rütbesini mesleğin eğitmenlerinin çoğu öğretir. Üretim mesleklerinin Uzman (150 → 225, karakter seviyesi 20) ve Usta (225 → 300, seviye 35) rütbesini ise sadece birkaç eğitmen öğretir. CMaNGOS `npc_trainer` / `npc_trainer_template` bunu söylüyor: ör. Uzman Demircilik Bengus Deepforge (Ironforge), Saru Steelfury (Orgrimmar), Brikk Keencraft (Booty Bay); Usta Demircilik sadece Brikk Keencraft. Toplama mesleklerinde neredeyse her eğitmen her rütbeyi öğretir; ikincil mesleklerde kitap ve görev zaten `Sources.ranks`'ta.
+- **Karar:**
+  - `tools/build-data/cmangos-rank-trainers.js` aynı CMaNGOS dökümünden (37eeeeb, z2815) `Data/Recipes/RankTrainers.lua` üretir: altı üretim mesleği için `{ max, need, level, t = { npc } }`. Seviye, o rütbeyi öğretenlerin istediği en yüksek seviye (veri 0 diyorsa yazılmaz: Usta Terzilik).
+  - `Missing:Sources()` bunları `ranks`'a ekler; yerleri Sources'taki npcs'ten (QuestieDB).
+  - Rehberin öğrenme adımı en yakın (konum yoksa önce kendi fraksiyonunun, sonra tarafsız) eğitmeni, bölgesini ve seviyeyi söyler, hepsini listeler ve "Yolu göster" ile oku oraya çevirir. Meslek sayfasının ve meslek penceresi panelinin "sınırdasın" notu da eğitmeni söyler. Eksik tarifler sonraki rütbeleri eğitmenleriyle listeler. Kalfa için metin "mesleğin eğitmenleri öğretir".
+- **Sonuç:** Forever'ın eğitmenleri Classic'inkilerle aynı varsayılıyor (doğrulanacak: V152). Farklıysa veriyi üreten araç tek komutla yeniden çalışır.

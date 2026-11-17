@@ -237,6 +237,15 @@ function Methods:Refresh()
   end
   local atCap = entry and ProfPage.AtCap(rank, max)
   self.cap:SetShown(atCap == true)
+  if atCap then
+    -- Expert and Artisan: who teaches it and where (only some trainers do, user report 2026-11-17)
+    local prof = ns.Data.ProfessionByKey[self.key]
+    local CV = ns.Modules.Professions.CraftViews
+    local text = prof and CV and CV.AtCapText(prof.skillLine, max)
+    self.cap.text:SetText(text or L.PROFPAGE_AT_CAP)
+    self.cap.text:SetWidth(math_max(60, (self:GetWidth() or 400) - Theme.icon.inline - 3 * Theme.space[3]))
+    self.cap:SetHeight(math_max(Theme.size.control, Widgets.TextHeight(self.cap.text)) + Theme.space[2])
+  end
   self:Relayout()
 end
 
@@ -320,7 +329,7 @@ local function build(key, parent)
   page.cap.text = fontString(page.cap, "body", "text.primary")
   page.cap.text:SetPoint("LEFT", page.cap.icon, "RIGHT", Theme.space[2], 0)
   page.cap.text:SetPoint("RIGHT", page.cap, "RIGHT", -Theme.space[3], 0)
-  UI.Text.Set(page.cap.text, "PROFPAGE_AT_CAP")
+  page.cap.text:SetWordWrap(true)
   page.cap:SetHeight(Theme.size.control + Theme.space[2])
   page.cap:Hide()
 

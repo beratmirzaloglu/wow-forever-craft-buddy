@@ -214,6 +214,7 @@ CraftBuddy kendi kendine test
 - [ ] Panel ve sayfa aynı fiyatı kullanır: Auctionator taramasından sonra ikisinde de aynı malzeme aynı fiyat; fiyatsız malzemeli satır panelde "≈" ile.
 - [ ] Yol bir boşlukta bitince özet orada biter (Demircilik: "…-285").
 - [ ] Demircilik "Önerilen": 245'e kadar her aralıkta "önerilen" adımlar; hiçbir adım birkaç puan için onlarca yapım istemez. Thorium planlarını bilen karakterde 300'e kadar gider.
+- [ ] Bir üretim mesleği 150 (ya da 225) sınırındayken: rehberin adımı Uzman'ı (Usta'yı) öğreten eğitmeni, bölgesini ve seviyeyi söyler, "Yolu göster" oku oraya çevirir; meslek sayfasının sarı notu aynı eğitmeni söyler; Eksik tarifler'de rütbe satırı sadece o eğitmenleri (kendi fraksiyonun ve tarafsızlar) listeler.
 - [ ] Eksik tarifler (ve Eşyalar) satırında eşya ipucu açıkken Shift: yanında "Giyili" başlıklı giyilen eşya (yüzük ve tılsımda iki); Shift bırakılınca kapanır; ekranın sağında yer yoksa sola açılır.
 
 ### Senaryolar: Uyumluluk (yayın öncesi, bkz. 12 §6)

@@ -35,6 +35,7 @@ Missing.ROW = 44
 Missing.ICON = 28
 Missing.NOTE_GAP = "\n" -- between two notes over the list
 Missing.QUEST_ICON = "Interface\\GossipFrame\\AvailableQuestIcon"
+Missing.TRAINER_ICON = "Interface\\GossipFrame\\TrainerGossipIcon"
 local OWNER = "Professions.Missing"
 
 local sources -- Data/Recipes/Sources.lua, decoded on first use
@@ -46,8 +47,25 @@ local function db() return M().db.missing end
 function Missing:Sources()
   if sources == nil then
     sources = type(ns.Data.LoadRecipeSources) == "function" and ns.Data.LoadRecipeSources() or false
+    if sources then Missing.AddRankTrainers(sources, ns.Data.RankTrainers) end
   end
   return sources or nil
+end
+
+-- The crafting professions' Expert and Artisan trainers (Data/Recipes/RankTrainers.lua, user report 2026-11-17: not
+-- every capital's trainer teaches them) join the ranks the books and quests open: { max, need, level, t = { npc } }.
+function Missing.AddRankTrainers(src, rankTrainers)
+  src.ranks = src.ranks or {}
+  for line, list in pairs(rankTrainers or {}) do
+    src.ranks[line] = src.ranks[line] or {}
+    for _, step in ipairs(list) do
+      local has = false
+      for _, r in ipairs(src.ranks[line]) do if r.max == step.max then has = true end end
+      if not has then src.ranks[line][#src.ranks[line] + 1] = step end
+    end
+    table.sort(src.ranks[line], function(a, b) return a.max < b.max end)
+  end
+  return src
 end
 
 -- "Plans: Crusader's Gloves" -> "Crusader's Gloves" (pure).
@@ -90,6 +108,10 @@ local function recipeLook(e)
   if r.product then
     local _, _, i = Compat.GetItemDisplay(r.product)
     if i then icon = i else Compat.RequestItem(r.product) end
+  end
+  if e.rank and e.rank.t then -- a rank only some trainers teach
+    return L:F("MISSING_RANK_TRAINER", { rank = L[ProfPage.RankKey(e.rank.max) or "RANK_EXPERT"], max = e.rank.max }),
+      Missing.TRAINER_ICON
   end
   if e.rank then
     local title = r.name or name or "?"
@@ -145,6 +167,10 @@ end
 local function tipLines(e)
   local lines = { { (recipeLook(e)), "text.primary" } }
   lines[#lines + 1] = { skillText(e), e.now and "success" or "text.secondary" }
+  if e.rank and e.rank.t then
+    lines[#lines + 1] = { L.MISSING_RANK_TRAINER_ONLY, "warning", wrap = true }
+    if (e.rank.level or 0) > 0 then lines[#lines + 1] = { L:F("MISSING_RANK_LEVEL", { level = e.rank.level }), "text.secondary" } end
+  end
   for i, p in ipairs(e.places) do
     if i > 8 then
       lines[#lines + 1] = { L:F("MISSING_MORE", { n = #e.places - 8 }), "text.muted" }

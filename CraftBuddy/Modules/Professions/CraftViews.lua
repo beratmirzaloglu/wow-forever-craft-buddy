@@ -64,9 +64,57 @@ function CraftViews.RankOf(line, cap)
   return nil
 end
 
+-- The trainers of the faction who teach a rank only some teach (step.trainers), as places; and the nearest of them.
+function CraftViews.RankPlaces(step)
+  local src = Professions.Missing and Professions.Missing:Sources()
+  if not (src and step.trainers) then return {}, nil end
+  local P = Logic.Places(src, ns.Services.Player:GetFactionCode())
+  local places, neutral = {}, {}
+  for _, id in ipairs(step.trainers) do
+    local n = src.npcs and src.npcs[id]
+    if P.friendly(id) then
+      -- the faction's own first (a capital), the neutral ones (Booty Bay, Gadgetzan) after: the pick when the
+      -- character's position is not known yet
+      local list = (n and n[5] == "AH") and neutral or places
+      list[#list + 1] = P.npc("trainer", id)
+    end
+  end
+  for _, p in ipairs(neutral) do places[#places + 1] = p end
+  return places, Professions.Missing.Target({ places = places }, ns.Services.Position:Get())
+end
+
+local function zoneOf(p)
+  return p.dungeon or (p.m and Compat.GetMapName(p.m)) or "?"
+end
+
+-- What a profession at its rank's cap is told, when only some trainers teach the next rank (Expert, Artisan): the
+-- nearest of them, its zone and the level it asks; nil otherwise (a trainer anywhere, or a book or quest).
+function CraftViews.AtCapText(line, max)
+  local nextCap = Logic.CapAfter(max or 0)
+  local rank = CraftViews.RankOf(line, nextCap)
+  if not (rank and rank.t) then return nil end
+  local _, best = CraftViews.RankPlaces({ trainers = rank.t })
+  if not best then return nil end
+  local text = L:F("PROFPAGE_AT_CAP_TRAINER", { rank = L:Term(Logic.RANK_KEYS[max] or "RANK_EXPERT"), name = best.name,
+    zone = zoneOf(best) })
+  if (rank.level or 0) > 0 then text = text .. " " .. L:F("PROFPAGE_AT_CAP_LEVEL", { level = rank.level }) end
+  return text
+end
+
 -- The learn step's title, caption and hint: a trainer, a book or a quest.
 function CraftViews.LearnText(step)
   local rank = L:Term(step.rankKey)
+  if step.trainers then -- Expert and Artisan: only some trainers (user report 2026-11-17)
+    local places, best = CraftViews.RankPlaces(step)
+    if best then
+      local caption = L:F("GUIDE_LEARN_TRAINER_CAPTION", { at = step.at, zone = zoneOf(best) })
+      if (step.level or 0) > 0 then caption = caption .. L.LIST_SEPARATOR .. L:F("GUIDE_LEARN_LEVEL", { level = step.level }) end
+      local names = {}
+      for i, p in ipairs(places) do names[i] = L:F("GUIDE_LEARN_TRAINER_ITEM", { name = p.name, zone = zoneOf(p) }) end
+      return L:F("GUIDE_LEARN_TRAINER_TITLE", { rank = rank, name = best.name }), caption,
+        L:F("GUIDE_LEARN_TRAINER_HINT", { rank = rank, list = table.concat(names, L.LIST_COMMA) }), best
+    end
+  end
   if step.book then
     return L:F("GUIDE_LEARN_BOOK_TITLE", { rank = rank, book = step.book }), L:F("GUIDE_LEARN_BOOK_CAPTION", { at = step.at }),
       L.GUIDE_LEARN_BOOK_HINT
@@ -354,6 +402,10 @@ local function buildHero(view)
     if s and s.kind == "make" then Compat.OpenRecipe(s.recipe.spell) end
   end })
   hero.open:SetPoint("LEFT", hero.queue, "RIGHT", Theme.space[2], 0)
+  hero.way = UI.Button:Create(hero, { variant = "primary", textKey = "GUIDE_SHOW_WAY", onClick = function()
+    local p, title = hero.wayPlace, hero.wayTitle
+    if p then ns.Services.Waypoints:Set({ m = p.m, x = p.x / 100, y = p.y / 100 }, title) end
+  end })
   return hero
 end
 
@@ -367,7 +419,7 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.icon.glyph:SetSize(Theme.icon.category, Theme.icon.category)
     Widgets.Paint(hero.icon.glyph, "accent")
     hero.icon.glyph:Show()
-    local title, caption, hint = CraftViews.LearnText(step)
+    local title, caption, hint, place = CraftViews.LearnText(step)
     hero.title:SetText(title)
     Widgets.TextColor(hero.title, "accent")
     hero.caption:SetText(caption)
@@ -376,6 +428,8 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.reagents:SetText(hint)
     hero.queue:Hide()
     hero.open:Hide()
+    hero.wayPlace, hero.wayTitle = place, title
+    hero.way:SetShown(place ~= nil)
   else
     local name, quality, icon = recipeTitle(step.recipe)
     hero.icon.glyph:Hide()
@@ -405,14 +459,16 @@ local function layoutHero(view, hero, step, index, total, y)
     if queued then hero.queue:SetTextKey("GUIDE_QUEUED") else hero.queue:SetTextKey("GUIDE_QUEUE", { n = step.crafts }) end
     hero.queue:SetEnabled(not queued)
     hero.queue:Show()
+    hero.way:Hide()
     hero.open:SetShown(Compat.CanOpenRecipe() and step.known == true)
   end
   hero.reagents:SetWidth(math_max(60, width - 2 * Theme.space[4]))
   local h = Theme.space[4] + Widgets.TextHeight(hero.overline) + Theme.space[2] + Theme.icon.card + Theme.space[3]
     + Widgets.TextHeight(hero.reagents)
-  if hero.queue:IsShown() then
-    hero.queue:ClearAllPoints()
-    hero.queue:SetPoint("TOPLEFT", hero, "TOPLEFT", Theme.space[4], -(h + Theme.space[3]))
+  local button = hero.queue:IsShown() and hero.queue or (hero.way:IsShown() and hero.way) or nil
+  if button then
+    button:ClearAllPoints()
+    button:SetPoint("TOPLEFT", hero, "TOPLEFT", Theme.space[4], -(h + Theme.space[3]))
     h = h + Theme.space[3] + Theme.size.control
   end
   h = h + Theme.space[4]

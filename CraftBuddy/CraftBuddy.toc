@@ -37,6 +37,7 @@ Data\Travel\Generated.lua
 Data\Fishing\Generated.lua
 Data\Recipes\Generated.lua
 Data\Recipes\Sources.lua
+Data\Recipes\RankTrainers.lua
 
 Services\Player.lua
 Services\Geo.lua

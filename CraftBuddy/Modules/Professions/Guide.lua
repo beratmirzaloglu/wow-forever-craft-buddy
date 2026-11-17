@@ -792,7 +792,7 @@ end
 function Guide.RouteNote(r, more)
   local parts = {}
   if more > 0 then parts[#parts + 1] = L:P("GUIDE_ROUTE_MORE", more) end
-  if r.atCap then parts[#parts + 1] = L.GUIDE_ROUTE_AT_CAP end
+  if r.atCap then parts[#parts + 1] = r.capText or L.GUIDE_ROUTE_AT_CAP end
   if r.gap then parts[#parts + 1] = L:F("GUIDE_ROUTE_GAP", { skill = r.gap }) end
   if r.learnCost and r.learnCost > 0 then
     parts[#parts + 1] = L:F("GUIDE_ROUTE_LEARN", { value = Compat.CoinText(r.learnCost) })
@@ -832,7 +832,8 @@ function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source, sellOf)
   if #data == 0 then
     route = { steps = {}, cost = 0, noData = true }
   elseif not routeTarget then
-    route = { steps = {}, cost = 0, atCap = true }
+    local CV = Professions.CraftViews
+    route = { steps = {}, cost = 0, atCap = true, capText = CV and CV.AtCapText(line, max) }
   else
     route = Logic.RoutePlan({ recipes = data, from = rank, to = routeTarget, priceOf = priceOf, known = knownSets(recipes),
       sellOf = sellOf })

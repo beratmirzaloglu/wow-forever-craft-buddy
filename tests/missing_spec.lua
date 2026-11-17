@@ -153,6 +153,32 @@ describe("Missing recipes tab", function()
     for _, e in ipairs(view.shown) do expect(e.kinds.trainer).toBe(true) end
   end)
 
+  it("names the few trainers who teach Expert and Artisan, of the character's faction (user report 2026-11-17)", function()
+    local entries = P.Missing:Entries("TAILORING")
+    local expert
+    for _, e in ipairs(entries) do if e.rank and e.rank.max == 225 then expert = e end end
+    expect(expert ~= nil and expert.rank.t ~= nil).toBe(true)
+    local names = {}
+    for _, p in ipairs(expert.places) do names[#names + 1] = p.name end
+    expect(names).toContain("Georgio Bolero") -- Stormwind
+    for _, n in ipairs(names) do expect(n ~= "Josef Gregorian").toBe(true) end -- Undercity: the Horde's
+    -- the guide's step at Blacksmithing's 150: who, where, the level; and the way there
+    local title, caption, hint, place = P.CraftViews.LearnText({ rankKey = "RANK_EXPERT", at = 150,
+      trainers = { 2836, 3355, 4258 }, level = 20 })
+    expect(place and place.name).toBe("Bengus Deepforge") -- the Alliance's own before Booty Bay; Orgrimmar is the Horde's
+    expect(title).toContain("Learn Expert from")
+    expect(caption).toContain("character level 20")
+    expect(hint).toContain("Bengus Deepforge")
+    expect(hint).toContain("Brikk Keencraft")
+    expect(hint:find("Saru Steelfury", 1, true)).toBeNil()
+    -- at a cap, the page says who teaches the next rank; Journeyman (75) is any of the profession's trainers
+    expect(P.CraftViews.AtCapText(164, 150)).toContain("teaches Expert")
+    expect(P.CraftViews.AtCapText(164, 75)).toBeNil()
+    local path = P.Logic.FullPath({ recipes = {}, from = 150, max = 150, to = 160, priceOf = function() return 1 end,
+      rankOf = function(cap) return P.CraftViews.RankOf(164, cap) end })
+    expect({ path.steps[1].kind, #path.steps[1].trainers, path.steps[1].level }).toEqual({ "learn", 3, 20 })
+  end)
+
   it("puts the switches under the subtitle when the window is narrow, the tabs under them", function()
     local view = P.Missing:GetView("TAILORING")
     for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do t:Show(); t:SetWidth(180); t:SetHeight(26) end

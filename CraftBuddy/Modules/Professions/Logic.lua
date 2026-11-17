@@ -949,6 +949,8 @@ function Logic.FullPath(opts)
         step.book, step.item = rank.name, rank.item
       elseif rank and rank.q then
         step.quest = true
+      elseif rank and rank.t then -- Expert, Artisan: only some trainers (Data/Recipes/RankTrainers.lua)
+        step.trainers, step.level = rank.t, rank.level
       end
       path.steps[#path.steps + 1] = step
     end
@@ -1348,7 +1350,7 @@ end
 --   o = { rows = M:RecipesFor(line) (decoded), known = { [spell] = true } | nil, rank, max (the rank's cap),
 --         faction = "A" | "H", sources = ns.Data.LoadRecipeSources(),
 --         seen = { [recipe item] = { n, m, x, y, price, costs, line, name } }, knownName(name) -> true }
--- Also: the books or quests that open the profession's ranks still ahead (sources.ranks, each one whose cap max is
+-- Also: the books, quests or the few trainers that open the profession's ranks still ahead (sources.ranks, each one whose cap max is
 -- below; entry.rank = the step, first in the list, the next one first), and recipes a vendor was seen selling that CraftBuddy's data does not have (Forever's
 -- own, entry.recipe = { item, name }; left out when knownName says the character knows it).
 -- -> entries, counts. entry = { recipe, item, kind (the main one), kinds = { kind = true }, places = { place },
@@ -1424,6 +1426,10 @@ function Logic.MissingRecipes(o)
         skill = step.need }
       if step.item then
         vendors(e, (items[step.item] or {}).v)
+      elseif step.t then -- Expert or Artisan: only these trainers teach it (Data/Recipes/RankTrainers.lua)
+        for _, id in ipairs(step.t) do
+          if P.friendly(id) then place(e, npcPlace("trainer", id)) end
+        end
       else
         questGivers(e, step.q)
         e.recipe.name = e.places[1] and e.places[1].title or nil

@@ -155,6 +155,7 @@ tools/build-data/
 ├─ cmangos.lua               -- SAF: CMaNGOS ganimet satırları ve düşme oranları
 ├─ build-fishing.lua         -- cmangos/fishing.lua + QuestieDB bölgeleri → Data/Fishing/Generated.lua (24)
 ├─ cmangos-recipes.js        -- CMaNGOS dökümünden tarif kaynakları → cmangos/recipes.lua
+├─ cmangos-rank-trainers.js  -- CMaNGOS dökümünden Uzman/Usta rütbesini öğreten eğitmenler → Data/Recipes/RankTrainers.lua (ADR-089)
 ├─ build-recipes.lua         -- istemcinin tarif tabloları + cmangos/recipes.lua → Data/Recipes/Generated.lua (24)
 ├─ build-recipe-sources.lua  -- QuestieDB (Forever) → Data/Recipes/Sources.lua: tarifin satıcı/düşüş/nesne/görev/eğitmen yerleri, meslek eşyaları (24)
 ├─ cmangos-profession-items.js -- CMaNGOS dökümü → cmangos/profession_items.lua: becerisi artıran eşya, yem, eldiven enchant'ı (24)

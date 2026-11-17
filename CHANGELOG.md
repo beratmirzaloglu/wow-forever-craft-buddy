@@ -10,6 +10,12 @@
 - **Smelting says how many smelts, and what comes first.** Smelt Bronze makes two bars, so "smelt 88" meant 88 bars
   from 44 smelts; it now says "smelt 44 (×2: 88)" and which smelts it needs first ("first Copper Bar 16, Tin Bar 30").
   Only the smelts you know count (until the smelting window has been open once, only Smelt Copper).
+- **Where to learn Expert and Artisan.** The guide said a trainer in any capital teaches the next rank; only a few
+  teach Expert (at character level 20) and Artisan (at 35). The guide's step now names the nearest of them, its zone
+  and the level, lists them all and points the arrow there ("Show the way"); the profession page and the panel beside
+  the profession window say who it is at the cap, and Missing recipes lists them under the rank. For every crafting
+  profession (Blacksmithing's Expert: Bengus Deepforge in Ironforge, Saru Steelfury in Orgrimmar, Brikk Keencraft in
+  Booty Bay; its Artisan: Brikk Keencraft).
 - **Queue the smelting in one click.** In the Queue tab, "Queue the smelting" adds every smelt the list counts on, the
   ore's first, under "Smelting first"; Craft next in the smelting window does them in order. Clear takes them too.
 
@@ -23,6 +29,12 @@
 - **Eritme kaç kez eriteceğini ve önce ne gerektiğini söylüyor.** Smelt Bronze iki külçe yapar; "88 tanesini erit" 44
   eritmeden 88 külçe demekti. Artık "44 kez erit (×2: 88)" ve önce hangi eritmelerin gerektiğini yazıyor ("önce Copper
   Bar 16, Tin Bar 30"). Sadece bildiğin eritmeler sayılıyor (eritme penceresi bir kez açılana kadar sadece Smelt Copper).
+- **Uzman ve Usta nereden öğrenilir.** Rehber sonraki rütbeyi her başkentteki eğitmenin öğrettiğini söylüyordu; Uzman'ı
+  (karakter seviyesi 20) ve Usta'yı (35) sadece birkaç eğitmen öğretir. Rehberin adımı artık en yakınını, bölgesini ve
+  seviyeyi söylüyor, hepsini listeliyor ve oku oraya çeviriyor ("Yolu göster"); meslek sayfası ve meslek penceresinin
+  yanındaki panel sınırdayken kim olduğunu söylüyor, Eksik tarifler de rütbenin altında onları listeliyor. Bütün üretim
+  mesleklerinde (Demircilik Uzman: Ironforge'da Bengus Deepforge, Orgrimmar'da Saru Steelfury, Booty Bay'de Brikk
+  Keencraft; Usta: Brikk Keencraft).
 - **Eritmeleri tek tıkla kuyruğa ekle.** Kuyruk sekmesinde "Eritmeleri kuyruğa ekle" listenin dayandığı bütün eritmeleri,
   önce cevherdekileri, "Önce eritme" başlığı altına ekliyor; eritme penceresinde Sıradakini yap onları sırayla yapıyor.
   Temizle onları da siliyor.
