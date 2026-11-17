@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 0.2.42-alpha.1
+## 0.2.42-alpha.2
 
 - **Fishing and Cooking together.** A new Fish + Cook tab on the Fishing and the Cooking page levels the two at once:
   a card for each Cooking range says which fish to catch and what to cook from it, with the nearest waters where it
@@ -11,6 +11,11 @@
   people as it said before); and shows your professions' camp objects, then what other professions can bring, each
   with whether you know it, can make it, or which skill it needs. Pointing at one shows the game's tooltip with its
   buff.
+- **How to learn each camp object.** Every row now says how it is learned: the first kit comes with Cooking, each
+  profession's first camp object from its trainer, every other one from a blueprint. For a blueprint it names the
+  boss that drops it and the dungeon (from QuestieDB's Forever data; eight have no known source yet, and it says
+  so); the arrow button takes you to the dungeon's entrance. "Find the blueprint" or "Blueprint in your bags" tells
+  you what to do next, and the tooltip adds that blueprints can be traded.
 
 **Türkçe**
 
@@ -23,6 +28,11 @@
   yazdığı gibi kişi değil); mesleklerinin kamp eşyalarını, sonra diğer mesleklerin getirebileceklerini gösteriyor;
   her birinde biliyor musun, yapabilir misin, yoksa hangi beceri gerekiyor. Üstüne gelince oyunun tooltip'i buff'ını
   gösteriyor.
+- **Her kamp eşyası nasıl öğrenilir.** Her satır artık nasıl öğrenildiğini söylüyor: ilk kit Aşçılıkla gelir, her
+  mesleğin ilk kamp eşyası eğitmenden, diğerleri plandan (Blueprint). Plan için onu düşüren bossu ve zindanı yazıyor
+  (QuestieDB'nin Forever verisinden; sekizinin kaynağı henüz bilinmiyor, bunu da söylüyor); ok düğmesi zindanın
+  girişine götürüyor. "Planı bul" ya da "Plan çantanda" sıradaki adımı söylüyor, tooltip planların takas
+  edilebildiğini ekliyor.
 
 ## 0.2.41
 
