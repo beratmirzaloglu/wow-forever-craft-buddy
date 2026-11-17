@@ -10,6 +10,9 @@
 - **Smelting says how many smelts, and what comes first.** Smelt Bronze makes two bars, so "smelt 88" meant 88 bars
   from 44 smelts; it now says "smelt 44 (×2: 88)" and which smelts it needs first ("first Copper Bar 16, Tin Bar 30").
   Only the smelts you know count (until the smelting window has been open once, only Smelt Copper).
+- **The guide's gold is what you pay.** A step showed its cost less what the products sell back to a vendor for, so
+  "1g 68s" for Green Iron Bracers meant 5g 10s to buy and 3g 42s back once all 30 were sold. Steps and the summary
+  now show what the reagents and the trainer cost; what selling them brings back is shown beside it.
 - **Where to learn Expert and Artisan.** The guide said a trainer in any capital teaches the next rank; only a few
   teach Expert (at character level 20) and Artisan (at 35). The guide's step now names the nearest of them, its zone
   and the level, lists them all and points the arrow there ("Show the way"); the profession page and the panel beside
@@ -29,6 +32,9 @@
 - **Eritme kaç kez eriteceğini ve önce ne gerektiğini söylüyor.** Smelt Bronze iki külçe yapar; "88 tanesini erit" 44
   eritmeden 88 külçe demekti. Artık "44 kez erit (×2: 88)" ve önce hangi eritmelerin gerektiğini yazıyor ("önce Copper
   Bar 16, Tin Bar 30"). Sadece bildiğin eritmeler sayılıyor (eritme penceresi bir kez açılana kadar sadece Smelt Copper).
+- **Rehberdeki altın ödediğin altın.** Adım, maliyetinden ürünün satıcıya satışından döneni düşüyordu; Green Iron
+  Bracers'ta "1g 68s" aslında 5g 10s alım ve 30'unu satınca 3g 42s geri demekti. Adımlar ve özet artık malzeme ve eğitmen
+  maliyetini gösteriyor; satınca geri geleni yanında.
 - **Uzman ve Usta nereden öğrenilir.** Rehber sonraki rütbeyi her başkentteki eğitmenin öğrettiğini söylüyordu; Uzman'ı
   (karakter seviyesi 20) ve Usta'yı (35) sadece birkaç eğitmen öğretir. Rehberin adımı artık en yakınını, bölgesini ve
   seviyeyi söylüyor, hepsini listeliyor ve oku oraya çeviriyor ("Yolu göster"); meslek sayfası ve meslek penceresinin

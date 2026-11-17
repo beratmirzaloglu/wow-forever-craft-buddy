@@ -82,6 +82,10 @@ describe("Tailoring page tabs", function()
     expect(view.note.text:GetText()).toContain("Open your Tailoring window once")
     expect({ view.hero:IsShown(), view.hero.overline:GetText():match("^NOW") ~= nil }).toEqual({ true, true })
     expect(view.hero.queue:IsShown()).toBe(true)
+    -- the step's money is what it costs to buy (reagents and the trainer), not less what the products sell for
+    local step = view.hero.step
+    expect(view.hero.cost:GetText()).toBe(ns.Compat.CoinText(step.cost + (step.learnCost or 0)))
+    expect(view.summary:GetText()).toContain("to buy")
   end)
 
   it("queues the step's crafts, and the Queue tab lists them", function()

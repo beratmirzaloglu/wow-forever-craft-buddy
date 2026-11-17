@@ -447,7 +447,9 @@ local function layoutHero(view, hero, step, index, total, y)
       caption = caption .. L.LIST_SEPARATOR .. L:F("GUIDE_OFTEN_ENOUGH", { n = step.average })
     end
     hero.caption:SetText(caption .. queuedNote(step.recipe.spell))
-    hero.cost:SetText(coin(step.net))
+    -- what the step costs to buy (reagents and the trainer); what the products sell back for is shown under it, not
+    -- taken off (user report 2026-11-17: "2-3 gold" on the guide, 8 gold spent: the net had the sales taken off)
+    hero.cost:SetText(coin(step.cost + (step.learnCost or 0)))
     hero.costLabel:SetText(step.sell > 0 and L:F("GUIDE_NET", { sell = coin(step.sell) }) or L.GUIDE_REAGENTS_COST)
     hero.costLabel:SetWidth(math_min(Widgets.TextWidth(hero.costLabel) + 2, width * 0.35))
     local reagents = reagentLine(step.recipe, step.crafts)
@@ -501,7 +503,9 @@ local function guideRelayout(view)
     view.summary:SetText(L.GUIDE_DONE_ALL)
   else
     -- a gap ends the way there (user report 2026-11-16: "132-300" over a way that stopped at 285)
-    view.summary:SetText(L:F("GUIDE_SUMMARY", { from = c.rank, to = path.gap or Logic.SKILL_TOP, steps = steps, cost = coin(path.net) }))
+    local summary = L:F("GUIDE_SUMMARY", { from = c.rank, to = path.gap or Logic.SKILL_TOP, steps = steps, cost = coin(path.cost) })
+    if path.sell > 0 then summary = summary .. L.LIST_SEPARATOR .. L:F("GUIDE_SUMMARY_BACK", { sell = coin(path.sell) }) end
+    view.summary:SetText(summary)
   end
   -- row 1: how the way is chosen; row 2: where it goes and what it costs (as the Profit tab)
   view.mode:ClearAllPoints()
@@ -563,7 +567,7 @@ local function guideRelayout(view)
           caption = caption .. L.LIST_SEPARATOR .. (s.recipe.source == "trainer" and L.GUIDE_TRAINER_SHORT or L.GUIDE_NOT_KNOWN)
         end
         row.caption:SetText(caption .. queuedNote(s.recipe.spell))
-        row.value:SetText(coin(s.net))
+        row.value:SetText(coin(s.cost + (s.learnCost or 0)))
         -- once queued, the button says so until the recipe leaves the queue (user report 2026-11-16: clicks
         -- without feedback queued 6 × 69 knives)
         local stepKey = s.recipe.spell .. ":" .. s.from
