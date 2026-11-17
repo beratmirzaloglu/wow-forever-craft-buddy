@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 0.2.42-alpha.3
+## 0.2.42-alpha.4
 
 - **Fishing and Cooking together.** A new Fish + Cook tab on the Fishing and the Cooking page levels the two at once:
   a card for each Cooking range says which fish to catch and what to cook from it, with the nearest waters where it
@@ -20,6 +20,9 @@
   teaches a recipe (blueprints, Forever's new recipes) and the skill it asks: recipes with a known source went from
   1241 to 2284 of 2490. Missing recipes shows a place for 798 recipe items instead of 711; the others appear there
   once you see them at a vendor.
+- **Upgrade switches only where gear is made.** "Sort by upgrade" and "Hide upgrade %" on the Missing recipes tab,
+  and the upgrade percentages, show only for Blacksmithing, Leatherworking, Tailoring and Engineering; Cooking, First
+  Aid, Alchemy and Enchanting keep just "Only what I can learn now".
 
 **Türkçe**
 
@@ -41,6 +44,9 @@
   Forever'ın yeni tarifleri) ve istediği beceriyi Forever'ın kendi tablolarından okuyor: kaynağı bilinen tarif 2490'da
   1241'den 2284'e çıktı. Eksik tarifler 711 yerine 798 tarif eşyası için yer gösteriyor; diğerleri bir satıcıda
   gördüğünde görünüyor.
+- **Yükseltme anahtarları sadece zırh ve silah yapan mesleklerde.** Eksik tarifler sekmesindeki "Yükseltmeye göre
+  sırala" ve "Yükseltme %'sini gizle" ile yükseltme yüzdeleri sadece Demircilik, Deri İşçiliği, Terzilik ve
+  Mühendislikte; Aşçılık, İlk Yardım, Simya ve Büyücülükte sadece "Sadece şimdi öğrenebileceklerim" kalıyor.
 
 ## 0.2.41
 

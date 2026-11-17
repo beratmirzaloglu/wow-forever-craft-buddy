@@ -207,6 +207,34 @@ describe("Missing recipes tab", function()
     ctl.Advance(1)
   end)
 
+  it("has the upgrade switches only on a profession that makes gear", function()
+    local Upgrades = ns.Services.Upgrades
+    local resolve = Upgrades.Resolve
+    Upgrades.Resolve = function() return "pawn" end
+    local M = P.Missing
+    expect({ M.UpgradesOn("TAILORING"), M.UpgradesOn("BLACKSMITHING"), M.UpgradesOn("COOKING"), M.UpgradesOn("FIRST_AID"),
+      M.UpgradesOn("ALCHEMY"), M.UpgradesOn("ENCHANTING") }).toEqual({ true, true, false, false, false, false })
+    local view = M:GetView("TAILORING")
+    local function redraw() -- another tab and back: the tab draws again
+      for _, tab in ipairs({ "vendor", "all" }) do
+        view.tabs:GetTab(tab):GetScript("OnClick")(view.tabs:GetTab(tab), "LeftButton")
+        ctl.Advance(1)
+      end
+    end
+    redraw()
+    expect(ctl.errors).toEqual({})
+    expect({ view.sortPct:IsShown(), view.hidePct:IsShown(), view.only:IsShown() }).toEqual({ true, true, true })
+    M.GEAR_PROFESSIONS.TAILORING = nil -- as on Cooking
+    redraw()
+    expect({ view.sortPct:IsShown(), view.hidePct:IsShown(), view.only:IsShown() }).toEqual({ false, false, true })
+    M.GEAR_PROFESSIONS.TAILORING = true
+    Upgrades.Resolve = function() return nil end -- no upgrade addon: none either
+    redraw()
+    expect({ view.sortPct:IsShown(), view.hidePct:IsShown() }).toEqual({ false, false })
+    Upgrades.Resolve = resolve
+    redraw()
+  end)
+
   it("puts the switches under the subtitle when the window is narrow, the tabs under them", function()
     local view = P.Missing:GetView("TAILORING")
     for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do t:Show(); t:SetWidth(180); t:SetHeight(26) end

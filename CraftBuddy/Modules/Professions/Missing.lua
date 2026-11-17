@@ -17,7 +17,8 @@
 -- CraftBuddy waypoint, which becomes a route when that is quicker (Services/Routes). Nothing listens while the tab is
 -- hidden. The tab counts follow "Only what I can learn now". Beside a weapon's or armor's name, green or red, the
 -- percentage Pawn or ForeverGear writes on its tooltip (Services/Upgrades:TooltipPercent; user request 2026-11-14);
--- "Hide upgrade %" (missing.hidePercent) takes it away, and it shows only while one of them is there.
+-- "Hide upgrade %" (missing.hidePercent) takes it away, and it shows only while one of them is there, and only on a
+-- profession that makes gear (Missing.GEAR_PROFESSIONS).
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -295,9 +296,18 @@ local function newRow(view)
   return row
 end
 
--- Whether the upgrade percentages show: an upgrade addon is there and the player did not hide them.
-local function percentsOn()
-  return db().hidePercent ~= true and ns.Services.Upgrades:Resolve("auto") ~= nil
+-- The professions that make gear (armor and weapons): only their tab has the upgrade switches and percentages (user
+-- request 2026-11-17: not on Cooking and the like). Enchanting is left out: an enchant makes no item to weigh.
+Missing.GEAR_PROFESSIONS = { BLACKSMITHING = true, LEATHERWORKING = true, TAILORING = true, ENGINEERING = true }
+
+-- Whether a profession's tab weighs upgrades: it makes gear and an upgrade addon is there.
+function Missing.UpgradesOn(key)
+  return Missing.GEAR_PROFESSIONS[key] == true and ns.Services.Upgrades:Resolve("auto") ~= nil
+end
+
+-- Whether the upgrade percentages show: the tab weighs upgrades and the player did not hide them.
+local function percentsOn(key)
+  return db().hidePercent ~= true and Missing.UpgradesOn(key)
 end
 
 -- "+4.2%" in green, "-3%" in red, "" for none (also the tests').
@@ -322,11 +332,11 @@ function Missing.SortByUpgrade(list, pct)
   return out
 end
 
-local function bindRow(row, e)
+local function bindRow(row, e, key)
   row.entry = e
   local name, icon = recipeLook(e)
   row.icon:SetIcon(icon)
-  local pct = percentsOn() and Missing.PercentText(ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e))) or ""
+  local pct = percentsOn(key) and Missing.PercentText(ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e))) or ""
   row.title:SetText(pct ~= "" and name and (name .. " " .. pct) or name)
   Widgets.TextColor(row.title, e.rank and "accent" or (e.now and "text.primary" or "text.secondary"))
   local target = Missing.Target(e, ns.Services.Position:Get())
@@ -390,9 +400,10 @@ local function relayout(view)
   local key = view.key
   view.only:Refresh()
   view.hidePct:Refresh()
-  view.hidePct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
+  local upgrades = Missing.UpgradesOn(key)
+  view.hidePct:SetShown(upgrades)
   view.sortPct:Refresh()
-  view.sortPct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
+  view.sortPct:SetShown(upgrades)
   layoutHeader(view)
   local entries, counts, known = Missing:Entries(key)
   for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
@@ -420,7 +431,7 @@ local function relayout(view)
     view.slots:Refresh()
     shown = Logic.SlotFilter(shown, slot)
   end
-  if db().sortUpgrade == true and ns.Services.Upgrades:Resolve("auto") ~= nil then
+  if db().sortUpgrade == true and upgrades then
     shown = Missing.SortByUpgrade(shown, function(e) return ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e)) end)
   end
 
@@ -445,7 +456,7 @@ local function relayout(view)
   for i, e in ipairs(shown) do
     local row = view.rows[i] or newRow(view)
     view.rows[i] = row
-    bindRow(row, e)
+    bindRow(row, e, view.key)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
     row:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
