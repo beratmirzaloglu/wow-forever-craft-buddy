@@ -33,6 +33,8 @@ Data\Support.lua
 Data\Presets.lua
 Data\Guides\Gathering.lua
 Data\Guides\Crafting.lua
+Data\Guides\Camping.lua
+Data\Guides\FishCook.lua
 Data\Travel\Generated.lua
 Data\Fishing\Generated.lua
 Data\Recipes\Generated.lua
@@ -147,7 +149,9 @@ Modules\Professions\FishAlerts.lua
 Modules\Professions\Outfit.lua
 Modules\Professions\Analysis.lua
 Modules\Professions\GatherGuide.lua
+Modules\Professions\Camping.lua
 Modules\Professions\FishLevel.lua
+Modules\Professions\FishCook.lua
 Modules\Professions\RecipeVendors.lua
 Modules\Professions\Missing.lua
 Modules\Professions\Items.lua

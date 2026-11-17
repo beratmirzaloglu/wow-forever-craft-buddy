@@ -1,5 +1,29 @@
 # CraftBuddy
 
+## 0.2.42
+
+- **Fishing and Cooking together.** A new Fish + Cook tab on the Fishing and the Cooking page levels the two at once:
+  a card for each Cooking range says which fish to catch and what to cook from it, with the nearest waters where it
+  bites (a button puts the arrow on them) and the Fishing they need. The card you are on also counts the raw and
+  cooked fish in your bags, names what else a dish takes (spices, water) and warns about a recipe you do not know yet.
+- **A real Camping guide.** The Camping tab on the Cooking page now explains what a camp is and how to set one up,
+  step by step; lists the three campfire kits (Cooking 1, 95 and 205; they hold 3, 5 and 10 camp objects, not
+  people as it said before); and shows your professions' camp objects, then what other professions can bring, each
+  with whether you know it, can make it, or which skill it needs. Pointing at one shows the game's tooltip with its
+  buff.
+
+**Türkçe**
+
+- **Balıkçılık ve Aşçılık birlikte.** Balıkçılık ve Aşçılık sayfalarındaki yeni Balık + Aşçılık sekmesi ikisini aynı
+  anda kastırıyor: her Aşçılık aralığı için bir kart hangi balığı tutup ne pişireceğini, balığın tutulduğu en yakın
+  suları (düğme oku oraya çeviriyor) ve gereken Balıkçılık becerisini söylüyor. Bulunduğun kart çantandaki çiğ ve
+  pişmiş balığı sayıyor, yemeğin ayrıca istediğini (baharat, su) yazıyor ve bilmediğin tarif için uyarıyor.
+- **Gerçek bir Kamp rehberi.** Aşçılık sayfasındaki Kamp sekmesi artık kampın ne olduğunu ve nasıl kurulduğunu adım
+  adım anlatıyor; üç kamp ateşi kitini listeliyor (Aşçılık 1, 95 ve 205; 3, 5 ve 10 kamp eşyası alırlar, eskiden
+  yazdığı gibi kişi değil); mesleklerinin kamp eşyalarını, sonra diğer mesleklerin getirebileceklerini gösteriyor;
+  her birinde biliyor musun, yapabilir misin, yoksa hangi beceri gerekiyor. Üstüne gelince oyunun tooltip'i buff'ını
+  gösteriyor.
+
 ## 0.2.41
 
 - **Add to queue in the profession window.** At the bottom left of the recipe details, across from Track Recipe, a

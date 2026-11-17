@@ -195,6 +195,23 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - **Beceri rehberinin parçası:** rehber açıkken ve rehber kartındaki `Kuyruğa ekle düğmesi` satırı (`guide.queueButton`, varsayılan açık) açıkken görünür. Ayrı bir özellik değil: "hepsi kapalı = yüklü değil" (ADR-072) bozulmasın diye. Kapalıyken düğme gizlenir, olay dinlenmez; düğme anahtar ilk açıldığında ve pencere yüklendiğinde (`ADDON_LOADED`, `TRADE_SKILL_SHOW`) bir kez yapılır.
 - Test: `tests/professions_spec.lua` "Add to queue button".
 
+## Balık + Aşçılık birlikte (`FishCook.lua`, `Data/Guides/FishCook.lua`, kullanıcı isteği 2026-11-17)
+
+- Balıkçılık sayfasında `Seviye atla`'dan sonra, Aşçılık sayfasında Kamp'tan önce `Balık + Aşçılık` sekmesi. Tuttuğun her balık bir Aşçılık puanı da olur; iki beceri birlikte kasılır.
+- Aşçılık aralığı başına bir kart (1-50, 50-100, 100-175, 175-225, 225-250, 250-275, 275-300): başlıkta tutulacak balıklar, sağda `Aşçılık 50-100`. Balık → yemek eşleşmeleri ve eşikler oyunun tarif verisinden (`Data/Recipes`); test her tarifin balığı o yemeğe pişirdiğini, aralığın başında öğrenilebildiğini ve sonunda hâlâ puan verdiğini doğrular (`tests/fishcook_spec.lua`).
+- **Buradasın kartı** (Aşçılık becerine göre, `FishCook.StepAt`): ne pişirileceği, çantadaki çiğ ve pişmiş sayısı, yemeğin balık dışında istediği (baharat, su; tarif verisinden), bilinmeyen tarif varsa `Eksik tarifler nereden alınacağını gösterir` (bilinen tarifler `Services/Characters`; pencere hiç açılmadıysa söylenmez).
+- **Sular** (`FishCook.Waters`): her balığın `Where:Rows`'u birleşir; sadece açık su (balık okulu yer değiştirir), balığın avın en az %5'i olduğu yerler; becerinin yettiği önce, sonra yakın, sonra olası (`Logic.SortWhere`); harita başına bir, en çok 4 düğme. Düğme en yakın balık noktasına yol işareti koyar. `Bu sularda Balıkçılık 130 ile tutulur (yem de sayılır); seninki 64.` Becerin yetmiyorsa uyarı renginde. 275-300 suları 330 ister: yemle ulaşılır.
+- Biten kartlar `Tamam`, düğmesiz. Meslek eksikse en üstte `… mesleğini bir eğitmenden öğren`.
+- Sadece görünürken dinler (çanta, eşya adları, bölge, beceri; art arda gelenler tek çizim).
+
+## Kamp rehberi (`Camping.lua`, `Data/Guides/Camping.lua`, kullanıcı isteği 2026-11-17)
+
+- Aşçılık sayfasının `Kamp` sekmesi. Kullanıcı "ne işe yaradığını çözemedim" dedi; eski sayfa ateşin "3/5/10 kişi" aldığını söylüyordu, oysa sayı **kamp eşyası** sayısı.
+- Üstte kampın ne olduğu, sonra `Nasıl kurulur` adımları: Simple Wood al (çantadaki sayı; yoksa uyarı rengi), Aşçılıkla kamp ateşi kiti yap ve kullan, mesleklerinin kamp eşyalarını ateşin yanına koy (kit 3, 5 ya da 10 eşya alır), başkaları da eşya koyabilir, bir saat bekleme.
+- `Kamp ateşi kitleri`: üç kit, Aşçılık 1 / 95 / 205, 3 / 5 / 10 eşya; ilki meslekle gelir, diğerleri planla (Blueprint).
+- `Senin kamp eşyaların`: karakterin mesleklerinin eşyaları (beceri 20 / 140 / 300; Aşçılığın 145 / 300; Terziliğin 20'de iki bayrağı), `Diğer mesleklerin getirdikleri`: gerisi, soluk. Her satırda durum (`Camping.State`): `Biliyorsun`, `Becerin yetiyor`, `140 gerekiyor`. Eşya adı ve buff'ı oyundan: üstüne gelince CraftBuddy tooltip'inin altında oyunun eşya tooltip'i.
+- Veri oyunun tarif tablolarından (yapılan eşya ve tarifin sarıya döndüğü beceri); test her satırı onlarla karşılaştırır (`tests/camping_spec.lua`).
+
 ## Yem hatırlatıcısı (`Fishing.lua`, P21-1)
 
 Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInventoryItemID(16)`, eşya sınıfı 2 / alt sınıf 20) ve oltada geçici büyü yoksa (`GetWeaponEnchantInfo`, V87) ekranın ortasındaki uyarı satırında bir not (`Compat.ScreenMessage`, oyunun kendi hata/uyarı satırı; bildirim kutuları ADR-078 ile kaldırıldı):

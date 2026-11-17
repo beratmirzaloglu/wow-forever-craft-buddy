@@ -46,4 +46,3 @@ ns.Data.Guides.Lockboxes = {
   { itemID = 5760, skill = 225 },
 }
 ns.Data.Guides.LOCKPICK_PER_LEVEL = 5
-ns.Data.Guides.SIMPLE_WOOD = 4470 -- the campfire kit's wood (Camping, docs/26 §12.1)

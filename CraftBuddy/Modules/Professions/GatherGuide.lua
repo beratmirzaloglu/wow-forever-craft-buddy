@@ -1,6 +1,6 @@
 -- Guides without recipes (docs/26 §10.2, §12.1): where to gather for Mining, Herbalism and Skinning (Data/Guides/
 -- Gathering: skill ranges, what you gather, the zones of your side, a waypoint to each); Lockpicking (the cap is five
--- times your level, which lockboxes you can open); Camping on the Cooking page (the campfire kit). Pages in
+-- times your level, which lockboxes you can open); Camping is its own guide (Camping.lua). Pages in
 -- CraftBuddy's own window: they listen only while shown.
 local ADDON_NAME, ns = ...
 
@@ -225,42 +225,6 @@ local function createLock(parent, key)
 end
 
 ---------------------------------------------------------------------------
--- Camping (on the Cooking page)
----------------------------------------------------------------------------
-
-local function campRelayout(view)
-  local width = view:GetWidth() or 0
-  if width <= 0 then width = 560 end
-  local inner = width - Theme.space[2]
-  view.area.child:SetWidth(inner)
-  local y = 0
-  for _, fs in ipairs(view.lines) do
-    fs:SetWidth(inner)
-    fs:ClearAllPoints()
-    fs:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
-    y = y + Widgets.TextHeight(fs) + Theme.space[3]
-  end
-  local wood = Compat.GetItemCount(ns.Data.Guides.SIMPLE_WOOD)
-  UI.Text.Set(view.wood, "CAMP_WOOD", { n = wood })
-  Widgets.TextColor(view.wood, wood > 0 and "success" or "warning")
-  view.area:SetContentHeight(y + Theme.space[4])
-end
-
-local function createCamp(parent, key)
-  local view = newView(parent, key)
-  view.lines = {}
-  for i, k in ipairs({ "CAMP_WHAT", "CAMP_KIT", "CAMP_FIRE", "CAMP_STATIONS" }) do
-    local fs = fontString(view.area.child, i == 1 and "body" or "caption", i == 1 and "text.primary" or "text.secondary", true)
-    UI.Text.Set(fs, k)
-    view.lines[#view.lines + 1] = fs
-  end
-  view.wood = fontString(view.area.child, "body", "success", true)
-  view.lines[#view.lines + 1] = view.wood
-  view.Relayout = campRelayout
-  return view
-end
-
----------------------------------------------------------------------------
 -- Registration
 ---------------------------------------------------------------------------
 
@@ -280,10 +244,8 @@ end
 
 register("gather", createGather, { "ITEM_DATA_LOAD_RESULT" })
 register("lockpicking", createLock, { "ITEM_DATA_LOAD_RESULT" })
-register("camping", createCamp, { "BAG_UPDATE_DELAYED" })
 
 for _, key in ipairs({ "MINING", "HERBALISM", "SKINNING" }) do
   table.insert(ProfPage.TABS[key], 1, { id = "gather", labelKey = "PROFPAGE_TAB_GUIDE", view = "gather" })
 end
 ProfPage.TABS.LOCKPICKING = { { id = "lockpicking", labelKey = "PROFPAGE_TAB_GUIDE", view = "lockpicking" } }
-ProfPage.EXTRA.COOKING = { { id = "camping", labelKey = "PROFPAGE_TAB_CAMPING", view = "camping" } }
