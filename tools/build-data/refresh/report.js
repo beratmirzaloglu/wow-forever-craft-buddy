@@ -80,6 +80,7 @@ const STEPS = {
   fishing: "Nerede tutulur",
   travel: "Uçuş, gemi ve zeplin",
   recipes: "Beceri yol planı",
+  "recipe-sources": "Eksik tariflerin kaynakları",
   tests: "Offline testler",
 };
 const ICON = { ok: "✅", fail: "❌", skip: "⏭️" };

@@ -34,7 +34,9 @@ do
 end
 assert(opts.questie, "usage: lua5.1 tools/build-data/build-recipe-sources.lua --questie <QuestieDB checkout>")
 
-local db = Loader.Source({ dir = opts.questie, flavor = "Forever" })
+-- With the trace corrections: Forever's own recipe items (Data/Recipes from the client's tables, e.g. Blueprint: Anvil)
+-- and the NPCs that drop them are mostly only there.
+local db = Loader.Source({ dir = opts.questie, flavor = "Forever", traces = true })
 
 -- The recipes (Data/Recipes/Generated.lua): recipe item -> skill line.
 local ns = { Data = {} }
