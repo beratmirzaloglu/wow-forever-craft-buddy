@@ -589,8 +589,10 @@ function CraftViews.SendToAuctionator(name, list)
   return (Util.SafeCallAs("integration:auctionator:list", api.CreateShoppingList, ns.Services.Prices.CALLER, name, terms))
 end
 
--- The smelting recipes this character can use (Mining at their skill, known when the client has told): item ->
--- { made, reagents }, the lowest skill's when several make it; {} without Mining.
+-- The smelting recipes this character can use: item -> { made, reagents }, the lowest skill's when several make it;
+-- {} without Mining. Known ones only (the client tells them once the smelting window has been open); before that only
+-- what Mining itself teaches (Smelt Copper): a trainer's smelt the character may not have learned is not counted
+-- (user report 2026-11-17: "smelt 88" Bronze it could not smelt).
 local MINING = 186
 function CraftViews.Smeltable()
   local entry = ns.Services.Player:GetProfession("MINING")
@@ -599,10 +601,10 @@ function CraftViews.Smeltable()
   local out, best = {}, {}
   for _, r in ipairs(M():RecipesFor(MINING)) do
     local learn = r.learn or r.yellow or 1
-    local usable = (set and set[r.spell]) or (not set and learn <= (entry.rank or 0))
+    local usable = (set and set[r.spell]) or (not set and r.source == "profession" and learn <= (entry.rank or 0))
     if r.item and #r.reagents > 0 and usable and (not best[r.item] or learn < best[r.item]) then
       best[r.item] = learn
-      out[r.item] = { made = r.made or 1, reagents = r.reagents }
+      out[r.item] = { made = r.made or 1, reagents = r.reagents, spell = r.spell }
     end
   end
   return out
@@ -640,7 +642,17 @@ local function reagentRows(view, list, y)
     local caption = L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where
     local alts = Chars:AltCount(e.itemID)
     if alts > 0 then caption = caption .. L.LIST_SEPARATOR .. L:F("SHOP_ALTS", { n = alts }) end
-    if (e.smelt or 0) > 0 then caption = caption .. L.LIST_SEPARATOR .. Theme.wrap("accent", L:F("SHOP_SMELT", { n = e.smelt })) end
+    if (e.smelt or 0) > 0 then
+      -- the smelts, not the bars (Smelt Bronze makes 2), and the smelts they need first (user request 2026-11-17)
+      local text = (e.made or 1) > 1 and L:F("SHOP_SMELT_MAKES", { casts = e.casts, made = e.made, n = e.smelt })
+        or L:F("SHOP_SMELT", { n = e.smelt })
+      if e.first and #e.first > 0 then
+        local parts = {}
+        for i, f in ipairs(e.first) do parts[i] = L:F("SHOP_SMELT_ITEM", { name = itemName(f.itemID) or ("#" .. f.itemID), n = f.casts }) end
+        text = text .. L.LIST_SEPARATOR .. L:F("SHOP_SMELT_FIRST", { list = table.concat(parts, L.LIST_COMMA) })
+      end
+      caption = caption .. L.LIST_SEPARATOR .. Theme.wrap("accent", text)
+    end
     row.caption:SetText(caption)
     if e.missing > 0 then
       row.value:SetText(L:F("SHOP_MISSING", { n = e.missing }))
@@ -824,17 +836,45 @@ local function queueRelayout(view)
   view.craft:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   view.clear:ClearAllPoints()
   view.clear:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
-  view.clear:SetShown(#entries > 0)
+  view.clear:SetShown(#entries > 0 or (line ~= MINING and Queue:Count(MINING) > 0))
   y = y + Theme.size.control + Theme.space[3]
   y = showNote(view, view.note, y, (#entries > 0 and not open) and "QUEUE_OPEN_WINDOW" or nil,
     { profession = L:Term("PROF_" .. view.key) })
-  if #entries == 0 then
+  -- the smelting queued for this profession's bars: done first, in the smelting window (Mining's line)
+  local smelting = line ~= MINING and Queue:List(MINING) or {}
+  if #entries == 0 and #smelting == 0 then
     view.empty:Show()
     view.empty:ClearAllPoints()
     view.empty:SetPoint("TOP", view.area.child, "TOP", 0, -(y + Theme.space[6]))
     y = y + Theme.space[6] + view.empty:GetHeight()
   else
     view.empty:Hide()
+  end
+  if #smelting > 0 then
+    y = y + Theme.space[2]
+    view.smeltTitle:SetText(Util.Upper(L.QUEUE_SMELTING_FIRST))
+    view.smeltTitle:ClearAllPoints()
+    view.smeltTitle:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", Theme.space[2], -y)
+    view.smeltTitle:Show()
+    y = y + Widgets.TextHeight(view.smeltTitle) + Theme.space[2]
+  else
+    view.smeltTitle:Hide()
+  end
+  for _, it in ipairs(smelting) do
+    local e = it.entry
+    local row = nextRow(view)
+    local name, quality, icon
+    if e.item then name, quality, icon = itemName(e.item) end
+    row.icon.glyph:Hide()
+    row.icon:SetIcon(icon or Compat.GetSpellIcon(e.spell))
+    row.title:SetText(L:F("GUIDE_MAKE_TITLE", { name = name or e.name or "?", n = e.count }))
+    Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
+    row.caption:SetText(L.QUEUE_SMELTING_WHERE)
+    row.value:SetText(L.QUEUE_REMOVE)
+    Widgets.TextColor(row.value, "text.muted")
+    local index = it.index
+    row.onClick = function() Queue:Remove(index) end
+    y = placeRow(view, row, y)
   end
   local plain = {}
   for _, it in ipairs(entries) do
@@ -874,7 +914,21 @@ local function queueRelayout(view)
     view.send:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
     view.reagents:SetPoint("RIGHT", view.area.child, "RIGHT", -(view.send:IsShown() and view.send:GetWidth() + Theme.space[3] or 0), 0)
     y = y + Theme.size.control + Theme.space[2]
+    -- one click queues every smelt the list counts on, the ore's first (not on its own: the bags change)
+    local smelts = list.smelts or {}
+    view.smelt:SetShown(#smelts > 0 and line ~= MINING)
+    if view.smelt:IsShown() then
+      local queued = #smelting > 0
+      if queued then view.smelt:SetTextKey("QUEUE_SMELTING_QUEUED") else view.smelt:SetTextKey("QUEUE_SMELTING", { n = #smelts }) end
+      view.smelt:SetEnabled(not queued)
+      view.smelts = smelts
+      view.smelt:ClearAllPoints()
+      view.smelt:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+      y = y + Theme.size.control + Theme.space[2]
+    end
     y = reagentRows(view, list, y)
+  else
+    view.smelt:Hide()
   end
   hideRest(view)
   view.area:SetContentHeight(y + Theme.space[4])
@@ -888,11 +942,26 @@ local function createQueue(parent, key)
     if not ok and why ~= "empty" then Util.Print(L:F("QUEUE_FAILED", { reason = tostring(why) })) end
   end })
   view.clear = UI.Button:Create(view.area.child, { variant = "ghost", textKey = "QUEUE_CLEAR",
-    onClick = function() Queue:Clear(view.line) end })
+    onClick = function()
+      Queue:Clear(view.line)
+      if view.line ~= MINING then Queue:Clear(MINING) end -- the smelting queued from here goes too
+    end })
   view.note = newNote(view)
   view.empty = UI.EmptyState:Create(view.area.child, { variant = "neutral", icon = "hammer",
     titleKey = "QUEUE_EMPTY_TITLE", bodyKey = "QUEUE_EMPTY_BODY" })
   view.reagents = fontString(view.area.child, "body", "text.secondary")
+  view.smeltTitle = fontString(view.area.child, "overline", "text.muted")
+  view.smelt = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "QUEUE_SMELTING", onClick = function()
+    local can = CraftViews.Smeltable()
+    for _, s in ipairs(view.smelts or {}) do
+      local recipe = can[s.itemID]
+      if recipe and recipe.spell then
+        local e = Queue:Add(recipe.spell, s.casts, MINING, (itemName(s.itemID)))
+        e.item = s.itemID
+      end
+    end
+    Widgets.Flash(view.smelt, 0.4)
+  end })
   view.send = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "SHOP_SEND", onClick = function()
     local name = L:F("QUEUE_LIST_NAME", { profession = L:Term("PROF_" .. view.key) })
     if CraftViews.SendToAuctionator(name, view.list or {}) then

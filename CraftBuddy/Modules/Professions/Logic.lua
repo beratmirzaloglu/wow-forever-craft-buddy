@@ -1000,30 +1000,39 @@ end
 -- 50 Copper Bars the queue needs). list: Logic.ShoppingList entries; smelt: item -> { made, reagents = { { itemID,
 -- count } } } of the recipes the character can use (Mining's, known); have(itemID) -> count in the bags and bank.
 -- Ore (and bars, Bronze from Copper and Tin) not needed elsewhere in the list is smelted up to SMELT_DEPTH steps
--- down; each entry gets smelt = how many of its missing come from that, and missing goes down by it.
+-- down; each entry gets smelt = how many of its missing come from that (bars, not casts: Smelt Bronze makes 2) and
+-- casts = how many smelts of it that takes, and missing goes down by it.
 Logic.SMELT_DEPTH = 2
 
 function Logic.SmeltCover(list, smelt, have)
   local pool, needed = {}, {}
+  local casts, depthOf = {}, {} -- smelts per made item (all steps), and how far down each was reached
   for _, e in ipairs(list) do needed[e.itemID] = e.need end
   local function avail(id)
     if pool[id] == nil then pool[id] = math_max(0, (tonumber(have(id)) or 0) - (needed[id] or 0)) end
     return pool[id]
+  end
+  local function copy(t)
+    local out = {}
+    for k, v in pairs(t) do out[k] = v end
+    return out
   end
   local take
   -- one batch of a smelt recipe from the pool (all or nothing); depth: steps already gone down
   local function batch(id, depth)
     local s = smelt[id]
     if not s or depth >= Logic.SMELT_DEPTH then return false end
-    local saved = {}
-    for k, v in pairs(pool) do saved[k] = v end
+    local saved, savedCasts = copy(pool), copy(casts)
     for _, r in ipairs(s.reagents) do
       if not take(r.itemID, r.count, depth + 1) then
         for k in pairs(pool) do pool[k] = saved[k] end
+        for k in pairs(casts) do casts[k] = savedCasts[k] end
         return false
       end
     end
     pool[id] = avail(id) + (s.made or 1)
+    casts[id] = (casts[id] or 0) + 1
+    if not depthOf[id] or depth > depthOf[id] then depthOf[id] = depth end
     return true
   end
   function take(id, n, depth)
@@ -1035,18 +1044,33 @@ function Logic.SmeltCover(list, smelt, have)
   end
   for _, e in ipairs(list) do
     if e.missing > 0 and smelt[e.itemID] then
-      local got = 0
+      local before = copy(casts)
+      local got, n = 0, 0
       while got < e.missing and batch(e.itemID, 0) do
         local made = smelt[e.itemID].made or 1
         pool[e.itemID] = pool[e.itemID] - made
-        got = got + made
+        got, n = got + made, n + 1
       end
       got = math_min(got, e.missing)
       if got > 0 then
-        e.smelt, e.missing = got, e.missing - got
+        e.smelt, e.casts, e.made, e.missing = got, n, smelt[e.itemID].made or 1, e.missing - got
+        e.first = {} -- the smelts this one needs first: { { itemID, casts } }
+        for id, c in pairs(casts) do
+          local more = c - (before[id] or 0)
+          if id ~= e.itemID and more > 0 then e.first[#e.first + 1] = { itemID = id, casts = more } end
+        end
+        table_sort(e.first, function(x, y) return x.itemID < y.itemID end)
       end
     end
   end
+  -- every smelt in the order it can be done: the deepest (ore to bar) first
+  local order = {}
+  for id, c in pairs(casts) do order[#order + 1] = { itemID = id, casts = c, depth = depthOf[id] or 0 } end
+  table_sort(order, function(x, y)
+    if x.depth ~= y.depth then return x.depth > y.depth end
+    return x.itemID < y.itemID
+  end)
+  list.smelts = order
   return list
 end
 

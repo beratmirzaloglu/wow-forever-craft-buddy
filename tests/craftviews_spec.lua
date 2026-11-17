@@ -273,13 +273,34 @@ describe("Skill-up route: the cost", function()
     -- two steps down: Bronze from the ore of both bars; the ore goes once
     bags = { [2770] = 4, [2771] = 3 }
     list = Logic.SmeltCover(Logic.ShoppingList({ [2841] = 10 }, have), smelt, have)
-    expect({ list[1].missing, list[1].smelt }).toEqual({ 4, 6 }) -- 3 batches (tin runs out) make 6
+    expect({ list[1].missing, list[1].smelt, list[1].casts }).toEqual({ 4, 6, 3 }) -- 3 smelts (tin runs out) make 6
+    -- the user's bars: 30 Bronze smelts (x2) need 30 Copper and 30 Tin Bars first; the order puts the ore's first
+    bags = { [2770] = 30, [2771] = 30, [2840] = 14, [2841] = 92 }
+    list = Logic.SmeltCover(Logic.ShoppingList({ [2841] = 180 }, have), smelt, have)
+    local first = {}
+    for _, f in ipairs(list[1].first) do first[#first + 1] = f.itemID .. "x" .. f.casts end
+    expect({ list[1].casts, list[1].made, list[1].smelt, first }).toEqual({ 30, 2, 60, { "2840x16", "3576x30" } })
+    local order = {}
+    for _, o in ipairs(list.smelts) do order[#order + 1] = o.itemID .. "x" .. o.casts end
+    expect(order).toEqual({ "2840x16", "3576x30", "2841x30" })
     -- ore the list itself needs is not smelted away
     bags = { [2770] = 5 }
     list = Logic.SmeltCover(Logic.ShoppingList({ [2840] = 5, [2770] = 5 }, have), smelt, have)
     for _, e in ipairs(list) do if e.itemID == 2840 then expect({ e.missing, e.smelt }).toEqual({ 5, nil }) end end
     -- no Mining: nothing smelted
     expect(P.CraftViews.Smeltable()).toEqual({})
+    -- Mining 87, the smelting window never open: only what Mining teaches (Smelt Copper), not a trainer's Smelt Bronze;
+    -- once the client has told the recipes known, those
+    local Player, Chars = ns.Services.Player, ns.Services.Characters
+    local get, known = Player.GetProfession, Chars.KnownSet
+    Player.GetProfession = function(_, key) if key == "MINING" then return { key = "MINING", rank = 87, max = 150 } end end
+    Chars.KnownSet = function() return nil end
+    local can = P.CraftViews.Smeltable()
+    expect({ can[2840] ~= nil, can[2841] == nil }).toEqual({ true, true })
+    Chars.KnownSet = function(_, line) if line == 186 then return { [2657] = true, [3304] = true, [2659] = true } end end
+    can = P.CraftViews.Smeltable()
+    expect({ can[2841] and can[2841].made, can[2842] == nil }).toEqual({ 2, true }) -- Bronze makes 2; Silver not known
+    Player.GetProfession, Chars.KnownSet = get, known
   end)
 
   it("sums a queue's reagents", function()

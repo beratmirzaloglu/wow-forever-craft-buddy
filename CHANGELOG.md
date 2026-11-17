@@ -7,6 +7,11 @@
 - **Resizing the window stays smooth.** The pages laid themselves out on every frame while you dragged the corner,
   the guide working out its whole way each time; they now wait until you stop, and the guide keeps its way until
   something it depends on changes.
+- **Smelting says how many smelts, and what comes first.** Smelt Bronze makes two bars, so "smelt 88" meant 88 bars
+  from 44 smelts; it now says "smelt 44 (×2: 88)" and which smelts it needs first ("first Copper Bar 16, Tin Bar 30").
+  Only the smelts you know count (until the smelting window has been open once, only Smelt Copper).
+- **Queue the smelting in one click.** In the Queue tab, "Queue the smelting" adds every smelt the list counts on, the
+  ore's first, under "Smelting first"; Craft next in the smelting window does them in order. Clear takes them too.
 
 **Türkçe**
 
@@ -15,6 +20,12 @@
 - **Pencereyi boyutlandırmak akıcı.** Köşeyi sürüklerken sayfalar her karede kendini yeniden diziyordu, rehber de her
   seferinde bütün yolu hesaplıyordu; artık bırakınca diziliyorlar, rehber de dayandığı bir şey değişene kadar yolu
   saklıyor.
+- **Eritme kaç kez eriteceğini ve önce ne gerektiğini söylüyor.** Smelt Bronze iki külçe yapar; "88 tanesini erit" 44
+  eritmeden 88 külçe demekti. Artık "44 kez erit (×2: 88)" ve önce hangi eritmelerin gerektiğini yazıyor ("önce Copper
+  Bar 16, Tin Bar 30"). Sadece bildiğin eritmeler sayılıyor (eritme penceresi bir kez açılana kadar sadece Smelt Copper).
+- **Eritmeleri tek tıkla kuyruğa ekle.** Kuyruk sekmesinde "Eritmeleri kuyruğa ekle" listenin dayandığı bütün eritmeleri,
+  önce cevherdekileri, "Önce eritme" başlığı altına ekliyor; eritme penceresinde Sıradakini yap onları sırayla yapıyor.
+  Temizle onları da siliyor.
 
 ## 0.2.37
 
