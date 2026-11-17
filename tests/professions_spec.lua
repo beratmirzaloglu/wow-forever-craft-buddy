@@ -1186,6 +1186,84 @@ describe("Enchant button", function()
   end)
 end)
 
+describe("Add to queue button", function()
+  -- Forever's recipe details: the picked recipe, its Track Recipe box and the window's count box.
+  local function details(t, recipe, count)
+    local window = t.ctl.CreateFrame("Frame", "ProfessionsFrame")
+    window.CraftingPage = t.ctl.CreateFrame("Frame", nil, window)
+    local form = t.ctl.CreateFrame("Frame", nil, window.CraftingPage)
+    form.GetRecipeInfo = function() return recipe end
+    form.GetBottom = function() return 100 end
+    form.TrackRecipeCheckbox = t.ctl.CreateFrame("CheckButton", nil, form)
+    form.TrackRecipeCheckbox.GetBottom = function() return 110 end
+    form.TrackRecipeCheckbox:SetHeight(28)
+    window.CraftingPage.SchematicForm = form
+    window.CraftingPage.CreateMultipleInputBox = { GetValue = function() return count end }
+    return form
+  end
+  local function button(form)
+    for _, child in ipairs(form.__children or {}) do
+      if child.label and child.onClick then return child end
+    end
+  end
+
+  it("comes with the guide, across from Track Recipe, and queues the window's count", function()
+    local t = start({ saved = { guide = { enabled = true } } })
+    local form = details(t, { recipeID = 3923, name = "Rough Copper Bomb" }, 0)
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    local b = button(form)
+    expect(b ~= nil).toBe(true)
+    local point, rel, relPoint, x, y = b:GetPoint(1)
+    expect({ b:IsShown(), point, rel == form, relPoint, x, y }).toEqual({ true, "BOTTOMLEFT", true, "BOTTOMLEFT", 14, 10 })
+    b:GetScript("OnClick")(b, "LeftButton") -- the window's box says 0: one goes in
+    expect({ t.P.Queue:Queued(3923), t.lastChat() })
+      .toEqual({ 1, "|cffe8a84aCraftBuddy|r: Queued: Rough Copper Bomb ×1 (now 1 in the queue)." })
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect(button(form) == b).toBe(true) -- made once
+    t.P.Queue:Clear()
+  end)
+
+  it("adds the count to a queued row, and a right click takes it out", function()
+    local t = start({ saved = { guide = { enabled = true } } })
+    local form = details(t, { recipeID = 3923, name = "Rough Copper Bomb" }, 4)
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    local b = button(form)
+    b:GetScript("OnClick")(b, "LeftButton")
+    b:GetScript("OnClick")(b, "LeftButton")
+    expect({ t.P.Queue:Queued(3923), t.P.Queue:Next().line, t.P.Queue:Next().name }).toEqual({ 8, 202, "Rough Copper Bomb" })
+    b:GetScript("OnClick")(b, "RightButton")
+    expect({ t.P.Queue:Queued(3923), t.lastChat() })
+      .toEqual({ 0, "|cffe8a84aCraftBuddy|r: Taken out of the queue: Rough Copper Bomb." })
+  end)
+
+  it("says so when no recipe is picked", function()
+    local t = start({ saved = { guide = { enabled = true } } })
+    local form = details(t, nil, 1)
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    local b = button(form)
+    b:GetScript("OnClick")(b, "LeftButton")
+    expect({ t.P.Queue:Count(), t.lastChat() })
+      .toEqual({ 0, "|cffe8a84aCraftBuddy|r: Pick a recipe in the profession window first." })
+  end)
+
+  it("is not there while the guide or its row is off, and hides when switched off", function()
+    local t = start()
+    local form = details(t, { recipeID = 3923, name = "Rough Copper Bomb" }, 1)
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    expect({ button(form), t.P.QueueButton:GetState().watching }).toEqual({ nil, false })
+    t.set("guide.enabled", true)
+    local b = button(form)
+    expect(b:IsShown()).toBe(true)
+    t.set("guide.queueButton", false)
+    expect({ b:IsShown(), t.P.QueueButton:GetState().watching }).toEqual({ false, false })
+  end)
+
+  it("queues at least one", function()
+    local QB = start().P.QueueButton
+    expect({ QB.CountFrom(nil), QB.CountFrom(0), QB.CountFrom(3.7), QB.CountFrom("5") }).toEqual({ 1, 1, 3, 5 })
+  end)
+end)
+
 describe("Skill-up guide", function()
   local function trade(t)
     t.s.trade = {

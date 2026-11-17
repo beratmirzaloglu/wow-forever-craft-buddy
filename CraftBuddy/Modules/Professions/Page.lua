@@ -623,6 +623,8 @@ function Page.Groups()
       rows = {
         { type = "toggle", labelKey = "GUIDE_ROUTE", descKey = "GUIDE_ROUTE_DESC",
           get = function() return M.db.guide.route ~= false end, set = write("guide.route") },
+        { type = "toggle", labelKey = "QUEUE_BUTTON_CARD", descKey = "QUEUE_BUTTON_DESC",
+          get = function() return M.db.guide.queueButton ~= false end, set = write("guide.queueButton") },
         { type = "select", labelKey = "GUIDE_UPGRADES_SOURCE", desc = upgradesDesc, options = upgradeOptions(),
           get = function() return M.db.guide.upgrades or "auto" end, set = write("guide.upgrades"),
           optionEnabled = function(value)

@@ -186,6 +186,15 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - Beceri hattı `Compat.GetTradeSkillLine()` ile okunur (tarif okumaz, ucuz). İstemci her zaman `TRADE_SKILL_SHOW` / `TRADE_SKILL_CLOSE` göndermediği için pencerenin `OnShow` / `OnHide`'ı da `HookScript` ile izlenir (Rehberdeki gibi); kancalar anahtar ilk açıldığında takılır, kapalıyken hiçbir şey yapmaz. Kapalıyken hiçbir olay dinlenmez (ADR-072).
 - Test: `tests/professions_spec.lua` "Open with the profession window".
 
+## Kuyruğa ekle düğmesi (`QueueButton.lua`, kullanıcı isteği 2026-11-17)
+
+- Meslek penceresinin tarif ayrıntılarında (`ProfessionsFrame.CraftingPage.SchematicForm`, `Compat.GetRecipeForm`) **sol altta**, oyunun `Track Recipe` kutusunun tam karşısında `Kuyruğa ekle` düğmesi (`UI.Button`, secondary; Klasik temada oyunun kırmızı düğmesi). Dikeyde Track Recipe kutusuyla aynı hizada, soldan 14 px; kutu bulunamazsa alttan 10 px.
+- Tık: seçili tarif (`Compat.GetSelectedRecipe`) penceredeki adet kutusundaki sayıyla (`Compat.GetCraftCount`, en az 1; `QueueButton.CountFrom`) CraftBuddy kuyruğuna (`Queue:Add`, beceri hattı `Compat.GetTradeSkillLine`) eklenir; kuyrukta zaten varsa adet üstüne eklenir. Sohbete `Kuyruğa eklendi: <tarif> ×n (kuyrukta artık m).` Sağ tık: tarif kuyruktan çıkar. Tarif seçili değilse `Önce meslek penceresinde bir tarif seç.`
+- Tooltip: ne yaptığı ve seçili tarifin kuyruktaki adedi (`kuyrukta n` / `kuyrukta değil`).
+- Düğme CraftBuddy'nin kendi frame'i, pencereye sadece çocuk olarak eklenir; pencerenin hiçbir metodu değiştirilmez, kanca yok (altın kural 10).
+- **Beceri rehberinin parçası:** rehber açıkken ve rehber kartındaki `Kuyruğa ekle düğmesi` satırı (`guide.queueButton`, varsayılan açık) açıkken görünür. Ayrı bir özellik değil: "hepsi kapalı = yüklü değil" (ADR-072) bozulmasın diye. Kapalıyken düğme gizlenir, olay dinlenmez; düğme anahtar ilk açıldığında ve pencere yüklendiğinde (`ADDON_LOADED`, `TRADE_SKILL_SHOW`) bir kez yapılır.
+- Test: `tests/professions_spec.lua` "Add to queue button".
+
 ## Yem hatırlatıcısı (`Fishing.lua`, P21-1)
 
 Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInventoryItemID(16)`, eşya sınıfı 2 / alt sınıf 20) ve oltada geçici büyü yoksa (`GetWeaponEnchantInfo`, V87) ekranın ortasındaki uyarı satırında bir not (`Compat.ScreenMessage`, oyunun kendi hata/uyarı satırı; bildirim kutuları ADR-078 ile kaldırıldı):

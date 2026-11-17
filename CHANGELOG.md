@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 0.2.41
+
+- **Add to queue in the profession window.** At the bottom left of the recipe details, across from Track Recipe, a
+  new button puts the picked recipe into CraftBuddy's queue with the count in the window's count box (at least one);
+  clicking again adds more, a right click takes it out. Its tooltip says how many are queued. It comes with the
+  skill guide and can be turned off on the guide's card.
+
+**Türkçe**
+
+- **Meslek penceresinde Kuyruğa ekle.** Tarif ayrıntılarının sol altında, Track Recipe'nin karşısında yeni bir düğme
+  seçili tarifi penceredeki adet kutusundaki sayıyla (en az bir) CraftBuddy'nin kuyruğuna ekliyor; tekrar tıklayınca
+  üstüne ekliyor, sağ tık kuyruktan çıkarıyor. Tooltip'i kuyrukta kaç tane olduğunu söylüyor. Beceri rehberiyle
+  geliyor, rehber kartından kapatılabiliyor.
+
 ## 0.2.40
 
 - **Biggest upgrade first, with its percentage.** The skill guide's Upgrades tab lists what the profession makes from
