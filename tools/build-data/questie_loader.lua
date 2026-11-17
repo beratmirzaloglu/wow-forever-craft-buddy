@@ -112,6 +112,156 @@ function Loader.Zones(dir, flavorName)
   return zones
 end
 
+-- QuestieDB's generated trace corrections (what players' clients saw: Forever's new NPCs and their spawns, the drops of
+-- Forever's new items), read as TEXT, never run: the files are the ones src/config.lua's correction manifest lists
+-- under <flavor>/traces/, each a module whose Load() returns one literal table keyed `[<kind>Keys.<field>]`. Only
+-- that shape is accepted (numbers, strings, booleans, nested tables); anything else stops the build.
+--   Loader.Traces(dir, "Forever") -> { Npc = { [id] = { field = value } }, Item = ..., Object = ..., Quest = ... }
+local function readLiteral(text, pos, file)
+  local function fail(what) error(("%s: %s at byte %d"):format(file, what, pos)) end
+  local function skip()
+    while true do
+      local s, e = text:find("^%s+", pos)
+      if s then pos = e + 1 end
+      s, e = text:find("^%-%-[^\n]*", pos)
+      if not s then return end
+      pos = e + 1
+    end
+  end
+  local value
+  local function str()
+    local q = text:sub(pos, pos)
+    local buf, i = {}, pos + 1
+    while true do
+      local c = text:sub(i, i)
+      if c == "" or c == "\n" then fail("unfinished string") end
+      if c == q then break end
+      if c == "\\" then
+        local d = text:sub(i + 1, i + 1)
+        local digits = text:match("^%d%d?%d?", i + 1)
+        if digits then
+          buf[#buf + 1] = string.char(tonumber(digits)); i = i + 1 + #digits
+        else
+          buf[#buf + 1] = ({ n = "\n", t = "\t", ["\\"] = "\\", ['"'] = '"', ["'"] = "'" })[d] or fail("escape \\" .. d)
+          i = i + 2
+        end
+      else
+        buf[#buf + 1] = c; i = i + 1
+      end
+    end
+    pos = i + 1
+    return table.concat(buf)
+  end
+  function value()
+    skip()
+    local c = text:sub(pos, pos)
+    if c == "{" then
+      pos = pos + 1
+      local t, n = {}, 0
+      while true do
+        skip()
+        if text:sub(pos, pos) == "}" then pos = pos + 1 return t end
+        local key
+        if text:sub(pos, pos) == "[" then
+          pos = pos + 1
+          skip()
+          local field, e = text:match("^%a%w*Keys%.([%a_][%w_]*)()", pos)
+          if field then key, pos = field, e else key = value() end
+          skip()
+          if text:sub(pos, pos) ~= "]" then fail("] expected") end
+          pos = pos + 1
+          skip()
+          if text:sub(pos, pos) ~= "=" then fail("= expected") end
+          pos = pos + 1
+          t[key] = value()
+        else
+          n = n + 1
+          t[n] = value()
+        end
+        skip()
+        local sep = text:sub(pos, pos)
+        if sep == "," or sep == ";" then pos = pos + 1 elseif sep ~= "}" then fail(", or } expected") end
+      end
+    elseif c == '"' or c == "'" then
+      return str()
+    end
+    local num, e = text:match("^(%-?%d+%.?%d*)()", pos)
+    if num then pos = e return tonumber(num) end
+    for word, v in pairs({ ["true"] = true, ["false"] = false }) do
+      if text:sub(pos, pos + #word - 1) == word then pos = pos + #word return v end
+    end
+    if text:sub(pos, pos + 2) == "nil" then pos = pos + 3 return nil end -- a hole in a list: {nil, {npc}}
+    fail("unexpected " .. text:sub(pos, pos + 10))
+  end
+  local v = value()
+  return v, pos
+end
+
+function Loader.Traces(dir, flavorName)
+  dir = dir:gsub("[/\\]$", "") .. "/"
+  local out = {}
+  local config = readFile(dir .. "src/config.lua")
+  for line in config:gmatch("[^\n]+") do
+    local owned, file = line:match("owned%s*=%s*'([^']+)'%s*,%s*file%s*=%s*'([^']+/traces/[^']+%.lua)'")
+    local kind = line:match("datatype%s*=%s*'(%a+)'")
+    if owned == flavorName and kind and not line:match("^%s*%-%-") then
+      local path = dir .. "src/corrections/" .. file
+      local text = readFile(path)
+      local start = text:match("function%s+[%w_]+:Load%s*%(%)%s*.-()return%s*{")
+      if not start then error(path .. ": no `return {` in Load()") end
+      local _, pos = text:find("^return%s*", start)
+      local data = readLiteral(text, pos + 1, path)
+      out[kind] = out[kind] or {}
+      for id, fields in pairs(data) do
+        local merged = out[kind][id] or {}
+        for field, v in pairs(fields) do merged[field] = v end
+        out[kind][id] = merged
+      end
+    end
+  end
+  return out
+end
+
+-- Merges one kind's traces into its rows (keys: field -> index), as QuestieDB applies a correction: <field>_add adds
+-- the values a list does not have yet (per sub-list for nested shapes), <field>_remove is ignored, any other known
+-- field replaces. An id the rows lack becomes a new row. -> rows touched, rows added
+local function addValues(list, values)
+  for k, v in pairs(values) do
+    if type(v) == "table" then
+      list[k] = type(list[k]) == "table" and list[k] or {}
+      addValues(list[k], v)
+    elseif type(k) == "number" then
+      local has = false
+      for _, x in ipairs(list) do if x == v then has = true break end end
+      if not has then list[#list + 1] = v end
+    end
+  end
+end
+function Loader.ApplyTraces(rows, keys, traces)
+  local touched, added = 0, 0
+  for id, fields in pairs(traces or {}) do
+    local row = rows[id]
+    if not row then
+      row = {}
+      rows[id] = row
+      added = added + 1
+    end
+    touched = touched + 1
+    for field, v in pairs(fields) do
+      local base = field:match("^(.+)_add$")
+      if base and keys[base] then
+        if type(v) == "table" then
+          row[keys[base]] = type(row[keys[base]]) == "table" and row[keys[base]] or {}
+          addValues(row[keys[base]], v)
+        end
+      elseif not field:match("_remove$") and keys[field] then
+        row[keys[field]] = v
+      end
+    end
+  end
+  return touched, added
+end
+
 -- A QuestieDB checkout in source mode (no baked TOC): the raw entity rows of data/<Flavor>/<prefix><Kind>DB.lua,
 -- read as data. Each file only assigns QuestieDB.<kind>Keys and QuestieDB.<kind>Data (a `[[return { ... }]]`
 -- string): the file runs in the sandbox with a QuestieLoader stand-in, the string in an empty one. Static
@@ -123,6 +273,8 @@ end
 --   db.NpcSpawns(id) -> { [areaId] = { {x, y} } }
 --   db.ObjectIds() db.Object(id) -> { id, name, spawns }   db.HasFlag(flags, name)   db.UiMapId   db.dungeonAreas
 --   db.Item(id), db.Quest(id), db.Dungeons() (below)
+-- opts.traces: also merge QuestieDB's generated trace corrections (Loader.Traces): Forever's new NPCs, objects and
+-- item drops (build-recipe-sources.lua: Forever's recipe items, e.g. the Camping blueprints).
 function Loader.Source(opts)
   local dir = opts.dir:gsub("[/\\]$", "") .. "/"
   local flavorName = opts.flavor or "Forever"
@@ -144,8 +296,16 @@ function Loader.Source(opts)
     local data = assert(module[lower .. "Data"], "no " .. lower .. "Data in the " .. kind .. " data")
     return keys, (type(data) == "string") and evalData(data) or data
   end
-  local NK, npcs = read("Npc")
-  local OK, objects = read("Object")
+  local traces = opts.traces and Loader.Traces(dir, flavorName) or {}
+  local traced = {}
+  local function readTraced(kind)
+    local keys, rows = read(kind)
+    local touched, added = Loader.ApplyTraces(rows, keys, traces[kind])
+    traced[#traced + 1] = ("%s %d (%d new)"):format(kind, touched, added)
+    return keys, rows
+  end
+  local NK, npcs = readTraced("Npc")
+  local OK, objects = readTraced("Object")
 
   local version = "?"
   local toc = io.open(dir .. "QuestieDB.toc", "rb")
@@ -164,7 +324,9 @@ function Loader.Source(opts)
   local db = {
     flavor = flavorName, rules = rules, npcFlags = npcFlags, dungeonAreas = zones.dungeonAreas,
     UiMapId = zones.UiMapId, ParentArea = zones.Parent,
-    source = ("QuestieDB %s (%s, %s, source data)"):format(version, flavorName, commit),
+    source = ("QuestieDB %s (%s, %s, source data%s)"):format(version, flavorName, commit,
+      opts.traces and " + traces" or ""),
+    traced = traced, -- what the traces touched: { "Npc 1196 (310 new)", ... }
   }
   local function ids(rows)
     local list = {}
@@ -196,14 +358,14 @@ function Loader.Source(opts)
   --   db.Quest(id) -> { id, name, npcStarts, objectStarts, requiredLevel }
   local IK, items, QK, quests
   function db.Item(id)
-    if not items then IK, items = read("Item") end
+    if not items then IK, items = readTraced("Item") end
     local row = items[id]
     if not row then return nil end
     return { id = id, name = row[IK.name], npcDrops = row[IK.npcDrops], objectDrops = row[IK.objectDrops],
       questRewards = row[IK.questRewards], vendors = row[IK.vendors] }
   end
   function db.Quest(id)
-    if not quests then QK, quests = read("Quest") end
+    if not quests then QK, quests = readTraced("Quest") end
     local row = quests[id]
     if not row then return nil end
     local started = row[QK.startedBy] or {}

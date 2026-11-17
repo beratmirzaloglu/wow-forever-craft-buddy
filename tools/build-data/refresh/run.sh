@@ -74,6 +74,8 @@ fi
 step fishing "$LUA" tools/build-data/build-fishing.lua --questiedb "$QUESTIEDB"
 step travel "$LUA" tools/build-data/build-travel.lua
 step recipes "$LUA" tools/build-data/build-recipes.lua
+# where each recipe item is got: reads the recipes just built (ADR-090: Forever's recipe items, QuestieDB traces)
+step recipe-sources "$LUA" tools/build-data/build-recipe-sources.lua --questie "$QUESTIEDB"
 
 # 4. The offline tests on the new data.
 step tests "$LUA" tests/run.lua

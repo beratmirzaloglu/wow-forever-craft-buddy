@@ -1,6 +1,11 @@
 -- The skill-up route planner's data (P21-4b, docs/24-FEATURE-PROFESSIONS.md §Yol planı, ADR-053):
--- the Forever client's recipe tables (tools/build-data/forever/recipes/, forever-art.js --recipes) and where each
+-- the Forever client's recipe tables (tools/build-data/forever/recipes/, forever-tables.js --recipes) and where each
 -- recipe is learned (tools/build-data/cmangos/recipes.lua, cmangos-recipes.js) -> CraftBuddy/Data/Recipes/Generated.lua.
+-- A recipe CMaNGOS does not know (Forever's own: Cooking's 24xxxx recipes, Camping's blueprints...) takes its recipe
+-- item from the client (forever/recipes/TeachItems.csv: the items whose ItemEffect teaches the spell) and the skill
+-- that item asks (ItemSparse RequiredSkillRank). CMaNGOS comes first, as long as the client still has its recipe item:
+-- where Forever replaced one (Pattern: Warbear Woolies 15754 -> 20254, the Stormcloth patterns 103xx -> 2546xx), the
+-- client's item and its skill win.
 --
 --   lua tools/build-data/build-recipes.lua [--out CraftBuddy/Data/Recipes/Generated.lua] [--report tools/out] [--force]
 --
@@ -70,7 +75,26 @@ end
 local names = {}
 for _, r in ipairs(read("SpellName")) do names[n(r.ID)] = r.Name_lang end
 
-local byLine, count, sourced, bySource, problems = {}, 0, 0, { [0] = 0, 0, 0, 0 }, {}
+-- Recipe spell -> the item that teaches it, from the client: { item, skill line, rank }. Only items the client can
+-- show (an ItemSparse row with a name) and not marked unused; among several, the lowest item ID (the classic one).
+-- shown[spell][item]: every such item of the spell, to tell whether CMaNGOS's item is still in the client.
+local function retired(name) return name == "" or name:find("UNUSED") or name:find("Deprecated") or name:find(" OLD$") end
+-- The client's other skill line for First Aid (SkillLine 2942, "First Aid"): its manuals ask that one.
+local SKILL_ALIAS = { [2942] = 129 }
+local teachItem, shown = {}, {}
+for _, r in ipairs(read("TeachItems")) do
+  local spell, item = n(r.SpellID), n(r.ItemID)
+  if item > 0 and not retired(r.Name or "") then
+    shown[spell] = shown[spell] or {}
+    shown[spell][item] = true
+    if not teachItem[spell] or item < teachItem[spell][1] then
+      teachItem[spell] = { item, SKILL_ALIAS[n(r.RequiredSkill)] or n(r.RequiredSkill), n(r.RequiredSkillRank) }
+    end
+  end
+end
+local replaced = {} -- "spell: CMaNGOS item -> client item"
+
+local byLine, count, sourced, bySource, problems = {}, 0, 0, { [0] = 0, 0, 0, 0, client = 0 }, {}
 local seen = {}
 for _, r in ipairs(read("SkillLineAbility")) do
   local line, spell = n(r.SkillLine), n(r.Spell)
@@ -79,12 +103,24 @@ for _, r in ipairs(read("SkillLineAbility")) do
     seen[spell] = true
     local source, extra, learn = 0, 0, 0
     local t, it = learned.trainer[spell], learned.items[spell]
+    local ti = teachItem[spell]
+    -- the client's skill only when the item asks this profession; else unknown (0)
+    local tiLearn = ti and ti[2] == line and ti[3] or 0
+    if ti and ti[2] ~= line and ti[2] > 0 then
+      problems[#problems + 1] = ("recipe item %d of %d asks skill line %d"):format(ti[1], spell, ti[2])
+    end
     if t then
       source, learn, extra = 1, t[1], t[2]
+    elseif it and ti and not shown[spell][it[1]] then
+      source, learn, extra = 2, tiLearn, ti[1]
+      replaced[#replaced + 1] = ("%d: %d -> %d"):format(spell, it[1], ti[1])
     elseif it then
       source, learn, extra = 2, it[2], it[1]
     elseif n(r.AcquireMethod) == 1 or n(r.AcquireMethod) == 2 then
       source, learn = 3, 1
+    elseif ti then
+      source, learn, extra = 2, tiLearn, ti[1]
+      bySource.client = bySource.client + 1
     end
     if learn > yellow and yellow > 0 then learn = yellow end -- a trainer's ask past yellow is a data slip
     local item = made[spell] or { 0, 1 }
@@ -162,6 +198,11 @@ local tube = find(202, 3938) -- Bronze Tube: a trainer recipe, Engineering 105
 check(tube ~= nil and tube[7] == 1 and tube[4] == 105 and tube[2] == 4371, "Bronze Tube: trainer, 105, makes 4371")
 local bandage = find(129, 3275) -- Linen Bandage
 check(bandage ~= nil and bandage[10][1] == 2589, "Linen Bandage: Linen Cloth")
+local anvil = find(164, 1263041) -- Camp Anvil: Forever's own, CMaNGOS does not know it; the client names its blueprint
+check(anvil ~= nil and anvil[7] == 2 and anvil[8] == 273086 and anvil[4] == 140,
+  "Camp Anvil: recipe item 273086 (Blueprint: Anvil), 140")
+local woolies = find(165, 19080) -- Warbear Woolies: Forever replaced CMaNGOS's pattern 15754 with 20254
+check(woolies ~= nil and woolies[7] == 2 and woolies[8] == 20254, "Warbear Woolies: the client's pattern 20254")
 for _, line in ipairs(LINES) do
   if line ~= 182 and line ~= 393 and line ~= 356 then
     check(byLine[line] ~= nil and #byLine[line] > 5, ("skill line %d has recipes"):format(line))
@@ -176,8 +217,13 @@ for _, c in ipairs(checks) do
   if not c.ok then passed = false end
 end
 report[#report + 1] = ""
-report[#report + 1] = ("Recipes %d: trainer %d, recipe item %d, with the profession %d, unknown %d."):format(count,
-  bySource[1], bySource[2], bySource[3], bySource[0])
+report[#report + 1] = ("Recipes %d: trainer %d, recipe item %d (%d from the client's tables), with the profession %d, "
+  .. "unknown %d."):format(count, bySource[1], bySource[2], bySource.client, bySource[3], bySource[0])
+if #replaced > 0 then
+  report[#report + 1] = ""
+  report[#report + 1] = ("CMaNGOS's recipe item is not in the client, the client's taken: %s."):format(
+    table.concat(replaced, ", "))
+end
 report[#report + 1] = ""
 report[#report + 1] = "| Skill line | Recipes | Sourced |"
 report[#report + 1] = "|---|---|---|"

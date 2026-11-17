@@ -6,7 +6,8 @@
 //
 // --recipes (P21-4b, docs/24-FEATURE-PROFESSIONS.md, ADR-043) dumps only the profession recipes instead:
 // tools/build-data/forever/recipes/*.csv (SkillLineAbility of the professions, and the reagents, made items and
-// names of those spells; TeachSpells.csv: the spells that teach them, which trainers sell). A column the build
+// names of those spells; TeachSpells.csv: the spells that teach them, which trainers sell; TeachItems.csv: the
+// items that teach them, the recipe items, with their names). A column the build
 // names differently is reported with the table's header, not fatal. Then lua tools/build-data/build-recipes.lua.
 //
 // Source: wago.tools (DB2 CSV export for the wowf build). Run it again when the client changes, then
@@ -152,6 +153,49 @@ async function dumpRecipes() {
   }
   fs.writeFileSync(path.join(dir, "TeachSpells.csv"), out.join("\n") + "\n");
   console.log("TeachSpells", out.length - 1, "rows");
+  await dumpTeachItems(dir, spells);
+}
+
+// The items that teach a recipe (docs/03-DATA.md §5 Tarif eşyası istemciden, ADR-090): an ItemEffect with TriggerType 6 (LEARN_SPELL_ID) whose SpellID
+// is the recipe, ItemXItemEffect gives its item, ItemSparse its name ("" when the client has no ItemSparse row: an
+// item this client cannot show, e.g. Season of Discovery leftovers) and the skill line and rank it asks.
+// build-recipes.lua picks among them.
+async function dumpTeachItems(dir, spells) {
+  const table = async (name) => {
+    const r = await get(`https://wago.tools/db2/${name}/csv?build=${build}`);
+    if (r.status !== 200) throw new Error(name + " -> " + r.status);
+    const records = parseCsv(r.body.toString("utf8"));
+    const header = records[0];
+    const col = (c) => { const k = header.indexOf(c); if (k < 0) throw new Error(name + " has no " + c); return k; };
+    return { records: records.slice(1), col };
+  };
+  const effects = await table("ItemEffect");
+  const teaches = new Map(); // ItemEffect ID -> recipe spell
+  for (const f of effects.records) {
+    const spell = f[effects.col("SpellID")];
+    if (f[effects.col("TriggerType")] === "6" && spells.has(spell)) teaches.set(f[effects.col("ID")], spell);
+  }
+  const links = await table("ItemXItemEffect");
+  const pairs = [];
+  for (const f of links.records) {
+    const spell = teaches.get(f[links.col("ItemEffectID")]);
+    if (spell) pairs.push([Number(spell), Number(f[links.col("ItemID")])]);
+  }
+  const wanted = new Set(pairs.map((p) => String(p[1])));
+  const sparse = await table("ItemSparse");
+  const items = new Map(); // item -> "skill line,rank,name"
+  for (const f of sparse.records) {
+    const id = f[sparse.col("ID")];
+    if (wanted.has(id)) {
+      items.set(id, [f[sparse.col("RequiredSkill")] || "0", f[sparse.col("RequiredSkillRank")] || "0",
+        csvField(f[sparse.col("Display_lang")] || "")].join(","));
+    }
+  }
+  pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const out = ["SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name"];
+  for (const [spell, item] of pairs) out.push(`${spell},${item},${items.get(String(item)) || "0,0,"}`);
+  fs.writeFileSync(path.join(dir, "TeachItems.csv"), out.join("\n") + "\n");
+  console.log("TeachItems", pairs.length, "rows");
 }
 
 async function main() {

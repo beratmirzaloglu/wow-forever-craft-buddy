@@ -147,7 +147,7 @@ Veri hatları **Lua 5.1** (ve dış tabloları indiren birkaç **Node** betiği)
 
 ```
 tools/build-data/
-├─ questie_loader.lua        -- kurulu QuestieDB'nin baked TOC verisini okur (ADR-016)
+├─ questie_loader.lua        -- kurulu QuestieDB'nin baked TOC verisini okur (ADR-016); kaynak modu + Forever izleri (traces, metin olarak, ADR-090)
 ├─ decode.lua                -- SAF: base64 + CBOR çözücü
 ├─ build-quests.lua          -- görev hedefleri → Data/Quests/Generated.lua (15 §Veri)
 ├─ questtargets.lua          -- SAF: görev hedefleri, paketleme ve yazıcı (tests/questtargets_spec.lua)
@@ -156,16 +156,24 @@ tools/build-data/
 ├─ build-fishing.lua         -- cmangos/fishing.lua + QuestieDB bölgeleri → Data/Fishing/Generated.lua (24)
 ├─ cmangos-recipes.js        -- CMaNGOS dökümünden tarif kaynakları → cmangos/recipes.lua
 ├─ cmangos-rank-trainers.js  -- CMaNGOS dökümünden Uzman/Usta rütbesini öğreten eğitmenler → Data/Recipes/RankTrainers.lua (ADR-089)
-├─ build-recipes.lua         -- istemcinin tarif tabloları + cmangos/recipes.lua → Data/Recipes/Generated.lua (24)
-├─ build-recipe-sources.lua  -- QuestieDB (Forever) → Data/Recipes/Sources.lua: tarifin satıcı/düşüş/nesne/görev/eğitmen yerleri, meslek eşyaları (24)
+├─ build-recipes.lua         -- istemcinin tarif tabloları + cmangos/recipes.lua → Data/Recipes/Generated.lua (24); CMaNGOS'un bilmediği tarifin eşyası istemciden (forever/recipes/TeachItems.csv, ADR-090)
+├─ build-recipe-sources.lua  -- QuestieDB (Forever, izlerle) → Data/Recipes/Sources.lua: tarifin satıcı/düşüş/nesne/görev/eğitmen yerleri, meslek eşyaları (24)
 ├─ cmangos-profession-items.js -- CMaNGOS dökümü → cmangos/profession_items.lua: becerisi artıran eşya, yem, eldiven enchant'ı (24)
 ├─ build-no-disenchant.js   -- wago.tools ItemSparse (Flags_0 0x8000) → Data/NoDisenchant.lua (24)
-├─ forever-tables.js         -- wago.tools'tan Forever istemci tabloları → forever/*.csv (http.js ile)
+├─ forever-tables.js         -- wago.tools'tan Forever istemci tabloları → forever/*.csv (http.js ile); --recipes: forever/recipes/*.csv
 ├─ build-travel.lua          -- forever/*.csv (uçuş, gemi, zeplin) → Data/Travel/Generated.lua (22 §Veri)
 ├─ travel.lua, travel_manual.lua, csv.lua, literal.lua
 ├─ sources.json              -- verinin hangi kaynak sürümlerinden üretildiği (§7)
 └─ refresh/                  -- otomatik tazeleme (§7)
 ```
+
+### Tarif eşyası istemciden (ADR-090)
+
+`forever-tables.js --recipes` tarif tablolarının yanında `forever/recipes/TeachItems.csv` yazar: `SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name`. Bir eşya bir tarifi öğretir: `ItemEffect` satırı `TriggerType = 6` (LEARN_SPELL_ID) ve `SpellID` = tarif büyüsü; eşyayı `ItemXItemEffect` (ItemEffectID → ItemID), adını ve istediği meslek/beceriyi `ItemSparse` verir (`ItemSparse` satırı yoksa ad boş: istemcinin gösteremediği eşya, ör. Season of Discovery artığı).
+
+`build-recipes.lua` sırası: CMaNGOS eğitmeni → CMaNGOS tarif eşyası (istemci o eşyayı hâlâ gösteriyorsa; Forever'ın değiştirdiği eşyada istemcininki ve becerisi: Warbear Woolies 15754 → 20254, Stormcloth kalıpları 103xx → 2546xx) → meslekle gelen → istemcinin tarif eşyası (`RequiredSkillRank` öğrenme becerisi olur; İlk Yardım kitapları istemcinin ikinci İlk Yardım hattını, 2942, ister). Adı boş, `UNUSED`, `Deprecated` ya da ` OLD` ile biten eşya alınmaz; birden çoksa en küçük ID. wowf 1.60.1.70753'te: 2.490 tarifin 2.284'ünün kaynağı belli (eğitmen 417, tarif eşyası 1.839, 1.043'ü istemciden; meslekle 28), 206'sı bilinmiyor.
+
+`build-recipe-sources.lua` QuestieDB'yi **izlerle** okur (`Loader.Source{ traces = true }`): Forever'ın yeni eşyalarının düşüşleri ve yeni NPC'leri çoğunlukla sadece `src/corrections/Forever/traces/*.lua` içinde (oyuncuların izinden üretilmiş düzeltmeler; `data/Forever/*DB.lua`'da yoklar). Dosyalar **çalıştırılmaz**, metin olarak okunur (`Loader.Traces`): `src/config.lua` manifest satırlarından `<flavor>/traces/` dosyaları, her birinin `Load()`'unun döndürdüğü tek literal tablo (sayı, metin, `true/false/nil`, iç içe tablo, `[xKeys.alan]` anahtarı); başka bir şey yapıyı durdurur. QuestieDB'nin uyguladığı gibi birleşir (`Loader.ApplyTraces`): `alan_add` eksikleri ekler, `alan_remove` yok sayılır, diğer alan değiştirir. Elle yazılan `forever*Fixes.lua` okunmaz (kod içeriyor). 2.284 kaynaklı tariften 1.043'ü yeni bağlandı; bunların 86'sının eşyası izlerle bir yere (düşüren NPC, nesne) bağlanır, gerisini QuestieDB bilmiyor.
 
 Örnek:
 
@@ -207,7 +215,7 @@ Veri üç dış kaynaktan gelir. Hangi sürümlerden üretildiği `tools/build-d
 1. `node tools/build-data/refresh/check.js`: QuestieDB'nin ve classic-db'nin varsayılan dalının başı (`git ls-remote`), wago.tools'ta `wowf`'un en yeni derlemesi. Hepsi `sources.json` ile aynıysa iş biter.
 2. QuestieDB o commit'te klonlanır ve `lua5.1 generate.lua Forever` ile **baked** veri üretilir (`QuestieDB_Forever.toc`). Kurulu addon gerekmez.
 3. classic-db o commit'te klonlanır, `tools/build-data/refresh/cmangos-db.sh` ile MariaDB'ye kurulur: `Full_DB`, `Updates/*.sql`, `Updates/Instances/*.sql` (InstallFullDB.sh'ın içerik kısmı).
-4. `tools/build-data/refresh/run.sh` bütün veri hatlarını bağımlılık sırasıyla çalıştırır: Forever tabloları ve tarif tabloları (sadece yeni derlemede), CMaNGOS balık ve tarif dökümleri, sonra görev, balık, yol, tarif ve testler. Bir adım kırılırsa eski çıktısı kalır, diğerleri devam eder.
+4. `tools/build-data/refresh/run.sh` bütün veri hatlarını bağımlılık sırasıyla çalıştırır: Forever tabloları ve tarif tabloları (sadece yeni derlemede), CMaNGOS balık ve tarif dökümleri, sonra görev, balık, yol, tarif, tariflerin kaynakları (`build-recipe-sources.lua`, tariflere göre) ve testler. Bir adım kırılırsa eski çıktısı kalır, diğerleri devam eder.
 5. `node tools/build-data/refresh/report.js`: sadece damgası (tarih, kaynak commit'i, sürüm) değişen dosyaları geri alır, PR açıklamasını yazar: kaynaklar eski → yeni (fark bağlantılarıyla), adımlar, testler, dosya başına değişen sayılar.
 6. Veri değiştiyse `data-refresh/<dal>` dalına commit ve **tek bir PR** açılır (açık PR varsa güncellenir). Günlükler ve veri hattı raporları run'ın `data-refresh` dosyasında (30 gün).
 

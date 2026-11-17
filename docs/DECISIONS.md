@@ -1124,3 +1124,13 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - `Missing:Sources()` bunları `ranks`'a ekler; yerleri Sources'taki npcs'ten (QuestieDB).
   - Rehberin öğrenme adımı en yakın (konum yoksa önce kendi fraksiyonunun, sonra tarafsız) eğitmeni, bölgesini ve seviyeyi söyler, hepsini listeler ve "Yolu göster" ile oku oraya çevirir. Meslek sayfasının ve meslek penceresi panelinin "sınırdasın" notu da eğitmeni söyler. Eksik tarifler sonraki rütbeleri eğitmenleriyle listeler. Kalfa için metin "mesleğin eğitmenleri öğretir".
 - **Sonuç:** Forever'ın eğitmenleri Classic'inkilerle aynı varsayılıyor (doğrulanacak: V152). Farklıysa veriyi üreten araç tek komutla yeniden çalışır.
+
+## ADR-090 · Tarif eşyası istemcinin tablolarından; QuestieDB izleri metin olarak okunur
+
+- **Durum:** Kabul (2026-11-17; Kamp rehberine plan kaynakları eklenirken bulundu: Forever'ın yeni tarif eşyaları, ör. `Blueprint: Anvil` 273086 ve Aşçılık'ın 24xxxx tarifleri, CMaNGOS'ta yok; 2.490 tariften 1.249'unun kaynağı bilinmiyordu).
+- **Bağlam:** `build-recipes.lua` tarif eşyasını sadece CMaNGOS classic-db'den alıyordu. Forever istemcisi bağı kendisi tutuyor: tarif öğreten eşyanın `ItemEffect` satırı `TriggerType = 6`, `SpellID` = tarif; `ItemXItemEffect` eşyayı, `ItemSparse` adını ve istediği beceriyi verir. Bu eşyaların düşüşü ve yeni NPC'leri QuestieDB'de çoğunlukla sadece Forever izlerinde (`src/corrections/Forever/traces/*.lua`), `data/Forever/*DB.lua`'da değil.
+- **Karar:**
+  - `forever-tables.js --recipes` `forever/recipes/TeachItems.csv` yazar (`SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name`).
+  - Sıra: CMaNGOS eğitmeni → CMaNGOS tarif eşyası → meslekle gelen → istemcinin tarif eşyası. CMaNGOS'un eşyası istemcide yoksa (`ItemSparse` satırı yok ya da `OLD`/`UNUSED`/`Deprecated`) ve istemci başka bir eşya gösteriyorsa istemcininki alınır (8 tarif: Warbear Woolies, Stormcloth kalıpları, Guardian Cloak). Öğrenme becerisi istemcinin `RequiredSkillRank`'ı (0 = bilinmiyor değil, istemci söylüyor). Birden çok eşya varsa en küçük ID. `ItemSparse` satırı olmayan eşya (Season of Discovery artığı, 109 tarif) alınmaz.
+  - QuestieDB izleri **çalıştırılmaz**, metin olarak okunur (`Loader.Traces`): sadece `Load()`'un döndürdüğü literal tablo kabul edilir, başka bir şey yapıyı durdurur. Dosya listesi `src/config.lua`'nın manifest satırlarından. Elle yazılan `forever*Fixes.lua` kod içerdiği için okunmaz.
+- **Sonuç:** Kaynağı bilinen tarif 1.241 → 2.284; Eksik tarifler'de yeri olan tarif eşyası 711 → 798 (yeni 86'sı izlerden: planlar, Forever'ın kalıpları). 1.000'e yakın yeni tarif eşyasının yerini QuestieDB bilmiyor; satıcıda görülünce listeye girer (ADR-080). Veri tazeleme `build-recipe-sources.lua`'yı da çalıştırır.
