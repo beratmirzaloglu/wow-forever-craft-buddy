@@ -156,7 +156,7 @@ local function create(parent, key)
     if node then ns.Services.Waypoints:Set({ m = map, x = node.x, y = node.y }, L["ANALYSIS_NODE_" .. view.nearestKind:upper()]) end
   end })
   view.Relayout = relayout
-  view:SetScript("OnSizeChanged", function() relayout(view) end)
+  Widgets.OnResized(view, function() relayout(view) end)
   Widgets.FollowLanguage(view)
   return view
 end

@@ -109,7 +109,7 @@ local function create(parent)
   view.intro = fontString(view.area.child, "body", "text.secondary", true)
   view.next = fontString(view.area.child, "caption", "text.muted", true)
   view.Relayout = relayout
-  view:SetScript("OnSizeChanged", function() relayout(view) end)
+  Widgets.OnResized(view, function() relayout(view) end)
   Widgets.FollowLanguage(view)
   return view
 end

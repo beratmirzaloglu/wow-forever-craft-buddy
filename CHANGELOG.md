@@ -1,5 +1,21 @@
 # CraftBuddy
 
+## 0.2.38
+
+- **Missing recipes fits the smallest window.** Its three switches ran into each other and past the page's edge when
+  the window was small; they now go under the title, on as many lines as they need.
+- **Resizing the window stays smooth.** The pages laid themselves out on every frame while you dragged the corner,
+  the guide working out its whole way each time; they now wait until you stop, and the guide keeps its way until
+  something it depends on changes.
+
+**Türkçe**
+
+- **Eksik tarifler en küçük pencereye sığıyor.** Pencere küçükken üç anahtarı birbirine ve sayfanın kenarından taşıyordu;
+  artık başlığın altına, gerektiği kadar satıra iniyorlar.
+- **Pencereyi boyutlandırmak akıcı.** Köşeyi sürüklerken sayfalar her karede kendini yeniden diziyordu, rehber de her
+  seferinde bütün yolu hesaplıyordu; artık bırakınca diziliyorlar, rehber de dayandığı bir şey değişene kadar yolu
+  saklıyor.
+
 ## 0.2.37
 
 - **"Craft 20 and you are at 85" now holds.** The guide gave the average number of crafts; on a yellow or green

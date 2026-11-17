@@ -77,8 +77,33 @@ function CraftViews.LearnText(step)
   return L:F("GUIDE_LEARN_TITLE", { rank = rank }), L:F("GUIDE_LEARN_CAPTION", { at = step.at }), L.GUIDE_LEARN_HINT
 end
 
+-- Compute's answer is kept until what it depends on changes (the profession, its skill, the mode, how sales count,
+-- the recipes known, item data or the characters arriving: Invalidate) or CACHE_SECONDS pass (auction prices move
+-- without telling). A relayout for a new size reuses it (user report 2026-11-17: frame rate fell while resizing).
+CraftViews.CACHE_SECONDS = 30
+local cache, generation = {}, 0
+function CraftViews.Invalidate() generation = generation + 1 end
+
+local function knownCount(set)
+  if not set then return -1 end
+  local n = 0
+  for _ in pairs(set) do n = n + 1 end
+  return n
+end
+
 -- Everything the Guide and Shopping tabs show for a profession.
 function CraftViews.Compute(key)
+  local entry = ns.Services.Player:GetProfession(key)
+  local stamp = table.concat({ generation, tostring(entry and entry.rank), tostring(entry and entry.max), db().mode or "",
+    tostring(db().auctionSale), knownCount(ns.Services.Characters:KnownSet(lineOf(key))) }, ":")
+  local hit = cache[key]
+  if hit and hit.stamp == stamp and GetTime() - hit.at < CraftViews.CACHE_SECONDS then return hit.data end
+  local data = CraftViews.ComputeNow(key)
+  cache[key] = { stamp = stamp, at = GetTime(), data = data }
+  return data
+end
+
+function CraftViews.ComputeNow(key)
   local line = lineOf(key)
   local entry = ns.Services.Player:GetProfession(key)
   local rank, max = entry and entry.rank or 1, entry and entry.max or 75
@@ -212,7 +237,7 @@ local function newView(parent)
   local view = CreateFrame("Frame", nil, parent)
   view.area = UI.ScrollArea:Create(view)
   view.area:SetAllPoints(view)
-  view:SetScript("OnSizeChanged", function() if view.key then view:Relayout() end end)
+  Widgets.OnResized(view, function() if view.key then view:Relayout() end end)
   Widgets.FollowLanguage(view)
   return view
 end
@@ -246,11 +271,14 @@ local function listenWhileShown(view, events)
   local owner = "Professions.CraftViews." .. tostring(view)
   view.listenOwner = owner
   local function again() if view:IsVisible() and view.key then view:Schedule() end end
-  for _, msg in ipairs({ "CRAFTBUDDY_PLAYER_CHANGED", ns.Services.Characters.MESSAGE, Queue.MESSAGE,
-    "CRAFTBUDDY_SETTINGS_CHANGED" }) do
-    ns.Bus:Listen(msg, again, owner)
+  local function changed() CraftViews.Invalidate(); again() end -- what the way is worked out from changed
+  for _, msg in ipairs({ "CRAFTBUDDY_PLAYER_CHANGED", ns.Services.Characters.MESSAGE, "CRAFTBUDDY_SETTINGS_CHANGED" }) do
+    ns.Bus:Listen(msg, changed, owner)
   end
-  for _, e in ipairs(events or {}) do ns.Events:On(e, again, owner) end
+  ns.Bus:Listen(Queue.MESSAGE, again, owner)
+  for _, e in ipairs(events or {}) do
+    ns.Events:On(e, e == "ITEM_DATA_LOAD_RESULT" and changed or again, owner)
+  end
 end
 
 local function stopListening(view)

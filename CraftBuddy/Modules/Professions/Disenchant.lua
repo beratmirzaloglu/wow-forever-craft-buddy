@@ -162,7 +162,7 @@ local function create(parent)
   view.hint = fontString(view.area.child, "caption", "text.muted")
   UI.Text.Set(view.hint, "DE_HINT")
   view.Relayout = relayout
-  view:SetScript("OnSizeChanged", function() relayout(view) end)
+  Widgets.OnResized(view, function() relayout(view) end)
   Widgets.FollowLanguage(view)
   return view
 end

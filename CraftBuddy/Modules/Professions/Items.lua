@@ -342,7 +342,7 @@ local function create(parent, key)
   view.area:SetPoint("TOPLEFT", view, "TOPLEFT", 0, -(space[2] + space[6]))
   view.area:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", 0, 0)
   view.empty = fontString(view.area.child, "body", "text.muted", true)
-  view:SetScript("OnSizeChanged", function() schedule(view) end)
+  Widgets.OnResized(view, function() schedule(view) end)
   Widgets.FollowLanguage(view)
   view.Relayout = function() subtitle(); relayout(view) end
   view.subtitleRefresh = subtitle

@@ -301,7 +301,7 @@ function FeaturesView:Create(parent)
 
   view.sections = {}
   for i, def in ipairs(FeaturesView.SECTIONS) do view.sections[i] = newSection(view, def) end
-  view:SetScript("OnSizeChanged", function() view:Schedule() end)
+  Widgets.OnResized(view, function() view:Schedule() end)
   ns.Bus:Listen("CRAFTBUDDY_FEATURES_CHANGED", function() view:Schedule() end, "UI.FeaturesView")
   Widgets.FollowLanguage(view)
   view:Relayout()

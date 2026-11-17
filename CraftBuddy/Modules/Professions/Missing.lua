@@ -292,6 +292,55 @@ local function bindRow(row, e)
   row.go:SetEnabled(target ~= nil)
 end
 
+-- The subtitle and the switches over the tabs: one line when the switches leave the subtitle room, else the subtitle
+-- on its own line and the switches under it, wrapping as the width asks (user report 2026-11-17: at the smallest
+-- window they ran into each other and past the page's left edge). The tabs go under them.
+Missing.SUBTITLE_MIN = 160 -- px the subtitle keeps beside the switches on one line
+local function layoutHeader(view)
+  local space = Theme.space
+  local width = view:GetWidth() or 0
+  local shown = {}
+  for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do
+    if t:IsShown() then shown[#shown + 1] = t end
+  end
+  local total = 0
+  for i, t in ipairs(shown) do total = total + t:GetWidth() + (i > 1 and space[4] or 0) end
+  view.subtitle:ClearAllPoints()
+  view.subtitle:SetPoint("TOPLEFT", view, "TOPLEFT", space[2], -space[2])
+  for _, t in ipairs(shown) do t:ClearAllPoints() end
+  local top
+  if width <= 0 or width - 2 * space[2] - total - space[3] >= Missing.SUBTITLE_MIN then
+    local right = nil
+    for i = #shown, 1, -1 do
+      local t = shown[i]
+      if right then t:SetPoint("RIGHT", right, "LEFT", -space[4], 0)
+      else t:SetPoint("TOPRIGHT", view, "TOPRIGHT", -space[2], -space[1]) end
+      right = t
+    end
+    if right then view.subtitle:SetPoint("RIGHT", right, "LEFT", -space[3], 0) -- cut short rather than under them
+    else view.subtitle:SetPoint("RIGHT", view, "RIGHT", -space[2], 0) end
+    top = space[2] + space[6]
+  else
+    view.subtitle:SetPoint("RIGHT", view, "RIGHT", -space[2], 0)
+    local y = space[2] + Widgets.TextHeight(view.subtitle) + space[2]
+    local x, rowHeight = space[2], 0
+    for _, t in ipairs(shown) do
+      local w, h = t:GetWidth(), t:GetHeight()
+      if x > space[2] and x + w > width - space[2] then -- the next line
+        x, y, rowHeight = space[2], y + rowHeight + space[1], 0
+      end
+      t:SetPoint("TOPLEFT", view, "TOPLEFT", x, -y)
+      x, rowHeight = x + w + space[4], math.max(rowHeight, h)
+    end
+    top = y + rowHeight + space[2]
+  end
+  view.tabs:ClearAllPoints()
+  view.tabs:SetPoint("TOPLEFT", view, "TOPLEFT", space[2], -top)
+  view.tabs:SetPoint("RIGHT", view, "RIGHT", -space[2], 0)
+  view.headerHeight = top
+end
+Missing.LayoutHeader = layoutHeader
+
 -- Fills a profession's tab for the tab and switch chosen.
 local function relayout(view)
   local key = view.key
@@ -300,6 +349,7 @@ local function relayout(view)
   view.hidePct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
   view.sortPct:Refresh()
   view.sortPct:SetShown(ns.Services.Upgrades:Resolve("auto") ~= nil)
+  layoutHeader(view)
   local entries, counts, known = Missing:Entries(key)
   for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
   view.tabs:Refresh()
@@ -372,14 +422,10 @@ local function create(parent, key)
   UI.Text.Set(view.subtitle, "MISSING_SUBTITLE")
   view.only = UI.Toggle:Create(view, { labelKey = "MISSING_ONLY_NOW",
     get = function() return db().onlyNow == true end, set = function(v) db().onlyNow = v; scheduleAll() end })
-  view.only:SetPoint("TOPRIGHT", view, "TOPRIGHT", -space[2], -space[1])
   view.hidePct = UI.Toggle:Create(view, { labelKey = "MISSING_HIDE_PERCENT",
     get = function() return db().hidePercent == true end, set = function(v) db().hidePercent = v; scheduleAll() end })
-  view.hidePct:SetPoint("RIGHT", view.only, "LEFT", -space[4], 0)
   view.sortPct = UI.Toggle:Create(view, { labelKey = "MISSING_SORT_UPGRADE",
     get = function() return db().sortUpgrade == true end, set = function(v) db().sortUpgrade = v; scheduleAll() end })
-  view.sortPct:SetPoint("RIGHT", view.hidePct, "LEFT", -space[4], 0)
-  view.subtitle:SetPoint("RIGHT", view.sortPct, "LEFT", -space[3], 0) -- cut short rather than under the switches
   view.tabs = UI.Tabs:Create(view, { line = true,
     tabs = {
       { value = "all", textKey = "MISSING_TAB_ALL" }, { value = "trainer", textKey = "MISSING_KIND_TRAINER" },
@@ -387,14 +433,13 @@ local function create(parent, key)
       { value = "quest", textKey = "MISSING_KIND_QUEST" },
     },
     get = function() return db().kind or "all" end, set = function(v) db().kind = v; scheduleAll() end })
-  view.tabs:SetPoint("TOPLEFT", view, "TOPLEFT", space[2], -(space[2] + space[6]))
-  view.tabs:SetPoint("RIGHT", view, "RIGHT", -space[2], 0)
   view.area = UI.ScrollArea:Create(view)
   view.area:SetPoint("TOPLEFT", view.tabs, "BOTTOMLEFT", -space[2], -space[3])
   view.area:SetPoint("BOTTOMRIGHT", view, "BOTTOMRIGHT", 0, 0)
   view.note = fontString(view.area.child, "caption", "text.secondary", true)
   view.empty = fontString(view.area.child, "body", "text.muted", true)
-  view:SetScript("OnSizeChanged", function() schedule(view) end)
+  layoutHeader(view)
+  Widgets.OnResized(view, function() schedule(view) end, layoutHeader)
   Widgets.FollowLanguage(view)
   view.Relayout = function() relayout(view) end
   views[key] = view

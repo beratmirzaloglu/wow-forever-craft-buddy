@@ -199,6 +199,23 @@ function Widgets.ScrollIndicator(frame)
   return indicator
 end
 
+-- Relays a frame out once its size has stopped changing (user report 2026-11-17: the frame rate fell while the
+-- window was being resized, every page laying itself out, the guide working out its whole way, on every frame).
+-- heavy(frame) runs RESIZE_SETTLE seconds after the last size change; quick(frame), when given, at every change (only
+-- cheap placing). Both are skipped while the frame is not shown.
+Widgets.RESIZE_SETTLE = 0.15
+function Widgets.OnResized(frame, heavy, quick)
+  local token = 0
+  frame:SetScript("OnSizeChanged", function(self)
+    if quick then quick(self) end
+    token = token + 1
+    local mine = token
+    C_Timer.After(Widgets.RESIZE_SETTLE, function()
+      if mine == token and self:IsVisible() then heavy(self) end
+    end)
+  end)
+end
+
 -- Lights a frame up with accent.soft for `seconds` (the search's "here it is", P23-17); fades out
 -- unless motion is reduced.
 function Widgets.Flash(frame, seconds)

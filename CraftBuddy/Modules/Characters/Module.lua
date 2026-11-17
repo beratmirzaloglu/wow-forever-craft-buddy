@@ -184,7 +184,7 @@ function M:CreatePage(parent)
   page.subtitle:SetPoint("TOPLEFT", page.title, "BOTTOMLEFT", 0, -Theme.space[1])
   UI.Text.Set(page.subtitle, "CHAR_SUBTITLE")
   page.Relayout = relayout
-  page:SetScript("OnSizeChanged", relayout)
+  Widgets.OnResized(page, relayout)
   Widgets.FollowLanguage(page)
   return page
 end

@@ -153,6 +153,35 @@ describe("Missing recipes tab", function()
     for _, e in ipairs(view.shown) do expect(e.kinds.trainer).toBe(true) end
   end)
 
+  it("puts the switches under the subtitle when the window is narrow, the tabs under them", function()
+    local view = P.Missing:GetView("TAILORING")
+    for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do t:Show(); t:SetWidth(180); t:SetHeight(26) end
+    view:SetWidth(900) -- room on one line
+    P.Missing.LayoutHeader(view)
+    local wide = view.headerHeight
+    expect(select(2, view.only:GetPoint(1))).toBe(view) -- TOPRIGHT of the page
+    view:SetWidth(420) -- the smallest window: no room beside the subtitle
+    P.Missing.LayoutHeader(view)
+    expect(view.headerHeight > wide).toBe(true)
+    local point, rel, relPoint, x = view.sortPct:GetPoint(1)
+    expect({ point, rel == view, relPoint, x }).toEqual({ "TOPLEFT", true, "TOPLEFT", 8 }) -- under the subtitle, left
+    local _, _, _, onlyX = view.only:GetPoint(1)
+    expect(onlyX).toBe(8) -- a new line: three of 180 do not fit in 420
+    view:SetWidth(900)
+    P.Missing.LayoutHeader(view)
+  end)
+
+  it("lays a page out once the window has stopped changing size", function()
+    local f = env.CreateFrame("Frame")
+    f:Show()
+    local heavy, quick = 0, 0
+    ns.UI.Widgets.OnResized(f, function() heavy = heavy + 1 end, function() quick = quick + 1 end)
+    for _ = 1, 10 do f:GetScript("OnSizeChanged")(f); ctl.Advance(0.05) end -- dragging the corner
+    expect({ quick, heavy }).toEqual({ 10, 0 })
+    ctl.Advance(0.2)
+    expect(heavy).toBe(1)
+  end)
+
   it("remembers the vendor where the player stands and says so in the chat", function()
     local C = ns.Compat
     local offers, open = C.GetMerchantRecipeOffers, C.IsMerchantOpen

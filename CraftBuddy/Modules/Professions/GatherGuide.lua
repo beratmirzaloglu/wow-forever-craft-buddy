@@ -58,7 +58,7 @@ local function newView(parent, key)
   view.area = UI.ScrollArea:Create(view)
   view.area:SetAllPoints(view)
   view.blocks = {}
-  view:SetScript("OnSizeChanged", function() view:Relayout() end)
+  Widgets.OnResized(view, function() view:Relayout() end)
   Widgets.FollowLanguage(view)
   return view
 end
