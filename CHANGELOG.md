@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 0.2.42
+## 0.2.42-alpha.1
 
 - **Fishing and Cooking together.** A new Fish + Cook tab on the Fishing and the Cooking page levels the two at once:
   a card for each Cooking range says which fish to catch and what to cook from it, with the nearest waters where it

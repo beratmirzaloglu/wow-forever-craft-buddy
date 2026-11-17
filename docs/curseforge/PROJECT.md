@@ -164,6 +164,12 @@ Linkler ve adresler üç yerde aynıdır: `CraftBuddy/Data/Support.lua` (oyundak
 
 ## Yeni sürüm yayınlama
 
+**Varsayılan: her sürüm önce alpha çıkar** (kullanıcı kararı 2026-11-17). Sürüm `X.Y.Z-alpha.N` (ör. `0.2.42-alpha.1`; ilk alpha `.1`, aynı sürümün düzeltmesi `.2`, …). Kullanıcı oyunda dener; "full release'e çevir" deyince aynı sürüm ekisiz çıkar (`0.2.42`). Kullanıcı açıkça "full release" demedikçe ekisiz sürüm çıkarılmaz.
+
+- **Alpha:** `CHANGELOG.md`'nin en üstündeki başlık `## 0.2.42-alpha.1`; Run workflow'a sürüm `0.2.42-alpha.1`. CurseForge'da Alpha dosyası, GitHub'da ön sürüm (pre-release) olur.
+- **Alpha'yı full release'e çevirme:** başlık `## 0.2.42-alpha.N` → `## 0.2.42` (metin aynı kalır; aradaki alpha'ların notları tek bölümde birleşir), commit, Run workflow'a `0.2.42`. Eski alpha etiketleri ve dosyaları kalır.
+- Bir alpha açıkken yeni iş gelirse: aynı sürümün sonraki alpha'sı (`0.2.42-alpha.2`), notu aynı bölüme eklenir, başlık yeni alpha adını alır.
+
 1. `CHANGELOG.md` en üste yeni sürümün bölümü: `## <sürüm>`, İngilizce metin, sonra `**Türkçe**` ve Türkçe metin. Paketleyici dosyanın tamamını CurseForge'daki değişiklik notu yapar.
 2. `lua tests/run.lua` geçer.
 3. Etiket: `git tag -a 1.0.0 -m "CraftBuddy 1.0.0"` ve `git push origin 1.0.0`. Etiket `v` ile başlamaz: oyun sürümü `v{version}` olarak kendisi yazar.

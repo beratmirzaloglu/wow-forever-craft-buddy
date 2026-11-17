@@ -67,6 +67,7 @@ Meslek alanında başka addonlarla daha iyi deneyimle yarışırız (ADR-073); b
 3. Küçük, kendi içinde tutarlı commit'ler at (`feat(weapons): ...`, `fix(core): ...`).
 4. Oyunda `/reload` ile test et, sonra `lua5.1 tests/run.lua` ile offline testleri çalıştır.
 5. Yeni bir karar aldıysan `docs/DECISIONS.md` dosyasına ADR ekle. API hakkında yeni bir gerçek öğrendiysen `docs/01-TARGET-CLIENT.md` doğrulama tablosunu güncelle.
+6. **Sürümler varsayılan olarak alpha çıkar** (`X.Y.Z-alpha.N`); kullanıcı oyunda denedikten sonra "full release" deyince aynı sürüm ekisiz çıkar. Adımlar: [docs/curseforge/PROJECT.md](docs/curseforge/PROJECT.md) §Yeni sürüm yayınlama.
 
 ## Dil
 
