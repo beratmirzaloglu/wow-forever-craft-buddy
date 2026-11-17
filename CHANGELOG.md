@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 0.2.42-alpha.2
+## 0.2.42-alpha.3
 
 - **Fishing and Cooking together.** A new Fish + Cook tab on the Fishing and the Cooking page levels the two at once:
   a card for each Cooking range says which fish to catch and what to cook from it, with the nearest waters where it
@@ -16,6 +16,10 @@
   boss that drops it and the dungeon (from QuestieDB's Forever data; eight have no known source yet, and it says
   so); the arrow button takes you to the dungeon's entrance. "Find the blueprint" or "Blueprint in your bags" tells
   you what to do next, and the tooltip adds that blueprints can be traded.
+- **Many more recipes know where they come from.** The recipe data now reads Forever's own tables for which item
+  teaches a recipe (blueprints, Forever's new recipes) and the skill it asks: recipes with a known source went from
+  1241 to 2284 of 2490. Missing recipes shows a place for 798 recipe items instead of 711; the others appear there
+  once you see them at a vendor.
 
 **Türkçe**
 
@@ -33,6 +37,10 @@
   (QuestieDB'nin Forever verisinden; sekizinin kaynağı henüz bilinmiyor, bunu da söylüyor); ok düğmesi zindanın
   girişine götürüyor. "Planı bul" ya da "Plan çantanda" sıradaki adımı söylüyor, tooltip planların takas
   edilebildiğini ekliyor.
+- **Çok daha fazla tarif nereden geldiğini biliyor.** Tarif verisi artık hangi eşyanın tarifi öğrettiğini (planlar,
+  Forever'ın yeni tarifleri) ve istediği beceriyi Forever'ın kendi tablolarından okuyor: kaynağı bilinen tarif 2490'da
+  1241'den 2284'e çıktı. Eksik tarifler 711 yerine 798 tarif eşyası için yer gösteriyor; diğerleri bir satıcıda
+  gördüğünde görünüyor.
 
 ## 0.2.41
 

@@ -22,6 +22,8 @@ local RAZORFEN_KRAUL = { 1413, 42.9, 90.2 }
 local SCARLET_MONASTERY = { 1420, 82.6, 33.8 }
 local BLACKROCK = { 1427, 34.8, 85.3 } -- Blackrock Spire and Blackrock Depths
 local SUNKEN_TEMPLE = { 1435, 69.9, 53.5 }
+local WAILING_CAVERNS = { 1413, 46, 36.5 }
+local BLACKFATHOM = { 1440, 14.5, 14.2 }
 
 ns.Data.Guides = ns.Data.Guides or {}
 ns.Data.Guides.Camping = {
@@ -29,7 +31,7 @@ ns.Data.Guides.Camping = {
   kits = {
     { spell = 1229737, item = 279981, skill = 1, slots = 3 }, -- with Cooking itself
     { spell = 1283400, item = 279961, skill = 95, slots = 5, blueprint = 273087,
-      by = { { npc = 3673, name = "Lord Serpentis", area = 718 } } }, -- Wailing Caverns
+      by = { { npc = 3673, name = "Lord Serpentis", area = 718, at = WAILING_CAVERNS } } },
     { spell = 1291341, item = 279974, skill = 205, slots = 10, blueprint = 273101,
       by = { { npc = 258966, name = "Slavecrusher Grox" } } },
   },
@@ -75,7 +77,7 @@ ns.Data.Guides.Camping = {
     FISHING = {
       { spell = 1229745, item = 279967, skill = 20 },
       { spell = 1262990, item = 279965, skill = 140, blueprint = 273141,
-        by = { { npc = 6243, name = "Gelihast", area = 719 } } }, -- Blackfathom Deeps
+        by = { { npc = 6243, name = "Gelihast", area = 719, at = BLACKFATHOM } } },
       { spell = 1262998, item = 279966, skill = 300, blueprint = 273119,
         by = { { npc = 5710, name = "Jammal'an the Prophet", area = 1477, at = SUNKEN_TEMPLE } } },
     },
@@ -101,7 +103,7 @@ ns.Data.Guides.Camping = {
     SKINNING = {
       { spell = 1229517, item = 279979, skill = 20 },
       { spell = 1262985, item = 279969, skill = 140, blueprint = 273098,
-        by = { { npc = 3671, name = "Lady Anacondra", area = 718 } } }, -- Wailing Caverns
+        by = { { npc = 3671, name = "Lady Anacondra", area = 718, at = WAILING_CAVERNS } } },
       { spell = 1262982, item = 279938, skill = 300, blueprint = 273109,
         by = { { npc = 3974, name = "Houndmaster Loksey", area = 796, at = SCARLET_MONASTERY } } },
     },

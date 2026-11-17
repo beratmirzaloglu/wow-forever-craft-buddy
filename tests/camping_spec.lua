@@ -145,10 +145,10 @@ describe("Camping guide", function()
     local first = view.rows[1]
     expect({ first.title:GetText(), first.caption:GetText(), first.state:GetText(), first.go:IsShown() })
       .toEqual({ "Item279981", "Cooking 1 · holds 3 camp objects", "Known", false })
-    -- Cooking 100: the Journeyman kit's skill is met, its blueprint drops in Wailing Caverns (no entrance known)
+    -- Cooking 100: the Journeyman kit's skill is met, its blueprint drops in Wailing Caverns
     local journeyman = view.rows[2]
     expect({ journeyman.caption:GetText(), journeyman.state:GetText(), journeyman.go:IsShown() })
-      .toEqual({ "Cooking 95 · holds 5 camp objects · Blueprint: Lord Serpentis · Wailing Caverns", "Find the blueprint", false })
+      .toEqual({ "Cooking 95 · holds 5 camp objects · Blueprint: Lord Serpentis · Wailing Caverns", "Find the blueprint", true })
     expect(view.rows[3].caption:GetText()).toBe("Cooking 205 · holds 10 camp objects · Blueprint: Slavecrusher Grox")
     expect({ view.rows[4].caption:GetText(), view.rows[4].state:GetText() })
       .toEqual({ "Blacksmithing 20 · from your trainer", "Your skill is enough" })
