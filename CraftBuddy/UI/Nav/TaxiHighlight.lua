@@ -6,6 +6,15 @@
 -- anchored to the point's pin or button (Compat.GetTaxiNodeRegion, read only), and the mouse goes through it. It
 -- hears the flight map only while a route has a flight to come (CRAFTBUDDY_ROUTE_CHANGED); with no route it hears
 -- nothing. Placed a moment after TAXIMAP_OPENED, when the client has laid its points out.
+--
+-- Another addon's flight map (OpenMap Flightmap, user report 2026-11-19: with it nothing glowed): its pins are found
+-- by the node they carry (Compat.GetTaxiNodeRegion → FindTaxiPin). When no pin on the screen shows the point at all,
+-- a small card at the top of the screen says where to fly and its button flies there (TakeTaxiNode, the same call
+-- the map's own click makes):
+--
+--   ┌──────────────────────────────────────────┐
+--   │ Flight: Menethil Harbor           [ Fly ] │
+--   └──────────────────────────────────────────┘
 local ADDON_NAME, ns = ...
 
 local Theme, Compat, Util, Widgets = ns.UI.Theme, ns.Compat, ns.Util, ns.UI.Widgets
@@ -18,6 +27,8 @@ TaxiHighlight.GLOW = 64
 TaxiHighlight.RING = 30
 TaxiHighlight.TRIES = { 0, 0.2, 0.6, 1.2, 2.5 } -- seconds after the map opens: the client lays its points out on show
 TaxiHighlight.STRATA = "FULLSCREEN" -- over the flight map and its pins, whatever their levels (user report 2026-11-13)
+TaxiHighlight.CARD_AFTER = 0.6 -- seconds after the map opens with no pin found before the card shows
+TaxiHighlight.CARD_TOP = 96 -- the card's distance from the top of the screen
 local OWNER, MAP_OWNER = "UI.TaxiHighlight", "UI.TaxiHighlight.map"
 
 ---------------------------------------------------------------------------
@@ -44,6 +55,8 @@ end
 
 local frame, listening = nil, false
 local placed -- the region the glow sits on
+local card -- the "fly there" card, when no pin shows the point
+local cardSlot -- the slot its button flies to
 
 local function build()
   frame = CreateFrame("Frame", nil, UIParent)
@@ -72,24 +85,66 @@ local function build()
   frame:Hide()
 end
 
+local function hideCard()
+  cardSlot = nil
+  if card then card:Hide() end
+end
+
 local function hide()
   placed = nil
+  hideCard()
   if not frame then return end
   if frame.pulse then frame.pulse:Stop() end
   frame:Hide()
 end
 
--- Puts the glow on the route's next flight on the open map; false when the map does not show that point yet.
-function TaxiHighlight:Place()
+local function buildCard()
+  local pad = Theme.space[3]
+  card = ns.UI.Panel:Create(UIParent, { variant = "window", classic = "tooltip" })
+  card:SetFrameStrata(TaxiHighlight.STRATA)
+  card:SetClampedToScreen(true)
+  card:EnableMouse(true)
+  card.text = card:CreateFontString(nil, "OVERLAY")
+  card.text:SetFontObject(Theme.font("strong"))
+  Widgets.TextColor(card.text, "text.primary")
+  card.text:SetPoint("LEFT", card, "LEFT", pad, 0)
+  card.fly = ns.UI.Button:Create(card, { variant = "primary", textKey = "ROUTE_FLY", onClick = function()
+    if cardSlot then Compat.TakeTaxiNode(cardSlot) end
+  end })
+  card.fly:SetPoint("RIGHT", card, "RIGHT", -pad, 0)
+  card:Hide()
+end
+
+-- The card for a flight point no pin on the screen shows: where to fly, and a button that flies there.
+local function showCard(name, slot)
+  if not card then buildCard() end
+  cardSlot = slot
+  card.text:SetText(ns.L:F("ROUTE_PILL_FLY", { place = name or "?" }))
+  local pad = Theme.space[3]
+  card:SetSize(pad * 3 + (card.text:GetStringWidth() or 120) + card.fly:GetWidth(),
+    math.max(card.fly:GetHeight(), card.text:GetStringHeight() or 14) + pad * 2)
+  card:ClearAllPoints()
+  card:SetPoint("TOP", UIParent, "TOP", 0, -TaxiHighlight.CARD_TOP)
+  card:Show()
+end
+
+-- Puts the glow on the route's next flight on the open map; false when the map does not show that point yet. With
+-- card, a point the map has (a slot, not out of reach) but no pin on the screen shows gets the card instead.
+function TaxiHighlight:Place(withCard)
   local target = Pure.Target(ns.Services.Routes:Get())
   if not target then hide() return false end
   local _, nodes = Compat.GetTaxiMap()
-  local slot
+  local slot, name, state
   for _, node in ipairs(nodes or {}) do
-    if node.id == target.id then slot = node.slot end
+    if node.id == target.id then slot, name, state = node.slot, node.name, node.state end
   end
   local region = Compat.GetTaxiNodeRegion(target.id, slot)
-  if not region then hide() return false end
+  if not region then
+    hide()
+    if withCard and slot and state ~= "unreachable" and state ~= "current" then showCard(name or target.name, slot) end
+    return false
+  end
+  hideCard()
   if not frame then build() end
   frame:SetFrameStrata(TaxiHighlight.STRATA)
   frame:ClearAllPoints()
@@ -103,7 +158,9 @@ end
 local function opened()
   for _, delay in ipairs(TaxiHighlight.TRIES) do
     C_Timer.After(delay, function()
-      if listening and not placed then Util.SafeCallAs("taxihighlight", TaxiHighlight.Place, TaxiHighlight) end
+      if listening and not placed then
+        Util.SafeCallAs("taxihighlight", TaxiHighlight.Place, TaxiHighlight, delay >= TaxiHighlight.CARD_AFTER)
+      end
     end)
   end
 end
@@ -130,7 +187,9 @@ function TaxiHighlight:Init()
   self:Refresh()
 end
 
--- Tests: the glow's frame (nil before it was first needed), the region it sits on, whether it hears the map.
+-- Tests: the glow's frame (nil before it was first needed), the region it sits on, whether it hears the map, and the
+-- card (shown, its text, its button).
 function TaxiHighlight:GetState()
-  return { shown = frame ~= nil and frame:IsShown(), on = placed, listening = listening }
+  return { shown = frame ~= nil and frame:IsShown(), on = placed, listening = listening,
+    card = card ~= nil and card:IsShown(), cardText = card and card.text:GetText(), cardButton = card and card.fly }
 end

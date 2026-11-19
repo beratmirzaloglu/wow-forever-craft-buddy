@@ -1,7 +1,10 @@
 # CraftBuddy
 
-## 1.0.0-alpha.5
+## 1.0.0-alpha.6
 
+- **The route's flight glows on other flight maps too.** With a flight map addon such as OpenMap Flightmap, the
+  flight point to fly to did not light up; CraftBuddy now finds it on that addon's map. When no map on the screen
+  shows it, a small card at the top of the screen says where to fly, and its Fly button flies there.
 - **Fixed: Addon buttons kept a button its addon had hidden.** Hiding an addon's minimap button from that addon's
   own settings now takes it out of the Addon buttons grid at once, without a /reload; showing it again brings it
   back.
@@ -26,6 +29,9 @@
 
 **Türkçe**
 
+- **Rotanın uçuşu başka uçuş haritalarında da parlıyor.** OpenMap Flightmap gibi bir uçuş haritası addonu varken
+  uçulacak nokta parlamıyordu; CraftBuddy artık onu o addonun haritasında buluyor. Ekrandaki hiçbir harita
+  göstermiyorsa ekranın üstünde küçük bir kart nereye uçacağını söylüyor, Uç düğmesi oraya uçuruyor.
 - **Düzeltme: Addon butonları, addonun gizlediği düğmeyi tutuyordu.** Bir addonun minimap düğmesini o addonun
   kendi ayarlarından gizleyince düğme artık /reload beklemeden Addon butonları ızgarasından hemen çıkıyor; tekrar
   gösterince geri geliyor.

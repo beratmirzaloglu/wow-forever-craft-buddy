@@ -1373,9 +1373,67 @@ function Compat.GetTaxiMap()
   return here, out
 end
 
+-- Whether a region is drawn on the screen now: shown, not see-through, its middle on the screen. A flight map
+-- another addon replaces may stay shown but invisible or off the screen.
+local function drawn(region)
+  local ok, visible = pcall(region.IsVisible, region)
+  if not ok or visible ~= true then return false end
+  if type(region.GetEffectiveAlpha) == "function" then
+    local okA, alpha = pcall(region.GetEffectiveAlpha, region)
+    if okA and type(alpha) == "number" and alpha < 0.05 then return false end
+  end
+  if type(region.GetCenter) == "function" and type(UIParent) == "table" and type(UIParent.GetWidth) == "function" then
+    local okC, x, y = pcall(region.GetCenter, region)
+    local scale = type(region.GetEffectiveScale) == "function" and region:GetEffectiveScale() or 1
+    local uiScale = type(UIParent.GetEffectiveScale) == "function" and UIParent:GetEffectiveScale() or 1
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    if okC and type(x) == "number" and type(y) == "number" and (w or 0) > 0 and (h or 0) > 0 then
+      x, y = x * scale / uiScale, y * scale / uiScale
+      if x < 0 or y < 0 or x > w or y > h then return false end
+    end
+  end
+  return true
+end
+
+-- A flight map another addon draws (OpenMap Flightmap, user report 2026-11-19): the first frame on the screen that
+-- carries the TaxiNodes ID, under a field such addons give their flight point pins (OpenMap: pin.node), or in a table
+-- of the node's data (Blizzard's taxiNodeData). Only read; nil when none (EnumerateFrames, a capped walk).
+Compat.TAXI_PIN_KEYS = { "node", "nodeID", "taxiNodeID" }
+Compat.TAXI_PIN_TABLES = { "taxiNodeData", "nodeData", "node", "data", "info" }
+Compat.TAXI_SCAN_MAX = 60000
+local function carriesNode(f, nodeID)
+  for _, key in ipairs(Compat.TAXI_PIN_KEYS) do
+    if rawequal(f[key], nodeID) then return true end
+  end
+  for _, key in ipairs(Compat.TAXI_PIN_TABLES) do
+    local t = f[key]
+    if type(t) == "table" and type(t.GetObjectType) ~= "function" and rawequal(t.nodeID, nodeID) then return true end
+  end
+  return false
+end
+function Compat.FindTaxiPin(nodeID)
+  if type(EnumerateFrames) ~= "function" or type(nodeID) ~= "number" then return nil end
+  local okFirst, f = pcall(EnumerateFrames)
+  local n = 0
+  while okFirst and f and n < Compat.TAXI_SCAN_MAX do
+    n = n + 1
+    local ok, yes = pcall(carriesNode, f, nodeID)
+    if ok and yes and drawn(f) then return f end
+    okFirst, f = pcall(EnumerateFrames, f)
+  end
+  return nil
+end
+
+-- Asks the client to fly to a flight map slot (TakeTaxiNode; the flight map must be open). Must run from a click.
+function Compat.TakeTaxiNode(slot)
+  if type(TakeTaxiNode) ~= "function" or not number(slot) then return false end
+  return (pcall(TakeTaxiNode, slot))
+end
+
 -- The region the open flight map draws a flight point with (the route's flight highlighted on it): Forever's
 -- FlightMapFrame pin of that TaxiNodes ID (its own EnumeratePinsByTemplate, only read), else the old TaxiFrame's
--- TaxiButton<slot>; nil when neither shows it. Nothing of the map is changed.
+-- TaxiButton<slot>, else a pin of another addon's flight map (Compat.FindTaxiPin); only one drawn on the screen
+-- counts. nil when none shows it. Nothing of the map is changed.
 Compat.FLIGHT_PIN_TEMPLATE = "FlightMap_FlightPointPinTemplate"
 function Compat.GetTaxiNodeRegion(nodeID, slot)
   local map = resolve("FlightMapFrame")
@@ -1392,11 +1450,11 @@ function Compat.GetTaxiNodeRegion(nodeID, slot)
     local pin = find(pcall(map.EnumeratePinsByTemplate, map, Compat.FLIGHT_PIN_TEMPLATE))
     -- a client whose pins have another template name: any pin that carries the node (user report 2026-11-13)
     if not pin and type(map.EnumerateAllPins) == "function" then pin = find(pcall(map.EnumerateAllPins, map)) end
-    if pin then return pin end
+    if pin and drawn(pin) then return pin end
   end
   local button = slot and _G["TaxiButton" .. slot]
-  if type(button) == "table" and type(button.IsVisible) == "function" and button:IsVisible() then return button end
-  return nil
+  if type(button) == "table" and type(button.IsVisible) == "function" and drawn(button) then return button end
+  return Compat.FindTaxiPin(nodeID)
 end
 
 -- The hops of the route the game flies to a flight map slot: { { fromSlot, toSlot } } in order (GetNumRoutes,

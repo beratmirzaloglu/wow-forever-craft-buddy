@@ -413,6 +413,18 @@ function WoW.NewEnv(opts)
   -- Frames and events.
   ctl.CreateFrame = newFrameFactory(ctl, env)
   stubs.CreateFrame = ctl.CreateFrame
+  -- Every frame made so far (not textures or font strings), in creation order, like the client's EnumerateFrames.
+  stubs.EnumerateFrames = function(after)
+    local i = 0
+    if after then
+      for k, f in ipairs(ctl.frames) do if f == after then i = k break end end
+    end
+    for k = i + 1, #ctl.frames do
+      local f = ctl.frames[k]
+      if f.__type ~= "Texture" and f.__type ~= "FontString" then return f end
+    end
+    return nil
+  end
   stubs.UIParent = ctl.CreateFrame("Frame", nil)
   -- Font objects record their file and size; specs that check fonts pass their own CreateFont.
   stubs.CreateFont = function(name)

@@ -125,6 +125,7 @@ local function start(state)
     UnitOnTaxi = function() return state.taxi == true end,
     GetServerTime = function() return state.server or 1000000 end,
     GetTaxiMapID = function() return 1415 end,
+    TakeTaxiNode = function(slot) state.took = slot end,
     C_TaxiMap = { GetAllTaxiNodes = function() return state.taxiNodes end },
     C_Map = {
       GetBestMapForUnit = function() return state.map end,
@@ -408,6 +409,49 @@ describe("The route's flight on the flight map", function()
     expect(H:GetState().shown).toBe(false)
     t.Waypoints:Clear()
     expect(H:GetState().listening).toBe(false)
+  end)
+
+  it("glows on another addon's flight map pin when the game's map is not drawn (OpenMap Flightmap)", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    local H = t.ns.UI.TaxiHighlight
+    t.Waypoints:Set(GOAL, "Thrall")
+    -- the addon's own map: pins that carry the node (OpenMap: pin.node), the game's buttons hidden under it
+    local map = t.ctl.CreateFrame("Frame", "SomeFlightMap", t.env.UIParent)
+    local alpha = t.ctl.CreateFrame("Button", nil, map)
+    alpha.node = 1
+    local beta = t.ctl.CreateFrame("Button", nil, map)
+    beta.node = 2
+    local hiddenButton = t.ctl.CreateFrame("Button", "TaxiButton2")
+    hiddenButton:Hide()
+    t.state.taxiNodes = { { nodeID = 1, slotIndex = 1, state = 0 }, { nodeID = 2, slotIndex = 2, state = 1 } }
+    t.move(100, 0.1, 0.1)
+    t.ctl.Fire("TAXIMAP_OPENED", 1)
+    t.ctl.Advance(0)
+    expect({ H:GetState().shown, H:GetState().on == beta, H:GetState().card }).toEqual({ true, true, false })
+    t.ctl.Fire("TAXIMAP_CLOSED")
+    t.Waypoints:Clear()
+    expect(t.ctl.errors).toEqual({})
+  end)
+
+  it("says where to fly with a button that flies there when no pin on the screen shows the point", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    local H = t.ns.UI.TaxiHighlight
+    t.Waypoints:Set(GOAL, "Thrall")
+    t.state.taxiNodes = { { nodeID = 1, slotIndex = 1, state = 0, name = "Alpha" },
+      { nodeID = 2, slotIndex = 2, state = 1, name = "Beta" } }
+    t.move(100, 0.1, 0.1)
+    t.ctl.Fire("TAXIMAP_OPENED", 1)
+    t.ctl.Advance(0.2)
+    expect(H:GetState().card).toBe(false) -- a moment for the map to lay its points out
+    t.ctl.Advance(0.6)
+    expect({ H:GetState().card, H:GetState().cardText }).toEqual({ true, "Flight: Beta" })
+    local fly = H:GetState().cardButton
+    fly:GetScript("OnClick")(fly, "LeftButton")
+    expect(t.state.took).toBe(2)
+    t.ctl.Fire("TAXIMAP_CLOSED")
+    expect(H:GetState().card).toBe(false)
+    t.Waypoints:Clear()
+    expect(t.ctl.errors).toEqual({})
   end)
 end)
 
