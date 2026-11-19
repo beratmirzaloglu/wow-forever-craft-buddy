@@ -1011,7 +1011,7 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 ## ADR-079 · Takip hatırlatıcısına tıklayınca büyü (güvenli büyü düğmesi)
 
 - **Durum:** Kabul (2026-11-13, kullanıcı isteği: "Find Mining reminder'ına tıklayarak basmak istiyorum, BuffGlow bunu yapıyor").
-- **Bağlam:** Addon kodu büyü yapamaz (`CastSpellByName` korumalı); tıkla büyünün tek yolu oyunun güvenli eylem düğmesidir (eylem çubukları, BuffGlow gibi hatırlatıcılar). CraftBuddy'de zaten var olan istisnalar: balık tuşunun yem düğmesi (ADR-067), Enchant düğmesi ve deneysel test pencerenin makro düğmeleri.
+- **Bağlam:** Addon kodu büyü yapamaz (`CastSpellByName` korumalı); tıkla büyünün tek yolu oyunun güvenli eylem düğmesidir (eylem çubukları, BuffGlow gibi hatırlatıcılar). CraftBuddy'de zaten var olan istisnalar: balık tuşunun yem düğmesi (ADR-067), Enchant düğmesi ve deneysel test pencerenin makro düğmeleri (pencere 1.0.0'da kaldırıldı).
 - **Karar:** `Compat.CreateSpellButton` (`SecureActionButtonTemplate`, `type = spell`, snippet yok, öznitelikler sadece savaş dışında). Sadece takip hatırlatıcısının ikonlarında, hatırlatıcı açıkken. Savaşta hiçbir şeyi değişmesin diye hatırlatıcı `PLAYER_REGEN_DISABLED` anında gizlenir ve savaş bitene kadar çizilmez.
 - **Sonuç:** Bir tık Find Minerals / Find Herbs'ü açar. Hatırlatıcı kapalıyken düğme yapılmaz (ADR-072).
 

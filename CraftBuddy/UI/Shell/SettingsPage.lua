@@ -129,14 +129,6 @@ local function general()
   } }
 end
 
--- The experimental test window (UI/Dev/Lab.lua, docs/26 §11.4): gone once the tests are done.
-local function experimental()
-  return { id = "experimental", titleKey = "SETTINGS_EXPERIMENTAL", rows = {
-    { type = "button", labelKey = "SETTING_LAB", descKey = "SETTING_LAB_DESC", buttonKey = "LAB_OPEN",
-      onClick = function() UI.Lab:Show() end },
-  } }
-end
-
 local function modules()
   local rows = {}
   for _, m in ipairs(ns.ModuleManager:List()) do
@@ -186,7 +178,7 @@ Pure.LICENSE = "GPL-3.0" -- the TOC's X-License
 -- The page's tabs (25 §3.5, A5) and their cards, in order. Module settings live on the modules'
 -- pages (UI/Shell/CardPage.lua, A4).
 SettingsPage.TABS = {
-  { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general(), experimental() } end },
+  { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general() } end },
   { id = "features", labelKey = "SETTINGS_TAB_FEATURES", view = function(parent) return UI.FeaturesView:Create(parent) end },
   { id = "modules", labelKey = "SETTINGS_MODULES", cards = function() return { modules() } end },
   { id = "compat", labelKey = "SETTINGS_COMPAT", cards = function() return { compat() } end },

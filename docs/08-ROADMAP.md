@@ -4,7 +4,7 @@
 > Nestie dönemi görevleri (P0 … P38) `beratmirzaloglu/nestie-wow-forever-addon` reposundaki 08'de duruyor.
 > Plan ve gerekçeler: [26-V4-PROFESSIONS-PLAN.md](26-V4-PROFESSIONS-PLAN.md). Görsel hedef: [ui-mockup-v4.html](ui-mockup-v4.html).
 >
-> **Kullanıcı kararı (2026-11-12):** ilk oyun içi test paketi **her şeyi** içerir: yeni tasarım ve aşağıdaki bütün özellikler. Oyunda doğrulanmamış çağrılar (toplu craft, onaysız enchant, ışıltılar…) çalışmazsa sessizce geri çekilir; Ayarlar → Deneysel'deki test penceresi bunları ayrıca dener.
+> **Kullanıcı kararı (2026-11-12):** ilk oyun içi test paketi **her şeyi** içerir: yeni tasarım ve aşağıdaki bütün özellikler. Oyunda doğrulanmamış çağrılar (toplu craft, onaysız enchant, ışıltılar…) çalışmazsa sessizce geri çekilir. Ayarlar → Deneysel'deki test penceresi bunları ayrıca deniyordu; 1.0.0'da kaldırıldı (C0-7).
 
 ## C0 · Temel (yapıldı)
 
@@ -16,6 +16,7 @@
 | [x] | C0-4 | İlk açılışta dil: English varsayılan, Türkçe seçenek |
 | [x] | C0-5 | Deneysel test penceresi (V139–V142) |
 | [x] | C0-6 | Veri hattı CI: runner'ın mysql-server güncellemesi sorunu |
+| [x] | C0-7 | 1.0.0: deneysel test penceresi (Ayarlar → Deneysel, `/craftbuddy lab`) kaldırıldı; denediği çağrılar asıl özelliklerde yaşıyor |
 
 ## C1 · Yeni tasarım ve kabuk
 

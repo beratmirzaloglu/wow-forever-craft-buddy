@@ -415,7 +415,7 @@ Alınmış/çok yakın: Craftie, Tradies, TradeCraft, Mastercraft, Craftwise, Cr
 Amaç: riskli API'leri oyunda **önce** doğrulamak, sonra yeni arayüzü onların üstüne kurmak.
 
 - **İçerik:** yeni ad ve klasör; çıkarılan modüller (Tehdit, Savaş Yazısı, Arayüz, Görevler, Ekipman, Bufflar; takip hatırlatıcısı kalır) yok; mevcut meslek, balık, oturum, rehber, ceset işareti, navigasyon, kolaylıklar, bilgi çubuğu çalışır; ilk açılışta dil sorusu, English seçili.
-- **Ayarlar → Deneysel:** her biri ayrı anahtar, varsayılan kapalı: toplu craft (`CraftRecipe` adetle), toplu enchant (A: güvenli makro düğmesi + onay penceresine tık; B: `CraftEnchant` adetle), çantada Alt + tık disenchant, satıcı fiyatı okuma. `/<komut> debug experiments` sonuçları kopyalanabilir bir pencerede verir; oyuncu sonucu yazar.
+- **Ayarlar → Deneysel** (1.0.0'da kaldırıldı; denenen çağrılar Kuyruk, rehberin Enchant düğmesi, Disenchant penceresi ve fiyat servisinde): her biri ayrı anahtar, varsayılan kapalı: toplu craft (`CraftRecipe` adetle), toplu enchant (A: güvenli makro düğmesi + onay penceresine tık; B: `CraftEnchant` adetle), çantada Alt + tık disenchant, satıcı fiyatı okuma. `/<komut> debug experiments` sonuçları kopyalanabilir bir pencerede verir; oyuncu sonucu yazar.
 - **Dağıtım:** GitHub release zip'i (CurseForge projesi gerekmez); CurseForge projesi açılınca TOC'a proje ID'si.
 - Yeni arayüz (kenar çubuğu, meslek sayfaları, rehber, Kâr, kuyruk, Disenchant penceresi, Işıltılar) 0.2'den itibaren.
 

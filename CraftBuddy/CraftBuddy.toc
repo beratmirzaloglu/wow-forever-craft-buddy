@@ -98,7 +98,6 @@ UI\Shell\ExportDialog.lua
 UI\Shell\GamepadNav.lua
 UI\Dev\Gallery.lua
 UI\Dev\Diagnostics.lua
-UI\Dev\Lab.lua
 UI\Pins\MinimapPins.lua
 UI\Pins\MinimapTrail.lua
 UI\Pins\RouteTrail.lua

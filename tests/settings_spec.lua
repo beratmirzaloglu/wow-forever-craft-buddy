@@ -30,7 +30,7 @@ describe("Settings page", function()
     page = SettingsPage:GetPage()
     local ids, tabs = {}, {}
     for _, card in ipairs(SettingsPage.Groups()) do ids[#ids + 1] = card.tab .. ":" .. card.id end
-    expect(ids).toEqual({ "general:general", "general:experimental", "modules:modules", "compat:compat", "about:data", "about:about" })
+    expect(ids).toEqual({ "general:general", "modules:modules", "compat:compat", "about:data", "about:about" })
     for i, tab in ipairs(page.tabs.tabs) do tabs[i] = tab.label:GetText() end
     expect(tabs).toEqual({ "General", "Features", "Modules", "Compatibility", "About" }) -- maps and routes: the Navigation page
     expect({ page.title:GetText(), page:GetTab(), page.built.general:IsShown(), page.built.modules }).toEqual({ "Settings", "general", true, nil })

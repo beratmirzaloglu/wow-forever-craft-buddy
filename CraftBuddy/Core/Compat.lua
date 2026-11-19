@@ -1546,7 +1546,7 @@ function Compat.CreateSpellButton(parent, spell)
   return button
 end
 
--- A secure button that runs a macro text (the experimental tests, docs/26 §11.4): the client's own action
+-- A secure button that runs a macro text (the guide's Enchant button, Disenchant): the client's own action
 -- button with type = macro. No snippet; the text is set out of combat only. nil in combat or when the client
 -- cannot make it.
 function Compat.CreateMacroButton(name, parent)
@@ -1846,7 +1846,7 @@ function Compat.GetTradeSkillRecipes()
 end
 
 ---------------------------------------------------------------------------
--- The profession window's selected recipe and crafting (the experimental tests, docs/26 §11.4, V140).
+-- The profession window's selected recipe and crafting (docs/26 §11.4, V140).
 ---------------------------------------------------------------------------
 
 -- recipeID, name of the recipe selected in the profession window (Forever's ProfessionsFrame), or nil.

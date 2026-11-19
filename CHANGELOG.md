@@ -1,5 +1,21 @@
 # CraftBuddy
 
+## 1.0.0-alpha.1
+
+- **CraftBuddy 1.0.0.** The first full version: professions, fishing, guides, the queue, Disenchant, conveniences,
+  layers, the info bar and routes are all in place.
+- **The Experimental section is gone.** Settings → General → Experimental and its test window (`/craftbuddy lab`)
+  were there to try bulk crafting, Disenchant and vendor prices in the game; those now live in the Queue, the
+  Disenchant window and the guide, so the test window is no longer needed.
+
+**Türkçe**
+
+- **CraftBuddy 1.0.0.** İlk tam sürüm: meslekler, balıkçılık, rehberler, kuyruk, Disenchant, kolaylıklar, katmanlar,
+  bilgi çubuğu ve yol tarifi yerinde.
+- **Deneysel bölüm kalktı.** Ayarlar → Genel → Deneysel ve test penceresi (`/craftbuddy lab`) toplu craft'ı,
+  Disenchant'ı ve satıcı fiyatlarını oyunda denemek içindi; bunlar artık Kuyruk'ta, Disenchant penceresinde ve
+  rehberde, test penceresine gerek kalmadı.
+
 ## 0.2.42
 
 - **Fishing and Cooking together.** A new Fish + Cook tab on the Fishing and the Cooking page levels the two at once:
