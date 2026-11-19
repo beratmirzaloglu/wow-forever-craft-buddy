@@ -1,7 +1,11 @@
 # CraftBuddy
 
-## 1.0.0-alpha.1
+## 1.0.0-alpha.2
 
+- **Action bars on hover.** Conveniences → Game bars now lists the game's action bars (Action Bar 1 to 8, as Edit
+  Mode names them), each with its own mode: shown, on hover, hidden in combat or hidden. On hover a bar appears the
+  moment the pointer reaches it; a hidden bar takes no clicks; key bindings work in every mode. A bar the game does
+  not have is not listed.
 - **CraftBuddy 1.0.0.** The first full version: professions, fishing, guides, the queue, Disenchant, conveniences,
   layers, the info bar and routes are all in place.
 - **The Experimental section is gone.** Settings → General → Experimental and its test window (`/craftbuddy lab`)
@@ -10,6 +14,10 @@
 
 **Türkçe**
 
+- **Fare üstünde eylem çubukları.** Kolaylıklar → Oyun çubukları artık oyunun eylem çubuklarını da listeliyor (Eylem
+  çubuğu 1–8, Edit Mode'da Action Bar 1–8), her biri kendi moduyla: görünür, fare üstünde, savaşta gizli ya da gizli.
+  Fare üstünde modunda çubuk imleç gelir gelmez görünür; gizli çubuk tıklanmaz; kısayol tuşları her modda çalışır.
+  Oyunda olmayan çubuk listede yok.
 - **CraftBuddy 1.0.0.** İlk tam sürüm: meslekler, balıkçılık, rehberler, kuyruk, Disenchant, kolaylıklar, katmanlar,
   bilgi çubuğu ve yol tarifi yerinde.
 - **Deneysel bölüm kalktı.** Ayarlar → Genel → Deneysel ve test penceresi (`/craftbuddy lab`) toplu craft'ı,

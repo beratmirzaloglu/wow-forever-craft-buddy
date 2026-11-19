@@ -42,7 +42,8 @@ local M = ns.ModuleManager:Register("Conveniences", {
     cursor = { enabled = false, size = 48, color = "accent", combat = false }, -- Cursor.lua: the mouse circle;
       -- color: "accent" | "class" | "white"; combat: only while fighting
     -- Bars.lua (ADR-084): the game's own bars, each "shown" | "mouseover" | "combat" | "hidden" (Logic.BAR_MODES)
-    bars = { enabled = false, stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
+    bars = { enabled = false, action1 = "shown", action2 = "shown", action3 = "shown", action4 = "shown",
+      action5 = "shown", action6 = "shown", action7 = "shown", action8 = "shown", stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
       tracker = "shown", zoom = "shown", clock = "shown", calendar = "shown" },
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
     rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an

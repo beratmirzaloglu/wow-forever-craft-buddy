@@ -66,6 +66,7 @@ local function start(opts)
   if opts.pet ~= false then bar("PetActionBar", 2, 1, true) end
   if opts.bags ~= false then bar("BagsBar", 3, 0.9) end
   if opts.micro ~= false then bar("MicroMenu", 2) end
+  for _, name in ipairs(opts.actionBars or {}) do bar(name, 4, 1, true) end
   env.EditModeManagerFrame = env.CreateFrame("Frame", "EditModeManagerFrame")
   env.EditModeManagerFrame:Hide()
   local saved = opts.saved
@@ -318,6 +319,47 @@ end)
 -- The card on the Conveniences page
 ---------------------------------------------------------------------------
 
+describe("Game bars: action bars (ADR-091)", function()
+  it("sets each action bar on its own, the main bar under its old name too", function()
+    local t = start({ actionBars = { "MainMenuBar", "MultiBarBottomLeft", "MultiBarRight" } })
+    t.mode("action1", "mouseover")
+    t.set("action2", "hidden")
+    expect({ t.look("MainMenuBar"), t.look("MultiBarBottomLeft"), t.look("MultiBarRight") })
+      .toEqual({ "0.0 m m m m", "0.0 - - - -", "1.0 m m m m" })
+    expect(select(2, t.Bars:FrameOf("action1"))).toBe("MainMenuBar")
+    t.enter("MainMenuBar", 2)
+    expect(t.look("MainMenuBar")).toBe("1.0 m m m m")
+    t.s.over.MainMenuBar = nil
+    t.ctl.Advance(t.Bars.WATCH)
+    expect(t.look("MainMenuBar")).toBe("0.0 m m m m")
+    t.set("action2", "shown")
+    t.set("action1", "shown")
+    expect({ t.look("MainMenuBar"), t.look("MultiBarBottomLeft") }).toEqual({ "1.0 m m m m", "1.0 m m m m" })
+    expect(t.ctl.errors).toEqual({})
+  end)
+
+  it("takes MainActionBar before MainMenuBar, and skips a bar the client does not have", function()
+    local t = start({ actionBars = { "MainActionBar", "MainMenuBar" } })
+    t.mode("action1", "hidden")
+    t.set("action8", "hidden")
+    expect({ t.look("MainActionBar"), t.look("MainMenuBar"), t.Bars:FrameOf("action8") })
+      .toEqual({ "0.0 - - - -", "1.0 m m m m", nil })
+    expect(t.run("debug bars")).toContain("Looked for: MultiBar7")
+    expect(t.ctl.errors).toEqual({})
+  end)
+
+  it("keeps an action bar's buttons clickable when hidden in combat, and catches up its mouse after it", function()
+    local t = start({ actionBars = { "MultiBarBottomRight" } })
+    t.s.combat = true
+    t.mode("action3", "hidden")
+    expect(t.look("MultiBarBottomRight")).toBe("0.0 m m m m")
+    t.s.combat = false
+    t.ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect(t.look("MultiBarBottomRight")).toBe("0.0 - - - -")
+    expect(t.ctl.errors).toEqual({})
+  end)
+end)
+
 describe("Game bars card", function()
   local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
   local MF = ns.UI.MainFrame
@@ -372,6 +414,21 @@ describe("Game bars card", function()
     settle()
   end)
 
+  it("lists only the action bars the client has, each with its own dropdown", function()
+    env.CreateFrame("Frame", "MainMenuBar", env.UIParent)
+    env.CreateFrame("Frame", "MultiBarBottomLeft", env.UIParent)
+    M:Write("bars.enabled", false)
+    M:Write("bars.enabled", true)
+    settle()
+    local shown = texts(card)
+    expect({ shown[1], shown[2], shown[3] }).toEqual({ "Action Bar 1", "Action Bar 2", "Stance bar" })
+    pick(card, "CONV_BARS_ACTION2", 2)
+    settle()
+    expect({ M:Settings().bars.action1, M:Settings().bars.action2 }).toEqual({ "shown", "mouseover" })
+    M:Write("bars.action2", "shown")
+    settle()
+  end)
+
   it("names an addon that can hide these bars too", function()
     ctl.loadedAddons.Bartender4 = true
     ctl.Fire("ADDON_LOADED", "Bartender4")
@@ -388,7 +445,7 @@ describe("Game bars card", function()
     ns.Locale:Set("trTR")
     settle()
     expect(card.headTitle:GetText()).toBe("Oyun çubukları")
-    expect(texts(card)[1]).toBe("Duruş çubuğu")
+    expect(texts(card)[1]).toBe("Eylem çubuğu 1")
     expect(row(card, "CONV_BARS_PET").control.label:GetText()).toBe("Görünür")
     ns.Locale:Set("enUS")
     settle()

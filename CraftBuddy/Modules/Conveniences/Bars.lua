@@ -1,6 +1,6 @@
--- Game bars (docs/13-FEATURE-CONVENIENCES.md §Oyun çubukları, ADR-025, ADR-084, user request 2026-11-15): the
--- client's stance bar, pet bar, bag bar, micro menu, XP bar, quest tracker and minimap buttons, each shown, shown
--- under the mouse, hidden in combat, or hidden. The card starts off and every piece starts shown; while it is off or
+-- Game bars (docs/13-FEATURE-CONVENIENCES.md §Oyun çubukları, ADR-025, ADR-084, ADR-091, user requests 2026-11-15
+-- and 2026-11-19): the client's eight action bars, stance bar, pet bar, bag bar, micro menu, XP bar, quest tracker and
+-- minimap buttons, each on its own shown, shown under the mouse, hidden in combat, or hidden. The card starts off and every piece starts shown; while it is off or
 -- every piece is shown CraftBuddy touches nothing (ADR-072).
 --
 --   ┌──────────────┐       mouseover: alpha 0, buttons keep the mouse ─► OnEnter hook ─► drawn
@@ -39,6 +39,15 @@ Bars.DEPTH = 4 -- frames under a piece that are walked (its buttons sit two or t
 -- frame's names the first one found wins. The micro menu's own frame comes first: its container also holds the
 -- queue eye.
 Bars.FRAMES = {
+  -- Edit Mode's Action Bar 1-8 (V154); the main bar was MainMenuBar before the client named it MainActionBar.
+  action1 = { { "MainActionBar", "MainMenuBar" } },
+  action2 = { { "MultiBarBottomLeft" } },
+  action3 = { { "MultiBarBottomRight" } },
+  action4 = { { "MultiBarRight" } },
+  action5 = { { "MultiBarLeft" } },
+  action6 = { { "MultiBar5" } },
+  action7 = { { "MultiBar6" } },
+  action8 = { { "MultiBar7" } },
   stance = { { "StanceBar", "StanceBarFrame", "ShapeshiftBarFrame" } },
   pet = { { "PetActionBar", "PetActionBarFrame" } },
   bags = { { "BagsBar" } },

@@ -1134,3 +1134,14 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Sıra: CMaNGOS eğitmeni → CMaNGOS tarif eşyası → meslekle gelen → istemcinin tarif eşyası. CMaNGOS'un eşyası istemcide yoksa (`ItemSparse` satırı yok ya da `OLD`/`UNUSED`/`Deprecated`) ve istemci başka bir eşya gösteriyorsa istemcininki alınır (8 tarif: Warbear Woolies, Stormcloth kalıpları, Guardian Cloak). Öğrenme becerisi istemcinin `RequiredSkillRank`'ı (0 = bilinmiyor değil, istemci söylüyor). Birden çok eşya varsa en küçük ID. `ItemSparse` satırı olmayan eşya (Season of Discovery artığı, 109 tarif) alınmaz.
   - QuestieDB izleri **çalıştırılmaz**, metin olarak okunur (`Loader.Traces`): sadece `Load()`'un döndürdüğü literal tablo kabul edilir, başka bir şey yapıyı durdurur. Dosya listesi `src/config.lua`'nın manifest satırlarından. Elle yazılan `forever*Fixes.lua` kod içerdiği için okunmaz.
 - **Sonuç:** Kaynağı bilinen tarif 1.241 → 2.284; Eksik tarifler'de yeri olan tarif eşyası 711 → 798 (yeni 86'sı izlerden: planlar, Forever'ın kalıpları). 1.000'e yakın yeni tarif eşyasının yerini QuestieDB bilmiyor; satıcıda görülünce listeye girer (ADR-080). Veri tazeleme `build-recipe-sources.lua`'yı da çalıştırır.
+
+## ADR-091 · Eylem çubukları da Oyun çubukları kartında, her biri ayrı
+
+- **Durum:** Kabul (2026-11-19, kullanıcı isteği: "action bars on hover özelliğini eklemeni istiyorum, her bir action bar için ayrı ayrı ayarlanabilmeli"). ADR-084'ü genişletir.
+- **Bağlam:** ADR-084 duruş, pet, çanta çubukları ve mikro menü gibi parçaları kapsıyordu; ana eylem çubukları yoktu. Fare üstünde eylem çubukları en çok istenen arayüz kolaylıklarından.
+- **Karar:**
+  - Edit Mode'un sekiz eylem çubuğu yeni parçalar: `action1` (`MainActionBar`, yoksa `MainMenuBar`), `action2` `MultiBarBottomLeft`, `action3` `MultiBarBottomRight`, `action4` `MultiBarRight`, `action5` `MultiBarLeft`, `action6`–`action8` `MultiBar5`–`MultiBar7`. Kartta en üstte, her biri ayrı açılır menüyle aynı dört mod (Görünür, Fare üstünde, Savaşta gizli, Gizli).
+  - Yeni kod yok: ADR-084'ün mekanizması (sadece `SetAlpha` ve `EnableMouse`, `SetAlpha` kancası, `OnEnter` kancası, savaştan sonra fare) aynen. Düğmeler korumalı; gizli çubuğun faresi savaşta değişmez, savaş bitince tamamlanır. Kısayol tuşları her modda çalışır.
+  - İstemcide olmayan eylem çubuğunun satırı kartta görünmez (Forever'da 6–8 olmayabilir, V154).
+  - Çubukları yeniden çizmeyiz, taşımayız, düğme eklemeyiz: eylem çubuğu addonu değiliz (CLAUDE.md, ADR-060).
+- **Sonuç:** Kart 17 parçaya çıktı. Bartender4, Dominos, ElvUI, EllesmereUI ve ForeverPlus için mevcut uyarı bandı geçerli. Kontrol: `/craftbuddy debug bars`, 09 §0 9z3.

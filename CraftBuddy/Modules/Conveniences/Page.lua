@@ -129,10 +129,15 @@ local BAR_MODE_OPTIONS = {
   { value = "hidden", textKey = "CONV_BARS_MODE_HIDDEN" },
 }
 
+-- An action bar's row shows only when the client has that bar (Action Bar 6-8 may be missing on a client, V154).
+local ACTION_BAR = {}
+for _, piece in ipairs(Logic.ACTION_BARS) do ACTION_BAR[piece] = true end
+
 local function barRow(piece)
   local key = "CONV_BARS_" .. piece:upper()
   return { type = "select", labelKey = key, descKey = key .. "_DESC", options = BAR_MODE_OPTIONS,
-    get = function() return Conveniences.Bars:ModeOf(piece) end, set = write("bars." .. piece) }
+    get = function() return Conveniences.Bars:ModeOf(piece) end, set = write("bars." .. piece),
+    visible = ACTION_BAR[piece] and function() return Conveniences.Bars:FrameOf(piece) ~= nil end or nil }
 end
 
 -- The game bars card's rows: the other addons, every piece, then what Edit Mode and safe mode do.

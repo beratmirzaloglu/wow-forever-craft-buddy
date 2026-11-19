@@ -249,12 +249,15 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - CraftBuddy'nin kendi çerçevesi, `TOOLTIP` katmanında, fareyi almaz; doku `cursor-ring` (128 px, kalınlığı genişliğinin 1/16'sı: 48 px'de 3 px). İmleci `OnUpdate` ile izler; bu sadece halka görünürken çalışır. Kamera fareyle döndürülürken (`IsMouselooking`, imleç gizli) halka saydam olur. Kapalıyken çerçeve yapılmaz, olay dinlenmez (ADR-072).
 - Test: `tests/cursor_spec.lua`.
 
-## Oyun çubukları (`Bars.lua`, ADR-084, kullanıcı isteği 2026-11-15)
+## Oyun çubukları (`Bars.lua`, ADR-084, ADR-091, kullanıcı istekleri 2026-11-15 ve 2026-11-19)
 
 - Oyunun kendi parçaları, her biri `Görünür` (varsayılan), `Fare üstünde`, `Savaşta gizli` veya `Gizli`. Kartın anahtarı `bars.enabled` (varsayılan kapalı); kapalıyken ya da her parça `Görünür`ken hiçbir frame'e dokunulmaz, olay dinlenmez (ADR-072). Ayarlar `bars.<parça>`.
 
 | Parça | Frame (ilk bulunan) |
 |---|---|
+| `action1` Eylem çubuğu 1 (ana) | `MainActionBar`, `MainMenuBar` |
+| `action2` … `action5` | `MultiBarBottomLeft`, `MultiBarBottomRight`, `MultiBarRight`, `MultiBarLeft` |
+| `action6` … `action8` | `MultiBar5`, `MultiBar6`, `MultiBar7`; istemcide yoksa satır kartta görünmez |
 | `stance` Duruş çubuğu | `StanceBar`, `StanceBarFrame`, `ShapeshiftBarFrame` |
 | `pet` Pet çubuğu | `PetActionBar`, `PetActionBarFrame` |
 | `bags` Çanta çubuğu | `BagsBar` |

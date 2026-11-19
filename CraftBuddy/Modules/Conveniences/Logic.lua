@@ -316,9 +316,12 @@ end
 -- own interface the player can tuck away, their modes, and what a piece looks like now.
 ---------------------------------------------------------------------------
 
--- Every piece in page order: the bars, then the minimap's buttons. The minimap's tracking button is never one of them:
--- the game's own herb and mineral tracking lives there.
-Logic.BAR_PIECES = { "stance", "pet", "bags", "micro", "xpbar", "tracker", "zoom", "clock", "calendar" }
+-- Every piece in page order: Edit Mode's eight action bars (Action Bar 1-8, ADR-091), the other bars, then the
+-- minimap's buttons. The minimap's tracking button is never one of them: the game's own herb and mineral tracking
+-- lives there.
+Logic.ACTION_BARS = { "action1", "action2", "action3", "action4", "action5", "action6", "action7", "action8" }
+Logic.BAR_PIECES = { "action1", "action2", "action3", "action4", "action5", "action6", "action7", "action8",
+  "stance", "pet", "bags", "micro", "xpbar", "tracker", "zoom", "clock", "calendar" }
 
 -- "shown": the client's own look, CraftBuddy touches nothing. "mouseover": drawn only while the pointer is over its
 -- place. "combat": drawn out of combat only. "hidden": not drawn and takes no clicks (key bindings still work).
