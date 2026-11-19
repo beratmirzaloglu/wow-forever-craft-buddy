@@ -14,6 +14,10 @@
 -- same way; in the grid a click is its own click (Button:Click) and its tooltip is its own. If its addon hides it
 -- meanwhile (its own setting), it stays hidden after. A rescan runs when the bin opens and after an addon loads.
 --
+-- A button its own addon hides (its own setting: LibDBIcon's db.hide or LibDBIcon:Hide, or the addon hiding its own
+-- button) is not in the grid, at once and without a /reload (user report 2026-11-19: it stayed in the grid until a
+-- /reload). LibDBIcon's Hide and Show are followed (hooksecurefunc) and an open grid is drawn again.
+--
 -- Choosing (user request 2026-11-13): "Choose" in the grid (or a right-click on the bin, or Settings → Choose) shows
 -- every button, the ones kept out dimmed; a click moves a button in or out of the bin. Kept-out buttons stay on the
 -- minimap as their addon placed them (settings.buttonBin.out[name] = true).
@@ -43,7 +47,8 @@ local hooked = {} -- buttons with our OnShow hook
 local on = false
 local choosing = false -- the grid shows every button; a click moves it in or out
 local loose = {} -- other addons' own buttons found on the minimap -> true
-local ownHidden = {} -- loose buttons their addon hid while in the bin
+local ownHidden = {} -- buttons their addon hid while in the bin (loose ones, and LibDBIcon:Hide)
+local libHooked = {} -- LibDBIcon tables whose Hide and Show are followed
 local tucking = false
 
 local function lib() return UI.MinimapButton.Library() end
@@ -176,7 +181,14 @@ local function tuck(button)
       if on and hidden[self] then tucking = true; self:Hide(); tucking = false end
     end)
     if loose[button] then -- its addon hiding it (its own setting) is remembered, so it stays hidden after
-      hooksecurefunc(button, "Hide", function(self) if not tucking and hidden[self] then ownHidden[self] = true end end)
+      hooksecurefunc(button, "Hide", function(self)
+        if not tucking and hidden[self] then ownHidden[self] = true; ButtonBin:Redraw() end
+      end)
+      if type(button.SetShown) == "function" then
+        hooksecurefunc(button, "SetShown", function(self, shown)
+          if not tucking and hidden[self] and not shown then ownHidden[self] = true; ButtonBin:Redraw() end
+        end)
+      end
     end
   end
   hidden[button] = true
@@ -201,6 +213,19 @@ local function release(button)
   local db = button.db
   if not (type(db) == "table" and db.hide) and not ownHidden[button] then button:Show() end
   ownHidden[button] = nil
+end
+
+-- Whether a button's own addon hides it now (its own setting), so the grid leaves it out.
+local function addonHides(e)
+  local b = e.button
+  if type(b) ~= "table" then return false end
+  if ownHidden[b] then return true end
+  if type(b.db) == "table" and b.db.hide then return true end
+  if not hidden[b] and type(b.IsShown) == "function" then -- kept out on the minimap: hidden there by its addon
+    local ok, shown = pcall(b.IsShown, b)
+    if ok and shown == false then return true end
+  end
+  return false
 end
 
 -- Every button the bin can hold, LibDBIcon's and the others', by name.
@@ -342,7 +367,7 @@ function ButtonBin:Open()
   tuckAll() -- a button made since
   local entries = {}
   for _, e in ipairs(ButtonBin:AllEntries()) do
-    if choosing or ButtonBin.Holds(e.key) then entries[#entries + 1] = e end
+    if (choosing or ButtonBin.Holds(e.key)) and not addonHides(e) then entries[#entries + 1] = e end
   end
   if not UI.MinimapButton.ViaLibrary() and ns.DB:Get("settings.minimapButton.hide") ~= true
     and (choosing or ButtonBin.Holds(UI.Launcher.BRAND)) then
@@ -405,6 +430,36 @@ end
 
 function ButtonBin:Close()
   if flyout then flyout:Hide() end
+end
+
+-- Draws an open grid again a frame from now (a button's addon hid or showed it), once however often it is asked.
+local redrawing = false
+function ButtonBin:Redraw()
+  if redrawing or not (flyout and flyout:IsShown()) then return end
+  redrawing = true
+  C_Timer.After(0, function()
+    redrawing = false
+    if on and flyout and flyout:IsShown() then Util.SafeCallAs("buttonbin:redraw", ButtonBin.Open, ButtonBin) end
+  end)
+end
+
+-- Follows LibDBIcon's Hide and Show (an addon hiding or showing its button from its own settings), once per library.
+-- The hooks stay while the bin is off and then do nothing.
+local function followLibrary(l)
+  if libHooked[l] then return end
+  libHooked[l] = true
+  for _, method in ipairs({ "Hide", "Show", "Refresh" }) do
+    if type(l[method]) == "function" then
+      pcall(hooksecurefunc, l, method, function(_, name)
+        if not on then return end
+        local b = type(l.objects) == "table" and l.objects[name]
+        if type(b) ~= "table" then return end
+        if method == "Hide" then ownHidden[b] = true
+        elseif method == "Show" then ownHidden[b] = nil end
+        ButtonBin:Redraw()
+      end)
+    end
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -502,6 +557,7 @@ function ButtonBin:Refresh()
     bin:Show()
     tuckAll()
     local l = lib()
+    if l then followLibrary(l) end
     if l and type(l.RegisterCallback) == "function" then
       pcall(l.RegisterCallback, ButtonBin, "LibDBIcon_IconCreated", function(_, button)
         if on then tuck(button) end

@@ -1,7 +1,10 @@
 # CraftBuddy
 
-## 1.0.0-alpha.4
+## 1.0.0-alpha.5
 
+- **Fixed: Addon buttons kept a button its addon had hidden.** Hiding an addon's minimap button from that addon's
+  own settings now takes it out of the Addon buttons grid at once, without a /reload; showing it again brings it
+  back.
 - **All action bars.** A new "All action bars" choice on Game bars: "Each on its own" or one mode for all eight.
   While it has a mode, the bars' own rows are locked to it, and on hover they come and go together: point at any
   action bar and all of them show, move between them and they stay, leave them and all go.
@@ -23,6 +26,9 @@
 
 **Türkçe**
 
+- **Düzeltme: Addon butonları, addonun gizlediği düğmeyi tutuyordu.** Bir addonun minimap düğmesini o addonun
+  kendi ayarlarından gizleyince düğme artık /reload beklemeden Addon butonları ızgarasından hemen çıkıyor; tekrar
+  gösterince geri geliyor.
 - **Bütün eylem çubukları.** Oyun çubukları kartında yeni "Bütün eylem çubukları" seçimi: "Her biri ayrı" ya da
   sekizi için tek mod. Mod seçiliyken çubukların kendi satırları kilitlenir; fare üstünde modunda hepsi birlikte
   gelir gider: herhangi bir eylem çubuğunun üstüne gel, hepsi görünür; aralarında gezin, kalırlar; çık, hepsi gider.
