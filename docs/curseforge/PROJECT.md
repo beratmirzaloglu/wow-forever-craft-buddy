@@ -186,25 +186,19 @@ bash /tmp/release.sh -d -z -t . -r .release
 
 ## Galeri
 
-> Oyun 4 Kasım'da çıkana kadar galeri, mockup'tan üretilen **tasarım önizlemeleridir** (her resmin sol alt köşesinde "Design preview" / "Tasarım önizlemesi"). Çıkışta oyundan alınan ekran görüntüleriyle değiştirilir (ADR-034).
+> Galeri, `docs/ui-mockup-v4.html`'in görünümüyle (Modern tema) çizilen **tasarım önizlemeleridir**; her resmin sol altında "Design preview" / "Tasarım önizlemesi" ve "örnek veri" yazar (ADR-034). Oyundan ekran görüntüleri gelince onlarla değiştirilir.
 
-- Resimler `docs/curseforge/gallery/en/` ve `tr/` altında, 1920 × 1080, iki dilde aynı sıra ve adla 10'ar resim (2026-11-05, 3.0 ile: kaldırılan özelliklerin resimleri çıktı). Paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
-- Yeni sette eski resimler yerine geçer: CurseForge'da önce eski resimleri sil, sonra bu 10'u sırayla yükle (ilk resim proje sayfasının vitrinidir: `01-overview.png`).
-- CurseForge resim başına en fazla **2 MB** alır. `shoot.js` 2 MB'ı aşan resmi `tools/gallery/shrink.py` ile küçültür (önce kayıpsız sıkıştırma, yetmezse 256 renk; Python 3 ve Pillow gerekir); küçültemezse hata verir.
-- Üretim: `node tools/gallery/shoot.js` (hepsi) veya `--only <ad>` (Playwright + Chromium). Her resim `docs/ui-mockup.html`'in bir bölümünün parçalarını kopyalar; görünüm mockup'la aynı kalır. Kenar çubuğundaki sürüm `CHANGELOG.md`'nin en üstteki sürümüdür.
-- Yükleme elle: CurseForge yazar paneli → proje → **Images** → yükle; her resme başlık ve tek satır açıklama girilir (aşağıdaki tablo). Önce İngilizce set; Türkçe arayüzü göstermek için Türkçe setten birkaç resim eklenebilir.
+- Resimler `docs/curseforge/gallery/en/` ve `tr/` altında, 1920 × 1080, iki dilde aynı sıra ve adla **5'er resim** (2026-11-15). Her resim tek bir özelliği anlatır: solda başlık, kısa açıklama ve üç madde, sağda o özelliğin ekranı. Paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
+- Seçim: oyuncuyu en çok çeken beş şey, önem sırasıyla. İlk resim proje sayfasının vitrinidir ve addonun ana vaadini taşır (300'e rehber); sonra para (Kâr), alışveriş, toplama ve yol tarifi.
+- Yeni sette eski resimler yerine geçer: CurseForge'da önce eski resimleri sil, sonra bu 5'i sırayla yükle. İngilizce set ana settir; Türkçe arayüzü göstermek için Türkçe setten `01-guide.png` eklenebilir.
+- CurseForge resim başına en fazla **2 MB** alır. `shoot.js` 2 MB'ı aşan resmi `tools/gallery/shrink.py` ile küçültür (Python 3 ve Pillow gerekir); küçültemezse hata verir.
+- Üretim: `node tools/gallery/shoot.js` (hepsi) veya `--only <ad>` (Playwright + Chromium). Resimlerin metni ve ekranları `tools/gallery/promo.js`'te; görünüm (token'lar, bileşenler, ikonlar, Inter) `docs/ui-mockup-v4.html`'den gelir. Ekranlardaki arayüz metinleri addonun kendi metinleridir (`CraftBuddy/Locales`). Kenar çubuğundaki sürüm `CHANGELOG.md`'nin en üstteki sürümüdür.
+- Yükleme elle: CurseForge yazar paneli → proje → **Images** → yükle; her resme başlık ve tek satır açıklama girilir (aşağıdaki tablo).
 
-| # | Dosya | Başlık (EN) | Başlık (TR) |
-|---|---|---|---|
-| 1 | `01-overview.png` | Everything at a glance | Her şey bir bakışta |
-| 2 | `02-search.png` | Find anything | Her şeyi bul |
-| 3 | `03-routes.png` | Step-by-step routes | Adım adım yol tarifi |
-| 4 | `04-quests.png` | Quests | Görevler |
-| 5 | `05-screen.png` | Your screen in one place | Ekranın tek yerde |
-| 6 | `06-combat-gear.png` | Threat, reminders and gear | Tehdit, hatırlatmalar ve ekipman |
-| 7 | `07-conveniences.png` | QoL | Kolaylıklar |
-| 8 | `08-reminders.png` | Every reminder in one place | Bütün hatırlatıcılar tek yerde |
-| 9 | `09-layout.png` | Layout mode | Yerleşim modu |
-| 10 | `10-language.png` | English and Turkish, ready in two steps | Türkçe ve İngilizce, iki adımda hazır |
-
-Açıklama alanına resimdeki alt metin yazılır (`tools/gallery/shoot.js` → `SHOTS`).
+| # | Dosya | Başlık (EN) | Açıklama (EN) | Başlık (TR) |
+|---|---|---|---|---|
+| 1 | `01-guide.png` | Every profession to 300 | The whole way from your skill now: what to craft, how many, what it costs, and when to visit a trainer. | Her meslek 300'e |
+| 2 | `02-profit.png` | Craft what sells | Your recipes ranked by profit, each reagent at its cheapest source. Queue the winner and craft it in one click. | Kazandıranı üret |
+| 3 | `03-shopping.png` | One shopping list | Every reagent the way to 300 needs, against your bags, bank and alts. Send what's missing to Auctionator. | Tek alışveriş listesi |
+| 4 | `04-gathering.png` | Farm where the gold is | Gathering sessions with gold per hour by zone, and glows on the ore, herb or corpse in front of you. | Altının olduğu yerde topla |
+| 5 | `05-directions.png` | Step-by-step directions | Type a town or Shift + right-click the map: the fastest route on foot, by flight, boat, zeppelin or tram. | Adım adım yol tarifi |
