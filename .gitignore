@@ -20,3 +20,6 @@ __pycache__/
 
 # Promo video output (tools/promo/README.md)
 tools/promo/out/
+
+# Social media images (tools/social/README.md)
+tools/social/out/
