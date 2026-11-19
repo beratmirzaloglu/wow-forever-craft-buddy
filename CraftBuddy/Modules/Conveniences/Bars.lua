@@ -17,6 +17,13 @@
 -- pointer nowhere near it (user report 2026-11-15). Each touched frame's SetAlpha is now followed (hooksecurefunc):
 -- the client's value becomes the piece's own alpha, and a piece CraftBuddy holds hidden goes back to 0 at once.
 --
+-- The XP bar's containers fade themselves in and out with an Alpha animation (StatusTrackingBarContainerTemplate's
+-- FadeInAnimation, setToFinalAlpha): it sets the alpha without SetAlpha, so the hook above never saw it, and a
+-- container held at 0 looked faded out to the client, which faded it in again at the next bar change (user report
+-- 2026-11-19: the XP bar "hidden" came back now and then). For such a piece (Bars.INNER) CraftBuddy leaves the
+-- container's own alpha to the client and holds the alpha of what is inside it: its child frames (the bars) and its
+-- own textures (the frame art).
+--
 -- The mouse is followed by events, not every frame: an OnEnter hook (HookScript) on the piece's buttons draws it at
 -- once, and only while the pointer is over a piece a 0.2 s timer looks whether it has left.
 local ADDON_NAME, ns = ...
@@ -59,6 +66,10 @@ Bars.FRAMES = {
   calendar = { { "GameTimeFrame" } },
 }
 
+-- Pieces whose root frames the client animates (an Alpha animation on the root): CraftBuddy holds the alpha of the
+-- root's child frames and textures instead of the root's.
+Bars.INNER = { xpbar = true }
+
 -- Pieces whose mouse frames come later: the quest tracker gets its modules after login
 -- (ObjectiveTrackerFrame:AddModule) and its quest blocks as quests are tracked (module:AddBlock). These client
 -- methods are followed with hooksecurefunc, and a frame later the piece's new frames get their OnEnter hook (under
@@ -71,6 +82,7 @@ local modes = {} -- piece -> mode while active
 local hovered = {} -- piece -> true while the pointer is over it (mouseover pieces)
 local alphas = {} -- frame -> its own alpha (before CraftBuddy touched it, or the client's latest)
 local held = {} -- frame -> the alpha CraftBuddy holds it at; nil while the frame is the client's own
+local holding = {} -- root -> { frame = true } whose alpha CraftBuddy holds for it (the root, or its insides)
 local alphaHooked = {} -- frame -> true whose SetAlpha is followed
 local writing = false -- CraftBuddy's own SetAlpha is running
 local muted = {} -- frame (a piece's root) -> { frame = true } whose mouse CraftBuddy took
@@ -184,13 +196,32 @@ local function setMouse(root, on)
   end)
 end
 
--- Gives a root its own alpha and mouse back and forgets them.
-local function restore(root)
-  held[root] = nil
-  if alphas[root] ~= nil then
-    write(root, alphas[root])
-    alphas[root] = nil
+-- The frames whose alpha CraftBuddy holds for a root: the root itself, or for a Bars.INNER piece its child frames and
+-- its own textures (the root's alpha stays the client's).
+local function alphaTargets(piece, root)
+  if not Bars.INNER[piece] then return { root } end
+  local out = {}
+  pcall(function()
+    for _, child in ipairs({ root:GetChildren() }) do out[#out + 1] = child end
+    for _, region in ipairs({ root:GetRegions() }) do out[#out + 1] = region end
+  end)
+  return out
+end
+
+-- Gives a frame its own alpha back and forgets it.
+local function release(frame)
+  held[frame] = nil
+  if alphas[frame] ~= nil then
+    write(frame, alphas[frame])
+    alphas[frame] = nil
   end
+end
+
+-- Gives a root (and the frames held for it) its own alpha and mouse back and forgets them.
+local function restore(root)
+  for frame in pairs(holding[root] or {}) do release(frame) end
+  holding[root] = nil
+  release(root)
   setMouse(root, true)
 end
 
@@ -203,7 +234,12 @@ local function apply(piece)
       restore(root)
     else
       setMouse(root, state.mouse)
-      setAlpha(root, state.visible)
+      local list = holding[root] or {}
+      holding[root] = list
+      for _, frame in ipairs(alphaTargets(piece, root)) do
+        list[frame] = true
+        setAlpha(frame, state.visible)
+      end
     end
   end
 end

@@ -253,8 +253,11 @@ describe("Game bars: more pieces and hidden in combat", function()
   it("hides a piece made of two frames, found under nested names, in combat only", function()
     local t = start({ bags = false, micro = false })
     local env = t.env
-    local main = env.CreateFrame("Frame", "MainStatusTrackingBarContainer", env.UIParent)
-    local second = env.CreateFrame("Frame", "SecondaryStatusTrackingBarContainer", env.UIParent)
+    local mainRoot = env.CreateFrame("Frame", "MainStatusTrackingBarContainer", env.UIParent)
+    local secondRoot = env.CreateFrame("Frame", "SecondaryStatusTrackingBarContainer", env.UIParent)
+    -- The XP bar is held by what is inside its containers (Bars.INNER): here one bar in each.
+    local main = env.CreateFrame("StatusBar", nil, mainRoot)
+    local second = env.CreateFrame("StatusBar", nil, secondRoot)
     env.Minimap = env.CreateFrame("Frame", nil, env.UIParent)
     env.Minimap.ZoomIn = env.CreateFrame("Button", nil, env.Minimap)
     env.Minimap.ZoomOut = env.CreateFrame("Button", nil, env.Minimap)
@@ -273,6 +276,40 @@ describe("Game bars: more pieces and hidden in combat", function()
     t.s.combat = true
     t.ctl.Fire("PLAYER_REGEN_DISABLED")
     expect(main:GetAlpha()).toBe(1) -- shown again: combat changes nothing
+    expect({ mainRoot:GetAlpha(), secondRoot:GetAlpha() }).toEqual({ 1, 1 }) -- the containers stay the client's
+    expect(t.ctl.errors).toEqual({})
+  end)
+
+  it("keeps the XP bar hidden while the client fades its container in and out (user report 2026-11-19)", function()
+    local t = start({ bags = false, micro = false })
+    local env = t.env
+    -- The client's container: alpha 0 until its FadeInAnimation (an Alpha animation, no SetAlpha call) brings it up.
+    local container = env.CreateFrame("Frame", "MainStatusTrackingBarContainer", env.UIParent)
+    container:SetAlpha(0)
+    local art = container:CreateTexture()
+    local xp = env.CreateFrame("StatusBar", nil, container)
+    local rep = env.CreateFrame("StatusBar", nil, container)
+    xp:EnableMouse(true)
+    function container:IsMouseOver() return t.s.over.MainStatusTrackingBarContainer == true end
+    local function fade(alpha) container.__alpha = alpha end -- what the animation does
+    t.mode("xpbar", "hidden")
+    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 0, 0, 0, 0 })
+    fade(1)
+    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 1, 0, 0, 0 })
+    t.ctl.Fire("PLAYER_ENTERING_WORLD")
+    expect({ container:GetAlpha(), xp:GetAlpha(), xp:IsMouseEnabled() }).toEqual({ 1, 0, false })
+    -- On hover: drawn while the pointer is over it, gone after, whatever the container's own alpha does.
+    t.set("xpbar", "mouseover")
+    t.s.over.MainStatusTrackingBarContainer = true
+    xp:GetScript("OnEnter")(xp)
+    expect({ art:GetAlpha(), xp:GetAlpha() }).toEqual({ 1, 1 })
+    t.s.over.MainStatusTrackingBarContainer = nil
+    t.ctl.Advance(t.Bars.WATCH)
+    fade(0)
+    fade(1)
+    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha() }).toEqual({ 1, 0, 0 })
+    t.set("xpbar", "shown")
+    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 1, 1, 1, 1 })
     expect(t.ctl.errors).toEqual({})
   end)
 

@@ -231,9 +231,15 @@ local function newFrameFactory(ctl, env)
   end
   function frameMethods:AddDoubleLine(left, right) self:AddLine(left .. " | " .. right) end
   function frameMethods:NumLines() return self.__lines and #self.__lines or 0 end
-  -- Child frames (not textures or font strings), in creation order, like the client's GetChildren.
+  -- Child frames (not textures or font strings), in creation order, like the client's GetChildren; textures and
+  -- font strings are the parent's regions (GetRegions).
   local function adopt(parent, child)
-    if type(parent) ~= "table" or child.__type == "Texture" or child.__type == "FontString" then return end
+    if type(parent) ~= "table" then return end
+    if child.__type == "Texture" or child.__type == "FontString" then
+      parent.__regions = parent.__regions or {}
+      parent.__regions[#parent.__regions + 1] = child
+      return
+    end
     parent.__children = parent.__children or {}
     parent.__children[#parent.__children + 1] = child
   end
@@ -250,6 +256,7 @@ local function newFrameFactory(ctl, env)
     adopt(parent, self)
   end
   function frameMethods:GetChildren() return unpack(self.__children or {}) end
+  function frameMethods:GetRegions() return unpack(self.__regions or {}) end
   function frameMethods:EnableMouse(enabled) self.__mouse = enabled and true or false end
   -- Attributes (secure action buttons) are remembered so specs can read what a click would do.
   function frameMethods:SetAttribute(key, value)

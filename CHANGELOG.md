@@ -1,7 +1,11 @@
 # CraftBuddy
 
-## 1.0.0-alpha.2
+## 1.0.0-alpha.3
 
+- **Fixed: a hidden XP bar showing up now and then.** The game fades the XP and reputation bar in and out with its
+  own animation, which CraftBuddy did not see, so a hidden bar came back after a bar change and an on-hover bar
+  sometimes appeared or vanished on its own. CraftBuddy now hides what is inside the bar and leaves the game's fade
+  alone.
 - **Action bars on hover.** Conveniences → Game bars now lists the game's action bars (Action Bar 1 to 8, as Edit
   Mode names them), each with its own mode: shown, on hover, hidden in combat or hidden. On hover a bar appears the
   moment the pointer reaches it; a hidden bar takes no clicks; key bindings work in every mode. A bar the game does
@@ -14,6 +18,9 @@
 
 **Türkçe**
 
+- **Düzeltme: gizli XP çubuğu arada görünüyordu.** Oyun XP ve itibar çubuğunu kendi animasyonuyla açıp kapatıyor;
+  CraftBuddy bunu görmüyordu. Gizli çubuk çubuk değişiminden sonra geri geliyor, fare üstünde modundaki çubuk arada
+  kendiliğinden görünüp kayboluyordu. CraftBuddy artık çubuğun içini gizliyor, oyunun animasyonuna dokunmuyor.
 - **Fare üstünde eylem çubukları.** Kolaylıklar → Oyun çubukları artık oyunun eylem çubuklarını da listeliyor (Eylem
   çubuğu 1–8, Edit Mode'da Action Bar 1–8), her biri kendi moduyla: görünür, fare üstünde, savaşta gizli ya da gizli.
   Fare üstünde modunda çubuk imleç gelir gelmez görünür; gizli çubuk tıklanmaz; kısayol tuşları her modda çalışır.
