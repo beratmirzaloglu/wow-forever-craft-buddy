@@ -258,6 +258,7 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 | `action1` Eylem çubuğu 1 (ana) | `MainActionBar`, `MainMenuBar` |
 | `action2` … `action5` | `MultiBarBottomLeft`, `MultiBarBottomRight`, `MultiBarRight`, `MultiBarLeft` |
 | `action6` … `action8` | `MultiBar5`, `MultiBar6`, `MultiBar7`; istemcide yoksa satır kartta görünmez |
+| `actionAll` Bütün eylem çubukları | `separate` (varsayılan) ya da bir mod: sekizi o modu izler, satırları kilitli; fare üstünde hepsi birlikte (ADR-091) |
 | `stance` Duruş çubuğu | `StanceBar`, `StanceBarFrame`, `ShapeshiftBarFrame` |
 | `pet` Pet çubuğu | `PetActionBar`, `PetActionBarFrame` |
 | `bags` Çanta çubuğu | `BagsBar` |
@@ -270,7 +271,7 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - **Sadece alpha ve fare** (ADR-025): `SetAlpha`, `EnableMouse`. Gizli parçanın düğmeleri fareyi bırakır, kısayol tuşları çalışır. Korumalı düğmenin (duruş, pet, görev eşyası) faresi savaşta değişmez, `PLAYER_REGEN_ENABLED`'da tamamlanır.
 - **Fare üstünde:** düğmelere bir kez `HookScript("OnEnter")`; imleç gelince çizilir, sadece imleç üstündeyken 0,2 sn'lik ticker çıkışı yoklar.
 - **İstemcinin alpha'sı (hata düzeltmesi, ADR-084):** tutulan her frame'in `SetAlpha`'sı `hooksecurefunc` ile izlenir; istemcinin değeri frame'in kendi alpha'sı olur, gizli tutulan frame hemen 0'a döner. Etkinken `PLAYER_ENTERING_WORLD` ve Edit Mode çıkışından bir frame sonra yeniden uygulanır.
-- **Kendi kendini canlandıran kaplar (`Bars.INNER`, kullanıcı raporu 2026-11-19):** XP/itibar kapları alpha'larını bir Alpha animasyonuyla (`FadeInAnimation`, `SetAlpha`'sız) değiştirir. `xpbar`'da kabın alpha'sı istemcinin kalır; CraftBuddy kabın çocuk frame'lerinin ve dokularının alpha'sını tutar.
+- **Kendi kendini canlandıran kaplar (`Bars.INNER`, kullanıcı raporu 2026-11-19):** XP/itibar kapları alpha'larını bir Alpha animasyonuyla (`FadeInAnimation`, `SetAlpha`'sız) değiştirir. `xpbar`'da CraftBuddy kabın animasyonlarının bitişini (`OnFinished`/`OnStop`) izler ve kabın yanında çocuk frame'lerini ve dokularını da tutar (ADR-084).
 - **Edit Mode** açıkken her parça görünür. **Güvenli mod** veya modül kapalı: her şey geri verilir.
 - Başka addonlar (`bars = true`): ForeverPlus, EllesmereUI Action Bars, Bartender4, Dominos, ElvUI; kartta uyarı bandı.
 - Hata ayıklama: `/craftbuddy debug bars`. Test: `tests/bars_spec.lua`.

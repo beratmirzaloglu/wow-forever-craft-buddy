@@ -20,9 +20,11 @@
 -- The XP bar's containers fade themselves in and out with an Alpha animation (StatusTrackingBarContainerTemplate's
 -- FadeInAnimation, setToFinalAlpha): it sets the alpha without SetAlpha, so the hook above never saw it, and a
 -- container held at 0 looked faded out to the client, which faded it in again at the next bar change (user report
--- 2026-11-19: the XP bar "hidden" came back now and then). For such a piece (Bars.INNER) CraftBuddy leaves the
--- container's own alpha to the client and holds the alpha of what is inside it: its child frames (the bars) and its
--- own textures (the frame art).
+-- 2026-11-19: the XP bar "hidden" came back now and then). For such a piece (Bars.INNER) CraftBuddy follows the
+-- root's animations too (OnFinished, OnStop: the root goes back to the alpha CraftBuddy holds, and the client's final
+-- alpha becomes its own), and holds what is inside the root as well (its child frames, the bars, and its textures,
+-- the frame art), so nothing shows while the client's fade plays. Holding only the inside (1.0.0-alpha.3) was not
+-- enough on Forever: the bar stayed drawn (user report 2026-11-19, after /reload).
 --
 -- The mouse is followed by events, not every frame: an OnEnter hook (HookScript) on the piece's buttons draws it at
 -- once, and only while the pointer is over a piece a 0.2 s timer looks whether it has left.
@@ -66,8 +68,8 @@ Bars.FRAMES = {
   calendar = { { "GameTimeFrame" } },
 }
 
--- Pieces whose root frames the client animates (an Alpha animation on the root): CraftBuddy holds the alpha of the
--- root's child frames and textures instead of the root's.
+-- Pieces whose root frames the client animates (an Alpha animation on the root): CraftBuddy follows the root's
+-- animations and holds the alpha of the root's child frames and textures as well as the root's.
 Bars.INNER = { xpbar = true }
 
 -- Pieces whose mouse frames come later: the quest tracker gets its modules after login
@@ -79,11 +81,15 @@ Bars.LATER = { tracker = { "AddModule", "AddBlock" } }
 
 local active = false
 local modes = {} -- piece -> mode while active
+local linked = false -- "All action bars" has a mode: the action bars show and hide together
+local ACTION = {}
+for _, piece in ipairs(Logic.ACTION_BARS) do ACTION[piece] = true end
 local hovered = {} -- piece -> true while the pointer is over it (mouseover pieces)
 local alphas = {} -- frame -> its own alpha (before CraftBuddy touched it, or the client's latest)
 local held = {} -- frame -> the alpha CraftBuddy holds it at; nil while the frame is the client's own
 local holding = {} -- root -> { frame = true } whose alpha CraftBuddy holds for it (the root, or its insides)
 local alphaHooked = {} -- frame -> true whose SetAlpha is followed
+local animHooked = {} -- animation group -> true whose end is followed (Bars.INNER roots)
 local writing = false -- CraftBuddy's own SetAlpha is running
 local muted = {} -- frame (a piece's root) -> { frame = true } whose mouse CraftBuddy took
 local hooked = {} -- frame -> piece whose OnEnter is hooked
@@ -159,6 +165,23 @@ local function followAlpha(root)
   if ok then alphaHooked[root] = true end
 end
 
+-- Follows the end of a root's animations (Bars.INNER), once per animation group: the client's final alpha is the
+-- root's own, and a root CraftBuddy holds hidden goes back to 0. The hooks stay while the card is off and then do
+-- nothing.
+local function followAnimations(root)
+  local ok, groups = pcall(function() return { root:GetAnimationGroups() } end)
+  if not ok then return end
+  for _, group in ipairs(groups) do
+    if not animHooked[group] and type(group.HookScript) == "function" then
+      local done = function() Util.SafeCallAs(SOURCE, onClientAlpha, root, ask(root, "GetAlpha")) end
+      if pcall(group.HookScript, group, "OnFinished", done) then
+        pcall(group.HookScript, group, "OnStop", done)
+        animHooked[group] = true
+      end
+    end
+  end
+end
+
 local function setAlpha(root, visible)
   if alphas[root] == nil then alphas[root] = ask(root, "GetAlpha") or 1 end
   followAlpha(root)
@@ -196,11 +219,12 @@ local function setMouse(root, on)
   end)
 end
 
--- The frames whose alpha CraftBuddy holds for a root: the root itself, or for a Bars.INNER piece its child frames and
--- its own textures (the root's alpha stays the client's).
+-- The frames whose alpha CraftBuddy holds for a root: the root itself, and for a Bars.INNER piece its child frames and
+-- its own textures too.
 local function alphaTargets(piece, root)
   if not Bars.INNER[piece] then return { root } end
-  local out = {}
+  followAnimations(root)
+  local out = { root }
   pcall(function()
     for _, child in ipairs({ root:GetChildren() }) do out[#out + 1] = child end
     for _, region in ipairs({ root:GetRegions() }) do out[#out + 1] = region end
@@ -260,9 +284,18 @@ local function stopWatch()
   end
 end
 
+-- The pieces shown and hidden with a piece: all eight action bars while they are linked, else the piece alone.
+local function peers(piece)
+  if linked and ACTION[piece] then return Logic.ACTION_BARS end
+  return { piece }
+end
+
+-- Whether the pointer is over a piece (over any of its peers while the action bars are linked).
 local function over(piece)
-  for _, root in ipairs((rootsOf(piece))) do
-    if ask(root, "IsMouseOver") == true then return true end
+  for _, p in ipairs(peers(piece)) do
+    for _, root in ipairs((rootsOf(p))) do
+      if ask(root, "IsMouseOver") == true then return true end
+    end
   end
   return false
 end
@@ -284,8 +317,12 @@ end
 local function onEnter(frame)
   local piece = hooked[frame]
   if not (active and piece and modes[piece] == "mouseover") or hovered[piece] then return end
-  hovered[piece] = true
-  apply(piece)
+  for _, p in ipairs(peers(piece)) do
+    if modes[p] == "mouseover" and not hovered[p] then
+      hovered[p] = true
+      apply(p)
+    end
+  end
   if not ticker then
     ticker = C_Timer.NewTicker(Bars.WATCH, function() Util.SafeCallAs(SOURCE, watch) end)
   end
@@ -421,16 +458,16 @@ end
 local function wanted()
   local m = M()
   local s = m:Settings().bars or {}
-  local out = {}
-  for _, piece in ipairs(Logic.BAR_PIECES) do out[piece] = Logic.BarMode(s[piece]) end
-  return Logic.BarsActive(m:IsEnabled() and s.enabled == true, ns.Integrations:IsSafeMode(), out), out
+  local out, link = Logic.BarModes(s)
+  return Logic.BarsActive(m:IsEnabled() and s.enabled == true, ns.Integrations:IsSafeMode(), out), out, link
 end
 
 -- Follows the settings, safe mode and the module: touches the pieces that ask for it and gives the others back.
 function Bars:Refresh(off)
-  local on, want = wanted()
+  local on, want, link = wanted()
   active = on and not off
   modes = active and want or {}
+  linked = active and link or false
   editing = active and Compat.IsEditModeOpen() or false
   inCombat = Compat.InCombat()
   for _, piece in ipairs(Logic.BAR_PIECES) do
@@ -461,10 +498,15 @@ function Bars:State()
   return active, ticker ~= nil, editing
 end
 
--- A piece's mode as saved ("shown" | "mouseover" | "combat" | "hidden").
+-- A piece's mode as it applies ("shown" | "mouseover" | "combat" | "hidden"): an action bar follows "All action
+-- bars" while that has a mode.
 function Bars:ModeOf(piece)
-  local s = M():Settings().bars or {}
-  return Logic.BarMode(s[piece])
+  return (Logic.BarModes(M():Settings().bars))[piece]
+end
+
+-- "All action bars" as saved ("separate" | a mode).
+function Bars:AllActionMode()
+  return Logic.ActionAllMode((M():Settings().bars or {}).actionAll)
 end
 
 -- The first frame CraftBuddy uses for a piece and the names of all it found, nil when the client has none (V56).
@@ -479,6 +521,23 @@ function Bars:NamesOf(piece)
   local out = {}
   for _, alternatives in ipairs(Bars.FRAMES[piece] or {}) do
     for _, name in ipairs(alternatives) do out[#out + 1] = name end
+  end
+  return out
+end
+
+-- For /craftbuddy debug bars: each root of a piece with its name, alpha, child frames and those shown.
+function Bars:Inside(piece)
+  local roots, names = rootsOf(piece)
+  local out = {}
+  for i, root in ipairs(roots) do
+    local children, shown = 0, 0
+    pcall(function()
+      for _, child in ipairs({ root:GetChildren() }) do
+        children = children + 1
+        if ask(child, "IsShown") == true then shown = shown + 1 end
+      end
+    end)
+    out[#out + 1] = { name = names[i], alpha = ask(root, "GetAlpha"), children = children, shown = shown }
   end
   return out
 end

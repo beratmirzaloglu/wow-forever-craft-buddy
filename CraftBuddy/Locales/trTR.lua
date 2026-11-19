@@ -133,6 +133,7 @@ ns.Locale:Register("trTR", {
   DEBUG_LOOT_PLAN = "Hızlı yağma şunları alırdı: {list}",
   DEBUG_BARS_PIECE = "{piece}: frame {frame} · mod {mode} · faresi alınmış düğme: {muted}",
   DEBUG_BARS_TRIED = "Aranan: {list}",
+  DEBUG_BARS_INSIDE = "  {frame}: alpha {alpha} · içinde {children} frame, {shown} tanesi görünür",
   DEBUG_BARS_STATE = "CraftBuddy çubukları tutuyor: {active} · imleç izleniyor: {watching} · Edit Mode açık: {editing}",
   -- /craftbuddy debug infobar (V51)
   DEBUG_INFOBAR_VALUES = "Dayanıklılık %{durability} (en düşük parça %{lowest}) · ping ev {home} ms, dünya {world} ms · {fps} fps · çanta {free}/{total} boş",
@@ -706,6 +707,8 @@ ns.Locale:Register("trTR", {
   -- Oyun çubukları (Bars.lua, docs/13 §Oyun çubukları, ADR-084)
   CONV_BARS_TITLE = "Oyun çubukları",
   CONV_BARS_DESC = "Oyunun eylem çubuklarını, duruş, pet ve çanta çubuklarını, mikro menüyü ve dahasını gizle ya da sadece fare üstündeyken göster. Her çubuk ayrı ayrı.",
+  CONV_BARS_ACTIONALL = "Bütün eylem çubukları",
+  CONV_BARS_ACTIONALL_DESC = "Sekiz eylem çubuğunun hepsi için tek mod. Fare üstünde modunda herhangi birinin üstüne gelince hepsi birlikte görünür. Alttaki çubuklar o zaman bunu izler.",
   CONV_BARS_ACTION1 = "Eylem çubuğu 1",
   CONV_BARS_ACTION1_DESC = "Ana çubuk: 1'den ='e kadar düğmeler. Gizliyken de kısayol tuşları çalışır.",
   CONV_BARS_ACTION2 = "Eylem çubuğu 2",
@@ -740,6 +743,7 @@ ns.Locale:Register("trTR", {
   CONV_BARS_CLOCK_DESC = "Minimap'in altındaki saat.",
   CONV_BARS_CALENDAR = "Takvim düğmesi",
   CONV_BARS_CALENDAR_DESC = "Minimap'in yanındaki gece-gündüz düğmesi.",
+  CONV_BARS_MODE_SEPARATE = "Her biri ayrı",
   CONV_BARS_MODE_SHOWN = "Görünür",
   CONV_BARS_MODE_MOUSEOVER = "Fare üstünde",
   CONV_BARS_MODE_COMBAT = "Savaşta gizli",

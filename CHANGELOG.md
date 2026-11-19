@@ -1,7 +1,12 @@
 # CraftBuddy
 
-## 1.0.0-alpha.3
+## 1.0.0-alpha.4
 
+- **All action bars.** A new "All action bars" choice on Game bars: "Each on its own" or one mode for all eight.
+  While it has a mode, the bars' own rows are locked to it, and on hover they come and go together: point at any
+  action bar and all of them show, move between them and they stay, leave them and all go.
+- **Fixed for good: the hidden XP bar.** 1.0.0-alpha.3 still left it drawn after /reload. CraftBuddy now also
+  catches the end of the game's fade and hides the bar's insides while the fade plays.
 - **Fixed: a hidden XP bar showing up now and then.** The game fades the XP and reputation bar in and out with its
   own animation, which CraftBuddy did not see, so a hidden bar came back after a bar change and an on-hover bar
   sometimes appeared or vanished on its own. CraftBuddy now hides what is inside the bar and leaves the game's fade
@@ -18,6 +23,11 @@
 
 **Türkçe**
 
+- **Bütün eylem çubukları.** Oyun çubukları kartında yeni "Bütün eylem çubukları" seçimi: "Her biri ayrı" ya da
+  sekizi için tek mod. Mod seçiliyken çubukların kendi satırları kilitlenir; fare üstünde modunda hepsi birlikte
+  gelir gider: herhangi bir eylem çubuğunun üstüne gel, hepsi görünür; aralarında gezin, kalırlar; çık, hepsi gider.
+- **Gizli XP çubuğu kesin düzeldi.** 1.0.0-alpha.3'te /reload sonrası yine görünür kalıyordu. CraftBuddy artık
+  oyunun fade animasyonunun bitişini de yakalıyor ve animasyon sürerken çubuğun içini gizli tutuyor.
 - **Düzeltme: gizli XP çubuğu arada görünüyordu.** Oyun XP ve itibar çubuğunu kendi animasyonuyla açıp kapatıyor;
   CraftBuddy bunu görmüyordu. Gizli çubuk çubuk değişiminden sonra geri geliyor, fare üstünde modundaki çubuk arada
   kendiliğinden görünüp kayboluyordu. CraftBuddy artık çubuğun içini gizliyor, oyunun animasyonuna dokunmuyor.

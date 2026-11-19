@@ -7,7 +7,7 @@
 --   { type = "toggle",    labelKey, descKey | desc(), get, set, enabled() }
 --   { type = "range",     labelKey, descKey, min, max, step, format, get, set }
 --   { type = "segmented", labelKey, descKey, options, get, set, optionEnabled(value) -> ok, tooltip }
---   { type = "select",    labelKey, descKey, options, get, set, optionEnabled(value) -> ok, tooltip }  -- a Dropdown
+--   { type = "select",    labelKey, descKey, options, get, set, optionEnabled(value) -> ok, tooltip, enabled() }  -- a Dropdown
 --   { type = "button",    labelKey, descKey, buttonKey, variant, onClick(button) }
 --   { type = "value",     labelKey, value() }                               -- text on the right
 --   { type = "info",      labelKey, descKey | desc() }                      -- words only

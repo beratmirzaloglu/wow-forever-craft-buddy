@@ -334,6 +334,26 @@ function Logic.BarMode(mode)
   return BAR_KNOWN[mode] and mode or "shown"
 end
 
+-- "All action bars" (bars.actionAll, user request 2026-11-19): "separate" (each action bar has its own mode, the
+-- default) or one mode for all eight. Anything unknown is "separate".
+function Logic.ActionAllMode(mode)
+  return BAR_KNOWN[mode] and mode or "separate"
+end
+
+-- Every piece's mode from the saved settings s (bars.*): an action bar follows "All action bars" unless that is
+-- "separate". Also returns whether the action bars are linked (one mode, hovered together).
+function Logic.BarModes(s)
+  s = type(s) == "table" and s or {}
+  local all = Logic.ActionAllMode(s.actionAll)
+  local linked = all ~= "separate"
+  local out = {}
+  for _, piece in ipairs(Logic.BAR_PIECES) do out[piece] = Logic.BarMode(s[piece]) end
+  if linked then
+    for _, piece in ipairs(Logic.ACTION_BARS) do out[piece] = all end
+  end
+  return out, linked
+end
+
 -- What a piece looks like now: visible (drawn), mouse (its buttons take clicks), and touched (false: give the piece
 -- its own alpha and mouse back). While Edit Mode is open every piece shows, so it can be found and moved.
 --   s = { mode, hovered, editing, inCombat }

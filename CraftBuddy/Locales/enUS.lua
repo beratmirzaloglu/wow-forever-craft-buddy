@@ -132,6 +132,7 @@ ns.Locale:Register("enUS", {
   DEBUG_LOOT_PLAN = "Fast loot would take: {list}",
   DEBUG_BARS_PIECE = "{piece}: frame {frame} · mode {mode} · buttons without mouse: {muted}",
   DEBUG_BARS_TRIED = "Looked for: {list}",
+  DEBUG_BARS_INSIDE = "  {frame}: alpha {alpha} · {children} frames inside, {shown} shown",
   DEBUG_BARS_STATE = "CraftBuddy holds the bars: {active} · watching the pointer: {watching} · Edit Mode open: {editing}",
   -- /craftbuddy debug infobar (V51)
   DEBUG_INFOBAR_VALUES = "Durability {durability}% (lowest item {lowest}%) · latency home {home} ms, world {world} ms · {fps} fps · bags {free}/{total} free",
@@ -705,6 +706,8 @@ ns.Locale:Register("enUS", {
   -- Game bars (Bars.lua, docs/13 §Oyun çubukları, ADR-084)
   CONV_BARS_TITLE = "Game bars",
   CONV_BARS_DESC = "Hide the game's action bars, stance, pet and bag bars, the micro menu and more, or show them only on hover. Each bar on its own.",
+  CONV_BARS_ACTIONALL = "All action bars",
+  CONV_BARS_ACTIONALL_DESC = "One mode for all eight action bars. On hover, pointing at any of them shows them all at once. The bars below then follow it.",
   CONV_BARS_ACTION1 = "Action Bar 1",
   CONV_BARS_ACTION1_DESC = "The main bar: buttons 1 to =. Their key bindings still work while it is hidden.",
   CONV_BARS_ACTION2 = "Action Bar 2",
@@ -739,6 +742,7 @@ ns.Locale:Register("enUS", {
   CONV_BARS_CLOCK_DESC = "The time under the minimap.",
   CONV_BARS_CALENDAR = "Calendar button",
   CONV_BARS_CALENDAR_DESC = "The day-and-night button beside the minimap.",
+  CONV_BARS_MODE_SEPARATE = "Each on its own",
   CONV_BARS_MODE_SHOWN = "Shown",
   CONV_BARS_MODE_MOUSEOVER = "On hover",
   CONV_BARS_MODE_COMBAT = "Hidden in combat",

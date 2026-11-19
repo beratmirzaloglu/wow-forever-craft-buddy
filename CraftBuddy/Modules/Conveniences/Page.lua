@@ -133,16 +133,29 @@ local BAR_MODE_OPTIONS = {
 local ACTION_BAR = {}
 for _, piece in ipairs(Logic.ACTION_BARS) do ACTION_BAR[piece] = true end
 
+-- "All action bars": each on its own, or one mode for all eight (then their own rows are locked and show it).
+local ALL_ACTION_OPTIONS = { { value = "separate", textKey = "CONV_BARS_MODE_SEPARATE" } }
+for _, option in ipairs(BAR_MODE_OPTIONS) do ALL_ACTION_OPTIONS[#ALL_ACTION_OPTIONS + 1] = option end
+
+local function separate() return Conveniences.Bars:AllActionMode() == "separate" end
+
 local function barRow(piece)
   local key = "CONV_BARS_" .. piece:upper()
   return { type = "select", labelKey = key, descKey = key .. "_DESC", options = BAR_MODE_OPTIONS,
     get = function() return Conveniences.Bars:ModeOf(piece) end, set = write("bars." .. piece),
-    visible = ACTION_BAR[piece] and function() return Conveniences.Bars:FrameOf(piece) ~= nil end or nil }
+    visible = ACTION_BAR[piece] and function() return Conveniences.Bars:FrameOf(piece) ~= nil end or nil,
+    enabled = ACTION_BAR[piece] and separate or nil }
+end
+
+local function allActionRow()
+  return { type = "select", labelKey = "CONV_BARS_ACTIONALL", descKey = "CONV_BARS_ACTIONALL_DESC",
+    options = ALL_ACTION_OPTIONS, get = function() return Conveniences.Bars:AllActionMode() end,
+    set = write("bars.actionAll"), visible = function() return Conveniences.Bars:FrameOf("action1") ~= nil end }
 end
 
 -- The game bars card's rows: the other addons, every piece, then what Edit Mode and safe mode do.
 local function barRows()
-  local rows = { otherRow("bars", "CONV_OTHER_BARS") }
+  local rows = { otherRow("bars", "CONV_OTHER_BARS"), allActionRow() }
   for _, piece in ipairs(Logic.BAR_PIECES) do rows[#rows + 1] = barRow(piece) end
   rows[#rows + 1] = { type = "info", labelKey = "CONV_BARS_EDIT_MODE", descKey = "CONV_BARS_EDIT_MODE_DESC" }
   rows[#rows + 1] = { type = "info", labelKey = "CONV_SAFE_MODE", descKey = "CONV_BARS_SAFE_MODE_DESC",

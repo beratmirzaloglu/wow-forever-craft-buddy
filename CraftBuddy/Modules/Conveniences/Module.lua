@@ -41,8 +41,9 @@ local M = ns.ModuleManager:Register("Conveniences", {
     audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
     cursor = { enabled = false, size = 48, color = "accent", combat = false }, -- Cursor.lua: the mouse circle;
       -- color: "accent" | "class" | "white"; combat: only while fighting
-    -- Bars.lua (ADR-084): the game's own bars, each "shown" | "mouseover" | "combat" | "hidden" (Logic.BAR_MODES)
-    bars = { enabled = false, action1 = "shown", action2 = "shown", action3 = "shown", action4 = "shown",
+    -- Bars.lua (ADR-084): the game's own bars, each "shown" | "mouseover" | "combat" | "hidden" (Logic.BAR_MODES);
+    -- actionAll: "separate" or one mode for all eight action bars (ADR-091)
+    bars = { enabled = false, actionAll = "separate", action1 = "shown", action2 = "shown", action3 = "shown", action4 = "shown",
       action5 = "shown", action6 = "shown", action7 = "shown", action8 = "shown", stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
       tracker = "shown", zoom = "shown", clock = "shown", calendar = "shown" },
     food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
@@ -627,6 +628,12 @@ ns.Slash:RegisterDebug("bars", function()
       mode = L["CONV_BARS_MODE_" .. Bars:ModeOf(piece):upper()], muted = Bars:MutedCount(piece),
     }))
     if not frame then Util.Print(L:F("DEBUG_BARS_TRIED", { list = table_concat(Bars:NamesOf(piece), L.LIST_COMMA) })) end
+    if Bars.INNER[piece] then
+      for _, r in ipairs(Bars:Inside(piece)) do
+        Util.Print(L:F("DEBUG_BARS_INSIDE", { frame = r.name, alpha = ("%.2f"):format(tonumber(r.alpha) or -1),
+          children = r.children, shown = r.shown }))
+      end
+    end
   end
   local active, watching, editing = Bars:State()
   Util.Print(L:F("DEBUG_BARS_STATE", { active = yesNo(active), watching = yesNo(watching), editing = yesNo(editing) }))

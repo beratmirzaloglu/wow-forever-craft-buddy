@@ -11,6 +11,14 @@ do
 end
 
 describe("Conveniences.Logic: game bars", function()
+  it("makes every action bar follow All action bars unless it is each on its own", function()
+    local modes, linked = Logic.BarModes({ action1 = "hidden", action2 = "combat", stance = "hidden" })
+    expect({ modes.action1, modes.action2, modes.action3, modes.stance, linked }).toEqual({ "hidden", "combat", "shown", "hidden", false })
+    modes, linked = Logic.BarModes({ actionAll = "mouseover", action1 = "hidden", stance = "hidden" })
+    expect({ modes.action1, modes.action8, modes.stance, linked }).toEqual({ "mouseover", "mouseover", "hidden", true })
+    expect({ Logic.ActionAllMode(nil), Logic.ActionAllMode("odd"), Logic.ActionAllMode("hidden") }).toEqual({ "separate", "separate", "hidden" })
+  end)
+
   it("keeps a known mode and turns anything else into shown", function()
     expect({ Logic.BarMode("hidden"), Logic.BarMode("mouseover"), Logic.BarMode("fade"), Logic.BarMode(nil) })
       .toEqual({ "hidden", "mouseover", "shown", "shown" })
@@ -276,11 +284,11 @@ describe("Game bars: more pieces and hidden in combat", function()
     t.s.combat = true
     t.ctl.Fire("PLAYER_REGEN_DISABLED")
     expect(main:GetAlpha()).toBe(1) -- shown again: combat changes nothing
-    expect({ mainRoot:GetAlpha(), secondRoot:GetAlpha() }).toEqual({ 1, 1 }) -- the containers stay the client's
+    expect({ mainRoot:GetAlpha(), secondRoot:GetAlpha() }).toEqual({ 1, 1 })
     expect(t.ctl.errors).toEqual({})
   end)
 
-  it("keeps the XP bar hidden while the client fades its container in and out (user report 2026-11-19)", function()
+  it("keeps the XP bar hidden while the client fades its container in and out (user reports 2026-11-19)", function()
     local t = start({ bags = false, micro = false })
     local env = t.env
     -- The client's container: alpha 0 until its FadeInAnimation (an Alpha animation, no SetAlpha call) brings it up.
@@ -291,25 +299,37 @@ describe("Game bars: more pieces and hidden in combat", function()
     local rep = env.CreateFrame("StatusBar", nil, container)
     xp:EnableMouse(true)
     function container:IsMouseOver() return t.s.over.MainStatusTrackingBarContainer == true end
-    local function fade(alpha) container.__alpha = alpha end -- what the animation does
+    local hooks = {}
+    local fadeIn = { HookScript = function(_, script, fn) hooks[#hooks + 1] = { script, fn } end }
+    function container:GetAnimationGroups() return fadeIn end
+    -- What the animation does: alpha set without SetAlpha, then OnFinished.
+    local function fade(alpha)
+      container.__alpha = alpha
+      for _, h in ipairs(hooks) do if h[1] == "OnFinished" then h[2](fadeIn) end end
+    end
+    local function looks() return { container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() } end
     t.mode("xpbar", "hidden")
-    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 0, 0, 0, 0 })
+    expect(looks()).toEqual({ 0, 0, 0, 0 })
     fade(1)
-    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 1, 0, 0, 0 })
+    expect(looks()).toEqual({ 0, 0, 0, 0 })
+    -- While the fade plays (before OnFinished) only the container's alpha moves: what is inside stays hidden.
+    container.__alpha = 0.5
+    expect({ art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 0, 0, 0 })
+    fade(1)
     t.ctl.Fire("PLAYER_ENTERING_WORLD")
-    expect({ container:GetAlpha(), xp:GetAlpha(), xp:IsMouseEnabled() }).toEqual({ 1, 0, false })
-    -- On hover: drawn while the pointer is over it, gone after, whatever the container's own alpha does.
+    expect({ container:GetAlpha(), xp:GetAlpha(), xp:IsMouseEnabled() }).toEqual({ 0, 0, false })
+    expect(t.run("debug bars")).toContain("  MainStatusTrackingBarContainer: alpha 0.00 · 2 frames inside")
+    -- On hover: drawn at the client's own alpha (its fade's end) while the pointer is over it, gone after.
     t.set("xpbar", "mouseover")
     t.s.over.MainStatusTrackingBarContainer = true
     xp:GetScript("OnEnter")(xp)
-    expect({ art:GetAlpha(), xp:GetAlpha() }).toEqual({ 1, 1 })
+    expect(looks()).toEqual({ 1, 1, 1, 1 })
     t.s.over.MainStatusTrackingBarContainer = nil
     t.ctl.Advance(t.Bars.WATCH)
-    fade(0)
     fade(1)
-    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha() }).toEqual({ 1, 0, 0 })
+    expect(looks()).toEqual({ 0, 0, 0, 0 })
     t.set("xpbar", "shown")
-    expect({ container:GetAlpha(), art:GetAlpha(), xp:GetAlpha(), rep:GetAlpha() }).toEqual({ 1, 1, 1, 1 })
+    expect(looks()).toEqual({ 1, 1, 1, 1 })
     expect(t.ctl.errors).toEqual({})
   end)
 
@@ -372,6 +392,33 @@ describe("Game bars: action bars (ADR-091)", function()
     t.set("action2", "shown")
     t.set("action1", "shown")
     expect({ t.look("MainMenuBar"), t.look("MultiBarBottomLeft") }).toEqual({ "1.0 m m m m", "1.0 m m m m" })
+    expect(t.ctl.errors).toEqual({})
+  end)
+
+  it("shows and hides all action bars together while All action bars is on hover", function()
+    local t = start({ actionBars = { "MainMenuBar", "MultiBarBottomLeft", "MultiBarRight" } })
+    t.mode("action2", "hidden") -- its own mode, overridden while linked
+    t.set("actionAll", "mouseover")
+    local function looks() return { t.look("MainMenuBar"), t.look("MultiBarBottomLeft"), t.look("MultiBarRight") } end
+    expect(looks()).toEqual({ "0.0 m m m m", "0.0 m m m m", "0.0 m m m m" })
+    t.enter("MultiBarRight", 3)
+    expect(looks()).toEqual({ "1.0 m m m m", "1.0 m m m m", "1.0 m m m m" })
+    -- The pointer moves from one bar to another: all stay drawn.
+    t.s.over.MultiBarRight = nil
+    t.s.over.MainMenuBar = true
+    t.ctl.Advance(t.Bars.WATCH)
+    expect(looks()).toEqual({ "1.0 m m m m", "1.0 m m m m", "1.0 m m m m" })
+    t.s.over.MainMenuBar = nil
+    t.ctl.Advance(t.Bars.WATCH)
+    expect(looks()).toEqual({ "0.0 m m m m", "0.0 m m m m", "0.0 m m m m" })
+    expect(select(1, t.Bars:State())).toBe(true)
+    expect(select(2, t.Bars:State())).toBe(false) -- the pointer timer stopped
+    -- Each on its own again: every bar its own mode.
+    t.set("actionAll", "separate")
+    expect(looks()).toEqual({ "1.0 m m m m", "0.0 - - - -", "1.0 m m m m" })
+    t.set("action1", "mouseover")
+    t.enter("MainMenuBar", 1)
+    expect({ t.look("MainMenuBar"), t.look("MultiBarRight") }).toEqual({ "1.0 m m m m", "1.0 m m m m" })
     expect(t.ctl.errors).toEqual({})
   end)
 
@@ -458,11 +505,27 @@ describe("Game bars card", function()
     M:Write("bars.enabled", true)
     settle()
     local shown = texts(card)
-    expect({ shown[1], shown[2], shown[3] }).toEqual({ "Action Bar 1", "Action Bar 2", "Stance bar" })
+    expect({ shown[1], shown[2], shown[3], shown[4] }).toEqual({ "All action bars", "Action Bar 1", "Action Bar 2", "Stance bar" })
     pick(card, "CONV_BARS_ACTION2", 2)
     settle()
     expect({ M:Settings().bars.action1, M:Settings().bars.action2 }).toEqual({ "shown", "mouseover" })
     M:Write("bars.action2", "shown")
+    settle()
+  end)
+
+  it("locks every action bar's row to the mode All action bars picks, and frees them on Each on its own", function()
+    expect(row(card, "CONV_BARS_ACTIONALL").control.label:GetText()).toBe("Each on its own")
+    M:Write("bars.action1", "hidden")
+    pick(card, "CONV_BARS_ACTIONALL", 3) -- On hover
+    settle()
+    local a1, a2 = row(card, "CONV_BARS_ACTION1").control, row(card, "CONV_BARS_ACTION2").control
+    expect({ M:Settings().bars.actionAll, a1.label:GetText(), a2.label:GetText(), a1.enabled, a2.enabled })
+      .toEqual({ "mouseover", "On hover", "On hover", false, false })
+    expect(row(card, "CONV_BARS_STANCE").control.enabled).toBe(true)
+    pick(card, "CONV_BARS_ACTIONALL", 1)
+    settle()
+    expect({ a1.label:GetText(), a2.label:GetText(), a1.enabled }).toEqual({ "Hidden", "Shown", true })
+    M:Write("bars.action1", "shown")
     settle()
   end)
 
@@ -482,7 +545,8 @@ describe("Game bars card", function()
     ns.Locale:Set("trTR")
     settle()
     expect(card.headTitle:GetText()).toBe("Oyun çubukları")
-    expect(texts(card)[1]).toBe("Eylem çubuğu 1")
+    expect({ texts(card)[1], texts(card)[2] }).toEqual({ "Bütün eylem çubukları", "Eylem çubuğu 1" })
+    expect(row(card, "CONV_BARS_ACTIONALL").control.label:GetText()).toBe("Her biri ayrı")
     expect(row(card, "CONV_BARS_PET").control.label:GetText()).toBe("Görünür")
     ns.Locale:Set("enUS")
     settle()
