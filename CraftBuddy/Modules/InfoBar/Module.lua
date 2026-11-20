@@ -22,10 +22,14 @@ local M = ns.ModuleManager:Register("InfoBar", {
   group = "utility",
   defaults = {
     -- the bar itself; the module's own `enabled` keeps the page in the sidebar
-    bar = { enabled = false, scale = 1.0, background = 85, hideInCombat = false, dividers = false, dividerWidth = 1,
+    bar = { enabled = true, scale = 1.0, background = 85, hideInCombat = false, dividers = false, dividerWidth = 1,
       textOutline = "auto" }, -- dividerWidth: 1..4 px; textOutline: "auto" (below 40% background) | "on" | "off"
     place = { point = "TOP", relPoint = "TOP", x = 0, y = -4, locked = false }, -- UI.Movable
-    elements = { shown = { coords = true, money = true, durability = true, latency = true, fps = true, xp = true } },
+    -- ready on the first install (ADR-092): clock, FPS, latency, durability, gold, bag space, XP, in that order
+    elements = { order = { "clock", "fps", "latency", "durability", "money", "bags", "xp", "coords", "supply", "hearth",
+      "profession", "cooldown" },
+      shown = { clock = true, fps = true, latency = true, durability = true, money = true, bags = true, xp = true,
+        coords = false } },
     durabilityMode = "overall", -- "overall" | "lowest"
     clock24 = true,
     clockShow = "local", -- "local" | "realm" | "both"

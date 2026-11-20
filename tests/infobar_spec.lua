@@ -19,9 +19,9 @@ end
 
 describe("InfoBar.Logic.NormalizeOrder and Move", function()
   it("fills in the default order and drops unknown or repeated ids", function()
-    expect(Logic.NormalizeOrder(nil)).toEqual({ "coords", "money", "durability", "bags", "latency", "fps", "clock", "xp", "supply", "hearth", "profession", "cooldown", "layer" })
+    expect(Logic.NormalizeOrder(nil)).toEqual({ "coords", "money", "durability", "bags", "latency", "fps", "clock", "xp", "supply", "hearth", "profession", "cooldown" })
     expect(Logic.NormalizeOrder({ "fps", "bogus", "fps", "coords" }))
-      .toEqual({ "fps", "coords", "money", "durability", "bags", "latency", "clock", "xp", "supply", "hearth", "profession", "cooldown", "layer" })
+      .toEqual({ "fps", "coords", "money", "durability", "bags", "latency", "clock", "xp", "supply", "hearth", "profession", "cooldown" })
   end)
 
   it("moves one element up or down, and not past either end", function()

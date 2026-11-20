@@ -29,9 +29,9 @@ local M = ns.ModuleManager:Register("Conveniences", {
   navIcon = "bolt",
   group = "utility",
   defaults = {
-    repair = { enabled = false, source = Logic.DEFAULT_SOURCE, keep = 0 }, -- "guildFirst" | "guildOnly" | "own";
+    repair = { enabled = true, source = Logic.DEFAULT_SOURCE, keep = 0 }, -- "guildFirst" | "guildOnly" | "own";
     -- keep: gold the player's own repair leaves (0: none)
-    junk = { enabled = false, buybackSafe = true, never = {}, always = {} }, -- item ID lists
+    junk = { enabled = true, buybackSafe = true, never = {}, always = {} }, -- item ID lists
     loot = { enabled = false },
     -- Social.lua (P22-4): each one off until the player switches it on (ADR-044)
     duel = { enabled = false }, -- decline duel requests
@@ -43,13 +43,13 @@ local M = ns.ModuleManager:Register("Conveniences", {
       -- color: "accent" | "class" | "white"; combat: only while fighting
     -- Bars.lua (ADR-084): the game's own bars, each "shown" | "mouseover" | "combat" | "hidden" (Logic.BAR_MODES);
     -- actionAll: "separate" or one mode for all eight action bars (ADR-091)
-    bars = { enabled = false, actionAll = "separate", action1 = "shown", action2 = "shown", action3 = "shown", action4 = "shown",
+    bars = { enabled = true, actionAll = "separate", action1 = "shown", action2 = "shown", action3 = "shown", action4 = "shown",
       action5 = "shown", action6 = "shown", action7 = "shown", action8 = "shown", stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
       tracker = "shown", zoom = "shown", clock = "shown", calendar = "shown" },
-    food = { enabled = false }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
-    rewards = { enabled = false, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
+    food = { enabled = true }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
+    rewards = { enabled = true, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)
-    quickMenu = false, -- the switches in the minimap button's right-click menu (P22-4)
+    quickMenu = true, -- the switches in the minimap button's right-click menu (P22-4)
     summary = true,
   },
   -- own: this character uses its own copy of the settings (settings) instead of the account's (P22-4)

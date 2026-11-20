@@ -1,5 +1,37 @@
 # CraftBuddy
 
+## 1.1.0-alpha.1
+
+- **Ready from the first install.** A new install starts with the helpers most players want already on: skinnable
+  corpses, the tracking reminder, glows, the trade window panel and tooltips, the sound enhancer and lure reminder,
+  gathering sessions, auto-repair, junk selling, the best food at vendors, the best quest reward, the info bar, the
+  addon buttons group, flight times and more. Social automations, fast loot and the mouse circle stay off. Ore and
+  herb glows follow your professions (Mining, Herbalism), and the disenchant value and Alt + click disenchant are on
+  only for a character who knows Enchanting. Existing installs keep every setting as it is.
+- **A shorter welcome.** The first login asks only for the language and the look, and the Classic look starts
+  ticked; the "What do you do?" step is gone.
+- **The Info Bar** starts with the clock, FPS, latency, durability, gold, bag space and experience, in that order.
+- **Faster best quest reward.** The mark no longer waits 2-3 seconds: rewards that cannot be worn never wait for an
+  upgrade answer, and the gold coin shows at once (an upgrade found a moment later takes its place).
+- **Layers removed.** The Layers page, its info bar element, layer sharing, the tooltip line and changing layers
+  through friends are gone, with their saved data.
+
+**Türkçe**
+
+- **İlk kurulumdan hazır.** Yeni kurulum, çoğu oyuncunun istediği yardımcılar açık başlıyor: deri yüzülebilir
+  cesetler, takip hatırlatıcısı, ışıltılar, meslek penceresi paneli ve tooltip'ler, ses güçlendirici ve yem
+  hatırlatıcısı, toplama oturumları, otomatik tamir, çöp satışı, satıcıda en iyi yiyecek, en iyi görev ödülü, bilgi
+  çubuğu, addon butonlarını toplama, uçuş süreleri ve dahası. Sosyal otomasyonlar, hızlı yağma ve fare halkası kapalı
+  kalıyor. Maden ve bitki ışıltıları mesleklerini izliyor (Mining, Herbalism); disenchant değeri ve Alt + tık
+  disenchant sadece Enchanting bilen karakterde açık. Mevcut kurulumların hiçbir ayarı değişmiyor.
+- **Daha kısa karşılama.** İlk girişte sadece dil ve görünüm soruluyor, Klasik görünüm işaretli geliyor; "Ne
+  yapıyorsun?" adımı kalktı.
+- **Bilgi çubuğu** saat, FPS, ping, dayanıklılık, para, çantada boş yer ve tecrübe ile, bu sırayla başlıyor.
+- **Daha hızlı en iyi görev ödülü.** İşaret artık 2-3 saniye beklemiyor: giyilemeyen ödüller yükseltme cevabı
+  beklemiyor, altın işareti hemen geliyor (bir an sonra bulunan yükseltme yerini alıyor).
+- **Katmanlar kaldırıldı.** Katmanlar sayfası, bilgi çubuğu öğesi, katman paylaşımı, tooltip satırı ve arkadaşlar
+  üzerinden katman değiştirme, kayıtlı verileriyle birlikte kalktı.
+
 ## 1.0.0
 
 - **Fixed: the flight still did not glow on OpenMap Flightmap.** Its pins keep the flight point in another form

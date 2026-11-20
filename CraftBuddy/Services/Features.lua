@@ -1,6 +1,6 @@
 -- Features registry (25 §5.1, ADR-047): the switch of every feature, registered by the module that owns
--- it, for Overview's feature tiles (UI/Shell/HomePage.lua), the first-run presets (Data/Presets.lua,
--- UI/Shell/WelcomeDialog.lua) and the search. The value stays in the module's DB path.
+-- it, for Overview's feature tiles (UI/Shell/HomePage.lua), Settings → Features (its "recommended", Data/Presets.lua)
+-- and the search. The value stays in the module's DB path.
 --
 --   ns.Services.Features:Register({
 --     id = "conveniences.repair", owner = "Conveniences", order = 10,
@@ -101,7 +101,7 @@ end
 
 -- A feature whose switch is one DB path (true = on; defaultOn: anything but false is on).
 function Features:RegisterPath(def, path, defaultOn)
-  def.get = function()
+  def.get = def.get or function() -- a def may read its own way (a switch whose default follows a profession)
     local v = ns.DB:Get(path)
     if defaultOn then return v ~= false end
     return v == true

@@ -58,7 +58,7 @@ describe("Info Bar page", function()
     local l = list(page)
     local labels = {}
     for i, r in ipairs(l.rows) do if r:IsShown() then labels[i] = r.label:GetText() end end
-    expect(labels).toEqual({ "Coordinates", "Gold", "Durability", "Bag space", "Latency", "FPS", "Clock", "Experience", "Supplies", "Hearthstone", "Profession", "Next cooldown", "Layer" })
+    expect(labels).toEqual({ "Coordinates", "Gold", "Durability", "Bag space", "Latency", "FPS", "Clock", "Experience", "Supplies", "Hearthstone", "Profession", "Next cooldown" })
     fire(l:GetRow("coords").toggle, "OnClick")
     fire(l:GetRow("fps").up, "OnClick", "LeftButton")
     settle()
@@ -82,7 +82,7 @@ describe("Info Bar page", function()
     expect({ page:GetCard("preview").overline:GetText(), p.locked, p.hint:GetText() })
       .toEqual({ "PREVIEW", false, "Drag to reorder · click to hide or show" })
     expect(chips()).toEqual({ "money=1.23" .. "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t", "durability=75%", "fps=60 fps", "latency=158 ms", "xp=" .. p:GetChip("xp").value:GetText() })
-    expect(offs()).toEqual({ "+ Coordinates", "+ Bag space", "+ Clock", "+ Supplies", "+ Hearthstone", "+ Profession", "+ Next cooldown", "+ Layer" })
+    expect(offs()).toEqual({ "+ Coordinates", "+ Bag space", "+ Clock", "+ Supplies", "+ Hearthstone", "+ Profession", "+ Next cooldown" })
     local tip = p:GetChip("fps").craftbuddyTooltip(p:GetChip("fps"))
     expect({ tip[1][1], tip[2][1] }).toEqual({ "FPS", "Drag: move · Click: hide" })
     -- drag Experience in front of Gold

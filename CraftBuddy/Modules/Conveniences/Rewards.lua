@@ -19,7 +19,8 @@ local Rewards = {}
 Conveniences.Rewards = Rewards
 
 Rewards.COIN = "Interface\\MoneyFrame\\UI-GoldIcon"
-Rewards.RETRY, Rewards.RETRIES = 0.5, 6
+Rewards.RETRY, Rewards.RETRIES = 0.2, 10 -- and at once when the game hands over an item's data
+local ITEM_OWNER = "Conveniences.Rewards.items"
 local OWNER = "Conveniences.Rewards"
 
 local hooked, tries = false, 0
@@ -90,7 +91,9 @@ function Rewards:Choices()
       if item then
         local link = type(item) == "string" and item or Compat.GetItemLink(item)
         local c = { button = button, count = count, price = Compat.GetItemSellPrice(item), upgrade = false }
-        if source then
+        if source and Compat.IsEquippable(link or item) == false then
+          c.upgrade = false -- a potion, a bag of food: never an upgrade, nothing to wait for
+        elseif source then
           c.upgrade = link and Upgrades:Ask(source, link) or nil
           if c.upgrade then c.amount = Upgrades:Amount(source, link) end
         end
@@ -111,6 +114,13 @@ function Rewards:Update()
   if pending and tries < Rewards.RETRIES then
     tries = tries + 1
     C_Timer.After(Rewards.RETRY, function() Util.SafeCallKeep("conveniences:rewards", Rewards.Update, Rewards) end)
+    -- an item's data arriving answers sooner than the next try
+    ns.Events:On("GET_ITEM_INFO_RECEIVED", function()
+      ns.Events:OffAll(ITEM_OWNER)
+      Util.SafeCallKeep("conveniences:rewards", Rewards.Update, Rewards)
+    end, ITEM_OWNER)
+  else
+    ns.Events:OffAll(ITEM_OWNER)
   end
 end
 
@@ -118,6 +128,7 @@ end
 function Rewards:Refresh()
   if not wanted() then
     hideAll()
+    ns.Events:OffAll(ITEM_OWNER)
     return
   end
   if not hooked and type(QuestInfo_Display) == "function" then

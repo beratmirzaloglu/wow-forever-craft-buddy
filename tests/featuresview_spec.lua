@@ -2,9 +2,8 @@
 -- section with its count, a band that says when nothing runs, "Turn on recommended", "Turn all on" per
 -- section, "Turn everything off", the search going to a switch, and both languages.
 
--- The layer features start on (user decision 2026-11-15, ADR-082); off here, so the page starts with nothing on.
-local LAYERS_OFF = { modules = { Layers = { share = { enabled = false }, notify = { enabled = false }, hop = { enabled = false } } } }
-local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} }, savedVariables = { CraftBuddyDB = LAYERS_OFF } })
+-- Every feature starts off in these specs (tests/stubs/wow.lua, WoW.QUIET), so the page starts with nothing on.
+local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
 local MF, Features, View = ns.UI.MainFrame, ns.Services.Features, ns.UI.FeaturesView
 
 local function fire(frame, script, ...)
@@ -46,7 +45,7 @@ describe("Settings → Features", function()
     expect(cellIds(crafting)).toContain("professions.guide")
     expect(cellIds(gathering)).toContain("professions.sound")
     expect(cellIds(gathering)).toContain("professions.tracking")
-    expect({ #cellIds(tools), tools.header.label:GetText(), crafting.button.label:GetText() }).toEqual({ 17, "TOOLS · 0/17 ON", "Turn all on" })
+    expect({ #cellIds(tools), tools.header.label:GetText(), crafting.button.label:GetText() }).toEqual({ 14, "TOOLS · 0/14 ON", "Turn all on" })
     expect(view:GetCell("conveniences.repair").label:GetText()).toBe("Auto-repair")
   end)
 
@@ -82,7 +81,7 @@ describe("Settings → Features", function()
     ctl.Advance(0)
     expect({ ns.DB:Get("modules.Conveniences.repair.enabled"), cell.toggle:GetChecked(), view:GetBand().title:GetText(),
       view:GetSection("tools").header.label:GetText(), view:GetBand().button.label:GetText() })
-      .toEqual({ true, true, "1 of " .. select(2, Features:Count()) .. " features on", "TOOLS · 1/17 ON", "Turn everything off" })
+      .toEqual({ true, true, "1 of " .. select(2, Features:Count()) .. " features on", "TOOLS · 1/14 ON", "Turn everything off" })
   end)
 
   it("turns a whole section on, then off", function()

@@ -150,7 +150,7 @@ describe("DB", function()
       settings = { loot = { enabled = true }, mail = { auto = true } } } } }
     local ns = setup(saved, char)
     ns.DB:Init()
-    expect({ saved.schema, char.schema }).toEqual({ ns.DB.SCHEMA, 3 })
+    expect({ saved.schema, char.schema }).toEqual({ ns.DB.SCHEMA, ns.DB.CHAR_SCHEMA })
     expect(saved.modules.Conveniences.mail).toBeNil()
     expect(saved.modules.Conveniences.repair).toEqual({ enabled = true })
     expect(char.modules.Conveniences.settings.mail).toBeNil()
@@ -163,8 +163,20 @@ describe("DB", function()
         guide = { enabled = true } } } }
     local ns = setup(saved, nil)
     ns.DB:Init()
-    expect({ saved.schema, saved.settings.toast, saved.settings.toastPlace, saved.settings.uiScale }).toEqual({ 4, nil, nil, 1.1 })
+    expect({ saved.schema, saved.settings.toast, saved.settings.toastPlace, saved.settings.uiScale }).toEqual({ ns.DB.SCHEMA, nil, nil, 1.1 })
     expect({ saved.modules.Professions.cooldowns, saved.modules.Professions.rankCap, saved.modules.Professions.guide.enabled })
       .toEqual({ nil, nil, true })
+  end)
+
+  it("drops the Layers module and keeps an Info Bar set up before as it was (schema 5, ADR-092)", function()
+    local saved = { schema = 4, window = { page = "Layers" }, modules = { Layers = { share = { enabled = true } },
+      InfoBar = { elements = { shown = { coords = true, layer = true } } } } }
+    local char = { schema = 3, modules = { Layers = { seen = {} } } }
+    local ns = setup(saved, char)
+    ns.DB:Init()
+    local bar = saved.modules.InfoBar.elements
+    expect({ saved.schema, char.schema, saved.modules.Layers, char.modules.Layers, saved.window.page })
+      .toEqual({ 5, 4, nil, nil, nil })
+    expect({ bar.shown, bar.order[1], bar.order[4] }).toEqual({ { coords = true, clock = false, bags = false }, "coords", "bags" })
   end)
 end)

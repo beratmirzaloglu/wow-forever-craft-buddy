@@ -29,7 +29,7 @@ local recipeOf -- recipe itemID -> spell
 
 local function switch(key)
   local m = Professions.Module
-  return m.enabled and m.db[key] and m.db[key].enabled == true and not ns.Integrations:IsSafeMode()
+  return m.enabled and m:Switch(key .. ".enabled") and not ns.Integrations:IsSafeMode()
 end
 
 -- The material and recipe lines; the disenchant value line. Either one hooks the tooltips.

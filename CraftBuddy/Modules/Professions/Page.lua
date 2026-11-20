@@ -522,8 +522,8 @@ function Page.Groups()
       switch = { get = function() return M.db.glows.enabled == true end, set = write("glows.enabled") },
       rows = {
         UI.SettingRows.OtherAddons(function() return Professions.Glows:OtherAddons() end, "GLOWS_OTHER", function() write("glows.enabled")(false) end),
-        { type = "toggle", labelKey = "GLOWS_ORE", get = function() return M.db.glows.ore ~= false end, set = write("glows.ore") },
-        { type = "toggle", labelKey = "GLOWS_HERB", get = function() return M.db.glows.herb ~= false end, set = write("glows.herb") },
+        { type = "toggle", labelKey = "GLOWS_ORE", get = function() return M:Switch("glows.ore", true) end, set = write("glows.ore") },
+        { type = "toggle", labelKey = "GLOWS_HERB", get = function() return M:Switch("glows.herb", true) end, set = write("glows.herb") },
         { type = "toggle", labelKey = "GLOWS_QUEST", get = function() return M.db.glows.quest ~= false end, set = write("glows.quest") },
         { type = "toggle", labelKey = "GLOWS_CHEST", get = function() return M.db.glows.chest == true end, set = write("glows.chest") },
         { type = "toggle", labelKey = "GLOWS_COMBAT", descKey = "GLOWS_COMBAT_DESC",

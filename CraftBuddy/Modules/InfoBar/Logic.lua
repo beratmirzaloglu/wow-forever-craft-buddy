@@ -11,7 +11,7 @@ local Logic = {}
 ns.Modules.InfoBar.Logic = Logic
 
 -- Every element in its default order.
-Logic.ELEMENTS = { "coords", "money", "durability", "bags", "latency", "fps", "clock", "xp", "supply", "hearth", "profession", "cooldown", "layer" }
+Logic.ELEMENTS = { "coords", "money", "durability", "bags", "latency", "fps", "clock", "xp", "supply", "hearth", "profession", "cooldown" }
 local KNOWN = {}
 for _, id in ipairs(Logic.ELEMENTS) do KNOWN[id] = true end
 

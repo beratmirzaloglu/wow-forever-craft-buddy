@@ -12,8 +12,8 @@ local Util = ns.Util
 local DB = {}
 ns.DB = DB
 
-DB.SCHEMA = 4
-DB.CHAR_SCHEMA = 3
+DB.SCHEMA = 5
+DB.CHAR_SCHEMA = 4
 
 -- migrations[n](db) upgrades a schema n-1 table to schema n. Never edit a shipped migration.
 DB.migrations = {}
@@ -78,21 +78,49 @@ DB.charMigrations[3] = function(db)
   if type(conv) == "table" and type(conv.settings) == "table" then conv.settings.mail = nil end
 end
 
+-- 1.1.0 (ADR-092): the Layers module went; its saved data, its Info Bar element and a window left on its page go too.
+DB.migrations[5] = function(db)
+  if type(db.modules) == "table" then
+    db.modules.Layers = nil
+    local bar = type(db.modules.InfoBar) == "table" and db.modules.InfoBar.elements
+    if type(bar) == "table" then
+      if type(bar.shown) == "table" then
+        bar.shown.layer = nil
+        -- the new defaults show the clock and bag space (ADR-092): a bar set up before keeps what it showed
+        if bar.shown.clock == nil then bar.shown.clock = false end
+        if bar.shown.bags == nil then bar.shown.bags = false end
+      end
+      if type(bar.order) == "table" then
+        for i = #bar.order, 1, -1 do if bar.order[i] == "layer" then table.remove(bar.order, i) end end
+      else -- and its order: the one before
+        bar.order = { "coords", "money", "durability", "bags", "latency", "fps", "clock", "xp", "supply", "hearth",
+          "profession", "cooldown" }
+      end
+    end
+  end
+  if type(db.window) == "table" and db.window.page == "Layers" then db.window.page = nil end
+end
+
+DB.charMigrations[4] = function(db)
+  if type(db.modules) == "table" then db.modules.Layers = nil end
+end
+
 DB.defaults = {
   settings = {
     language = nil, -- nil until the user picks one (docs/11-LOCALIZATION.md §2)
     gameTerms = "translated", -- "translated" | "original" (only meaningful in trTR)
     uiScale = 1.0,
-    theme = "modern", -- "modern" | "classic" (the game's own look, ADR-081); asked on the first login
+    theme = "modern", -- "modern" | "classic" (the game's own look, ADR-081); asked on the first login, where a first
+    -- install starts on Classic (UI/Shell/WelcomeDialog.lua, ADR-092)
     reduceMotion = false,
-    hideInCombat = false, -- the main window hides when combat starts and returns after it
+    hideInCombat = true, -- the main window hides when combat starts and returns after it
     gamepad = false, -- controller navigation in the main window (UI/Shell/GamepadNav.lua, P22-7)
     waypointProvider = "auto", -- "auto" | "tomtom" | "blizzard" | "craftbuddy" | "none"
     navPill = "auto", -- "auto" (unless TomTom has the waypoint) | "always" | "off"
-    navEta = false, -- the Nav Pill's arrival time at the player's speed (docs/14 §Varış süresi)
+    navEta = true, -- the Nav Pill's arrival time at the player's speed (docs/14 §Varış süresi)
     -- step-by-step routes (docs/22-FEATURE-ROUTES.md): flights "known" | "all" (of the faction)
     -- flightTimes: the flight times window beside the flight map (22 §Uçuş süreleri, off by default: ADR-044)
-    routes = { auto = true, flights = "known", mapClick = true, chat = false, flightTimes = false, trail = true, learnFlights = true },
+    routes = { auto = true, flights = "known", mapClick = true, chat = false, flightTimes = true, trail = true, learnFlights = true },
     minimapButton = { hide = false, minimapPos = 215 }, -- minimapPos: degrees, LibDBIcon's format
     layoutGrid = false, -- the layout mode's grid (P23-15): a drop snaps to 32 px from the screen's centre
     pins = { minimap = true }, -- the CraftBuddy waypoint's pin on the minimap (UI/Pins/MinimapPins.lua)
@@ -100,7 +128,7 @@ DB.defaults = {
     showSupport = true, -- the Support page in the sidebar (ADR-035); /craftbuddy support opens it either way
     debug = false,
     integrations = { tomtom = true, libdbicon = true, databroker = true, compartment = true },
-    buttonBin = { enabled = false, pos = 250 }, -- UI/Integrations/ButtonBin.lua (ADR-076)
+    buttonBin = { enabled = true, pos = 250 }, -- UI/Integrations/ButtonBin.lua (ADR-076)
   },
   window = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, w = 720, h = 520 },
   -- Nav Pill: top centre, under the zone widgets and above the error messages; locked: no dragging

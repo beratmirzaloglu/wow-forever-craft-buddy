@@ -273,10 +273,11 @@ end
 
 -- Which quest reward to mark (user request, 0.2.0-alpha.1): choices = { { upgrade = true | false | nil, amount =
 -- number | nil, price = copper | nil, count } }. -> kind ("upgrade" | "value" | nil), { indexes }, pending.
--- Upgrades win: the biggest when every upgrade has a size, else all of them. Without an upgrade (and none still
--- unknown), the one that sells for most, when there are two or more and one is ahead. pending: an answer or a price
--- is not known yet (ask again later). final: no more asking; an answer still unknown counts as no upgrade (user
--- report 2026-11-14: two rewards, neither an upgrade, no coin: Pawn or ForeverGear never answered for one).
+-- Upgrades win: the biggest when every upgrade has a size, else all of them. Without an upgrade, the one that sells
+-- for most, when there are two or more and one is ahead: at once, while answers are still coming (user report
+-- 2026-11-20: the mark came 2-3 s after the window opened, waiting for answers that never came for potions and the
+-- like); an upgrade found later takes its place. pending: an answer or a price is not known yet (ask again later).
+-- final: no more asking; an answer still unknown counts as no upgrade (user report 2026-11-14).
 function Logic.BestReward(choices, final)
   local ups, pending, allSized = {}, false, true
   for i, c in ipairs(choices or {}) do
@@ -297,8 +298,7 @@ function Logic.BestReward(choices, final)
     end
     return "upgrade", ups, pending
   end
-  if pending then return nil, {}, true end
-  if #choices < 2 then return nil, {}, false end
+  if #choices < 2 then return nil, {}, pending end
   local best, bestValue, tie, waiting = nil, 0, false, false
   for i, c in ipairs(choices) do
     if c.price == nil then waiting = true else
@@ -307,8 +307,8 @@ function Logic.BestReward(choices, final)
       elseif value == bestValue and value > 0 then tie = true end
     end
   end
-  if tie or not best then return nil, {}, waiting end
-  return "value", { best }, waiting
+  if tie or not best then return nil, {}, waiting or pending end
+  return "value", { best }, waiting or pending
 end
 
 ---------------------------------------------------------------------------

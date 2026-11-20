@@ -42,7 +42,7 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "Navigation", "InfoBar", "Conveniences", "Layers", "Settings", "Support" }
+local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "Navigation", "InfoBar", "Conveniences", "Settings", "Support" }
 
 describe("Sidebar.Pure", function()
   it("puts the modules in their groups by order, leaving hidden modules and empty groups out", function()

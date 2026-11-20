@@ -3,15 +3,16 @@
 local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
 local Features = ns.Services.Features
 
--- The switches on at a fresh install: the layer features (user decision 2026-11-15, ADR-082).
-local ON_BY_DEFAULT = { "layers.share", "layers.notify", "layers.hop" }
+-- The switches on in these specs: none (tests/stubs/wow.lua starts every feature off, WoW.QUIET; the first install's
+-- defaults are in tests/firstinstall_spec.lua).
+local ON_BY_DEFAULT = {}
 
 -- A few of the switches the modules register (the list grows with every feature).
 local SOME = { "professions.sound", "professions.guide", "professions.skinning", "professions.tracking", "infobar.bar",
   "conveniences.repair", "conveniences.junk", "conveniences.resurrect" }
 
 describe("Features registry", function()
-  it("lists every module's switches in sidebar order, all off but the layer ones (ADR-082)", function()
+  it("lists every module's switches in sidebar order, all off", function()
     local ids, index = {}, {}
     for i, f in ipairs(Features:List()) do ids[i] = f.id; index[f.id] = i end
     for _, id in ipairs(SOME) do expect(index[id] ~= nil).toBe(true) end

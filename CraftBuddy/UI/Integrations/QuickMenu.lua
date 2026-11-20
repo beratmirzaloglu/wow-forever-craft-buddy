@@ -68,8 +68,7 @@ function QuickMenu:RemoveSwitches(owner)
 end
 
 ---------------------------------------------------------------------------
--- Entries (27 §Hızlı menü): a row other parts of CraftBuddy build themselves, with a submenu when they need one
--- (the Layers module's "Change layer").
+-- Entries: a row other parts of CraftBuddy build themselves, with a submenu when they need one.
 --   QuickMenu:AddEntry({ id, owner, order, build(root), isVisible() })   build adds its rows to the menu
 ---------------------------------------------------------------------------
 

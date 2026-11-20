@@ -17,6 +17,7 @@
 | [x] | C0-5 | Deneysel test penceresi (V139–V142) |
 | [x] | C0-6 | Veri hattı CI: runner'ın mysql-server güncellemesi sorunu |
 | [x] | C0-7 | 1.0.0: deneysel test penceresi (Ayarlar → Deneysel, `/craftbuddy lab`) kaldırıldı; denediği çağrılar asıl özelliklerde yaşıyor |
+| [x] | C0-8 | İlk kurulumda hazır: kullanıcının seçtiği varsayılanlar, mesleğe bağlı anahtarlar, karşılamada Klasik görünüm ve "Ne yapıyorsun?" adımının kalkması; Katmanlar kaldırıldı (ADR-092) |
 
 ## C1 · Yeni tasarım ve kabuk
 
@@ -69,7 +70,7 @@
 | [~] | C5-3 | Ara veya git paleti: meslek eğitmenleri, tarif satıcıları, bölgeler, ayarlar; Enter rota | C2-3 |
 | [~] | C5-4 | Bilgi çubuğu: meslek, oturum, bekleme, alışveriş öğeleri; LibDataBroker | C3-2, C5-1 |
 
-## C7 · Katmanlar (docs/27, ADR-082)
+## C7 · Katmanlar (docs/27, ADR-082) — kaldırıldı (ADR-092)
 
 | Durum | ID | Görev | Bağımlı |
 |---|---|---|---|

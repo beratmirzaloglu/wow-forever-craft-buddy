@@ -473,11 +473,12 @@ function WoW.NewEnv(opts)
 
   for k, v in pairs(opts.globals or {}) do stubs[k] = v end
 
+  if opts.firstInstall then env.__firstInstall = true end
   return env, ctl
 end
 
 -- Modules that ship with CraftBuddy (each has a page in the sidebar or a hub tab).
-WoW.SHIPPED_MODULES = { "Characters", "Navigation", "Conveniences", "Quests", "InfoBar", "Skills", "Threat", "Gear", "Interface", "Professions", "CombatText", "Layers" }
+WoW.SHIPPED_MODULES = { "Characters", "Navigation", "Conveniences", "Quests", "InfoBar", "Skills", "Threat", "Gear", "Interface", "Professions", "CombatText" }
 
 -- CraftBuddyDB contents (saved, or a new table) with every shipped module switched off, for tests
 -- that need empty registries.
@@ -488,9 +489,69 @@ function WoW.WithoutModules(saved)
   return saved
 end
 
+-- The defaults most specs start from: every feature off, as before ADR-092, so a spec about one feature does not
+-- meet the others the first install switches on. WoW.FIRST_INSTALL lists them; a spec that wants the shipped
+-- first-install defaults passes opts.firstInstall (NewEnv sets env.__firstInstall) or WoW.Load(env, files, ns, true).
+WoW.QUIET = {
+  db = {
+    ["settings.hideInCombat"] = false, ["settings.navEta"] = false, ["settings.routes.flightTimes"] = false,
+    ["settings.buttonBin.enabled"] = false,
+  },
+  modules = {
+    Professions = {
+      ["sound.enabled"] = false, ["lure.enabled"] = false, ["guide.enabled"] = false, ["skinning.enabled"] = false,
+      ["tracking.enabled"] = false, ["sessions.autoStart"] = false, ["tooltips.enabled"] = false,
+      ["disenchantTip.enabled"] = false, ["altDisenchant.enabled"] = false, ["glows.enabled"] = false,
+      ["glows.ore"] = true, ["glows.herb"] = true, ["glows.chest"] = false,
+    },
+    Conveniences = {
+      ["repair.enabled"] = false, ["junk.enabled"] = false, ["food.enabled"] = false, ["rewards.enabled"] = false,
+      ["bars.enabled"] = false, ["quickMenu"] = false,
+    },
+    InfoBar = {
+      ["bar.enabled"] = false,
+      ["elements"] = { shown = { coords = true, money = true, durability = true, latency = true, fps = true, xp = true } },
+    },
+  },
+}
+
+local function setPath(t, path, value)
+  local parts = {}
+  for part in path:gmatch("[^%.]+") do parts[#parts + 1] = part end
+  for i = 1, #parts - 1 do
+    if type(t[parts[i]]) ~= "table" then t[parts[i]] = {} end
+    t = t[parts[i]]
+  end
+  t[parts[#parts]] = type(value) == "table" and WoW.DeepCopy(value) or value
+end
+
+function WoW.DeepCopy(v)
+  if type(v) ~= "table" then return v end
+  local out = {}
+  for k, x in pairs(v) do out[k] = WoW.DeepCopy(x) end
+  return out
+end
+
+-- Puts the quiet defaults into the loaded addon's default tables (before ADDON_LOADED reads them).
+function WoW.Quiet(ns)
+  if type(ns.DB) == "table" and type(ns.DB.defaults) == "table" then
+    for path, value in pairs(WoW.QUIET.db) do setPath(ns.DB.defaults, path, value) end
+  end
+  -- a first login's welcome window starts the first-install look (Classic); specs keep the Modern one
+  if type(ns.UI) == "table" and type(ns.UI.WelcomeDialog) == "table" then ns.UI.WelcomeDialog.FIRST_THEME = nil end
+  local mm = ns.ModuleManager
+  for name, paths in pairs(WoW.QUIET.modules) do
+    local m = mm and mm.Get and mm:Get(name)
+    if m and type(m.defaults) == "table" then
+      for path, value in pairs(paths) do setPath(m.defaults, path, value) end
+    end
+  end
+end
+
 -- Loads addon files (paths relative to CraftBuddy/) into env, sharing one namespace table. XML files
--- in the list (frame templates) are skipped: only the client can load them.
-function WoW.Load(env, files, ns)
+-- in the list (frame templates) are skipped: only the client can load them. The quiet defaults are put in
+-- unless firstInstall (or env.__firstInstall).
+function WoW.Load(env, files, ns, firstInstall)
   ns = ns or {}
   for _, rel in ipairs(files) do
     if rel:match("%.lua$") then
@@ -501,6 +562,7 @@ function WoW.Load(env, files, ns)
       chunk("CraftBuddy", ns)
     end
   end
+  if not (firstInstall or env.__firstInstall) then WoW.Quiet(ns) end
   return ns
 end
 

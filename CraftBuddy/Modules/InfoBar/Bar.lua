@@ -373,41 +373,6 @@ ELEMENTS.cooldown = {
   click = function() UI.MainFrame:Open("Characters") end,
 }
 
--- Your layer (docs/27-FEATURE-LAYERS.md): read from the NPCs around you by Services/Layers while this element shows.
-local function layerText(map, id)
-  local n = ns.Services.Layers:Number(map, id)
-  return n and L:F("LAYERS_LAYER", { n = n }) or L.LAYERS_LAYER_UNKNOWN
-end
-
-ELEMENTS.layer = {
-  icon = "layers",
-  read = function()
-    local here = ns.Services.Layers:Get()
-    if not here then return L.INFOBAR_NONE, "text.muted" end
-    return layerText(here.map, here.id), "text.primary"
-  end,
-  tooltip = function()
-    local Layers = ns.Services.Layers
-    local lines = { { L.INFOBAR_ELEMENT_LAYER, "text.primary" } }
-    local here = Layers:Get()
-    if here then
-      lines[#lines + 1] = { L:F("INFOBAR_LAYER_DETAIL", { zone = Compat.GetMapName(here.map) or "?", id = here.id,
-        count = #Layers:Known(here.map) }), "text.secondary" }
-    else
-      lines[#lines + 1] = { L.INFOBAR_LAYER_UNKNOWN, "text.secondary" }
-    end
-    for _, p in ipairs(Layers:GetPeers()) do
-      local same = here and p.map == here.map
-      lines[#lines + 1] = { (p.invite and Compat.ShortName(p.invite)) or p.name, "text.secondary",
-        right = (p.id and p.id > 0) and (same and layerText(p.map, p.id) or (p.zone or "?")) or L.INFOBAR_NONE,
-        rightToken = same and p.id == here.id and "success" or "text.primary" }
-    end
-    lines[#lines + 1] = hint("INFOBAR_HINT_LAYERS")
-    return lines
-  end,
-  click = function() UI.MainFrame:Open("Layers") end,
-}
-
 Bar.ELEMENTS = ELEMENTS
 
 -- An element's text and colour token now (the page's preview reads them too).
@@ -579,11 +544,10 @@ end
 ---------------------------------------------------------------------------
 
 local function goLive(order)
-  local wantsTicker, wantsPosition, wantsLayer = false, false, false
+  local wantsTicker, wantsPosition = false, false
   for _, id in ipairs(order) do
     if ELEMENTS[id].ticks then wantsTicker = true end
     if id == "coords" then wantsPosition = true end
-    if id == "layer" then wantsLayer = true end
   end
   if not live then
     live = true
@@ -613,16 +577,6 @@ local function goLive(order)
     ns.Bus:Unlisten("CRAFTBUDDY_POSITION_CHANGED", OWNER)
     ns.Services.Position:Release(OWNER)
   end
-  local Layers = ns.Services.Layers
-  ns.Bus:Unlisten(Layers.MESSAGE, OWNER) -- a refresh while live must not listen twice
-  ns.Bus:Unlisten(Layers.PEERS, OWNER)
-  if wantsLayer then
-    ns.Bus:Listen(Layers.MESSAGE, function() updateOne("layer") end, OWNER)
-    ns.Bus:Listen(Layers.PEERS, function() updateOne("layer") end, OWNER)
-    Layers:Acquire(OWNER)
-  else
-    Layers:Release(OWNER)
-  end
   if wantsTicker and not ticker then
     ticker = C_Timer.NewTicker(Bar.TICK, function() Util.SafeCallAs("infobar:tick", tick) end)
   elseif not wantsTicker and ticker then
@@ -637,7 +591,6 @@ local function goQuiet()
   ns.Bus:UnlistenAll(OWNER)
   ns.Events:OffAll(OWNER)
   ns.Services.Position:Release(OWNER)
-  ns.Services.Layers:Release(OWNER)
   if ticker then
     ticker:Cancel()
     ticker = nil

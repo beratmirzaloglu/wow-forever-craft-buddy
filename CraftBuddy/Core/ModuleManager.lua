@@ -16,7 +16,7 @@ local ModuleManager = {}
 ns.ModuleManager = ModuleManager
 
 -- Sidebar group order; titles come from L["GROUP_" .. upper(id)].
-ModuleManager.GROUP_ORDER = { "explore", "character", "utility", "social" }
+ModuleManager.GROUP_ORDER = { "explore", "character", "utility" }
 
 local modules, byName = {}, {}
 local initialized, started = false, false

@@ -24,32 +24,34 @@ local M = ns.ModuleManager:Register("Professions", {
   navIcon = "fish",
   group = "character",
   navHidden = true, -- its cards live on the profession pages (ProfPage.lua, C1-4)
+  -- Ready on the first install (ADR-092, user decision 2026-11-20): the helpers most players want start on;
+  -- "auto" follows the character's profession (M:Switch) until the player sets it.
   defaults = {
     oneKey = { enabled = true, lure = false }, -- does nothing until the player sets a key; lure: the key puts a lure
       -- on the pole first (ADR-067); key: CraftBuddy's fishing key (ADR-070, never written to the key bindings);
       -- adopted: an older CraftBuddy's CRAFTBUDDY_FISHING key was looked for once
-    sound = { enabled = false, volume = 100, quiet = true, background = true }, -- only while fishing, then back (ADR-041)
-    lure = { enabled = false }, -- a reminder on the cast when the pole has no lure
-    guide = { enabled = false, route = true, queueButton = true, filter = "all", upgrades = "auto", onlyLevel = false, enchantKey = nil }, -- the cheapest skill-ups beside
+    sound = { enabled = true, volume = 100, quiet = true, background = true }, -- only while fishing, then back (ADR-041)
+    lure = { enabled = true }, -- a reminder on the cast when the pole has no lure
+    guide = { enabled = true, route = true, queueButton = true, filter = "all", upgrades = "auto", onlyLevel = false, enchantKey = nil }, -- the cheapest skill-ups beside
       -- the profession window; route: the whole way to the cap (P21-4b); filter: the tab shown (Logic.GUIDE_FILTERS,
       -- P35); upgrades: whose word the Upgrades tab takes ("auto" | an upgrade source's id, Services/Upgrades)
     autoOpen = { enabled = false }, -- the CraftBuddy window opens and closes with the profession window (AutoOpen.lua)
     guidePlace = { locked = false }, -- UI.Movable; no x and y: beside the profession window
-    skinning = { enabled = false, low = true }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low
-    tracking = { enabled = false }, -- an icon while Find Herbs or Find Minerals is off (Tracking.lua)
+    skinning = { enabled = true, low = true }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low
+    tracking = { enabled = true }, -- an icon while Find Herbs or Find Minerals is off (Tracking.lua)
     trackingPlace = { point = "CENTER", relPoint = "CENTER", x = 0, y = 120, locked = false }, -- UI.Movable
-    sessions = { kind = "fishing", autoStart = false, autoStop = true, price = "auction" }, -- price: "auction" |
+    sessions = { kind = "fishing", autoStart = true, autoStop = true, price = "auction" }, -- price: "auction" |
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
     hud = { enabled = true, scale = 1.0 },
-    tooltips = { enabled = false },
-    disenchantTip = { enabled = false }, -- the disenchant value line on gear tooltips (Tooltips.lua), any character
+    tooltips = { enabled = true },
+    disenchantTip = { enabled = "auto" }, -- the disenchant value line on gear tooltips (Tooltips.lua); auto: Enchanting
     nodes = { enabled = false },
     minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
-    altDisenchant = { enabled = false }, -- Alt + click in the bags disenchants (AltDisenchant.lua)
+    altDisenchant = { enabled = "auto" }, -- Alt + click in the bags disenchants (AltDisenchant.lua); auto: Enchanting
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     missing = { kind = "all", onlyNow = false, hidePercent = false, sortUpgrade = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
-    glows = { enabled = false, ore = true, herb = true, quest = true, chest = false, wide = true, key = false, combat = false }, -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
+    glows = { enabled = true, ore = "auto", herb = "auto", quest = true, chest = true, wide = true, key = false, combat = false }, -- auto: Mining, Herbalism; -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false, profitScope = "known" }, -- the guide's costs (C3-1): "cheapest" | "recommended" (Data/Guides first, ADR-086) | "gather";
       -- auctionSale: count auction sales of the products (docs/26 §12.3: off, only the vendor's price is sure)
     hudPlace = { point = "CENTER", relPoint = "CENTER", x = -320, y = 160, locked = false }, -- UI.Movable
@@ -59,6 +61,26 @@ local M = ns.ModuleManager:Register("Professions", {
 Professions.Module = M
 
 M.PATH = "modules.Professions."
+
+-- Switches whose default follows the character's profession (ADR-092): "auto" is on while this character knows it.
+M.AUTO_PROFESSION = { ["glows.ore"] = "MINING", ["glows.herb"] = "HERBALISM", ["disenchantTip.enabled"] = "ENCHANTING",
+  ["altDisenchant.enabled"] = "ENCHANTING" }
+
+-- Whether a switch under the module's settings is on (path "glows.ore"): true / false as the player set it; "auto"
+-- while this character knows the profession M.AUTO_PROFESSION names; nil as defaultOn says.
+function M:Switch(path, defaultOn)
+  local v = self.db
+  for part in path:gmatch("[^%.]+") do
+    if type(v) ~= "table" then v = nil break end
+    v = v[part] -- (false stays false)
+  end
+  if v == "auto" then
+    local key = M.AUTO_PROFESSION[path]
+    return key ~= nil and ns.Services.Player:GetProfession(key) ~= nil
+  end
+  if v == nil then return defaultOn == true end
+  return v == true
+end
 M.BINDING = "CRAFTBUDDY_FISHING"
 
 -- The recipes of a skill line (Data/Recipes through Services/Recipes, P21-4b), decoded on first use and kept.
@@ -159,7 +181,8 @@ function M:OnEnable()
   Features:RegisterPath({ id = "professions.tooltips", owner = self.name, order = 6, section = "crafting", labelKey = "TOOLTIPS_CARD",
     descKey = "TOOLTIPS_DESC", icon = "bag", page = "Settings" }, M.PATH .. "tooltips.enabled")
   Features:RegisterPath({ id = "professions.disenchantTip", owner = self.name, order = 6.5, section = "crafting", labelKey = "DETIP_CARD",
-    descKey = "DETIP_DESC", icon = "spark", page = "Settings" }, M.PATH .. "disenchantTip.enabled")
+    descKey = "DETIP_DESC", icon = "spark", page = "Settings",
+    get = function() return M:Switch("disenchantTip.enabled") end }, M.PATH .. "disenchantTip.enabled")
   Features:RegisterPath({ id = "professions.nodes", owner = self.name, order = 7, section = "gathering", labelKey = "NODES_CARD",
     descKey = "NODES_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "nodes.enabled")
   Features:RegisterPath({ id = "professions.glows", owner = self.name, order = 8, section = "gathering", labelKey = "GLOWS_CARD",
@@ -167,7 +190,8 @@ function M:OnEnable()
   Features:RegisterPath({ id = "professions.fishAlerts", owner = self.name, order = 3, section = "gathering", labelKey = "FISH_ALERTS_CARD",
     descKey = "FISH_ALERTS_DESC", icon = "bell", page = "Prof:FISHING" }, M.PATH .. "fishAlerts.enabled")
   Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
-    descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING" }, M.PATH .. "altDisenchant.enabled")
+    descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING",
+    get = function() return M:Switch("altDisenchant.enabled") end }, M.PATH .. "altDisenchant.enabled")
   Features:RegisterPath({ id = "professions.minimapRoute", owner = self.name, order = 7.5, section = "gathering", labelKey = "TRAIL_CARD",
     descKey = "TRAIL_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "minimapRoute.enabled")
   self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)

@@ -10,7 +10,7 @@
 -- language: the look (ADR-081). Two cards side by side, each with a small picture drawn from its own theme's pieces;
 -- a click applies the theme at once (the window itself changes, so the player sees it), Next goes on.
 --
---   ▬ ▬ ▬ Step 2 of 3                                     ✕
+--   ▬ ▬ Step 2 of 2                                       ✕
 --   Choose a look
 --   It changes at once, so try both. You can switch anytime in Settings.
 --   ┌──────────────────┐ ┌──────────────────┐
@@ -18,25 +18,13 @@
 --   │ Modern        [✓]│ │ Classic        [ ]│
 --   │ CraftBuddy's own │ │ The game's own    │
 --   └──────────────────┘ └──────────────────┘
---                                                   [Back] [Next]
+--                                                  [Back] [Start]
 --
--- The third step (P23-14, 25 §7, ADR-048): how to use CraftBuddy.
---
---   ▬ ▬ ▬ Step 3 of 3                                     ✕
---   What do you do?
---   I'll switch a few features on for what you pick. The rest stays off.
---   [⛏] Gathering        session, skinnable corpses, tracking …   [✓]   cards you tick, in the
---   [⚒] Crafting         guide, trade window panel, tooltips …    [ ]   interest's colour; the
---   [🐟] Fishing          one-key fishing, sound, catch alerts      [✓]   character's kinds of
---   [⚡] Everyday help    auto-repair, junk, the info bar           [ ]   profession start ticked
---   Every switch is in Settings → Features.
---   [Turn nothing on]                                [Back] [Start]
---
--- Start switches on the ticked interests' features (Data/Presets.lua through Services/Features.lua);
--- "Turn nothing on" leaves everything off. The window fades out and the hint on how to open CraftBuddy follows in the chosen language.
+-- Start closes the window and the hint on how to open CraftBuddy follows in the chosen language. The features start
+-- as their defaults set them (ADR-092: ready on the first install); the "What do you do?" step went with that.
 -- ESC and clicks outside do not close it; its ✕ does: on the first step English stays in use, nothing
 -- is saved, and the window comes back once more on the next login (hints.languagePrompt counts the
--- showings, at most 2); on the later ones the language and the theme stay and no preset is applied. A language set
+-- showings, at most 2); on the later ones the language and the theme stay. A language set
 -- elsewhere (/craftbuddy lang) counts as the choice. The long text test (/craftbuddy debug locale long, 11 §8)
 -- marks its texts like L's and only redraws the window.
 local ADDON_NAME, ns = ...
@@ -54,6 +42,8 @@ WelcomeDialog.MAX_PROMPTS = 2
 -- English first: it is the default (the primary button, and what ✕ keeps); Turkish is the option.
 WelcomeDialog.LANGUAGES = { "enUS", "trTR" }
 WelcomeDialog.DEFAULT = "enUS"
+-- The look a first install starts on, ticked on the look step (ADR-092, user decision 2026-11-20): the game's own.
+WelcomeDialog.FIRST_THEME = "classic"
 local OWNER = "UI.WelcomeDialog"
 
 local dialog
@@ -113,50 +103,14 @@ local function choose(lang)
   showStep(2) -- the look, in the chosen language
 end
 
--- The interests that start chosen: the kinds of profession the character has.
-function WelcomeDialog.Preselect(presets, professions)
-  local have = {}
-  for _, p in ipairs(professions or {}) do
-    local prof = ns.Data.ProfessionByKey[p.key]
-    have[p.key] = true
-    if prof then have[prof.group] = true end
-  end
-  local chosen = {}
-  for _, preset in ipairs(presets) do
-    for _, kind in ipairs(preset.kinds or {}) do
-      if have[kind] then chosen[preset.id] = true end
-    end
-  end
-  return chosen
-end
-
--- The features the chosen interests switch on, each once, in interest order.
-function WelcomeDialog.FeaturesFor(presets, chosen)
-  local out, seen = {}, {}
-  for _, preset in ipairs(presets) do
-    if chosen[preset.id] then
-      for _, id in ipairs(preset.features) do
-        if not seen[id] then seen[id] = true; out[#out + 1] = id end
-      end
-    end
-  end
-  return out
-end
-
--- Start on the second step: the chosen interests' features, then the window goes and the hint follows.
--- none: "Turn nothing on".
-local function start(none)
-  local chosen = none and {} or dialog.chosen
-  local ids = {}
-  for _, preset in ipairs(ns.Data.Presets) do if chosen[preset.id] then ids[#ids + 1] = preset.id end end
-  ns.Services.Features:Apply(WelcomeDialog.FeaturesFor(ns.Data.Presets, chosen))
-  ns.DB:Set("hints.preset", table.concat(ids, ","))
+-- Start on the second step: the window goes and the hint follows.
+local function start()
   if dialog:IsShown() then fadeOut() end
   finish() -- the hint comes in the chosen language
 end
 
 -- ✕: no choice (the first step: English stays in use, the window may come back next login; the
--- second: the language stays, no preset).
+-- second: the language stays).
 local function dismiss()
   dialog:Hide()
   finish()
@@ -187,76 +141,10 @@ local function fontString(parent, token, colorToken)
   return fs
 end
 
--- The second step: the step bars, a title, the interests as cards you tick, "Turn nothing on" and Start.
-local buildPresets
-local OPTION_PAD = Theme.space[3]
-local CHECK = 18
-
-local function paintOption(option)
-  local on = dialog.chosen[option.preset.id] == true
-  local hue = option.preset.hue
-  Widgets.SetSurface(option, "bg.raised", (on and hue) or (option.hovered and "border.strong") or "border.subtle")
-  Widgets.PaintOrHide(option.wash, on and hue or nil, 0.1)
-  Widgets.SetSurface(option.check, on and hue or nil, on and nil or "border.strong")
-  option.tick:SetShown(on)
-end
-
-local function paintOptions()
-  for _, option in ipairs(dialog.options) do paintOption(option) end
-  local any = false
-  for _ in pairs(dialog.chosen) do any = true end
-  dialog.start:SetEnabled(any)
-end
-
-local function newOption(preset)
-  local option = CreateFrame("Button", nil, dialog)
-  option.preset = preset
-  Widgets.Surface(option, "card")
-  option.wash = Widgets.RoundedTexture(option, "BACKGROUND", "card", 1, 2)
-  option.tile = CreateFrame("Frame", nil, option)
-  option.tile:SetSize(Theme.icon.card - 4, Theme.icon.card - 4)
-  option.tile:SetPoint("LEFT", option, "LEFT", OPTION_PAD, 0)
-  Widgets.Surface(option.tile, "control")
-  Widgets.SetSurface(option.tile, preset.hue, nil, 0.16)
-  option.icon = option.tile:CreateTexture(nil, "ARTWORK")
-  option.icon:SetTexture(Theme.texture(preset.icon))
-  option.icon:SetSize(Theme.icon.category, Theme.icon.category)
-  option.icon:SetPoint("CENTER", option.tile, "CENTER", 0, 0)
-  Widgets.Paint(option.icon, preset.hue)
-  option.check = CreateFrame("Frame", nil, option)
-  option.check:SetSize(CHECK, CHECK)
-  option.check:SetPoint("RIGHT", option, "RIGHT", -OPTION_PAD, 0)
-  Widgets.Surface(option.check, "badge")
-  option.tick = option.check:CreateTexture(nil, "ARTWORK")
-  option.tick:SetTexture(Theme.texture("check"))
-  option.tick:SetSize(CHECK - 6, CHECK - 6)
-  option.tick:SetPoint("CENTER", option.check, "CENTER", 0, 0)
-  Widgets.Paint(option.tick, "text.onAccent")
-  option.title = option:CreateFontString(nil, "OVERLAY")
-  option.title:SetFontObject(Theme.font("heading"))
-  option.title:SetJustifyH("LEFT")
-  Widgets.TextColor(option.title, "text.primary")
-  option.title:SetPoint("TOPLEFT", option.tile, "TOPRIGHT", Theme.space[3], 0)
-  option.desc = option:CreateFontString(nil, "OVERLAY")
-  option.desc:SetFontObject(Theme.font("caption"))
-  option.desc:SetJustifyH("LEFT")
-  option.desc:SetJustifyV("TOP")
-  option.desc:SetWordWrap(true)
-  Widgets.TextColor(option.desc, "text.secondary")
-  option.desc:SetPoint("TOPLEFT", option.title, "BOTTOMLEFT", 0, -2)
-  option.desc:SetPoint("RIGHT", option.check, "LEFT", -Theme.space[3], 0)
-  option:RegisterForClicks("LeftButtonUp")
-  option:SetScript("OnEnter", function() option.hovered = true; paintOption(option) end)
-  option:SetScript("OnLeave", function() option.hovered = false; paintOption(option) end)
-  option:SetScript("OnClick", function()
-    dialog.chosen[preset.id] = not dialog.chosen[preset.id] or nil
-    paintOptions()
-  end)
-  return option
-end
-
--- The step bars and "Step n of 3" over the second and third steps: done and current steps in the accent.
-WelcomeDialog.STEPS = 3
+-- The step bars and "Step n of 2" over the second step: done and current steps in the accent.
+WelcomeDialog.STEPS = 2
+local OPTION_PAD = Theme.space[3] -- inside a theme card
+local CHECK = 18 -- a theme card's tick
 local function buildSteps()
   dialog.bars = {}
   for i = 1, WelcomeDialog.STEPS do
@@ -449,7 +337,7 @@ local function buildThemes()
   Widgets.TextColor(dialog.themeSubtitle, "text.secondary")
   dialog.themeCards = {}
   for i, theme in ipairs(Theme.THEMES) do dialog.themeCards[i] = newThemeCard(theme) end
-  dialog.next = UI.Button:Create(dialog, { variant = "primary", textKey = "THEME_NEXT", onClick = function() showStep(3) end })
+  dialog.next = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = function() start() end })
   dialog.themeBack = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(1) end })
   dialog.step2 = { dialog.themeTitle, dialog.themeSubtitle, dialog.next, dialog.themeBack }
   for _, card in ipairs(dialog.themeCards) do dialog.step2[#dialog.step2 + 1] = card end
@@ -494,78 +382,6 @@ local function layoutThemes()
   y = y + Theme.size.control
   dialog:SetHeight(y + pad)
   paintThemeCards()
-end
-
----------------------------------------------------------------------------
--- The third step: how to use CraftBuddy
----------------------------------------------------------------------------
-
-buildPresets = function()
-  dialog.presetTitle = dialog:CreateFontString(nil, "OVERLAY")
-  dialog.presetTitle:SetFontObject(Theme.font("title"))
-  dialog.presetTitle:SetJustifyH("LEFT")
-  Widgets.TextColor(dialog.presetTitle, "text.primary")
-  dialog.presetSubtitle = dialog:CreateFontString(nil, "OVERLAY")
-  dialog.presetSubtitle:SetFontObject(Theme.font("body"))
-  dialog.presetSubtitle:SetJustifyH("LEFT")
-  dialog.presetSubtitle:SetWordWrap(true)
-  Widgets.TextColor(dialog.presetSubtitle, "text.secondary")
-  dialog.chosen = WelcomeDialog.Preselect(ns.Data.Presets, ns.Services.Player:GetProfessions())
-  dialog.options = {}
-  for i, preset in ipairs(ns.Data.Presets) do dialog.options[i] = newOption(preset) end
-  dialog.note = dialog:CreateFontString(nil, "OVERLAY")
-  dialog.note:SetFontObject(Theme.font("caption"))
-  dialog.note:SetJustifyH("LEFT")
-  dialog.note:SetWordWrap(true)
-  Widgets.TextColor(dialog.note, "text.muted")
-  dialog.start = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = function() start(false) end })
-  dialog.none = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_NONE", onClick = function() start(true) end })
-  dialog.back = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(2) end })
-  dialog.step3 = { dialog.presetTitle, dialog.presetSubtitle, dialog.note, dialog.start, dialog.none, dialog.back }
-  for _, option in ipairs(dialog.options) do dialog.step3[#dialog.step3 + 1] = option end
-  for _, region in ipairs(dialog.step3) do region:Hide() end
-end
-
--- The third step's texts and layout, in the chosen language.
-local function layoutPresets()
-  local pad = Theme.space[6]
-  local width = Theme.size.welcomePresets
-  dialog:SetWidth(width)
-  local inner = width - 2 * pad
-  local y = layoutSteps(3, "PRESET_STEP")
-  ns.UI.Text.Set(dialog.presetTitle, "PRESET_TITLE")
-  ns.UI.Text.Set(dialog.presetSubtitle, "PRESET_SUBTITLE")
-  dialog.presetTitle:ClearAllPoints()
-  dialog.presetTitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
-  y = y + Widgets.TextHeight(dialog.presetTitle) + Theme.space[1]
-  dialog.presetSubtitle:SetWidth(inner)
-  dialog.presetSubtitle:ClearAllPoints()
-  dialog.presetSubtitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
-  y = y + Widgets.TextHeight(dialog.presetSubtitle) + Theme.space[4]
-  for _, option in ipairs(dialog.options) do
-    ns.UI.Text.Set(option.title, option.preset.titleKey)
-    ns.UI.Text.Set(option.desc, option.preset.descKey)
-    option:SetWidth(inner)
-    option:ClearAllPoints()
-    option:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
-    local h = OPTION_PAD + Widgets.TextHeight(option.title) + 2 + Widgets.TextHeight(option.desc) + OPTION_PAD
-    option:SetHeight(math_max(h, 2 * OPTION_PAD + Theme.icon.card - 4))
-    y = y + option:GetHeight() + Theme.space[2]
-  end
-  ns.UI.Text.Set(dialog.note, "PRESET_NOTE")
-  dialog.note:SetWidth(inner)
-  dialog.note:ClearAllPoints()
-  dialog.note:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
-  y = y + Widgets.TextHeight(dialog.note) + Theme.space[4]
-  dialog.start:ClearAllPoints()
-  dialog.start:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -pad, -y)
-  dialog.back:ClearAllPoints()
-  dialog.back:SetPoint("RIGHT", dialog.start, "LEFT", -Theme.space[2], 0)
-  dialog.none:ClearAllPoints()
-  dialog.none:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad - Theme.space[3], -y)
-  y = y + Theme.size.control
-  dialog:SetHeight(y + pad)
-  paintOptions()
 end
 
 local function build()
@@ -615,7 +431,6 @@ local function build()
   dialog.step1 = { dialog.logo, dialog.title, dialog.subtitle, dialog.buttons[1], dialog.buttons[2], dialog.footers[1], dialog.footers[2] }
   buildSteps()
   buildThemes()
-  buildPresets()
 end
 
 -- Texts and the vertical layout; again when the long text test is turned on or off.
@@ -653,18 +468,15 @@ local function refresh()
   dialog:SetHeight(y + pad)
 end
 
--- Which step the window shows: 1 the language, 2 the look, 3 how to use CraftBuddy.
+-- Which step the window shows: 1 the language, 2 the look.
 showStep = function(step)
   dialog.step = step
   ns.Bus:UnlistenAll(OWNER)
   for _, region in ipairs(dialog.step1) do region:SetShown(step == 1) end
   for _, region in ipairs(dialog.step2) do region:SetShown(step == 2) end
-  for _, region in ipairs(dialog.step3) do region:SetShown(step == 3) end
   for _, region in ipairs(dialog.bars) do region:SetShown(step > 1) end
   dialog.stepText:SetShown(step > 1)
-  if step == 3 then
-    layoutPresets()
-  elseif step == 2 then
+  if step == 2 then
     layoutThemes()
     -- a theme chosen here (or elsewhere) changes the fonts: the step is measured again in them
     ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function()
@@ -699,7 +511,13 @@ function WelcomeDialog:Show(fromLoginRule)
   if dialog.pseudo ~= ns.Locale:IsPseudo() then refresh() end -- first showing, or toggled while hidden
   fromLogin = fromLoginRule == true
   if fromLogin then
-    ns.DB:Set("hints.languagePrompt", (tonumber(ns.DB:Get("hints.languagePrompt")) or 0) + 1)
+    local shown = tonumber(ns.DB:Get("hints.languagePrompt")) or 0
+    -- a first install (never asked, no language yet) starts on the first-install look
+    local first = WelcomeDialog.FIRST_THEME
+    if first and shown == 0 and ns.DB:Get("settings.language") == nil and Theme.Current() ~= first then
+      Theme.Set(first)
+    end
+    ns.DB:Set("hints.languagePrompt", shown + 1)
   end
   if dialog.fadeOut then dialog.fadeOut:Stop() end
   dialog:SetAlpha(1)

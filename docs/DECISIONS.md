@@ -575,6 +575,8 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - Eğitmenden öğrenilmemiş tarifler canlı rehberde yok; tam yol planlayıcıya kalır.
 
 ## ADR-044 · Yeni özellikler varsayılan kapalı, her biri tek anahtarla
+
+> **İlk kurulum için değişti (ADR-092):** hazır bir set açık gelir; her özelliğin tek anahtarı kuralı aynen geçerli.
 **Tarih:** 2026-10-27 · **Durum:** Kabul (kullanıcı kararı, P22)
 
 **Bağlam:** P20–P21 ve backlog işlerinde bazı özellikler varsayılan açık geldi (ses güçlendirici, yem hatırlatıcısı, beceri rehberi, silah ustasında not). Kullanıcı yeni özelliklerin çoğunun kapalı gelmesini ve her birinin açılıp kapatılabilmesini istedi; önceki işler dahil.
@@ -1039,6 +1041,8 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 
 ## ADR-082 · Katmanlar modülü (varsayılan açık)
 
+> **Kaldırıldı (ADR-092, 2026-11-20).**
+
 - **Durum:** Kabul (2026-11-15, kullanıcı isteği: "solda layer diye ayrı bir kategori", arkadaşların katmanı tooltip'te, hızlı menüden "Katman değiştir").
 - **Bağlam:**
   - Forever'da katman API'si yok; katman NPC GUID'indeki `zoneUID`'den okunur (V145).
@@ -1148,3 +1152,17 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - **Bütün eylem çubukları** (`bars.actionAll`, kullanıcı isteği 2026-11-19: "all action bars seçilince diğerleri disable olsun; hover'da herhangi birine gelince hepsi senkron gözüksün"): `Her biri ayrı` (varsayılan) ya da dört moddan biri. Mod seçiliyken sekiz çubuk o modu izler, kendi satırları kilitli ve o modu gösterir (kendi kayıtlı modları saklanır, `Her biri ayrı`'ya dönünce geri gelir). Fare üstünde modunda çubuklar birlikte görünür: herhangi birinin üstüne gelince hepsi çizilir, imleç hiçbirinin üstünde değilken hepsi gider (`Logic.BarModes`, `Bars` `peers`).
   - Çubukları yeniden çizmeyiz, taşımayız, düğme eklemeyiz: eylem çubuğu addonu değiliz (CLAUDE.md, ADR-060).
 - **Sonuç:** Kart 17 parçaya çıktı. Bartender4, Dominos, ElvUI, EllesmereUI ve ForeverPlus için mevcut uyarı bandı geçerli. Kontrol: `/craftbuddy debug bars`, 09 §0 9z3.
+
+## ADR-092 · İlk kurulumda hazır gelir; Katmanlar kaldırıldı
+
+- **Durum:** Kabul (2026-11-20, kullanıcı kararı: "ilk yükleyen kullanıcıya hazır bir addon olmasını istiyorum"; ayarlar tek tek soruldu). ADR-044'ün "yeni özellikler varsayılan kapalı" kuralını ilk kurulum için değiştirir; ADR-048'in "Ne yapıyorsun?" adımını ve ADR-082'yi (Katmanlar) kaldırır.
+- **Bağlam:** Neredeyse her özellik kapalı geliyordu; yeni oyuncu ne açacağını bilmiyordu. Kullanıcı her ayarı tek tek seçti.
+- **Karar (ilk kurulumun varsayılanları):**
+  - **Açık:** deri yüzülebilir ceset, takip hatırlatıcısı, ışıltılar (görev nesnesi ve sandık açık; maden ve bitki `"auto"`), meslek penceresi paneli (rehber), malzeme/tarif tooltip'leri, ses güçlendirici, yem hatırlatıcısı, tek tuşla balık (tuş yok, oyuncu seçer), toplama oturumu HUD'u ve balık oturumunun kendiliğinden başlaması; otomatik tamir (önce lonca), çöp satışı, satıcıda en iyi yiyecek, en iyi görev ödülü, Oyun çubukları kartı (her çubuk Görünür), hızlı menü anahtarları; bilgi çubuğu (saat, FPS, ping, dayanıklılık, para, çantada boş yer, XP; koordinat kapalı); addon butonlarını topla, uçuş süreleri penceresi, yoldaki uçuş noktalarını öğren, Nav Pill'de varış süresi, adım adım rota, rota çizgisi, Shift + sağ tık; minimap düğmesi, arayüz sesleri, savaşta pencereyi gizle, Destek bağlantısı.
+  - **Kapalı:** bütün sosyal kolaylıklar (düello, davet, diriltme, BoP), hızlı yağma, fare halkası, ses çıkış cihazı, nokta hafızası, minimapte toplama rotası, meslek penceresiyle aç, yakalama uyarıları, balık takımı, rotayı sohbete yaz.
+  - **Mesleğe bağlı (`"auto"`, `Professions.Module:Switch`):** maden ışıltısı Mining, bitki ışıltısı Herbalism, tooltip'te disenchant değeri ve Alt + tık disenchant Enchanting bilen karakterde açık. Ayarlar hesap genelinde olduğu için değer karakterin mesleğinden o an okunur; oyuncu anahtara dokununca `true`/`false` yazılır ve o geçerli olur.
+  - **Karşılama:** iki adım (dil, görünüm); ilk kurulumda görünüm Klasik başlar ve işaretli gelir (`WelcomeDialog.FIRST_THEME`); "Ne yapıyorsun?" adımı kalktı (`Data/Presets.lua`'da sadece `Recommended` kaldı).
+  - **Mevcut kullanıcılar etkilenmez:** varsayılanlar sadece kayıtta olmayan anahtarlara yazılır; kayıtlı her anahtar olduğu gibi kalır. Bilgi çubuğunun yeni öğeleri (saat, boş yer) eski kurulumlara eklenmesin diye şema 5 göçü onları `false` yazar ve eski sırayı kaydeder.
+  - **Katmanlar kaldırıldı** (kullanıcı kararı): `Modules/Layers`, `Services/Layers`, bilgi çubuğunun Katman öğesi, Katmanlar'ın kullandığı `Compat` çağrıları (addon mesajı, arkadaş/lonca listesi, davet, gruptan ayrılma, oyuncu tooltip kancası) ve "SOSYAL" kenar çubuğu grubu. Şema 5 göçü kayıtlı Katmanlar verisini siler.
+- **Sonuç:** ADR-072 (kapalı özellik hiçbir şey çalıştırmaz) aynen geçerli; sadece ilk kurulumda daha çok özellik açık. Testler önceki "hepsi kapalı" varsayılanlarıyla açılır (`tests/stubs/wow.lua`, `WoW.QUIET`); ilk kurulum `tests/firstinstall_spec.lua` ile ayrıca doğrulanır. Özellik dokümanlarındaki "varsayılan kapalı" notları bu ADR'yle geçersizdir.
+- **Görev ödülü (aynı oturumda, kullanıcı raporu):** işaret pencere açıldıktan 2–3 sn sonra geliyordu: yükseltme kaynağı giyilemeyen ödüller için hiç cevap vermiyor, kod 6 × 0,5 sn bekliyordu. Artık giyilemeyen ödül "yükseltme değil" sayılır, en değerlinin altını hemen konur (sonradan bulunan yükseltme yerini alır), 0,2 sn'de bir ve `GET_ITEM_INFO_RECEIVED`'da yeniden bakılır.

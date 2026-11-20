@@ -1,6 +1,8 @@
 # 27 · Modül: Katmanlar (`Modules/Layers`, `Services/Layers`)
 
-> **Durum:** Yazıldı, oyunda doğrulanmadı (C7-1 … C7-6, bkz. `08-ROADMAP.md`). Karar: ADR-082. Doğrulanacak API'ler: `01-TARGET-CLIENT.md` V145–V150. Oyun içi kontrol: `09-TESTING.md` §0 9z39.
+> **Kaldırıldı (ADR-092, 2026-11-20, kullanıcı kararı).** Bu doküman geçmiş için duruyor; kod ve veri 1.1.0'da silindi.
+>
+> **Eski durum:** Yazıldı, oyunda doğrulanmadı (C7-1 … C7-6, bkz. `08-ROADMAP.md`). Karar: ADR-082. Doğrulanacak API'ler: `01-TARGET-CLIENT.md` V145–V150. Oyun içi kontrol: `09-TESTING.md` §0 9z39.
 
 ## Amaç
 

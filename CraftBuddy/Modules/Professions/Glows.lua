@@ -244,7 +244,7 @@ function Glows:Look()
   if kind ~= "ore" and kind ~= "herb" and Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), questTexts()) then
     kind = "quest"
   end
-  if not kind or db()[kind] == false then return nil end
+  if not kind or not Professions.Module:Switch("glows." .. kind, true) then return nil end
   return low and Glows.LOOK.low or Glows.LOOK[kind], kind
 end
 

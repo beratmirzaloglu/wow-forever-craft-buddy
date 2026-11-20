@@ -20,7 +20,7 @@ local button
 
 local function switchedOn()
   local m = Professions.Module
-  return m.enabled and m.db.altDisenchant.enabled == true and not ns.Integrations:IsSafeMode()
+  return m.enabled and m:Switch("altDisenchant.enabled") and not ns.Integrations:IsSafeMode()
 end
 
 local function on()
@@ -71,7 +71,7 @@ local function onTooltip(tooltip, itemID)
   if not item then return end
   -- the value only while "Disenchant value on tooltips" is on (user report 2026-11-14: it stayed with that off)
   local m = Professions.Module
-  local value = m.db.disenchantTip and m.db.disenchantTip.enabled == true
+  local value = m:Switch("disenchantTip.enabled")
     and Professions.Disenchant.Value(item.itemID, item.quality) or nil
   local r, g, b = Theme.color("accent")
   ns.UI.Tooltip.AddForeignLine(tooltip, L:F(value and "ALTDE_TIP_VALUE" or "ALTDE_TIP", { value = value and Compat.CoinText(value) or "" }), r, g, b)
