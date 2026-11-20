@@ -1,7 +1,10 @@
 # CraftBuddy
 
-## 1.0.0-alpha.6
+## 1.0.0-alpha.7
 
+- **Fixed: the flight still did not glow on OpenMap Flightmap.** Its pins keep the flight point in another form
+  than CraftBuddy looked for; now they are found, the glow follows the map as it redraws, and the Fly card shows
+  only while the point is out of the map's view.
 - **The route's flight glows on other flight maps too.** With a flight map addon such as OpenMap Flightmap, the
   flight point to fly to did not light up; CraftBuddy now finds it on that addon's map. When no map on the screen
   shows it, a small card at the top of the screen says where to fly, and its Fly button flies there.
@@ -29,6 +32,9 @@
 
 **Türkçe**
 
+- **Düzeltme: OpenMap Flightmap'te uçuş hâlâ parlamıyordu.** Pin'leri uçuş noktasını CraftBuddy'nin aradığından
+  farklı bir biçimde tutuyor; artık bulunuyorlar, ışık harita yeniden çizildikçe yerini izliyor, Uç kartı sadece
+  nokta haritanın görünümü dışındayken çıkıyor.
 - **Rotanın uçuşu başka uçuş haritalarında da parlıyor.** OpenMap Flightmap gibi bir uçuş haritası addonu varken
   uçulacak nokta parlamıyordu; CraftBuddy artık onu o addonun haritasında buluyor. Ekrandaki hiçbir harita
   göstermiyorsa ekranın üstünde küçük bir kart nereye uçacağını söylüyor, Uç düğmesi oraya uçuruyor.

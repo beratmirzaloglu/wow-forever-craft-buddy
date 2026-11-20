@@ -29,6 +29,8 @@ TaxiHighlight.TRIES = { 0, 0.2, 0.6, 1.2, 2.5 } -- seconds after the map opens: 
 TaxiHighlight.STRATA = "FULLSCREEN" -- over the flight map and its pins, whatever their levels (user report 2026-11-13)
 TaxiHighlight.CARD_AFTER = 0.6 -- seconds after the map opens with no pin found before the card shows
 TaxiHighlight.CARD_TOP = 96 -- the card's distance from the top of the screen
+TaxiHighlight.CHECK = 0.5 -- seconds between looks, while the map is open, that the glow's pin still shows the point
+TaxiHighlight.SEARCH_EVERY = 4 -- with no pin found, every 4th look searches again (a walk over the frames)
 local OWNER, MAP_OWNER = "UI.TaxiHighlight", "UI.TaxiHighlight.map"
 
 ---------------------------------------------------------------------------
@@ -57,6 +59,9 @@ local frame, listening = nil, false
 local placed -- the region the glow sits on
 local card -- the "fly there" card, when no pin shows the point
 local cardSlot -- the slot its button flies to
+local placedFor -- { id, slot } of the point the glow sits on
+local checker -- while the map is open: the glow's pin still shows the point; with none, a search now and then
+local mapOpen, looks = false, 0
 
 local function build()
   frame = CreateFrame("Frame", nil, UIParent)
@@ -90,8 +95,15 @@ local function hideCard()
   if card then card:Hide() end
 end
 
+local function stopCheck()
+  if checker then
+    checker:Cancel()
+    checker = nil
+  end
+end
+
 local function hide()
-  placed = nil
+  placed, placedFor = nil, nil
   hideCard()
   if not frame then return end
   if frame.pulse then frame.pulse:Stop() end
@@ -146,6 +158,7 @@ function TaxiHighlight:Place(withCard)
   end
   hideCard()
   if not frame then build() end
+  placedFor = { id = target.id, slot = slot }
   frame:SetFrameStrata(TaxiHighlight.STRATA)
   frame:ClearAllPoints()
   frame:SetPoint("CENTER", region, "CENTER", 0, 0)
@@ -155,7 +168,32 @@ function TaxiHighlight:Place(withCard)
   return true
 end
 
+-- While the map is open: the glow's pin still shows the point (a map that redraws hands its pins out again, or moves
+-- one out of its view); otherwise the glow is put again, the card shown when no pin shows it now.
+function TaxiHighlight:Check()
+  if not (listening and mapOpen) then stopCheck() return end
+  looks = looks + 1
+  if placed and placedFor then
+    if Compat.TaxiRegionShows(placed, placedFor.id, placedFor.slot) then return end
+    self:Place(true)
+  elseif looks % TaxiHighlight.SEARCH_EVERY == 0 then
+    self:Place(true)
+  end
+end
+
+local function closed()
+  mapOpen = false
+  stopCheck()
+  hide()
+end
+
 local function opened()
+  mapOpen, looks = true, 0
+  if not checker then
+    checker = C_Timer.NewTicker(TaxiHighlight.CHECK, function()
+      Util.SafeCallAs("taxihighlight", TaxiHighlight.Check, TaxiHighlight)
+    end)
+  end
   for _, delay in ipairs(TaxiHighlight.TRIES) do
     C_Timer.After(delay, function()
       if listening and not placed then
@@ -171,11 +209,11 @@ function TaxiHighlight:Refresh()
   if want and not listening then
     listening = true
     ns.Events:On("TAXIMAP_OPENED", function() Util.SafeCallAs("taxihighlight", opened) end, MAP_OWNER)
-    ns.Events:On("TAXIMAP_CLOSED", hide, MAP_OWNER)
+    ns.Events:On("TAXIMAP_CLOSED", closed, MAP_OWNER)
   elseif not want and listening then
     listening = false
     ns.Events:OffAll(MAP_OWNER)
-    hide()
+    closed()
   elseif want and placed then
     Util.SafeCallAs("taxihighlight", self.Place, self) -- the route changed while the map is open
   end

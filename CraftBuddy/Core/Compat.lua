@@ -1392,36 +1392,84 @@ local function drawn(region)
       if x < 0 or y < 0 or x > w or y > h then return false end
     end
   end
+  -- a map that clips its pins to a view (OpenMap Flightmap's viewport): the pin's middle inside every clipping parent
+  local okC, cx, cy = pcall(region.GetCenter, region)
+  local parent = type(region.GetParent) == "function" and region:GetParent() or nil
+  local depth = 0
+  while okC and type(cx) == "number" and type(parent) == "table" and depth < 12 do
+    depth = depth + 1
+    local clips = type(parent.DoesClipChildren) == "function" and parent:DoesClipChildren()
+    if clips == true and type(parent.GetRect) == "function" then
+      local ok, l, b, w, h = pcall(parent.GetRect, parent)
+      if ok and type(l) == "number" and type(w) == "number" then
+        local s1 = type(region.GetEffectiveScale) == "function" and region:GetEffectiveScale() or 1
+        local s2 = type(parent.GetEffectiveScale) == "function" and parent:GetEffectiveScale() or 1
+        local px, py = cx * s1 / s2, cy * s1 / s2
+        if px < l or px > l + w or py < b or py > b + h then return false end
+      end
+    end
+    parent = type(parent.GetParent) == "function" and parent:GetParent() or nil
+  end
   return true
 end
 
 -- A flight map another addon draws (OpenMap Flightmap, user report 2026-11-19): the first frame on the screen that
--- carries the TaxiNodes ID, under a field such addons give their flight point pins (OpenMap: pin.node), or in a table
--- of the node's data (Blizzard's taxiNodeData). Only read; nil when none (EnumerateFrames, a capped walk).
+-- carries the flight point, under a field such addons give their flight point pins, or in a table of the node's data:
+--   pin.node / pin.nodeID / pin.taxiNodeID = the TaxiNodes ID (OpenMap's world map pins: pin.node = id)
+--   pin.<table>.nodeID or .omID = the TaxiNodes ID (Blizzard's taxiNodeData; OpenMap Flightmap's pin.node.omID)
+--   pin.<table>.slot or .slotIndex = the flight map slot, in a table that says it is a taxi slot (isTaxiSlot, or a
+--     nodeID beside it); OpenMap Flightmap: pin.node = { slot, omID, name, state, isTaxiSlot = true }
+-- Only read; nil when none (EnumerateFrames, a capped walk).
 Compat.TAXI_PIN_KEYS = { "node", "nodeID", "taxiNodeID" }
 Compat.TAXI_PIN_TABLES = { "taxiNodeData", "nodeData", "node", "data", "info" }
 Compat.TAXI_SCAN_MAX = 60000
-local function carriesNode(f, nodeID)
+-- true: carries this flight point; false: carries another one; nil: carries none.
+local function carriesNode(f, nodeID, slot)
+  local other = nil
   for _, key in ipairs(Compat.TAXI_PIN_KEYS) do
-    if rawequal(f[key], nodeID) then return true end
+    local v = f[key]
+    if type(v) == "number" then
+      if rawequal(v, nodeID) then return true end
+      other = false
+    end
   end
   for _, key in ipairs(Compat.TAXI_PIN_TABLES) do
     local t = f[key]
-    if type(t) == "table" and type(t.GetObjectType) ~= "function" and rawequal(t.nodeID, nodeID) then return true end
+    if type(t) == "table" and type(t.GetObjectType) ~= "function" then
+      local id = t.nodeID or t.omID
+      if type(id) == "number" then
+        if rawequal(id, nodeID) then return true end
+        other = false
+      end
+      local s = t.slot or t.slotIndex
+      if slot and type(s) == "number" and (t.isTaxiSlot == true or type(t.nodeID) == "number") then
+        if rawequal(s, slot) then return true end
+        other = false
+      end
+    end
   end
-  return false
+  return other
 end
-function Compat.FindTaxiPin(nodeID)
+
+function Compat.FindTaxiPin(nodeID, slot)
   if type(EnumerateFrames) ~= "function" or type(nodeID) ~= "number" then return nil end
   local okFirst, f = pcall(EnumerateFrames)
   local n = 0
   while okFirst and f and n < Compat.TAXI_SCAN_MAX do
     n = n + 1
-    local ok, yes = pcall(carriesNode, f, nodeID)
-    if ok and yes and drawn(f) then return f end
+    local ok, yes = pcall(carriesNode, f, nodeID, slot)
+    if ok and yes == true and drawn(f) then return f end
     okFirst, f = pcall(EnumerateFrames, f)
   end
   return nil
+end
+
+-- Whether a region the glow sits on still shows the flight point: drawn on the screen, and (a pin from a pool that
+-- a map hands out again) not carrying another point now.
+function Compat.TaxiRegionShows(region, nodeID, slot)
+  if type(region) ~= "table" or not drawn(region) then return false end
+  local ok, yes = pcall(carriesNode, region, nodeID, slot)
+  return not (ok and yes == false)
 end
 
 -- Asks the client to fly to a flight map slot (TakeTaxiNode; the flight map must be open). Must run from a click.
@@ -1454,7 +1502,7 @@ function Compat.GetTaxiNodeRegion(nodeID, slot)
   end
   local button = slot and _G["TaxiButton" .. slot]
   if type(button) == "table" and type(button.IsVisible) == "function" and drawn(button) then return button end
-  return Compat.FindTaxiPin(nodeID)
+  return Compat.FindTaxiPin(nodeID, slot)
 end
 
 -- The hops of the route the game flies to a flight map slot: { { fromSlot, toSlot } } in order (GetNumRoutes,

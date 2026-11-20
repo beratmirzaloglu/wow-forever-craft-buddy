@@ -433,6 +433,38 @@ describe("The route's flight on the flight map", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("glows on OpenMap Flightmap's pin (pin.node = { slot, omID, isTaxiSlot }) and follows its pool", function()
+    local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
+    local H = t.ns.UI.TaxiHighlight
+    t.Waypoints:Set(GOAL, "Thrall")
+    -- STBU_OpenMapFlightmap's TaxiMap.lua: pins from a pool, pin.node = the flight map node's table (omID may be nil)
+    local view = t.ctl.CreateFrame("Frame", "STBU_OpenMapFlightViewport", t.env.UIParent)
+    local p1 = t.ctl.CreateFrame("Button", nil, view)
+    local p2 = t.ctl.CreateFrame("Button", nil, view)
+    p1.node = { slot = 1, name = "Alpha", state = "CURRENT", isTaxiSlot = true }
+    p2.node = { slot = 2, name = "Beta", state = "REACHABLE", isTaxiSlot = true }
+    t.state.taxiNodes = { { nodeID = 1, slotIndex = 1, state = 0 }, { nodeID = 2, slotIndex = 2, state = 1 } }
+    t.move(100, 0.1, 0.1)
+    t.ctl.Fire("TAXIMAP_OPENED", 1)
+    t.ctl.Advance(0)
+    expect({ H:GetState().shown, H:GetState().on == p2 }).toEqual({ true, true })
+    -- the map redraws: its pins are handed out again, Beta's is now p1
+    p1.node, p2.node = p2.node, p1.node
+    t.ctl.Advance(0.5)
+    expect({ H:GetState().shown, H:GetState().on == p1 }).toEqual({ true, true })
+    -- Beta goes out of the map's view: the card comes; it comes back into view: the glow again
+    p1:Hide()
+    t.ctl.Advance(0.5)
+    expect({ H:GetState().shown, H:GetState().card }).toEqual({ false, true })
+    p1:Show()
+    t.ctl.Advance(2)
+    expect({ H:GetState().shown, H:GetState().on == p1, H:GetState().card }).toEqual({ true, true, false })
+    t.ctl.Fire("TAXIMAP_CLOSED")
+    expect(H:GetState().shown).toBe(false)
+    t.Waypoints:Clear()
+    expect(t.ctl.errors).toEqual({})
+  end)
+
   it("says where to fly with a button that flies there when no pin on the screen shows the point", function()
     local t = start({ savedChar = { routes = { known = { [1] = true, [2] = true } } } })
     local H = t.ns.UI.TaxiHighlight
