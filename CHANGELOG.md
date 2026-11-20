@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.0.0-alpha.7
+## 1.0.0
 
 - **Fixed: the flight still did not glow on OpenMap Flightmap.** Its pins keep the flight point in another form
   than CraftBuddy looked for; now they are found, the glow follows the map as it redraws, and the Fly card shows
