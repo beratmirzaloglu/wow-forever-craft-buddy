@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.1.0-alpha.2
+## 1.1.0
 
 - **Profiles.** Settings → Profiles, as in most addons: every character uses a profile, Default unless you choose
   another. Make a new one (for one character's own settings, name it after the character), switch between them, copy
