@@ -1,7 +1,14 @@
 # CraftBuddy
 
-## 1.1.0-alpha.1
+## 1.1.0-alpha.2
 
+- **Profiles.** Settings → Profiles, as in most addons: every character uses a profile, Default unless you choose
+  another. Make a new one (for one character's own settings, name it after the character), switch between them, copy
+  another profile's settings, reset one or delete one. Choosing, copying and resetting reload the interface. A profile
+  holds every setting and window position; the language and your characters' data (professions, prices, nodes, the
+  queue) stay the same on every profile.
+- **"Separate settings for this character" became a profile.** A character that had it on gets its own profile with
+  those settings, nothing lost.
 - **Ready from the first install.** A new install starts with the helpers most players want already on: skinnable
   corpses, the tracking reminder, glows, the trade window panel and tooltips, the sound enhancer and lure reminder,
   gathering sessions, auto-repair, junk selling, the best food at vendors, the best quest reward, the info bar, the
@@ -18,6 +25,13 @@
 
 **Türkçe**
 
+- **Profiller.** Çoğu addondaki gibi Ayarlar → Profiller: her karakter bir profil kullanır, başkasını seçmedikçe
+  Varsayılan. Yeni profil oluştur (sadece bir karaktere özel ayarlar için karakterin adını ver), profiller arasında
+  geç, başka bir profilin ayarlarını kopyala, birini sıfırla ya da sil. Seçmek, kopyalamak ve sıfırlamak arayüzü
+  yeniden yükler. Profil bütün ayarları ve pencere konumlarını tutar; dil ve karakter verilerin (meslekler, fiyatlar,
+  noktalar, kuyruk) her profilde aynıdır.
+- **"Bu karakter için ayrı ayarlar" profile dönüştü.** Bunu açmış karakter o ayarlarla kendi profilini alır, hiçbir
+  şey kaybolmaz.
 - **İlk kurulumdan hazır.** Yeni kurulum, çoğu oyuncunun istediği yardımcılar açık başlıyor: deri yüzülebilir
   cesetler, takip hatırlatıcısı, ışıltılar, meslek penceresi paneli ve tooltip'ler, ses güçlendirici ve yem
   hatırlatıcısı, toplama oturumları, otomatik tamir, çöp satışı, satıcıda en iyi yiyecek, en iyi görev ödülü, bilgi

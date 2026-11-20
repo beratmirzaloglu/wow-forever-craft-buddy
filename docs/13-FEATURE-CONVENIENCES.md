@@ -276,12 +276,10 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - Başka addonlar (`bars = true`): ForeverPlus, EllesmereUI Action Bars, Bartender4, Dominos, ElvUI; kartta uyarı bandı.
 - Hata ayıklama: `/craftbuddy debug bars`. Test: `tests/bars_spec.lua`.
 
-## Karakter başına ayar (P22-4)
+## Karakter başına ayar (P22-4) — profillere taşındı
 
-- Genel kartında `Bu karakter için ayrı ayarlar` (karakterde `CraftBuddyCharDB.modules.Conveniences.own`, varsayılan kapalı).
-- Açınca karakter hesabın o anki ayarlarının bir **kopyasıyla** başlar (`charDb.settings`); sayfadaki her değişiklik o kopyaya yazılır, hesabınkine dokunulmaz. Kapatınca hesabın ayarlarına döner; kopya saklanır, tekrar açınca geri gelir.
-- Modülün açık/kapalı anahtarı (Ayarlar → Modüller) hesap genelinde kalır.
-- Kodda tek giriş: okuma `M:Settings()`, yazma `M:Write(key, value)`; ikisi de `CRAFTBUDDY_SETTINGS_CHANGED("modules.Conveniences.<key>")` yayınlar, sayfa ve dinleyiciler değişmeden çalışır.
+- `Bu karakter için ayrı ayarlar` kalktı (ADR-093): karaktere özel ayar artık Ayarlar → Profiller'de bir profille yapılır. Anahtarı açmış karakterin kopyası ilk yüklemede `"Ad - Sunucu"` adlı kendi profiline taşınır (kullandığı profilin kopyası, Kolaylıklar kısmı kendi ayarlarıyla).
+- Kodda tek giriş kaldı: okuma `M:Settings()`, yazma `M:Write(key, value)`; ikisi de profilin `modules.Conveniences`'ı.
 
 ## Hızlı menü anahtarları (P22-4)
 

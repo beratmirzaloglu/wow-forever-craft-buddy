@@ -212,7 +212,7 @@ Theme.size = {
   -- the glowing mark under a nameplate (UI.NameplateBeacons, 24 §Deri yüzülebilir ceset): the glow, the glyph,
   -- a spark, how far the sparks sit from the middle and how far below the nameplate the mark hangs
   beaconGlow = 64, beaconGlyph = 20, beaconSpark = 8, beaconSparkReach = 18, beaconDrop = 34,
-  tabs = 36, search = 220, searchMin = 140, -- tab rows (Tabs, hubs, Settings); the header's search box (P23-17)
+  tabs = 36, search = 220, searchMin = 140, nameInput = 150, -- nameInput: a settings row's text box (a profile's name) -- tab rows (Tabs, hubs, Settings); the header's search box (P23-17)
   -- Combat Text preview (23): the stage, a number and a critical hit
   sctStage = 112, sctNumber = 24, sctCrit = 34,
 }

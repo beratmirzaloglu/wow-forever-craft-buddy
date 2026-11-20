@@ -59,7 +59,7 @@ function Methods:Relayout()
   ns.UI.Text.Set(self.hint, self.placeholderKey)
 end
 
--- opts: placeholderKey, onChange(text), width (Theme.size.search)
+-- opts: placeholderKey, onChange(text), width (Theme.size.search), plain (no magnifier: a box to type a name in)
 function SearchBox:Create(parent, opts)
   opts = opts or {}
   local box = CreateFrame("Frame", nil, parent)
@@ -73,6 +73,12 @@ function SearchBox:Create(parent, opts)
   box.glyph:SetTexture(Theme.texture("search"))
   box.glyph:SetSize(GLYPH, GLYPH)
   box.glyph:SetPoint("LEFT", box, "LEFT", Theme.space[2] + 2, 0)
+  if opts.plain then -- the text starts where the magnifier would
+    box.glyph:SetSize(1, GLYPH)
+    box.glyph:SetAlpha(0)
+    box.glyph:ClearAllPoints()
+    box.glyph:SetPoint("LEFT", box, "LEFT", Theme.space[1], 0)
+  end
 
   box.clear = ns.UI.IconButton:Create(box, { icon = "close", tooltipKey = "ACTION_CLEAR_SEARCH",
     onClick = function() box:Clear() end })

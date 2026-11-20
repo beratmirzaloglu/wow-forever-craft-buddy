@@ -18,6 +18,7 @@
 | [x] | C0-6 | Veri hattı CI: runner'ın mysql-server güncellemesi sorunu |
 | [x] | C0-7 | 1.0.0: deneysel test penceresi (Ayarlar → Deneysel, `/craftbuddy lab`) kaldırıldı; denediği çağrılar asıl özelliklerde yaşıyor |
 | [x] | C0-8 | İlk kurulumda hazır: kullanıcının seçtiği varsayılanlar, mesleğe bağlı anahtarlar, karşılamada Klasik görünüm ve "Ne yapıyorsun?" adımının kalkması; Katmanlar kaldırıldı (ADR-092) |
+| [x] | C0-9 | Profiller: Default, yeni, kopyala, sil, sıfırla, karakter başına; Kolaylıklar'ın karaktere özel ayarı profile taşındı (ADR-093) |
 
 ## C1 · Yeni tasarım ve kabuk
 

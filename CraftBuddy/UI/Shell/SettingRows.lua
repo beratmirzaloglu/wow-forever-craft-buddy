@@ -7,7 +7,10 @@
 --   { type = "toggle",    labelKey, descKey | desc(), get, set, enabled() }
 --   { type = "range",     labelKey, descKey, min, max, step, format, get, set }
 --   { type = "segmented", labelKey, descKey, options, get, set, optionEnabled(value) -> ok, tooltip }
---   { type = "select",    labelKey, descKey, options, get, set, optionEnabled(value) -> ok, tooltip, enabled() }  -- a Dropdown
+--   { type = "select",    labelKey, descKey, options, get, set, optionEnabled(value) -> ok, tooltip, enabled() }  -- a Dropdown;
+--                         options may be a function that lists them (asked again at each refresh: the profiles)
+--   { type = "input",     labelKey, descKey, placeholderKey, buttonKey, onSubmit(text) -> clear }  -- a text box and a
+--                         button (Enter does the same); onSubmit true empties the box
 --   { type = "button",    labelKey, descKey, buttonKey, variant, onClick(button) }
 --   { type = "value",     labelKey, value() }                               -- text on the right
 --   { type = "info",      labelKey, descKey | desc() }                      -- words only
@@ -81,8 +84,33 @@ local function createControl(row, def)
   elseif t == "segmented" then
     return UI.Segmented:Create(row, { options = def.options, get = def.get, set = def.set })
   elseif t == "select" then
-    return UI.Dropdown:Create(row, { options = def.options, get = def.get, set = def.set,
+    local options = def.options
+    if type(options) == "function" then options = call(options) or {} end
+    return UI.Dropdown:Create(row, { options = options, get = def.get, set = def.set,
       bounds = UI.MainFrame:GetWindow() })
+  elseif t == "input" then
+    local f = CreateFrame("Frame", nil, row)
+    local function submit()
+      local ok, clear = Util.SafeCallKeep("settings:row", def.onSubmit, f.box:GetText())
+      if ok and clear then f.box:Clear() end
+      return true
+    end
+    f.box = UI.SearchBox:Create(f, { placeholderKey = def.placeholderKey, width = Theme.size.nameInput, plain = true })
+    f.box.onEnter = submit
+    f.button = UI.Button:Create(f, { variant = "secondary", textKey = def.buttonKey, onClick = submit })
+    f.button:SetPoint("RIGHT", f, "RIGHT", 0, 0)
+    f.box:SetPoint("RIGHT", f.button, "LEFT", -Theme.space[2], 0)
+    function f:Fit()
+      self.button:Fit()
+      self.fitWidth = self.box:GetWidth() + Theme.space[2] + (self.button.fitWidth or self.button:GetWidth() or 0)
+      self:SetSize(self.fitWidth, Theme.size.control)
+    end
+    function f:SetEnabled(enabled)
+      self.button:SetEnabled(enabled)
+      self.box.edit:EnableMouse(enabled ~= false)
+    end
+    f:Fit()
+    return f
   elseif t == "button" or (t == "notice" and def.buttonKey) then
     return UI.Button:Create(row, { variant = def.variant or "secondary", textKey = def.buttonKey, onClick = def.onClick })
   elseif t == "value" then
@@ -243,8 +271,9 @@ function SettingRows:RefreshRow(row, locked)
   end
   if row.desc and def.desc then row.desc:SetText(call(def.desc) or "") end
   -- Controls are measured here too: the language may have changed their width.
+  if t == "select" and type(def.options) == "function" then c:SetOptions(call(def.options) or {}) end
   if (t == "segmented" or t == "select") and (def.optionEnabled or locked or wasLocked) then
-    for _, option in ipairs(def.options) do
+    for _, option in ipairs(c.options or def.options) do
       local ok, tooltip = true, nil
       if def.optionEnabled then ok, tooltip = call(def.optionEnabled, option.value) end
       local optionOk = not locked and ok ~= false
@@ -258,6 +287,9 @@ function SettingRows:RefreshRow(row, locked)
     c:Relayout()
   elseif t == "segmented" then
     c:Relayout()
+  elseif t == "input" then
+    c:SetEnabled(enabled)
+    c:Fit()
   elseif t == "button" or (t == "notice" and c) then
     if locked or wasLocked then c:SetEnabled(not locked) end
     c:Fit()

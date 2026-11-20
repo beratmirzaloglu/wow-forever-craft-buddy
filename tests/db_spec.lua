@@ -151,10 +151,11 @@ describe("DB", function()
     local ns = setup(saved, char)
     ns.DB:Init()
     expect({ saved.schema, char.schema }).toEqual({ ns.DB.SCHEMA, ns.DB.CHAR_SCHEMA })
-    expect(saved.modules.Conveniences.mail).toBeNil()
-    expect(saved.modules.Conveniences.repair).toEqual({ enabled = true })
-    expect(char.modules.Conveniences.settings.mail).toBeNil()
-    expect({ char.modules.Conveniences.own, char.modules.Conveniences.settings.loot.enabled }).toEqual({ true, true })
+    -- the character's own settings became its own profile (ADR-093): the account's wait in Default
+    local default = saved.profiles.Default.modules.Conveniences
+    expect({ default.mail, default.repair, saved.profile }).toEqual({ nil, { enabled = true }, ns.DB.CharKey() })
+    expect({ saved.modules.Conveniences.mail, saved.modules.Conveniences.loot }).toEqual({ nil, { enabled = true } })
+    expect({ char.modules.Conveniences.own, char.modules.Conveniences.settings }).toEqual({ nil, nil })
   end)
 
   it("drops the toasts' place and time and the cooldown and rank cap toasts (schema 4, ADR-078)", function()

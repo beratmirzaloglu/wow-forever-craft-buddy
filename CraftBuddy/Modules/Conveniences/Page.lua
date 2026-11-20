@@ -274,8 +274,6 @@ function Page.Groups()
       switch = { get = function() return M:Settings().bars.enabled == true end, set = write("bars.enabled") },
       rows = barRows() },
     { id = "general", titleKey = "SETTINGS_GENERAL", section = "SETTINGS_GENERAL", rows = {
-        { type = "toggle", labelKey = "CONV_PER_CHAR", descKey = "CONV_PER_CHAR_DESC",
-          get = function() return M:IsOwn() end, set = function(value) M:SetOwn(value) end },
         { type = "toggle", labelKey = "CONV_QUICK_MENU", descKey = "CONV_QUICK_MENU_DESC",
           get = function() return M:Settings().quickMenu == true end, set = write("quickMenu") },
         { type = "toggle", labelKey = "CONV_SUMMARY", descKey = "CONV_SUMMARY_DESC",

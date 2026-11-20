@@ -5,6 +5,18 @@
 --   ns.DB:Get("settings.pins.minimap")
 --   ns.DB:Set("settings.pins.minimap", false)    -> CRAFTBUDDY_SETTINGS_CHANGED("settings.pins.minimap", false)
 --   ns.DB:Slice("global", "Conveniences", defaults) -> CraftBuddyDB.modules.Conveniences
+--
+-- Profiles (ADR-093, user request 2026-11-20, as AceDB-3.0 addons do it): the settings (DB.PROFILED: settings, window,
+-- navPill, modules) belong to a profile. Every character uses one (profileKeys["Name - Realm"]), "Default" unless
+-- chosen. The profile in use lives where the settings always lived (CraftBuddyDB.settings …), so nothing reading them
+-- changes; the others wait in CraftBuddyDB.profiles[name]. A character on another profile swaps them at DB:Init.
+-- Choosing, copying and resetting a profile write the saved tables and reload the interface (as Reset does), so
+-- every part of CraftBuddy starts again on the new settings. The language stays the account's, whatever the
+-- profile; the data (characters, prices, nodes, queue, hints) is never in a profile.
+--
+--   CraftBuddyDB.profile = "Default"                   the profile in CraftBuddyDB.settings … now
+--   CraftBuddyDB.profiles = { Raid = { settings, window, navPill, modules } }
+--   CraftBuddyDB.profileKeys = { ["Thrall - Forever"] = "Raid" }
 local ADDON_NAME, ns = ...
 
 local Util = ns.Util
@@ -14,6 +26,10 @@ ns.DB = DB
 
 DB.SCHEMA = 5
 DB.CHAR_SCHEMA = 4
+
+DB.DEFAULT_PROFILE = "Default"
+DB.PROFILED = { "settings", "window", "navPill", "modules" } -- what a profile holds
+DB.PROFILE_NAME_MAX = 40
 
 -- migrations[n](db) upgrades a schema n-1 table to schema n. Never edit a shipped migration.
 DB.migrations = {}
@@ -169,11 +185,99 @@ local function prepare(saved, schema, migrations)
   return saved
 end
 
+---------------------------------------------------------------------------
+-- Profiles
+---------------------------------------------------------------------------
+
+-- "Name - Realm" of the character playing, as AceDB keys it; "?" before the client says.
+function DB.CharKey()
+  local okName, name = pcall(UnitName, "player")
+  local okRealm, realm = pcall(GetRealmName)
+  name = okName and type(name) == "string" and name ~= "" and name or "?"
+  realm = okRealm and type(realm) == "string" and realm ~= "" and realm or "?"
+  return name .. " - " .. realm
+end
+
+-- A profile name made safe: trimmed, not empty, not too long; nil when nothing is left.
+function DB.CleanProfileName(name)
+  if type(name) ~= "string" then return nil end
+  name = name:gsub("^%s+", ""):gsub("%s+$", ""):gsub("[%c|]", "")
+  if name == "" then return nil end
+  return name:sub(1, DB.PROFILE_NAME_MAX)
+end
+
+-- The profiled tables of the root, taken out of it ({ settings, window, navPill, modules }).
+local function takeProfile(root)
+  local out = {}
+  for _, key in ipairs(DB.PROFILED) do
+    out[key] = root[key]
+    root[key] = nil
+  end
+  return out
+end
+
+-- Puts a profile's tables into the root (missing ones come from the defaults later); the account's language stays.
+local function putProfile(root, profile, language)
+  for _, key in ipairs(DB.PROFILED) do root[key] = type(profile) == "table" and profile[key] or nil end
+  if language ~= nil then
+    if type(root.settings) ~= "table" then root.settings = {} end
+    root.settings.language = language
+  end
+end
+
+local function languageOf(root)
+  return type(root.settings) == "table" and root.settings.language or nil
+end
+
+-- Makes `name` the profile in the root's settings, keeping the one there now in profiles.
+local function swapTo(root, name)
+  local current = root.profile or DB.DEFAULT_PROFILE
+  root.profile = current
+  if current == name then return end
+  local language = languageOf(root)
+  root.profiles[current] = takeProfile(root)
+  local profile = root.profiles[name]
+  root.profiles[name] = nil
+  putProfile(root, profile, language)
+  root.profile = name
+end
+
+-- 1.1 (ADR-093): Conveniences' "own settings for this character" became this character's own profile: a copy of the
+-- profile it used, with its own Conveniences settings in it. Nothing is lost.
+local function adoptOwnSettings(root, char, key)
+  local conv = type(char.modules) == "table" and char.modules.Conveniences
+  if not (type(conv) == "table" and conv.own == true and type(conv.settings) == "table") then return end
+  local use = root.profileKeys[key] or DB.DEFAULT_PROFILE
+  local base
+  if use == (root.profile or DB.DEFAULT_PROFILE) then
+    base = {}
+    for _, k in ipairs(DB.PROFILED) do base[k] = Util.DeepCopy(root[k]) end
+  else
+    base = Util.DeepCopy(root.profiles[use] or {})
+  end
+  base.modules = type(base.modules) == "table" and base.modules or {}
+  base.modules.Conveniences = Util.DeepCopy(conv.settings)
+  local name = key
+  if name == (root.profile or DB.DEFAULT_PROFILE) then name = key .. " (2)" end
+  root.profiles[name] = base
+  root.profileKeys[key] = name
+  conv.own, conv.settings = nil, nil
+end
+
 function DB:Init()
   CraftBuddyDB = prepare(CraftBuddyDB, self.SCHEMA, self.migrations)
   CraftBuddyCharDB = prepare(CraftBuddyCharDB, self.CHAR_SCHEMA, self.charMigrations)
   self.global = CraftBuddyDB
   self.char = CraftBuddyCharDB
+  local root = self.global
+  root.profile = root.profile or DB.DEFAULT_PROFILE
+  root.profiles = type(root.profiles) == "table" and root.profiles or {}
+  root.profileKeys = type(root.profileKeys) == "table" and root.profileKeys or {}
+  self.charKey = DB.CharKey()
+  adoptOwnSettings(root, self.char, self.charKey)
+  local want = root.profileKeys[self.charKey] or DB.DEFAULT_PROFILE
+  root.profileKeys[self.charKey] = want
+  swapTo(root, want)
   Util.CopyDefaults(self.global, self.defaults)
   Util.CopyDefaults(self.char, self.charDefaults)
   for name, slice in pairs(slices.global) do self.global.modules[name] = slice.tbl end
@@ -237,6 +341,78 @@ local function resetRoot(root, defaults, schema, registry)
     Util.CopyDefaults(slice.tbl, slice.defaults)
     root.modules[name] = slice.tbl
   end
+end
+
+-- The profile this character uses now.
+function DB:GetProfile()
+  return self.global and self.global.profile or DB.DEFAULT_PROFILE
+end
+
+-- Every profile's name, Default first, the rest by name.
+function DB:GetProfiles()
+  local root = self.global or {}
+  local seen, out = { [DB.DEFAULT_PROFILE] = true }, {}
+  if root.profile then seen[root.profile] = true end
+  for name in pairs(root.profiles or {}) do seen[name] = true end
+  for name in pairs(seen) do if name ~= DB.DEFAULT_PROFILE then out[#out + 1] = name end end
+  table.sort(out, function(a, b) return a:lower() < b:lower() end)
+  table.insert(out, 1, DB.DEFAULT_PROFILE)
+  return out
+end
+
+function DB:HasProfile(name)
+  local root = self.global or {}
+  return name == DB.DEFAULT_PROFILE or name == root.profile or (root.profiles or {})[name] ~= nil
+end
+
+-- How many characters use a profile (the account's characters seen with CraftBuddy).
+function DB:ProfileUsers(name)
+  local n = 0
+  for _, use in pairs(self.global and self.global.profileKeys or {}) do if use == name then n = n + 1 end end
+  return n
+end
+
+-- This character uses `name` from the next load (a new name starts from the defaults). The caller reloads the
+-- interface. Returns the name used, or nil for a name that is not one.
+function DB:SetProfile(name)
+  name = DB.CleanProfileName(name)
+  if not name or not self.global then return nil end
+  local root = self.global
+  if not self:HasProfile(name) then root.profiles[name] = {} end
+  root.profileKeys[self.charKey or DB.CharKey()] = name
+  return name
+end
+
+-- The profile in use takes a copy of another's settings (the caller reloads). false when there is no such profile.
+function DB:CopyProfile(from)
+  local root = self.global
+  if not root or from == root.profile or not self:HasProfile(from) then return false end
+  local source = root.profiles[from] or {}
+  local language = languageOf(root)
+  for _, key in ipairs(DB.PROFILED) do root[key] = Util.DeepCopy(source[key]) end
+  putProfile(root, { settings = root.settings, window = root.window, navPill = root.navPill, modules = root.modules },
+    language)
+  return true
+end
+
+-- The profile in use goes back to the defaults (the caller reloads).
+function DB:ResetProfile()
+  local root = self.global
+  if not root then return end
+  local language = languageOf(root)
+  putProfile(root, nil, language)
+end
+
+-- Deletes a profile no one is on now (not the one in use, not Default); characters that used it go to Default.
+function DB:DeleteProfile(name)
+  local root = self.global
+  if not root or name == DB.DEFAULT_PROFILE or name == root.profile or not root.profiles[name] then return false end
+  root.profiles[name] = nil
+  for key, use in pairs(root.profileKeys) do
+    if use == name then root.profileKeys[key] = nil end
+  end
+  ns.Bus:Send("CRAFTBUDDY_SETTINGS_CHANGED", "profiles", nil)
+  return true
 end
 
 -- scope: "all" (default) | "global" | "char"

@@ -221,7 +221,7 @@ describe("Conveniences page", function()
   end)
 
   it("tells when safe mode keeps CraftBuddy out of vendors", function()
-    local before = { "Separate settings for this character", "Switches in the minimap button menu", "Print a summary in chat",
+    local before = { "Switches in the minimap button menu", "Print a summary in chat",
       "Hold Shift to skip" }
     expect(texts(general)).toEqual(before)
     ns.Integrations:SetSafeMode(true)

@@ -312,6 +312,10 @@ CraftBuddyDB = {                 -- hesap geneli
   hints = { languagePrompt = 0, welcome = false, conveniences = false, routes = false, preset = nil },
                              -- preset: ilk kurulumda seçilen ("simple" | "recommended" | "custom", P23-14)
   safeMode = false,          -- /craftbuddy safe; kapatılana kadar açık kalır (ADR-013)
+  -- Profiller (ADR-093): yukarıdaki settings, window, navPill, modules kullanılan profildir
+  profile = "Default",       -- şu an settings … içinde duran profil
+  profiles = { Raid = { settings = {…}, window = {…}, navPill = {…}, modules = {…} } },  -- diğerleri
+  profileKeys = { ["Thrall - Forever"] = "Raid" },  -- karakter ("Ad - Sunucu") → profil; yoksa Default
 }
 
 CraftBuddyCharDB = {             -- karakter bazlı
@@ -325,6 +329,8 @@ CraftBuddyCharDB = {             -- karakter bazlı
 - **Migration:** `DB.lua` içinde `migrations[n] = function(db) ... end`. `schema` alanı artırılır, migration'lar sırayla uygulanır.
 - **Şema 2 (3.0, ADR-060):** kaldırılan modüllerin (`WeaponTrainers`, `Services`, `Dungeons`, `Map`, `Auction`, `Training`) dilimleri, fiyat defteri (`auction`), öğrenilen NPC'ler (`learned`), harita katmanları ve pin stilleri, NPC pin ayarları, `trackingmenu`/`worldmapmenu`/`openmap` entegrasyonları ve karakterin takip seçimleri (`tracking`) silinir. 1.x'in bildirim süresi (`modules.Services.reminders.duration`) silinmeden önce `settings.toast.duration`'a taşınır; `hints.trackingMenu` `hints.welcome` olur.
 - **Şema 3 (ADR-062):** Kolaylıklar'ın posta ayarı (`modules.Conveniences.mail`) ve karakterin kendi ayar kopyasındaki `mail` silinir.
+- **Şema 5 (ADR-092):** Katmanlar'ın verisi silinir; önceden kurulmuş bilgi çubuğu olduğu gibi kalır (saat ve boş yer `false`, eski sıra).
+- **Profiller (ADR-093, AceDB-3.0'ın modeli):** profil `DB.PROFILED` tablolarını (`settings`, `window`, `navPill`, `modules`) tutar. Kullanılan profil her zaman eski yerinde durur (kodun geri kalanı `DB:Get`/`Slice` ile değişmeden okur); diğerleri `profiles[ad]`'da bekler. `DB:Init` karakterin profilini `profileKeys`'ten okur, gerekirse yer değiştirir (`swapTo`). Seçme (`SetProfile`), kopyalama (`CopyProfile`) ve sıfırlama (`ResetProfile`) kayıtlı tabloları yazar, arayüzü yeniden yükler (Sıfırla gibi); silme (`DeleteProfile`) yükleme istemez. `settings.language` her profilde hesabındır; `characters`, `vendorPrices`, `nodes`, `queue`, `hints`, `safeMode` profilde değildir. Kolaylıklar'ın eski "bu karakter için ayrı ayarlar" kopyası ilk yüklemede karakterin kendi profiline (`"Ad - Sunucu"`) taşınır.
 - SavedVariables `ADDON_LOADED` öncesinde okunmaz.
 
 ## Compat katmanı

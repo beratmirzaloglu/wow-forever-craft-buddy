@@ -1,6 +1,6 @@
 -- Settings page (docs/04-UI-UX.md §4.7, 25 §3.5, docs/26 §4.3 #8): Features (every switch, UI/Shell/FeaturesView.lua)
--- and cards of setting rows in five more tabs: General; Map and route (Minimap, Waypoint); Modules; Compatibility;
--- Data and about (Data, About). Module settings are on the
+-- and cards of setting rows in more tabs: General; Profiles (ADR-093); Modules; Compatibility; Data and about
+-- (Data, About). Module settings are on the
 -- modules' own card pages. Every change is written at once and applies
 -- without a reload. It is the main window's "Settings" page, built the first time it is shown; while
 -- shown it follows settings, modules, integrations and the language. The tab is remembered.
@@ -175,10 +175,106 @@ local function about()
 end
 Pure.LICENSE = "GPL-3.0" -- the TOC's X-License
 
+-- Profiles (ADR-093, Core/DB.lua): which one this character uses, a new one, a copy from another, delete, reset.
+-- Choosing, copying and resetting reload the interface (the settings change everywhere at once, as after Reset).
+local NONE = "" -- the "choose a profile" line of the copy and delete lists
+
+-- A profile's name as shown: Default in the player's language, the others as typed.
+function Pure.ProfileText(name)
+  if name == ns.DB.DEFAULT_PROFILE then return L.PROFILE_DEFAULT end
+  return name
+end
+
+local function profileOptions(filter)
+  local out = {}
+  for _, name in ipairs(ns.DB:GetProfiles()) do
+    if not filter or filter(name) then out[#out + 1] = { value = name, text = Pure.ProfileText(name) } end
+  end
+  return out
+end
+
+local function othersOptions(deletable)
+  local current = ns.DB:GetProfile()
+  local out = profileOptions(function(name)
+    return name ~= current and not (deletable and name == ns.DB.DEFAULT_PROFILE)
+  end)
+  table.insert(out, 1, { value = NONE, textKey = "PROFILE_CHOOSE" })
+  return out
+end
+
+local function reload(key, name)
+  Util.Print(L:F(key, { name = Pure.ProfileText(name) }))
+  ReloadUI()
+end
+
+local function profileResetClicked(button)
+  if button.armed then
+    ns.DB:ResetProfile()
+    reload("PROFILE_RESET_DONE", ns.DB:GetProfile())
+    return
+  end
+  button.armed = true
+  button:SetTextKey("ACTION_RESET_CONFIRM")
+  if page then page:Schedule() end
+  C_Timer.After(RESET_WINDOW, function()
+    if button.armed then
+      button.armed = false
+      button:SetTextKey("ACTION_RESET")
+      if page then page:Schedule() end
+    end
+  end)
+end
+
+local function profiles()
+  return { id = "profiles", titleKey = "SETTINGS_PROFILES", rows = {
+    { type = "select", labelKey = "SETTING_PROFILE", descKey = "SETTING_PROFILE_DESC",
+      options = function() return profileOptions() end,
+      get = function() return ns.DB:GetProfile() end,
+      set = function(name)
+        if name == ns.DB:GetProfile() then return end
+        local used = ns.DB:SetProfile(name)
+        if used then reload("PROFILE_SWITCHED", used) end
+      end },
+    { type = "value", labelKey = "SETTING_PROFILE_USERS",
+      value = function() return tostring(ns.DB:ProfileUsers(ns.DB:GetProfile())) end },
+    { type = "input", labelKey = "SETTING_PROFILE_NEW", descKey = "SETTING_PROFILE_NEW_DESC",
+      placeholderKey = "PROFILE_NEW_HINT", buttonKey = "PROFILE_CREATE",
+      onSubmit = function(text)
+        local name = ns.DB.CleanProfileName(text)
+        if not name then
+          Util.Print(L.PROFILE_NAME_EMPTY)
+          return false
+        end
+        local existed = ns.DB:HasProfile(name)
+        ns.DB:SetProfile(name)
+        reload(existed and "PROFILE_SWITCHED" or "PROFILE_CREATED", name)
+        return true
+      end },
+    { type = "select", labelKey = "SETTING_PROFILE_COPY", descKey = "SETTING_PROFILE_COPY_DESC",
+      options = function() return othersOptions(false) end,
+      get = function() return NONE end,
+      set = function(name)
+        if name ~= NONE and ns.DB:CopyProfile(name) then reload("PROFILE_COPIED", name) end
+      end },
+    { type = "select", labelKey = "SETTING_PROFILE_DELETE", descKey = "SETTING_PROFILE_DELETE_DESC",
+      options = function() return othersOptions(true) end,
+      get = function() return NONE end,
+      set = function(name)
+        if name ~= NONE and ns.DB:DeleteProfile(name) then
+          Util.Print(L:F("PROFILE_DELETED", { name = Pure.ProfileText(name) }))
+        end
+      end },
+    { type = "button", labelKey = "SETTING_PROFILE_RESET", descKey = "SETTING_PROFILE_RESET_DESC",
+      buttonKey = "ACTION_RESET", variant = "danger", onClick = profileResetClicked },
+    { type = "info", labelKey = "SETTING_PROFILE_NOTE", descKey = "SETTING_PROFILE_NOTE_DESC" },
+  } }
+end
+
 -- The page's tabs (25 §3.5, A5) and their cards, in order. Module settings live on the modules'
 -- pages (UI/Shell/CardPage.lua, A4).
 SettingsPage.TABS = {
   { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general() } end },
+  { id = "profiles", labelKey = "SETTINGS_PROFILES", cards = function() return { profiles() } end },
   { id = "features", labelKey = "SETTINGS_TAB_FEATURES", view = function(parent) return UI.FeaturesView:Create(parent) end },
   { id = "modules", labelKey = "SETTINGS_MODULES", cards = function() return { modules() } end },
   { id = "compat", labelKey = "SETTINGS_COMPAT", cards = function() return { compat() } end },

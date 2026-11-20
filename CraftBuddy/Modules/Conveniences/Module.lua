@@ -52,44 +52,22 @@ local M = ns.ModuleManager:Register("Conveniences", {
     quickMenu = true, -- the switches in the minimap button's right-click menu (P22-4)
     summary = true,
   },
-  -- own: this character uses its own copy of the settings (settings) instead of the account's (P22-4)
-  charDefaults = { own = false, settings = false },
 })
 Conveniences.Module = M
 M.PATH = "modules.Conveniences."
 
 ---------------------------------------------------------------------------
--- Settings: the account's (self.db) or, once the player asked for it, this character's own copy
--- (charDb.settings). Every reader goes through M:Settings(), every writer through M:Write(), which
--- sends CRAFTBUDDY_SETTINGS_CHANGED("modules.Conveniences.<key>") either way.
+-- Settings: the profile's (self.db). Every reader goes through M:Settings(), every writer through M:Write(), which
+-- sends CRAFTBUDDY_SETTINGS_CHANGED("modules.Conveniences.<key>"). A character's own settings are its own profile
+-- now (Core/DB.lua, ADR-093): "own settings for this character" went with it.
 ---------------------------------------------------------------------------
 
-function M:IsOwn()
-  return self.charDb ~= nil and self.charDb.own == true and type(self.charDb.settings) == "table"
-end
-
 function M:Settings()
-  if self:IsOwn() then return self.charDb.settings end
   return self.db
 end
 
 function M:Write(key, value)
-  if not self:IsOwn() then return ns.DB:Set(M.PATH .. key, value) end
-  Util.SetPath(self.charDb.settings, key, value)
-  ns.Bus:Send("CRAFTBUDDY_SETTINGS_CHANGED", M.PATH .. key, value)
-end
-
--- Switches this character to its own settings or back to the account's. The first switch copies the
--- account's settings; switching back keeps the copy for next time.
-function M:SetOwn(own)
-  local c = self.charDb
-  if own and type(c.settings) ~= "table" then
-    c.settings = Util.DeepCopy(self.db)
-    c.settings.enabled = nil -- the module switch stays the account's
-  end
-  if own then Util.CopyDefaults(c.settings, self.defaults or {}) end
-  c.own = own == true
-  ns.Bus:Send("CRAFTBUDDY_SETTINGS_CHANGED", M.PATH .. "own", c.own)
+  return ns.DB:Set(M.PATH .. key, value)
 end
 
 M.SELL_INTERVAL = 0.2 -- seconds between selling steps
@@ -398,15 +376,14 @@ function M:OnEnable()
   self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
     if type(path) ~= "string" or path:find(M.PATH, 1, true) ~= 1 then return end
     local key = path:sub(#M.PATH + 1)
-    local own = key == "own"
-    if own or key:match("^duel") or key:match("^invite") or key:match("^resurrect") or key:match("^bop") then
+    if key:match("^duel") or key:match("^invite") or key:match("^resurrect") or key:match("^bop") then
       Conveniences.Social:Refresh()
     end
-    if own or key:match("^audio") then Conveniences.Audio:Refresh() end
-    if own or key:match("^cursor") then Conveniences.Cursor:Refresh() end
-    if own or key:match("^bars") then Conveniences.Bars:Refresh() end
-    if own or key:match("^food") then Conveniences.Food:Refresh() end
-    if own or key:match("^rewards") then Conveniences.Rewards:Refresh() end
+    if key:match("^audio") then Conveniences.Audio:Refresh() end
+    if key:match("^cursor") then Conveniences.Cursor:Refresh() end
+    if key:match("^bars") then Conveniences.Bars:Refresh() end
+    if key:match("^food") then Conveniences.Food:Refresh() end
+    if key:match("^rewards") then Conveniences.Rewards:Refresh() end
   end)
   self:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function()
     Conveniences.Social:Refresh()
