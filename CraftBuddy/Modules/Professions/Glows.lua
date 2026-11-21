@@ -354,6 +354,7 @@ ns.Slash:RegisterDebug("glows", function()
     plates = Compat.CountNamePlates(),
     interact = tostring(Compat.GetCVar("SoftTargetInteract")) .. " / " .. tostring(Compat.GetCVar("SoftTargetInteractArc")),
     combat = Compat.InCombat() and L.DEBUG_VALUE_YES or L.DEBUG_VALUE_NO,
+    client = Compat.SoftInteractState(),
     option = tostring(Compat.GetCVar("SoftTargetNameplateInteract")) .. " / " .. tostring(Compat.GetCVar("nameplateGameObjectMaxDistance"))
       .. " / " .. tostring(Compat.GetCVar("SoftTargetIconGameObject")) .. " / " .. tostring(Compat.GetCVar("SoftTargetIconInteract"))
       .. " / " .. tostring(Compat.GetCVar("SoftTargetInteractRange")),

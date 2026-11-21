@@ -1712,6 +1712,15 @@ function Compat.GetSoftInteractGUID()
   return Compat.UnitGUID("softinteract")
 end
 
+-- For /craftbuddy debug glows: what the client says about the object in front, before CraftBuddy reads it:
+-- "none" (no object), "secret" (an object the client hides behind a secret value), "ok".
+function Compat.SoftInteractState()
+  local guid = try(UnitGUID, "softinteract")
+  if guid == nil then return "none" end
+  if Compat.IsSecret(guid) then return "secret" end
+  return "ok"
+end
+
 -- The texts of the unfinished objectives of the quests in the log ("Gnoll Paw: 3/8"), for the glows to tell a quest
 -- object by its name (C_QuestLog; the old GetNumQuestLogEntries / GetQuestLogLeaderBoard where it is missing).
 -- Read only.

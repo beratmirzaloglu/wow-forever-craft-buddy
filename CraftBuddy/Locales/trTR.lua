@@ -1430,7 +1430,7 @@ ns.Locale:Register("trTR", {
   -- /craftbuddy debug skinning (V130–V132)
   DEBUG_SKINNING_STATE = "Deri işareti: çalışıyor {on} · beceri {skill} · savaş {fighting} · etkileşim tuşu {interact} (tutulan: {reach}) · ceset nameplate ayarı {plate} · işaret {marks}",
   DEBUG_SKINNING_TARGET = "Soft interact hedefi: {guid} · ölü {dead} · tooltip {line} · imleç {cursor} · seviye {level} · gereken {need} · karar {verdict} · nameplate {plate}",
-  DEBUG_GLOWS = "Parıltılar: çalışıyor {on} · savaş {combat} · etkileşim hedeflemesi {interact} · öndeki {guid} ({name}) · imleç {cursor} · tür {kind} · görev günlüğü {quest} · nameplate {plate} (ayar {option}) · ekrandaki nameplate {plates} · parıltı {beacon}",
+  DEBUG_GLOWS = "Parıltılar: çalışıyor {on} · savaş {combat} · etkileşim hedeflemesi {interact} · istemci {client} · öndeki {guid} ({name}) · imleç {cursor} · tür {kind} · görev günlüğü {quest} · nameplate {plate} (ayar {option}) · ekrandaki nameplate {plates} · parıltı {beacon}",
   DEBUG_GLOWS_BY_GUID = "evet (GUID'iyle)",
   DEBUG_NAMEPLATES_COUNT = "Bu istemcide {n} nameplate, soft target ve outline ayarı:",
   DEBUG_NAMEPLATES_NONE = "İstemci ayarlarını listelemiyor.",
