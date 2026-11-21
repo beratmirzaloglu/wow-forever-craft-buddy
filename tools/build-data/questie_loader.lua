@@ -112,12 +112,30 @@ function Loader.Zones(dir, flavorName)
   return zones
 end
 
--- QuestieDB's generated trace corrections (what players' clients saw: Forever's new NPCs and their spawns, the drops of
--- Forever's new items), read as TEXT, never run: the files are the ones src/config.lua's correction manifest lists
--- under <flavor>/traces/, each a module whose Load() returns one literal table keyed `[<kind>Keys.<field>]`. Only
--- that shape is accepted (numbers, strings, booleans, nested tables); anything else stops the build.
+-- QuestieDB's generated corrections, read as TEXT, never run: the files src/config.lua's correction manifest lists
+-- under <flavor>/generated/ (the Forever delta base: Forever's new items, NPCs and their vendors, factions; user
+-- report 2026-11-21: Recipe: Plain Ol' Paletusk, sold by Martha Wellsworth, was missing) and <flavor>/traces/ (what
+-- players' clients saw: spawns, drops), in the manifest's order, each a module whose Load() returns one literal table
+-- keyed `[<kind>Keys.<field>]`. Only that shape is accepted (numbers, strings, booleans, nested tables); anything else
+-- stops the build. A later file's field replaces an earlier one's; two <field>_add lists are joined.
 --   Loader.Traces(dir, "Forever") -> { Npc = { [id] = { field = value } }, Item = ..., Object = ..., Quest = ... }
-local function readLiteral(text, pos, file)
+-- Adds to a list the values it does not have yet (per sub-list for nested shapes).
+local function addValues(list, values)
+  for k, v in pairs(values) do
+    if type(v) == "table" then
+      list[k] = type(list[k]) == "table" and list[k] or {}
+      addValues(list[k], v)
+    elseif type(k) == "number" then
+      local has = false
+      for _, x in ipairs(list) do if x == v then has = true break end end
+      if not has then list[#list + 1] = v end
+    end
+  end
+end
+
+-- symbols: { zoneIDs = { RIVERGLADES = 16591 }, raceIDs = ..., classIDs = ..., sortKeys = ... }: a value may name one
+-- (`zoneIDs.RIVERGLADES`) or add several (`raceIDs.HUMAN + raceIDs.GNOME`), as the delta base writes them.
+local function readLiteral(text, pos, file, symbols)
   local function fail(what) error(("%s: %s at byte %d"):format(file, what, pos)) end
   local function skip()
     while true do
@@ -187,6 +205,22 @@ local function readLiteral(text, pos, file)
     end
     local num, e = text:match("^(%-?%d+%.?%d*)()", pos)
     if num then pos = e return tonumber(num) end
+    local set, name, after = text:match("^(%l%a*)%.(%u[%u%d_]*)()", pos)
+    if set then
+      local function symbol(s, n)
+        local v = symbols and symbols[s] and symbols[s][n]
+        if type(v) ~= "number" then fail(("unknown %s.%s"):format(s, n)) end
+        return v
+      end
+      local sum = symbol(set, name)
+      pos = after
+      while true do
+        local s2, n2, e2 = text:match("^%s*%+%s*(%l%a*)%.(%u[%u%d_]*)()", pos)
+        if not s2 then break end
+        sum, pos = sum + symbol(s2, n2), e2
+      end
+      return sum
+    end
     for word, v in pairs({ ["true"] = true, ["false"] = false }) do
       if text:sub(pos, pos + #word - 1) == word then pos = pos + #word return v end
     end
@@ -197,24 +231,34 @@ local function readLiteral(text, pos, file)
   return v, pos
 end
 
-function Loader.Traces(dir, flavorName)
+function Loader.Traces(dir, flavorName, symbols)
   dir = dir:gsub("[/\\]$", "") .. "/"
   local out = {}
   local config = readFile(dir .. "src/config.lua")
   for line in config:gmatch("[^\n]+") do
-    local owned, file = line:match("owned%s*=%s*'([^']+)'%s*,%s*file%s*=%s*'([^']+/traces/[^']+%.lua)'")
+    local owned, file = line:match("owned%s*=%s*'([^']+)'%s*,%s*file%s*=%s*'([^']+%.lua)'")
     local kind = line:match("datatype%s*=%s*'(%a+)'")
-    if owned == flavorName and kind and not line:match("^%s*%-%-") then
+    local generated = file and (file:find("/traces/", 1, true) or file:find("/generated/", 1, true))
+    if owned == flavorName and kind and generated and not line:match("^%s*%-%-") then
       local path = dir .. "src/corrections/" .. file
       local text = readFile(path)
       local start = text:match("function%s+[%w_]+:Load%s*%(%)%s*.-()return%s*{")
       if not start then error(path .. ": no `return {` in Load()") end
       local _, pos = text:find("^return%s*", start)
-      local data = readLiteral(text, pos + 1, path)
+      local data = readLiteral(text, pos + 1, path, symbols)
       out[kind] = out[kind] or {}
       for id, fields in pairs(data) do
         local merged = out[kind][id] or {}
-        for field, v in pairs(fields) do merged[field] = v end
+        for field, v in pairs(fields) do
+          if field:match("_add$") and type(v) == "table" and type(merged[field]) == "table" then
+            local joined = {}
+            addValues(joined, merged[field])
+            addValues(joined, v)
+            merged[field] = joined
+          else
+            merged[field] = v
+          end
+        end
         out[kind][id] = merged
       end
     end
@@ -225,18 +269,6 @@ end
 -- Merges one kind's traces into its rows (keys: field -> index), as QuestieDB applies a correction: <field>_add adds
 -- the values a list does not have yet (per sub-list for nested shapes), <field>_remove is ignored, any other known
 -- field replaces. An id the rows lack becomes a new row. -> rows touched, rows added
-local function addValues(list, values)
-  for k, v in pairs(values) do
-    if type(v) == "table" then
-      list[k] = type(list[k]) == "table" and list[k] or {}
-      addValues(list[k], v)
-    elseif type(k) == "number" then
-      local has = false
-      for _, x in ipairs(list) do if x == v then has = true break end end
-      if not has then list[#list + 1] = v end
-    end
-  end
-end
 function Loader.ApplyTraces(rows, keys, traces)
   local touched, added = 0, 0
   for id, fields in pairs(traces or {}) do
@@ -247,15 +279,15 @@ function Loader.ApplyTraces(rows, keys, traces)
       added = added + 1
     end
     touched = touched + 1
+    -- what replaces first, then what adds (a delta base's vendors, a trace's vendors_add)
+    for field, v in pairs(fields) do
+      if not field:match("_add$") and not field:match("_remove$") and keys[field] then row[keys[field]] = v end
+    end
     for field, v in pairs(fields) do
       local base = field:match("^(.+)_add$")
-      if base and keys[base] then
-        if type(v) == "table" then
-          row[keys[base]] = type(row[keys[base]]) == "table" and row[keys[base]] or {}
-          addValues(row[keys[base]], v)
-        end
-      elseif not field:match("_remove$") and keys[field] then
-        row[keys[field]] = v
+      if base and keys[base] and type(v) == "table" then
+        row[keys[base]] = type(row[keys[base]]) == "table" and row[keys[base]] or {}
+        addValues(row[keys[base]], v)
       end
     end
   end
@@ -296,7 +328,23 @@ function Loader.Source(opts)
     local data = assert(module[lower .. "Data"], "no " .. lower .. "Data in the " .. kind .. " data")
     return keys, (type(data) == "string") and evalData(data) or data
   end
-  local traces = opts.traces and Loader.Traces(dir, flavorName) or {}
+  local traces = {}
+  if opts.traces then
+    -- the delta base's symbols: zones and quest sort keys (src/corrections/enum/zones.lua, quests.lua), races and
+    -- classes (the flavor's and its rules')
+    local zones = { Enum = {} }
+    runSandboxed(dir .. "src/corrections/enum/zones.lua", nil, "QuestieDB", zones)
+    runSandboxed(dir .. "src/corrections/enum/quests.lua", nil, "QuestieDB", zones)
+    local own, base = lib.Enum.byExpansion[flavor.expansion or flavorName] or {}, lib.Enum.byExpansion[rules] or {}
+    local function merged(key)
+      local t = {}
+      for k, v in pairs(base[key] or {}) do t[k] = v end
+      for k, v in pairs(own[key] or {}) do t[k] = v end
+      return t
+    end
+    traces = Loader.Traces(dir, flavorName, { zoneIDs = zones.Enum.zoneIDs or {}, raceIDs = merged("raceKeys"),
+      classIDs = merged("classKeys"), sortKeys = zones.Enum.sortKeys or {} })
+  end
   local traced = {}
   local function readTraced(kind)
     local keys, rows = read(kind)

@@ -91,6 +91,15 @@ describe("Logic.MissingRecipes", function()
     expect(ns.Services.Player:GetFactionCode()).toBe("A")
     local by = {}
     for _, r in ipairs(P.Module:RecipesFor(185)) do by[r.spell] = r end
+    -- Forever's own recipe vendors (QuestieDB's delta base): Recipe: Plain Ol' Paletusk at Martha Wellsworth
+    expect({ by[1295834].source, by[1295834].recipeItem }).toEqual({ "item", 274977 })
+    expect(src.items[274977].v).toEqual({ 259860 })
+    local list = Logic.MissingRecipes({ rows = P.Module:RecipesFor(185), rank = 194, max = 225, line = 185, faction = "A",
+      sources = src })
+    local paletusk
+    for _, e in ipairs(list) do if e.recipe.spell == 1295834 then paletusk = e end end
+    expect({ paletusk.kind, paletusk.places[1].name, paletusk.places[1].m, paletusk.now })
+      .toEqual({ "vendor", "Martha Wellsworth", 2548, true })
     expect({ by[4094].source, by[4094].recipeItem }).toEqual({ "item", 4609 })
     expect({ by[21175].source, #by[21175].trainers > 5 }).toEqual({ "trainer", true }) -- Spider Sausage: Stormwind too
     -- every trainer of a trainer recipe has a place and a side
