@@ -1,5 +1,14 @@
 # CraftBuddy
 
+## 1.2.1-alpha.1
+
+- **Fixed:** the game's pick or cog still showed over a glowing object from afar and went only once you came close.
+
+**Türkçe**
+
+- **Düzeltme:** parlayan bir nesnenin üstünde oyunun kazması ya da çarkı uzaktan hâlâ görünüyor, ancak yaklaşınca
+  gidiyordu.
+
 ## 1.2.0
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it

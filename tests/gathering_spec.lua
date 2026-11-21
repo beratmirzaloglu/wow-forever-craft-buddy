@@ -181,6 +181,7 @@ describe("Glows", function()
     plate.UnitFrame = env.CreateFrame("Frame", nil, plate)
     plate.UnitFrame.SoftTargetFrame = env.CreateFrame("Frame", nil, plate.UnitFrame)
     local icon = plate.UnitFrame.SoftTargetFrame
+    icon.Icon = icon:CreateTexture() -- the game drew the pick before the option went off
     local shown = plate
     C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1617-ABC" end
     C.UnitCursorTexture = function() return 131025 end -- a vein
@@ -196,7 +197,7 @@ describe("Glows", function()
     -- user request 2026-11-16: the beacon in the middle, not the game's icon above it too
     expect({ ns.UI.NameplateBeacons:Get("softinteract") ~= nil, icon:GetAlpha(), G:IconQuieted() }).toEqual({ true, 0, true })
     -- user request 2026-11-21: the cog stayed; its option goes off, the object keeps its nameplate
-    expect(interact).toEqual({ "0/1" })
+    expect({ interact, icon.Icon:IsShown() }).toEqual({ { "0/1" }, false }) -- hidden now, not on the game's next redraw
     Guard.Apply = apply
     ctl.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1") -- the nameplate goes back to the pool: its icon first
     expect(icon:GetAlpha()).toBe(1)

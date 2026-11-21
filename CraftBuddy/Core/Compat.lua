@@ -2285,3 +2285,14 @@ function Compat.GetSoftTargetIconFrame(plate)
   if type(f) == "table" and type(f.SetAlpha) == "function" and type(f.GetAlpha) == "function" then return f end
   return nil
 end
+
+-- Hides the game's soft target icon on a nameplate now, as the game itself does once SoftTargetIconInteract is off:
+-- Forever's NamePlateDriverMixin redraws it only when the object in front changes, not when the option does (user
+-- report 2026-11-21: the pick showed from afar, went once close). Only the icon texture's shown state; the game shows
+-- it again on its next update if its option says so. true when hidden.
+function Compat.HideSoftTargetIcon(plate)
+  local f = Compat.GetSoftTargetIconFrame(plate)
+  local icon = f and f.Icon
+  if type(icon) ~= "table" or type(icon.Hide) ~= "function" then return false end
+  return pcall(icon.Hide, icon) == true
+end

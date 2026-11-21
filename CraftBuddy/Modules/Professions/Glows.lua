@@ -274,6 +274,8 @@ function Glows:Evaluate()
     -- the beacon on the nameplate: the game's cog goes; no nameplate yet: the game's icon marks it (and its option
     -- gives the object its nameplate, whose NAME_PLATE_UNIT_ADDED comes back here)
     showIcon(placed and "beacon" or "icon")
+    -- the game drew its icon before the option went off and redraws only when the object in front changes
+    if placed then Compat.HideSoftTargetIcon(plate) end
     quietIcon(placed and Compat.GetSoftTargetIconFrame(plate) or nil)
   else
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
