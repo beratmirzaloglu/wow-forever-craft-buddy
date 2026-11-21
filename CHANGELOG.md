@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.0-alpha.2
+## 1.2.0-alpha.3
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
   lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
@@ -18,6 +18,19 @@
   the profession: Barbecued Buzzard Wing sent Alliance cooks to Stephen Ryback, who does not teach it (only Slagg in
   Hammerfall does). Now a recipe shows only at the trainers who teach it, and one only the other faction's trainers
   teach is not planned as a trainer recipe for you.
+
+- **A counter beside "Add to queue".** In the profession window, ◀ n ▶ beside the button: type a number or use the
+  arrows (Shift: ten at a time). It goes past what your bags can make now, which the window's own box does not.
+- **Fishing: Level up reworked.** Points come from catches, not from the water, so every water where no fish gets
+  away levels you as fast as any other: the nearest ones now come first (the better fish when they are as near).
+  Waters below your skill are no longer listed. Pick a lure (None, +25, +50, +75, +100; the strongest in your bags
+  until you pick): more waters lose no fish with it, and those say so. Under the list, about how many catches a
+  point takes.
+- **Your lure ran out.** With the lure reminder on, a small sound and a note when your lure runs out while you
+  fish, with the next lure in your bags.
+- **More recipe vendors.** Forever's own vendors now show in Missing recipes (1225 recipe items with a place, up
+  from 798), e.g. Recipe: Plain Ol' Paletusk at Martha Wellsworth in Riverglades.
+- **Fixed:** Expert Fishing - The Bass and You stayed under Next rank after you read it.
 
 **Türkçe**
 
@@ -37,6 +50,17 @@
   eğitmenlerinde gösteriyordu: Barbecued Buzzard Wing, Alliance aşçılarını onu öğretmeyen Stephen Ryback'e
   gönderiyordu (yalnız Hammerfall'daki Slagg öğretiyor). Artık tarif yalnız onu öğreten eğitmenlerde görünüyor;
   sadece karşı tarafın eğitmenlerinin öğrettiği tarif senin için eğitmen tarifi olarak planlanmıyor.
+- **"Kuyruğa ekle"nin yanında sayaç.** Meslek penceresinde düğmenin yanında ◀ n ▶: sayı yaz ya da okları kullan
+  (Shift: onar onar). Pencerenin kendi kutusunun aksine, çantandakilerle şu an yapabileceğinden fazlasını da alır.
+- **Balıkçılık: Seviye atla yenilendi.** Puan sudan değil yakalamadan gelir; balık kaçmayan her su seni aynı hızla
+  kasar: artık en yakınlar önce (aynı yakınlıkta balığı iyi olan). Becerinin altındaki sular listelenmiyor. Bir yem
+  seç (Yok, +25, +50, +75, +100; sen seçene kadar çantandaki en güçlüsü): yemle daha çok suda balık kaçmaz, o sular
+  bunu söyler. Listenin altında bir puan için yaklaşık kaç yakalama gerektiği.
+- **Yemin bitti.** Yem hatırlatıcısı açıkken, balık tutarken yemin biterse küçük bir ses ve bir not; çantandaki
+  sıradaki yemle.
+- **Daha çok tarif satıcısı.** Forever'ın kendi satıcıları artık Eksik tarifler'de (yeri belli tarif eşyası 798'den
+  1225'e), örneğin Riverglades'te Martha Wellsworth'teki Recipe: Plain Ol' Paletusk.
+- **Düzeltme:** Expert Fishing - The Bass and You okunduktan sonra da Sonraki rütbe'de kalıyordu.
 
 ## 1.1.0
 
