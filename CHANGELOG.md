@@ -1,5 +1,34 @@
 # CraftBuddy
 
+## 1.2.0-alpha.1
+
+- **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
+  lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
+- **Change a queued count.** Every queue row has a box with its count: type a number and press Enter (ESC brings
+  the old one back). A click on the row no longer removes it; the ✕ button does.
+- **Why 44 became 7.** The profession window's count box stops at what your bags can make now, so "Add to queue"
+  queued that many. Type a bigger count in the Queue tab; the button's tooltip says so.
+- **Craft from the guide.** The step you are on has "Craft n", and so do the next steps' rows for recipes you know.
+  It waits for that profession's window to be open. While it crafts, the button (and the Queue tab's) turns into
+  **Stop**: the cast going on finishes, the rest are not started. "Show in the trade window" is gone from the card.
+- **Tooltips.** Hovering a recipe on the guide's card or rows, or a row in Queue, Shopping and Profit, shows its name
+  and reagents with the game's item tooltip under it.
+
+**Türkçe**
+
+- **Kuyruğu sırala.** Bir mesleğin Kuyruk sekmesinde bir satırı sürükleyip başka bir yere bırak: bırakılacağı yer
+  ince bir çizgiyle görünür, üst ya da alt kenarda tutunca liste kayar. En üstteki önce yapılır ("Sıradakini yap").
+- **Kuyruktaki adedi değiştir.** Her kuyruk satırında adedin yazdığı bir kutu var: bir sayı yaz ve Enter'a bas
+  (ESC eskisini geri getirir). Satıra tıklamak artık onu silmiyor; ✕ düğmesi siliyor.
+- **44 neden 7 oldu.** Meslek penceresinin adet kutusu, çantandakilerle şu an yapabileceğin sayıda duruyor;
+  "Kuyruğa ekle" de o kadarını ekliyordu. Daha büyük bir adedi Kuyruk sekmesinde yaz; düğmenin tooltip'i de bunu
+  söylüyor.
+- **Rehberden üret.** Bulunduğun adımda "n tane yap" var; bildiğin tariflerin sonraki adım satırlarında da. O
+  mesleğin penceresi açıkken çalışır. Üretim sürerken düğme (ve Kuyruk sekmesindeki) **Durdur** olur: süren üretim
+  biter, sonrakiler başlamaz. "Meslek penceresinde göster" düğmesi karttan kalktı.
+- **Tooltip'ler.** Rehber kartında veya satırlarında bir tarifin, ya da Kuyruk, Alışveriş ve Kâr satırlarının
+  üstüne gelince adı ve malzemeleri, altında oyunun eşya tooltip'i görünür.
+
 ## 1.1.0
 
 - **Profiles.** Settings → Profiles, as in most addons: every character uses a profile, Default unless you choose
