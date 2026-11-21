@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.0-alpha.7
+## 1.2.0
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
   lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
