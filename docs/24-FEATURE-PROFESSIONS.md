@@ -242,6 +242,7 @@ Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInve
 
 - Çantada yem varsa: `Oltanda yem yok · Çantanda: Nightcrawlers ×3` (en güçlüsü: Aquadynamic Fish Attractor 100, Bright Baubles 75, Flesh Eating Worm 75, Nightcrawlers 50, Aquadynamic Fish Lens 50, Shiny Bauble 25). Tekrar en erken 2 dakika sonraki atışta (`Logic.LURE_EVERY`).
 - Çantada yem yoksa: bir kez `Çantanda da yem yok`; oltaya yeniden yem takılana kadar tekrar yok.
+- **Yem bitti (kullanıcı isteği 2026-11-21):** her atışta oltadaki yemin kalan süresi okunur (`GetWeaponEnchantInfo`) ve süre dolunca (+1 sn, `Logic.LureEndDelay`) bir kez bakılır. Olta hâlâ eldeyse, yem yoksa ve son atış 2 dakikadan yakınsa (`Logic.LureEnded`, `LURE_END_RECENT`) küçük bir ses (`SOUNDKIT.TELL_MESSAGE`) ve uyarı satırında `Yemin bitti: Çantanda: Bright Baubles ×3` (yoksa `Çantanda da yem yok …`). Bu arada yeni yem takıldıysa onun süresi beklenir; savaşta okunamazsa 5 sn sonra tekrar. Hemen sonraki atış hatırlatıcısı aynı şeyi tekrar söylemez. Yem hatırlatıcısının anahtarına bağlı; kapalıyken zamanlayıcı yok.
 - Yemi takmak oyuncunun basışı: addon kodu eşyayı oltaya kullanamaz (korumalı eylem). Tek tuşla balığın tuşu takabilir (§Yemi tuşla takma).
 - Ayar: Balıkçılık sayfası → `Yem hatırlatıcısı` kartının anahtarı (varsayılan kapalı, ADR-044). Kapalıyken, güvenli modda ve oltasız hiçbir şey yok.
 

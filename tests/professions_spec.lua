@@ -354,7 +354,7 @@ local function start(opts)
       IsUsableItem = function(id) return s.unusable[id] ~= true end,
     },
     GetInventoryItemID = function(_, slot) if slot == 16 then return s.mainHand end end,
-    GetWeaponEnchantInfo = function() return s.lured == true, s.lured and 300000 or nil, 0, 0, false, nil, 0, 0 end,
+    GetWeaponEnchantInfo = function() return s.lured == true, s.lured and (s.lureLeft or 300000) or nil, 0, 0, false, nil, 0, 0 end,
     C_SkillInfo = { GetSkillLineInfoByID = function(line)
       local rank = s.skills[line]
       if rank then return { name = "x", rank = rank, maxRank = s.skillMax[line] or 150 } end
@@ -680,6 +680,60 @@ describe("Lure reminder", function()
     t.set("lure.enabled", false)
     t.cast()
     expect(#t.said).toBe(1)
+  end)
+end)
+
+describe("Lure ran out", function()
+  local function screen(t)
+    t.said, t.sounds = {}, {}
+    t.env.UIErrorsFrame = { AddMessage = function(_, text) t.said[#t.said + 1] = (text:gsub("^|T.-|t ", "")) end }
+    t.env.SOUNDKIT = { TELL_MESSAGE = 3081 }
+    t.env.PlaySound = function(id) t.sounds[#t.sounds + 1] = id end
+    return t
+  end
+
+  it("plays a small sound and says so when the lure's time is up while fishing, with the next lure in the bags", function()
+    local t = screen(start({ mainHand = 6256, bags = { [6530] = 3 }, saved = { lure = { enabled = true } } }))
+    t.s.lured, t.s.lureLeft = true, 60000 -- a minute left
+    t.cast()
+    expect(#t.said).toBe(0)
+    t.reel()
+    t.ctl.Advance(30)
+    t.s.lureLeft = 30000
+    t.cast() -- a cast reads the time left again
+    t.reel()
+    t.ctl.Advance(29)
+    expect(#t.said).toBe(0)
+    t.s.lured = false -- it runs out
+    t.ctl.Advance(3)
+    expect({ t.said, t.sounds }).toEqual({ { "Your lure ran out: In your bags: Nightcrawlers ×3" }, { 3081 } })
+    t.cast() -- the cast right after does not say it again
+    expect(#t.said).toBe(1)
+  end)
+
+  it("waits for a renewed lure, and stays quiet after fishing stopped, without a pole or switched off", function()
+    local t = screen(start({ mainHand = 6256, saved = { lure = { enabled = true } } }))
+    t.s.lured = true
+    t.cast()
+    t.reel()
+    t.ctl.Advance(302) -- still lured: a new one went on, its own time is waited for
+    expect(#t.said).toBe(0)
+    t.s.lured = false
+    t.ctl.Advance(302) -- ran out, but the last cast was over two minutes ago
+    expect(#t.said).toBe(0)
+    t.s.lured = true
+    t.cast()
+    t.reel()
+    t.s.lured, t.s.mainHand = false, 2132 -- a staff: no pole
+    t.ctl.Advance(302)
+    expect(#t.said).toBe(0)
+    t.s.mainHand, t.s.lured = 6256, true
+    t.cast()
+    t.reel()
+    t.set("lure.enabled", false)
+    t.s.lured = false
+    t.ctl.Advance(302)
+    expect(#t.sounds).toBe(0)
   end)
 end)
 

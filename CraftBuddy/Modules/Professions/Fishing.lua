@@ -408,6 +408,9 @@ end
 ---------------------------------------------------------------------------
 
 local lureLast, lureTold -- the last reminder (GetTime); the empty bags were told
+local lastCast, lureEndTimer -- the last fishing cast (GetTime); the look when the lure's time is up
+Fishing.LURE_END_SOUND = "TELL_MESSAGE" -- a small sound when the lure ran out
+Fishing.LURE_END_RETRY = 5 -- seconds: the pole could not be read (in combat), looked at again
 
 function Fishing:CheckLure()
   local lured = Compat.GetWeaponEnchants().main.has
@@ -431,12 +434,64 @@ function Fishing:CheckLure()
   return say
 end
 
+-- The lure ran out while fishing (user request 2026-11-21): a small sound and a note on the warning line, with the
+-- lure in the bags to put on next. Looked at once its time is up (the seconds the pole's enchant has left, read on
+-- each cast); a renewed lure is waited for again.
+local function lureNote(best, count)
+  if best then
+    local name = Compat.GetItemDisplay(best)
+    return L:F("LURE_IN_BAGS", { name = name or L:F("ITEM_ID", { id = best }), count = Util.FormatNumber(count) })
+  end
+  return L.LURE_NONE_IN_BAGS
+end
+
+function Fishing:CheckLureEnd()
+  lureEndTimer = nil
+  if not lureOn() then return nil end
+  local w = Compat.GetWeaponEnchants()
+  if not w then -- hidden for now (combat): a moment later
+    Fishing:WatchLureEnd(Fishing.LURE_END_RETRY)
+    return nil
+  end
+  if w.main.has then -- a new lure went on: wait for that one
+    Fishing:WatchLureEnd()
+    return nil
+  end
+  if not Logic.LureEnded({ enabled = true, pole = poleEquipped(), lured = false, now = GetTime(), lastCast = lastCast }) then
+    return nil
+  end
+  local best, count = Logic.BestLure(Compat.GetItemCount)
+  local _, _, icon = Compat.GetItemDisplay(best or Logic.LURES[#Logic.LURES].item)
+  lureLast = GetTime() -- the cast reminder does not say it again at once
+  Compat.PlaySound(Fishing.LURE_END_SOUND)
+  Compat.ScreenMessage(L:F("LURE_SCREEN", { title = L.LURE_ENDED, text = lureNote(best, count) }), icon,
+    ns.UI.Theme.color("warning"))
+  return "ended"
+end
+
+-- Waits for the lure on the pole to run out: its remaining seconds (or `delay`), one look then.
+function Fishing:WatchLureEnd(delay)
+  if lureEndTimer then lureEndTimer:Cancel() end
+  lureEndTimer = nil
+  if not delay then
+    local w = Compat.GetWeaponEnchants()
+    delay = w and w.main.has and Logic.LureEndDelay(w.main.remaining) or nil
+  end
+  if not delay then return nil end
+  lureEndTimer = C_Timer.NewTimer(delay, function() Util.SafeCallAs("professions:lureEnd", Fishing.CheckLureEnd, Fishing) end)
+  return delay
+end
+
 local function onChannelStart(_, _, id)
   if not Fishing:IsFishingCast(id) then return end
   channeling = true
+  lastCast = GetTime()
   Fishing:Update()
   if soundOn() then soundUp() end
-  if lureOn() then Util.SafeCallAs("professions:lure", Fishing.CheckLure, Fishing) end
+  if lureOn() then
+    Util.SafeCallAs("professions:lure", Fishing.CheckLure, Fishing)
+    Util.SafeCallAs("professions:lureEnd", Fishing.WatchLureEnd, Fishing)
+  end
 end
 
 local function onChannelStop(_, _, id)
@@ -483,6 +538,8 @@ local function listen()
 end
 
 local function quiet()
+  if lureEndTimer then lureEndTimer:Cancel() end -- the lure's end is not waited for while nothing listens
+  lureEndTimer = nil
   if not listening then return end
   listening = false
   ns.Events:OffAll(OWNER)

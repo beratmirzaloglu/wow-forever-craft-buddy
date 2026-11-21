@@ -1438,7 +1438,8 @@ ns.Locale:Register("trTR", {
   DEBUG_CVARS_RELEASED = "bırakıldı, bekliyor",
   -- Lure reminder
   LURE_CARD = "Yem hatırlatıcısı",
-  LURE_DESC = "Yemsiz olta atınca bir not çantandaki en iyi yemi söyler. Tek tuşla balık onu senin için takabilir.",
+  LURE_DESC = "Yemsiz olta atınca bir not çantandaki en iyi yemi söyler; balık tutarken yemin biterse küçük bir ses ve bir not. Tek tuşla balık onu senin için takabilir.",
+  LURE_ENDED = "Yemin bitti",
   LURE_TITLE = "Oltanda yem yok",
   LURE_SCREEN = "{title}: {text}",
   LURE_IN_BAGS = "Çantanda: {name} ×{count}",

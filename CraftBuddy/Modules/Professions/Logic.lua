@@ -147,6 +147,25 @@ function Logic.LureReminder(s)
   return nil
 end
 
+Logic.LURE_END_GRACE = 1 -- seconds after the lure's time is up before the pole is looked at
+Logic.LURE_END_RECENT = 120 -- seconds: a lure that runs out this long after the last cast is told (still fishing)
+
+-- When to look whether the lure on the pole ran out: its remaining seconds and a little more, or nil (no lure, or
+-- its time not known).
+function Logic.LureEndDelay(remaining)
+  remaining = tonumber(remaining)
+  if not remaining or remaining <= 0 then return nil end
+  return remaining + Logic.LURE_END_GRACE
+end
+
+-- Whether to tell that the lure ran out (user request 2026-11-21): the reminder is on, the pole is still in hand
+-- without a lure, and the player was fishing a moment ago.
+-- s = { enabled, pole, lured (true, false, nil: not known), now, lastCast }
+function Logic.LureEnded(s)
+  if not s.enabled or not s.pole or s.lured ~= false or not s.lastCast then return false end
+  return (tonumber(s.now) or 0) - s.lastCast <= Logic.LURE_END_RECENT
+end
+
 ---------------------------------------------------------------------------
 -- Lure on the key (ADR-067)
 ---------------------------------------------------------------------------
