@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.0-alpha.6
+## 1.2.0-alpha.7
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
   lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
@@ -36,6 +36,8 @@
   chests, bloated fish) is worth what it holds on average, e.g. about 16 silver for an Iron Bound Trunk at a vendor.
   Open it and what came out counts instead, at its real price; Forever's own trunks count this way too. A trunk with
   a token price of its own (2 copper) no longer shows that.
+- **Glows without the cog.** A glowing ore, herb, chest or quest object shows only the glow with its mark in the
+  middle (the ! on a quest object); the game's cog over it is gone.
 - **/craftbuddy debug glows** now also shows the game's interact targeting option, combat, and whether the game
   gives CraftBuddy the object in front (to find out why glows do not show).
 - **Sounds back at once.** The sound enhancer turns the sounds back as soon as a weapon takes your pole's place,
@@ -75,6 +77,8 @@
   yaklaşık 16 silver.
   Açınca içinden çıkanlar gerçek fiyatlarıyla onun yerine sayılır; Forever'ın kendi sandıkları da böyle sayılır.
   Kendi fiyatı sembolik (2 copper) olan sandık artık o değeri göstermiyor.
+- **Çarksız ışıltılar.** Parlayan maden, bitki, sandık ya da görev nesnesinde sadece ışık ve ortasındaki işaret
+  görünüyor (görev nesnesinde !); üstündeki oyunun çark simgesi gitti.
 - **/craftbuddy debug glows** artık oyunun etkileşim hedefleme ayarını, savaşta olup olmadığını ve oyunun
   öndeki nesneyi CraftBuddy'ye verip vermediğini de gösteriyor (ışıltıların neden çıkmadığını bulmak için).
 - **Sesler hemen geri döner.** Ses güçlendirici, oltanın yerine silah takınca 20 saniye beklemeden sesleri eski

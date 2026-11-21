@@ -51,6 +51,11 @@ Glows.PLATE_CVARS = { SoftTargetInteractRange = Glows.REACH, SoftTargetInteractR
 -- switched off, a mailbox, a door, a creature.
 Glows.ICON_OWNER = "Professions.glows.icon"
 Glows.ICON_CVARS = { SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" }
+-- While the beacon hangs on the object's nameplate (user request 2026-11-21: "the glow and the ! only, no cog over
+-- it"): the object keeps its nameplate (SoftTargetIconGameObject, the client's own gate: Blizzard_NamePlates never
+-- reads it) and the game's icon on it goes (SoftTargetIconInteract: Forever's NamePlateDriverMixin
+-- UpdateSoftTargetIconInternal shows the cog only with it on). Making the icon see-through did not do (the cog stayed).
+Glows.ICON_BEACON_CVARS = { SoftTargetIconGameObject = "1", SoftTargetIconInteract = "0" }
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -153,12 +158,15 @@ local function hold()
   ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, Glows.Options(held))
 end
 
-local iconShown = false
-local function showIcon(want)
-  if want == iconShown then return end
-  iconShown = want
-  if want then
-    ns.Services.CVarGuard:Apply(Glows.ICON_OWNER, Glows.ICON_CVARS)
+-- The game's icon options: mode nil (the player's own), "icon" (the game's icon marks the object), "beacon" (the
+-- object's nameplate without the icon: the beacon marks it).
+local iconShown = nil
+local function showIcon(mode)
+  mode = mode or nil
+  if mode == iconShown then return end
+  iconShown = mode
+  if mode then
+    ns.Services.CVarGuard:Apply(Glows.ICON_OWNER, mode == "beacon" and Glows.ICON_BEACON_CVARS or Glows.ICON_CVARS)
   else
     ns.Services.CVarGuard:Release(Glows.ICON_OWNER)
   end
@@ -256,13 +264,16 @@ local function inCombatToo() return db().combat == true end
 function Glows:Evaluate()
   if not running or (fighting and not inCombatToo()) then return end
   local look, kind = self:Look()
-  showIcon(look ~= nil) -- the game's icon only over a kind switched on
+  if not look then showIcon(nil) end -- the game's icon only over a kind switched on
   -- the gather key: only on a vein, herb or chest the skill allows, never in a fight
   bindKey(look ~= nil and not look.calm and not fighting and kind or nil)
   if look then
     -- the soft target's own token first, else the nameplate whose unit is that object
     local plate = Compat.GetNamePlate(Glows.SOFT) or Compat.GetNamePlateByGUID(Compat.GetSoftInteractGUID())
     local placed = ns.UI.NameplateBeacons:Set(Glows.SOFT, look, plate)
+    -- the beacon on the nameplate: the game's cog goes; no nameplate yet: the game's icon marks it (and its option
+    -- gives the object its nameplate, whose NAME_PLATE_UNIT_ADDED comes back here)
+    showIcon(placed and "beacon" or "icon")
     quietIcon(placed and Compat.GetSoftTargetIconFrame(plate) or nil)
   else
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)

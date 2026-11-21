@@ -185,9 +185,19 @@ describe("Glows", function()
     C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1617-ABC" end
     C.UnitCursorTexture = function() return 131025 end -- a vein
     C.GetNamePlate = function() return shown end
+    local Guard = ns.Services.CVarGuard
+    local apply = Guard.Apply
+    local interact = {}
+    Guard.Apply = function(self, owner, v)
+      if owner == G.ICON_OWNER then interact[#interact + 1] = v.SoftTargetIconInteract .. "/" .. v.SoftTargetIconGameObject end
+      return apply(self, owner, v)
+    end
     ns.DB:Set("modules.Professions.glows.enabled", true)
     -- user request 2026-11-16: the beacon in the middle, not the game's icon above it too
     expect({ ns.UI.NameplateBeacons:Get("softinteract") ~= nil, icon:GetAlpha(), G:IconQuieted() }).toEqual({ true, 0, true })
+    -- user request 2026-11-21: the cog stayed; its option goes off, the object keeps its nameplate
+    expect(interact).toEqual({ "0/1" })
+    Guard.Apply = apply
     ctl.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1") -- the nameplate goes back to the pool: its icon first
     expect(icon:GetAlpha()).toBe(1)
     shown = nil
