@@ -29,16 +29,16 @@ Aşağıdaki iki bölüm (İngilizce üstte, Türkçe altta) açıklama alanına
 
 **Your profession companion for World of Warcraft: Forever.** Every profession from 1 to 300 in one clean window: what to make next, what to buy, what sells, where to gather and fish, and how to get there.
 
-> **Alpha.** CraftBuddy is new (it grew out of Nestie). Every feature starts **off**: with everything off CraftBuddy does nothing at all, as if it were not installed. Turn on what you want in Settings → Features, or pick what you do at the first start.
+> **Ready from the first install.** The helpers most players want start on: skinnable corpses, glows, the trade window guide, the sound enhancer, auto repair, junk selling, the info bar and more. Ore and herb glows follow your professions. Every feature has its own switch in Settings → Features, and with everything off CraftBuddy does nothing at all, as if it were not installed.
 
 ## Your professions
 
 The sidebar lists your professions with their skill; a profession at its rank's cap turns yellow. Each one has its own page:
 
-- **Guide to 300:** the whole way from your skill now: the step you are on as a big card (recipe × how many, the skill range, your reagents, the cost after selling the products back to a vendor), the next steps, and a trainer step at every rank's cap. It prefers recipes an experienced crafter would pick and tells you when another is much cheaper right now. "Cheapest" or "I gather" for the reagents.
+- **Guide to 300:** the whole way from your skill now: the step you are on as a big card (recipe × how many, the skill range, your reagents, the cost after selling the products back to a vendor) with a **Craft** button, the next steps, and a trainer step at every rank's cap. It prefers recipes an experienced crafter would pick and tells you when another is much cheaper right now. "Cheapest" or "I gather" for the reagents.
 - **Shopping:** every reagent the whole way needs, against your bags, your bank and your other characters'. **Send to Auctionator** makes a shopping list there.
 - **Profit:** your recipes (or the ones a trainer teaches you now) by profit, from the cheapest source of each reagent: vendor, auction house or your own craft.
-- **Queue:** queue a step or a recipe; at the profession window one click crafts the next row.
+- **Queue:** queue a step or a recipe, drag the rows into the order you want and type any count; at the profession window one click crafts the next row, and **Stop** ends it after the cast going on.
 - **Enchanting:** an **Enchant and confirm** button that also answers "replace the enchant?", a **Disenchant** tab with "disenchant or sell?", and **Alt + click** to disenchant in your bags.
 - **Gathering (Mining, Herbalism, Skinning):** where to gather at your skill, with a waypoint to each zone; sessions and gold per hour by place; glows on the ore, herb or quest object in front of you; a glow on corpses you can skin; node memory with a **route on the minimap**.
 - **Fishing:** one-key fishing with the lure, a louder bobber, **where to level** at your skill, where each fish is caught, catch alerts (sound or voice), a fishing outfit that goes on and off with your session.
@@ -47,13 +47,15 @@ The sidebar lists your professions with their skill; a profession at its rank's 
 ## Also
 
 - **Directions:** Shift + right-click on the world map, or type a town in "Search or go", for a step-by-step route on foot, by flight, boat or zeppelin, with CraftBuddy's direction pill (or TomTom's arrow).
-- **Conveniences:** auto repair, sell junk, fast loot, the best food at vendors.
+- **Conveniences:** auto repair, sell junk, fast loot, the best food at vendors, and the game's action bars hidden or shown on mouseover.
 - **Info Bar:** your main profession, the next cooldown, gold, durability, latency, FPS, clock and more.
 - **Minimap:** one button that holds your addons' minimap buttons (optional).
+- **Two looks:** **Classic**, drawn with the game's own frames, colors and font, or CraftBuddy's **Modern** look.
+- **Profiles,** as in most addons: Default for every character, or one of your own; copy, reset or delete them.
 
 ## Languages
 
-Fully localized in **English** and **Turkish**. Pick a language at first login, then what you do (gathering, crafting, fishing, everyday help). Switch any time without a reload (`/craftbuddy lang`).
+Fully localized in **English** and **Turkish**. Pick a language and a look at first login. Switch any time without a reload (`/craftbuddy lang`).
 
 ## Commands
 
@@ -93,16 +95,16 @@ In game: **Support** at the bottom of the sidebar (you can hide it in Settings �
 
 **World of Warcraft: Forever için meslek arkadaşın.** Her meslek 1'den 300'e tek ve sade bir pencerede: sırada ne yapacağın, ne alacağın, ne satıldığı, nerede toplayıp balık tutacağın ve oraya nasıl gideceğin.
 
-> **Alfa.** CraftBuddy yeni (Nestie'den doğdu). Her özellik **kapalı** başlar: hepsi kapalıyken CraftBuddy hiçbir şey yapmaz, yüklü değilmiş gibidir. İstediklerini Ayarlar → Özellikler'den aç ya da ilk açılışta neyle uğraştığını seç.
+> **İlk kurulumda hazır.** Çoğu oyuncunun istediği yardımcılar açık gelir: deri yüzülebilir ceset, ışıltılar, meslek penceresindeki rehber, ses güçlendirici, otomatik tamir, çöp satışı, bilgi çubuğu ve fazlası. Maden ve bitki ışıltıları mesleklerine göre açılır. Her özelliğin Ayarlar → Özellikler'de kendi anahtarı var; hepsi kapalıyken CraftBuddy hiçbir şey yapmaz, yüklü değilmiş gibidir.
 
 ## Mesleklerin
 
 Kenar çubuğunda meslekler becerileriyle durur; rütbe sınırındaki meslek sarıya döner. Her birinin kendi sayfası var:
 
-- **300'e rehber:** bulunduğun beceriden bütün yol: üzerinde olduğun adım büyük kartta (tarif × kaç tane, beceri aralığı, malzemelerin, ürünleri satıcıya satınca kalan maliyet), sonraki adımlar ve her rütbe sınırında eğitmen adımı. Deneyimli bir zanaatkârın seçeceği tarifleri tercih eder, başka biri şu an çok daha ucuzsa söyler. Malzeme için "En ucuz" ya da "Kendim toplarım".
+- **300'e rehber:** bulunduğun beceriden bütün yol: üzerinde olduğun adım büyük kartta (tarif × kaç tane, beceri aralığı, malzemelerin, ürünleri satıcıya satınca kalan maliyet) ve **Yap** düğmesi, sonraki adımlar ve her rütbe sınırında eğitmen adımı. Deneyimli bir zanaatkârın seçeceği tarifleri tercih eder, başka biri şu an çok daha ucuzsa söyler. Malzeme için "En ucuz" ya da "Kendim toplarım".
 - **Alışveriş:** bütün yolun malzemesi; çantan, bankan ve diğer karakterlerininkiyle karşılaştırılır. **Auctionator'a gönder** orada alışveriş listesi kurar.
 - **Kâr:** tariflerin (ya da eğitmenin şu an öğretebilecekleri) kâra göre; her malzeme en ucuz kaynağından: satıcı, müzayede ya da kendi yapımın.
-- **Kuyruk:** bir adımı ya da tarifi kuyruğa ekle; meslek penceresinde tek tık sıradaki satırı yapar.
+- **Kuyruk:** bir adımı ya da tarifi kuyruğa ekle, satırları istediğin sıraya sürükle, adedi elle yaz; meslek penceresinde tek tık sıradaki satırı yapar, **Durdur** süren üretimden sonra keser.
 - **Enchanting:** "eskisinin yerine geçsin mi?" sorusunu da geçen **Enchant bas ve onayla** düğmesi, "boz mu sat mı?" diyen **Disenchant** sekmesi ve çantada **Alt + tık** ile bozma.
 - **Toplama (Madencilik, Bitki, Deri):** becerine göre nerede toplanır, her bölgeye yol işaretiyle; oturumlar ve yer başına saatlik kazanç; önündeki maden, bitki ya da görev nesnesinde ışıltı; deri yüzülebilir cesette ışıltı; **minimapte rota** çizen toplama noktası hafızası.
 - **Balıkçılık:** yemi de takan tek tuşla balık, yüksek şamandıra sesi, becerine göre **nerede kasılır**, hangi balık nerede, yakalama uyarıları (ses ya da konuşma), oturumla giyilip çıkarılan balık takımı.
@@ -111,13 +113,15 @@ Kenar çubuğunda meslekler becerileriyle durur; rütbe sınırındaki meslek sa
 ## Ayrıca
 
 - **Yol tarifi:** dünya haritasında Shift + sağ tık ya da "Ara veya git"e bir şehir adı: yürüyerek, uçuşla, gemiyle ya da zeplinle adım adım rota; CraftBuddy'nin yön okuyla (ya da TomTom'un okuyla).
-- **Kolaylıklar:** otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek.
+- **Kolaylıklar:** otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek; oyunun eylem çubuklarını gizle ya da fare üstüne gelince göster.
 - **Bilgi çubuğu:** ana mesleğin, sıradaki bekleme süresi, altın, dayanıklılık, ping, FPS, saat ve daha fazlası.
 - **Minimap:** addonlarının minimap butonlarını tek butonda toplar (isteğe bağlı).
+- **İki görünüm:** oyunun kendi çerçeveleri, renkleri ve fontuyla **Klasik** ya da CraftBuddy'nin **Modern** görünümü.
+- **Profiller,** çoğu addondaki gibi: her karakter için Varsayılan ya da kendi profilin; kopyala, sıfırla, sil.
 
 ## Diller
 
-Baştan sona **Türkçe** ve **İngilizce**. Dili ilk girişte seç, sonra neyle uğraştığını (toplama, zanaat, balıkçılık, günlük yardım). İstediğin zaman `/reload` olmadan değiştir (`/craftbuddy lang`). Türkçe arayüzde oyun terimleri Türkçe veya orijinal (İngilizce) gösterilebilir.
+Baştan sona **Türkçe** ve **İngilizce**. Dili ve görünümü ilk girişte seç. İstediğin zaman `/reload` olmadan değiştir (`/craftbuddy lang`). Türkçe arayüzde oyun terimleri Türkçe veya orijinal (İngilizce) gösterilebilir.
 
 ## Komutlar
 
