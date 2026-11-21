@@ -36,6 +36,8 @@
   chests, bloated fish) is worth what it holds on average, e.g. about 16 silver for an Iron Bound Trunk at a vendor.
   Open it and what came out counts instead, at its real price; Forever's own trunks count this way too. A trunk with
   a token price of its own (2 copper) no longer shows that.
+- **Sounds back at once.** The sound enhancer turns the sounds back as soon as a weapon takes your pole's place,
+  without the 20 second wait.
 
 **Türkçe**
 
@@ -71,6 +73,8 @@
   yaklaşık 16 silver.
   Açınca içinden çıkanlar gerçek fiyatlarıyla onun yerine sayılır; Forever'ın kendi sandıkları da böyle sayılır.
   Kendi fiyatı sembolik (2 copper) olan sandık artık o değeri göstermiyor.
+- **Sesler hemen geri döner.** Ses güçlendirici, oltanın yerine silah takınca 20 saniye beklemeden sesleri eski
+  hâline getiriyor.
 
 ## 1.1.0
 

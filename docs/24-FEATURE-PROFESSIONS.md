@@ -72,6 +72,7 @@ Varsayılan **kapalı** (ADR-044; Meslekler → `Ses güçlendirici` kartının 
 | `Sound_EnableSoundWhenGameIsInBG` | `1` (ayar: `Arka planda da duy`, varsayılan açık) |
 
 - Son kanal bittikten **20 sn** sonra (`Logic.SOUND_LINGER`) her şey eski haline döner; arada yeni atış süreyi yeniler, böylece atışlar arasında müzik gidip gelmez.
+- Ana ele olta olmayan bir şey (silah) takılınca beklemeden hemen döner (kullanıcı isteği 2026-11-21; `PLAYER_EQUIPMENT_CHANGED`, ana el yuvası).
 - Kapatınca, modül kapanınca, güvenli modda, çıkışta ve `/reload`'da hemen geri döner.
 - Varsayılan **açık** (kullanıcı onayı, 2026-10-26; ADR-041): sadece balık tutarken çalışır ve her zaman geri döner. Angler, Simply Fishing, HazeFishingMate ve FishButton da aynı yolu kullanıyor: efekt sesi tam, müzik ve ortam kapalı, arka planda ses açık.
 

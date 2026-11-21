@@ -25,7 +25,8 @@
 -- so the key is let go in that handler; a change that meets the lockdown waits for its end.
 --
 -- Sound enhancer: from a fishing channel on, the sound options of Logic.SoundCVars; back
--- Logic.SOUND_LINGER seconds after the last channel ends, or at once when switched off.
+-- Logic.SOUND_LINGER seconds after the last channel ends, or at once when switched off or when the main hand takes
+-- something that is not a fishing pole (user request 2026-11-21: "a weapon on: back without waiting").
 --
 -- Lure reminder: a cast with a fishing pole and no lure on it names the best lure in the bags on the game's warning
 -- line at the top of the screen (Logic.LureReminder, Compat.ScreenMessage). Applying it stays the player's click.
@@ -533,7 +534,10 @@ local function listen()
   Events:On("SKILL_LINES_CHANGED", spells, OWNER)
   -- the pole in or out of the main hand: the key fishes or is the player's own again (ADR-070)
   Events:On("PLAYER_EQUIPMENT_CHANGED", function(slot)
-    if slot == Compat.MAIN_HAND then Fishing:Update() end
+    if slot ~= Compat.MAIN_HAND then return end
+    -- the pole went: the sounds come back now, not after the linger
+    if not channeling and not poleEquipped() and ns.Services.CVarGuard:IsHeld(Fishing.SOUND_OWNER) then soundBack() end
+    Fishing:Update()
   end, OWNER)
 end
 

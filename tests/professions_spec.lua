@@ -859,6 +859,19 @@ describe("Sound enhancer", function()
     expect({ t.s.cvars.Sound_MusicVolume, t.ns.Services.CVarGuard:IsHeld(t.Fishing.SOUND_OWNER) }).toEqual({ "0.4", false })
   end)
 
+  it("brings the sounds back at once when a weapon takes the pole's place", function()
+    local t = start({ mainHand = 6256, saved = { sound = { enabled = true } } })
+    t.cast()
+    t.reel()
+    expect(t.s.cvars.Sound_MusicVolume).toBe("0") -- lingering after the cast
+    t.s.mainHand = 6256
+    t.ctl.Fire("PLAYER_EQUIPMENT_CHANGED", 16, true) -- another pole: still lingers
+    expect(t.s.cvars.Sound_MusicVolume).toBe("0")
+    t.s.mainHand = 2132 -- a staff
+    t.ctl.Fire("PLAYER_EQUIPMENT_CHANGED", 16, true)
+    expect({ t.s.cvars.Sound_MusicVolume, t.ns.Services.CVarGuard:IsHeld(t.Fishing.SOUND_OWNER) }).toEqual({ "0.4", false })
+  end)
+
   it("quiets music and raises effects from the cast, until a while after the last line", function()
     local t = start({ saved = { sound = { enabled = true, volume = 80 } } })
     t.cast()
