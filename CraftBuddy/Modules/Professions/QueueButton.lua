@@ -1,8 +1,9 @@
 -- Add to queue in the profession window (user request 2026-11-17): a button at the bottom left of the recipe details,
 -- across from the client's Track Recipe box. Part of the skill-up guide: shown while guide.enabled and its row
--- guide.queueButton (on by default under it) are on. A click puts the recipe picked there
--- into CraftBuddy's queue (Queue.lua) with the count in the window's count box (at least one); a right click takes it
--- out again. The button is CraftBuddy's own, parented to the window's recipe details (Compat.GetRecipeForm): nothing
+-- guide.queueButton (on by default under it) are on. Beside it CraftBuddy's own counter (UI.NumberBox: ◀ n ▶, typed,
+-- Shift ±10; user request 2026-11-21): the window's count box stops at what the bags can make now (user report
+-- 2026-11-21: 44 typed, 7 queued), the counter does not. A click puts the recipe picked there into CraftBuddy's queue
+-- (Queue.lua) that many times; a right click takes it out again. The counter starts at one and keeps its number. The button is CraftBuddy's own, parented to the window's recipe details (Compat.GetRecipeForm): nothing
 -- of the window is replaced or hooked. It is made the first time the switch is on and the window has loaded; off, it
 -- hides and nothing listens (ADR-072).
 local ADDON_NAME, ns = ...
@@ -20,7 +21,7 @@ QueueButton.MARGIN = 14 -- from the details' left edge, as far as Track Recipe s
 QueueButton.FALLBACK_Y = 10 -- from the details' bottom when the Track Recipe box is not found
 
 local watching = false
-local button
+local button, counter
 
 local function on()
   local m = Professions.Module
@@ -83,7 +84,7 @@ local function click(self, mouseButton)
       end
     end
   else
-    local count = QueueButton.CountFrom(Compat.GetCraftCount())
+    local count = QueueButton.CountFrom(counter and counter:GetValue())
     local e = Queue:Add(spell, count, line, name)
     Util.Print(L:F("QUEUE_BUTTON_ADDED", { name = name, n = count, total = e and e.count or count }))
   end
@@ -97,6 +98,8 @@ local function make()
   if not form then return nil end
   button = ns.UI.Button:Create(form, { textKey = "QUEUE_BUTTON", onClick = click })
   button:SetFrameLevel((form:GetFrameLevel() or 1) + 5)
+  counter = ns.UI.NumberBox:Create(button, { min = 1, max = 9999, value = 1, arrows = true, tooltipKey = "QUEUE_BUTTON_COUNT_TIP" })
+  counter:SetPoint("LEFT", button, "RIGHT", ns.UI.Theme.space[2], 0)
   button:HookScript("OnEnter", showTip)
   button:HookScript("OnLeave", function(self) if ns.UI.Tooltip:IsOwnedBy(self) then ns.UI.Tooltip:Hide() end end)
   button:HookScript("OnShow", function() Util.SafeCallAs("professions:queueButton", place) end)
@@ -128,5 +131,11 @@ end
 
 -- For tests and /craftbuddy debug.
 function QueueButton:GetState()
-  return { on = on(), watching = watching, made = button ~= nil, shown = button ~= nil and button:IsShown() }
+  return { on = on(), watching = watching, made = button ~= nil, shown = button ~= nil and button:IsShown(),
+    count = counter and counter:GetValue() or nil }
+end
+
+-- For tests: the counter beside the button.
+function QueueButton:GetCounter()
+  return counter
 end

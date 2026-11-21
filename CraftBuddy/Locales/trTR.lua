@@ -308,8 +308,9 @@ ns.Locale:Register("trTR", {
   QUEUE_BUTTON_CARD = "Kuyruğa ekle düğmesi",
   QUEUE_BUTTON_DESC = "Meslek penceresinde tarif ayrıntılarının sol altında, Track Recipe'nin karşısında bir düğme: tarifi CraftBuddy'nin kuyruğuna ekler.",
   QUEUE_BUTTON = "Kuyruğa ekle",
-  QUEUE_BUTTON_TIP = "Tık: penceredeki kutudaki adedi kuyruğa ekler (en az bir). Kutu, çantandakilerle şu an yapabileceğin sayıda durur: daha büyük bir adedi CraftBuddy'nin Kuyruk sekmesinde yaz. Sağ tık: kuyruktan çıkarır.",
+  QUEUE_BUTTON_TIP = "Tık: yanındaki sayaçta yazan kadarını kuyruğa ekler. Sağ tık: kuyruktan çıkarır.",
   QUEUE_BUTTON_NONE = "kuyrukta değil",
+  QUEUE_BUTTON_COUNT_TIP = "Kaç tane eklenecek: bir sayı yaz ya da okları kullan (Shift: onar onar). Pencerenin kendi kutusunun aksine, çantandakilerle şu an yapabileceğinden fazlasını da alır.",
   QUEUE_BUTTON_NOTHING = "Önce meslek penceresinde bir tarif seç.",
   QUEUE_BUTTON_ADDED = "Kuyruğa eklendi: {name} ×{n} (kuyrukta artık {total}).",
   QUEUE_BUTTON_REMOVED = "Kuyruktan çıkarıldı: {name}.",
@@ -1153,6 +1154,8 @@ ns.Locale:Register("trTR", {
   -- SortableList widget
   SORT_UP = "Yukarı taşı",
   SORT_DOWN = "Aşağı taşı",
+  NUMBER_LESS = "Bir eksik (Shift: on)",
+  NUMBER_MORE = "Bir fazla (Shift: on)",
   -- ItemDropList widget
   ITEMLIST_DROP = "Eşyayı buraya sürükle",
   ITEMLIST_EMPTY = "Henüz eşya yok. Çantandan bir eşyayı yukarıdaki kutuya sürükle.",

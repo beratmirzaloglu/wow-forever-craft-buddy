@@ -1207,7 +1207,7 @@ describe("Add to queue button", function()
     end
   end
 
-  it("comes with the guide, across from Track Recipe, and queues the window's count", function()
+  it("comes with the guide, across from Track Recipe, with its counter, and queues the counter's number", function()
     local t = start({ saved = { guide = { enabled = true } } })
     local form = details(t, { recipeID = 3923, name = "Rough Copper Bomb" }, 0)
     t.ctl.Fire("TRADE_SKILL_SHOW")
@@ -1215,7 +1215,10 @@ describe("Add to queue button", function()
     expect(b ~= nil).toBe(true)
     local point, rel, relPoint, x, y = b:GetPoint(1)
     expect({ b:IsShown(), point, rel == form, relPoint, x, y }).toEqual({ true, "BOTTOMLEFT", true, "BOTTOMLEFT", 14, 10 })
-    b:GetScript("OnClick")(b, "LeftButton") -- the window's box says 0: one goes in
+    local counter = t.P.QueueButton:GetCounter()
+    local cp, crel, crelPoint = counter:GetPoint(1)
+    expect({ counter:GetValue(), cp, crel == b, crelPoint }).toEqual({ 1, "LEFT", true, "RIGHT" })
+    b:GetScript("OnClick")(b, "LeftButton") -- the counter starts at one
     expect({ t.P.Queue:Queued(3923), t.lastChat() })
       .toEqual({ 1, "|cffe8a84aCraftBuddy|r: Queued: Rough Copper Bomb ×1 (now 1 in the queue)." })
     t.ctl.Fire("TRADE_SKILL_SHOW")
@@ -1228,6 +1231,9 @@ describe("Add to queue button", function()
     local form = details(t, { recipeID = 3923, name = "Rough Copper Bomb" }, 4)
     t.ctl.Fire("TRADE_SKILL_SHOW")
     local b = button(form)
+    local counter = t.P.QueueButton:GetCounter()
+    counter:SetValue(1)
+    for _ = 1, 3 do counter.up:GetScript("OnClick")(counter.up, "LeftButton") end -- ▶ three times: 4
     b:GetScript("OnClick")(b, "LeftButton")
     b:GetScript("OnClick")(b, "LeftButton")
     expect({ t.P.Queue:Queued(3923), t.P.Queue:Next().line, t.P.Queue:Next().name }).toEqual({ 8, 202, "Rough Copper Bomb" })
@@ -1256,6 +1262,38 @@ describe("Add to queue button", function()
     expect(b:IsShown()).toBe(true)
     t.set("guide.queueButton", false)
     expect({ b:IsShown(), t.P.QueueButton:GetState().watching }).toEqual({ false, false })
+  end)
+
+  it("queues more than the window's box allows: the counter is typed, stepped and kept within 1 … 9999", function()
+    local t = start({ saved = { guide = { enabled = true } } })
+    local form = details(t, { recipeID = 3923, name = "Rough Copper Bomb" }, 7) -- the window's box stops at 7
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    local b, counter = button(form), t.P.QueueButton:GetCounter()
+    local edit = counter.edit
+    edit:SetText("44")
+    edit:GetScript("OnEnterPressed")(edit)
+    edit:GetScript("OnEditFocusLost")(edit)
+    b:GetScript("OnClick")(b, "LeftButton")
+    expect({ counter:GetValue(), t.P.Queue:Queued(3923) }).toEqual({ 44, 44 })
+    counter.down:GetScript("OnClick")(counter.down, "LeftButton")
+    expect(counter:GetValue()).toBe(43)
+    t.s.shift = true
+    counter.up:GetScript("OnClick")(counter.up, "LeftButton") -- Shift: ten at a time
+    expect(counter:GetValue()).toBe(53)
+    t.s.shift = false
+    edit:SetText("abc")
+    edit:GetScript("OnEditFocusLost")(edit)
+    expect({ counter:GetValue(), edit:GetText() }).toEqual({ 53, "53" }) -- nonsense: the number comes back
+    edit:SetText("0")
+    edit:GetScript("OnEditFocusLost")(edit)
+    expect(counter:GetValue()).toBe(1)
+    counter.down:GetScript("OnClick")(counter.down, "LeftButton")
+    expect(counter:GetValue()).toBe(1) -- not under one
+    edit:SetText("3")
+    edit:GetScript("OnEscapePressed")(edit)
+    edit:GetScript("OnEditFocusLost")(edit)
+    expect(counter:GetValue()).toBe(1) -- ESC: the number comes back
+    t.P.Queue:Clear()
   end)
 
   it("queues at least one", function()

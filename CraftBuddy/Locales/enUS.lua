@@ -307,8 +307,9 @@ ns.Locale:Register("enUS", {
   QUEUE_BUTTON_CARD = "Add to queue button",
   QUEUE_BUTTON_DESC = "A button at the bottom left of the profession window's recipe details, across from Track Recipe: it puts the recipe into CraftBuddy's queue.",
   QUEUE_BUTTON = "Add to queue",
-  QUEUE_BUTTON_TIP = "Click: queue the count in the window's box (at least one). The box stops at what your bags can make now: type a bigger count in CraftBuddy's Queue tab. Right click: take it out of the queue.",
+  QUEUE_BUTTON_TIP = "Click: queue as many as the counter beside it says. Right click: take it out of the queue.",
   QUEUE_BUTTON_NONE = "not in the queue",
+  QUEUE_BUTTON_COUNT_TIP = "How many to queue: type a number, or use the arrows (Shift: ten at a time). Unlike the window's own box, it goes past what your bags can make now.",
   QUEUE_BUTTON_NOTHING = "Pick a recipe in the profession window first.",
   QUEUE_BUTTON_ADDED = "Queued: {name} ×{n} (now {total} in the queue).",
   QUEUE_BUTTON_REMOVED = "Taken out of the queue: {name}.",
@@ -1152,6 +1153,8 @@ ns.Locale:Register("enUS", {
   -- SortableList widget
   SORT_UP = "Move up",
   SORT_DOWN = "Move down",
+  NUMBER_LESS = "One less (Shift: ten)",
+  NUMBER_MORE = "One more (Shift: ten)",
   -- ItemDropList widget
   ITEMLIST_DROP = "Drop an item here",
   ITEMLIST_EMPTY = "No items yet. Drag one from your bags onto the box above.",

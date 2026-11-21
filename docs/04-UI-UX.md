@@ -35,6 +35,7 @@
 | Dropdown | dolgu + chevron | `WowStyle1DropdownTemplate` (`common-dropdown-textholder` + `common-dropdown-a-button*`) |
 | Slider | ince ray + nokta | `UISliderTemplate` (`SliderBar` nine-slice, `UI-SliderBar-Button-Horizontal`) |
 | SearchBox | dolgu + kenar | `InputBoxTemplate` (`common-search-border-*`) |
+| NumberBox | dolgu + kenar | `InputBoxTemplate` (SearchBox gibi); oklar oyunun renklerinde glif |
 | Kenar çubuğu seçimi | `bg.selected` + accent çubuk | Ayarlar kategori listesi: `Options_List_Active` / `Options_List_Hover` |
 | Oyun ikonu | yuvarlak köşe maskesi | kare (oyundaki gibi) |
 
@@ -206,6 +207,7 @@ Her bileşen bir **mixin** + fabrika fonksiyonudur: `ns.UI.Button:Create(parent,
 | `DirectionArrow` | 12 / 16 px | Oyuncu yönüne göre döner (`SetRotation`) |
 | `Tabs` | normal / hover / seçili; sayaç pill'i | Metin + sayaç, seçilinin altında 2 px accent çizgi, sekmeler arası 24 px, yükseklik 36 (`size.tabs`). Hub sayfalarında ve Ayarlar'da. Galeride Kontroller |
 | `SearchBox` | boş (soluk ipucu), yazılı (✕ temizle), odakta (accent kenar) | Büyüteç + tek satır EditBox, 28 yükseklik, 220 genişlik (`size.search`); yazınca 0,15 sn sonra `onChange`, Enter klavyeyi bırakır, ESC önce temizler. Kancalar (P23-17): `onArrow(key)`, `onEnter() -> true`, `onEscape() -> true`, `onFocus()`. Zindan Rehberi'nde (P16-5) ve pencere başlığında. Galeride Kontroller |
+| `NumberBox` | normal, odakta (accent kenar); oklu ya da oksuz | Tam sayı kutusu, 48 × 28 (`NumberBox.WIDTH`, `size.control`); oklu: ◀ [12] ▶ (tık ±1, Shift + tık ±10), tekerlek de adım atar. Enter veya başka yere tık yazılanı alır, ESC ve geçersiz yazı eskisini geri getirir; `min` … `max` dışına çıkmaz. `onChange(n)` sadece oyuncunun değişikliğinde. Kuyruğa ekle düğmesinin sayacı (oklu) ve Kuyruk sekmesi satırlarının adedi (oksuz). Galeride Kontroller |
 | `Tooltip` | CraftBuddy'nin kendi `CraftBuddyTooltip`'i (`GameTooltipTemplate`) | Ortak `GameTooltip` kullanılmaz; tooltip addonlarıyla karışmaz (12 §2). Satır formatı: bkz. 6 |
 
 ### 3.0 Kodda (P6-3)

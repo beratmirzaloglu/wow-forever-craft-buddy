@@ -82,6 +82,7 @@ UI\Widgets\SortableList.lua
 UI\Widgets\ScrollArea.lua
 UI\Widgets\Tabs.lua
 UI\Widgets\SearchBox.lua
+UI\Widgets\NumberBox.lua
 UI\Shell\MainFrame.lua
 UI\Shell\Movable.lua
 UI\Shell\Sidebar.lua

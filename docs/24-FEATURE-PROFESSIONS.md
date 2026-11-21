@@ -190,12 +190,13 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 ## Kuyruğa ekle düğmesi (`QueueButton.lua`, kullanıcı isteği 2026-11-17)
 
 - Meslek penceresinin tarif ayrıntılarında (`ProfessionsFrame.CraftingPage.SchematicForm`, `Compat.GetRecipeForm`) **sol altta**, oyunun `Track Recipe` kutusunun tam karşısında `Kuyruğa ekle` düğmesi (`UI.Button`, secondary; Klasik temada oyunun kırmızı düğmesi). Dikeyde Track Recipe kutusuyla aynı hizada, soldan 14 px; kutu bulunamazsa alttan 10 px.
-- Tık: seçili tarif (`Compat.GetSelectedRecipe`) penceredeki adet kutusundaki sayıyla (`Compat.GetCraftCount`, en az 1; `QueueButton.CountFrom`) CraftBuddy kuyruğuna (`Queue:Add`, beceri hattı `Compat.GetTradeSkillLine`) eklenir; kuyrukta zaten varsa adet üstüne eklenir. Sohbete `Kuyruğa eklendi: <tarif> ×n (kuyrukta artık m).` Sağ tık: tarif kuyruktan çıkar. Tarif seçili değilse `Önce meslek penceresinde bir tarif seç.`
+- **Sayaç (kullanıcı isteği 2026-11-21):** düğmenin sağında CraftBuddy'nin kendi sayacı (`UI.NumberBox`, oklu: ◀ n ▶, Shift ±10, yazılabilir, 1 … 9999). 1'den başlar ve sayısını tutar. Pencerenin adet kutusu artık okunmuyor.
+- Tık: seçili tarif (`Compat.GetSelectedRecipe`) sayaçtaki sayıyla (en az 1; `QueueButton.CountFrom`) CraftBuddy kuyruğuna (`Queue:Add`, beceri hattı `Compat.GetTradeSkillLine`) eklenir; kuyrukta zaten varsa adet üstüne eklenir. Sohbete `Kuyruğa eklendi: <tarif> ×n (kuyrukta artık m).` Sağ tık: tarif kuyruktan çıkar. Tarif seçili değilse `Önce meslek penceresinde bir tarif seç.`
 - Tooltip: ne yaptığı ve seçili tarifin kuyruktaki adedi (`kuyrukta n` / `kuyrukta değil`).
 - Düğme CraftBuddy'nin kendi frame'i, pencereye sadece çocuk olarak eklenir; pencerenin hiçbir metodu değiştirilmez, kanca yok (altın kural 10).
 - **Beceri rehberinin parçası:** rehber açıkken ve rehber kartındaki `Kuyruğa ekle düğmesi` satırı (`guide.queueButton`, varsayılan açık) açıkken görünür. Ayrı bir özellik değil: "hepsi kapalı = yüklü değil" (ADR-072) bozulmasın diye. Kapalıyken düğme gizlenir, olay dinlenmez; düğme anahtar ilk açıldığında ve pencere yüklendiğinde (`ADDON_LOADED`, `TRADE_SKILL_SHOW`) bir kez yapılır.
 - Test: `tests/professions_spec.lua` "Add to queue button".
-- **Adet kutusu sınırı (kullanıcı raporu 2026-11-21: 44 eklendi, kuyrukta 7):** oyunun adet kutusu, çantadakilerle şu an yapılabilecek sayıdan fazlasını tutmaz (`NumericInputSpinner` en büyük değere kırpar; oyunda doğrulanacak, V156). Düğme kutunun değerini okuduğu için kuyruğa en çok yapılabilen sayı girer. Daha büyük bir adet Kuyruk sekmesinde satırın kutusuna yazılır; düğmenin tooltip'i bunu söyler.
+- **Adet kutusu sınırı (kullanıcı raporu 2026-11-21: 44 eklendi, kuyrukta 7):** oyunun adet kutusu, çantadakilerle şu an yapılabilecek sayıdan fazlasını tutmaz (`NumericInputSpinner` en büyük değere kırpar; oyunda doğrulanacak, V156). Düğme kutunun değerini okuduğu için kuyruğa en çok yapılabilen sayı girer. Bu yüzden düğmenin yanına CraftBuddy'nin kendi sayacı geldi (yukarıda); Kuyruk sekmesinde satırın kutusuna da yazılabilir.
 
 ## Kuyruk sekmesi ve rehberin Yap düğmeleri (kullanıcı isteği 2026-11-21)
 

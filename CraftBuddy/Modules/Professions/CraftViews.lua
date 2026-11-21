@@ -986,7 +986,6 @@ end
 -- The count is typed in the row's box (the profession window's own count box stops at what the bags can make now),
 -- ✕ takes the row out. Nothing is laid out again while a row is dragged; once it is dropped, the list is.
 CraftViews.DRAG_SCROLL = 320 -- px a second
-local COUNT_WIDTH = 48
 
 -- The cursor from the top of the list (the scroll child), or nil. view.CursorY replaces it in tests.
 local function cursorY(view)
@@ -1070,46 +1069,14 @@ local function dragStop(row)
   if row.view.dragging == row then dragEnd(row.view, true) end
 end
 
--- The row's count box, made on first use. Enter (or a click elsewhere) keeps the number, ESC brings back the count.
+-- The row's count box (UI.NumberBox), made on first use: a typed number becomes the row's count.
 local function countBox(row)
   if row.count then return row.count end
-  local box = CreateFrame("Frame", nil, row)
-  box:SetSize(COUNT_WIDTH, Theme.size.control)
-  Widgets.Surface(box, "control")
-  box.skinKind = "input" -- classic theme: the game's text box (ADR-081)
-  local edit = CreateFrame("EditBox", nil, box)
-  box.edit = edit
-  edit:SetFontObject(Theme.font("numeric"))
-  edit:SetTextColor(Theme.color("text.primary"))
-  edit:SetAutoFocus(false)
-  edit:SetNumeric(true)
-  edit:SetMaxLetters(4)
-  edit:SetJustifyH("CENTER")
-  edit:SetPoint("LEFT", box, "LEFT", Theme.space[1], 0)
-  edit:SetPoint("RIGHT", box, "RIGHT", -Theme.space[1], 0)
-  edit:SetHeight(Theme.size.control)
-  local function paint()
-    Widgets.SetSurface(box, "bg.raised", box.focused and "accent.rim" or "border.strong")
-  end
-  local function restore() edit:SetText(tostring(row.queueCount or "")) end
-  local function commit()
-    local n = tonumber(edit:GetText())
-    if not (n and row.queueIndex and Queue:SetCount(row.queueIndex, n)) then restore() end
-  end
-  edit:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-  edit:SetScript("OnEscapePressed", function(self) restore(); self:ClearFocus() end)
-  edit:SetScript("OnEditFocusGained", function(self) box.focused = true; paint(); self:HighlightText() end)
-  edit:SetScript("OnEditFocusLost", function(self)
-    box.focused = false
-    paint()
-    self:HighlightText(0, 0)
-    Util.SafeCallAs("professions:queue:count", commit)
-  end)
-  UI.Tooltip:Attach(edit, "QUEUE_COUNT_TIP", "ANCHOR_TOP")
-  if row.area then row.area:Wheel(edit) end
-  paint()
-  row.count = box
-  return box
+  row.count = UI.NumberBox:Create(row, { min = 1, max = 9999, tooltipKey = "QUEUE_COUNT_TIP", onChange = function(n)
+    if row.queueIndex then Queue:SetCount(row.queueIndex, n) end
+  end })
+  if row.area then row.area:Wheel(row.count.edit) end
+  return row.count
 end
 
 -- Binds a pooled row to a queue entry: it = { index, entry }, pos its place in its group (Queue:Move's line), name
@@ -1138,7 +1105,7 @@ local function bindQueueRow(view, row, it, group, pos, line, name, quality, item
   local box = countBox(row)
   box:ClearAllPoints()
   box:SetPoint("RIGHT", row.remove, "LEFT", -Theme.space[2], 0)
-  if not box.edit:HasFocus() then box.edit:SetText(tostring(it.entry.count)) end
+  box:SetValue(it.entry.count)
   box:Show()
   row.value:SetText("")
   row.value:ClearAllPoints()

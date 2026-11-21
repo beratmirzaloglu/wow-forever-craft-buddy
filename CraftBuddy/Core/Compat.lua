@@ -1987,14 +1987,6 @@ function Compat.GetRecipeForm()
   return form, type(track) == "table" and type(track.GetBottom) == "function" and track or nil
 end
 
--- The count in the profession window's count box (Forever's CraftingPage.CreateMultipleInputBox), or nil.
-function Compat.GetCraftCount()
-  local box = resolve("ProfessionsFrame.CraftingPage.CreateMultipleInputBox")
-  if type(box) ~= "table" or type(box.GetValue) ~= "function" then return nil end
-  local ok, value = pcall(box.GetValue, box)
-  return ok and number(value) or nil
-end
-
 -- The profession window's own create button (Forever's ProfessionsFrame, the one the enchant macro clicks), only
 -- read: "missing" (no window), "hidden" (not on the crafting page), "disabled" (the window says no: an empty target
 -- slot, too few reagents, a cast going on), "ready".
