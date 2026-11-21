@@ -318,6 +318,8 @@ Oyuncunun ayarını geçici olarak değiştiren her şey buradan geçer: Meslekl
 
 ## Toplama oturumu (`Sessions.lua`, `Hud.lua`)
 
+**Sandıkların değeri (kullanıcı isteği 2026-11-21: "trunk'lar değersiz görünüyor, içinden 20-40 silver çıkıyorsa 30 deriz"):** kendi fiyatı olmayan, balıkla çıkan bir kap (Iron Bound Trunk, Heavy Crate, kilitli sandıklar, şişkin balıklar …) içinden ortalama çıkanla değerlenir (`Prices:ContainerValue`, kaynak `"estimate"`, tooltip `Tanesi: ≈ 16 s (içinden ortalama çıkan)`). Veri `Data/Containers.lua` (`tools/build-data/cmangos-containers.js`, CMaNGOS `item_loot_template` + `reference_loot_template`, CMaNGOS'un zar kuralıyla beklenen adetler, satıcı fiyatı, `minMoneyLoot … maxMoneyLoot`'un ortası): kabın parası ve her içeriğin satıcı değeri; en değerli 12 içerik (değerin %1'inden azı değil) oyunda bugünkü fiyatla (müzayede ayarındaysa Auctionator) yeniden fiyatlanır. Kilitli sandıklar açılırsa diye sayılır. 21 kap; örnek: Iron Bound Trunk ≈ 16 s, Mithril Bound Trunk ≈ 31 s (satıcıya göre).
+
 **Türler:** `fishing` (Balıkçılık), `mining` (Madencilik), `herbalism` (Bitki Toplama), `skinning` (Deri Yüzme), `all` (Hepsi: her yağma ve para).
 
 **Başlatma:** Meslekler sayfası → tür + `Başlat`; `/craftbuddy session start [fishing|mining|herbalism|skinning|all]`; kısayol `Oturumu başlat / durdur` (tür: son seçilen); ayar `İlk atışta balıkçılık oturumu başlat` (varsayılan kapalı). Oturum karakter başına `CraftBuddyCharDB` içinde: `/reload` ve çıkış-giriş sonrası devam eder. Duraklat / sürdür; süre duvar saatiyle (`time()`).

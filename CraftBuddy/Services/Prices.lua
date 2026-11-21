@@ -3,6 +3,7 @@
 -- checking it exists, and the player can switch it off in Settings → Compatibility.
 --
 --   Prices:Value(itemID, "auction" | "vendor") -> copper, from ("auction" | "vendor"), or nil
+--   Prices:ContainerValue(itemID, source)      -> copper, or nil: what a fishing container holds on average
 --   Prices:HasAuction()                        -> Auctionator is there and on
 --   Prices:Guide(itemID, mode)                 -> copper, estimated: what a reagent costs in the skill-up guides
 local ADDON_NAME, ns = ...
@@ -52,6 +53,27 @@ end
 function Prices:Value(itemID, source)
   local auctionPrice = source ~= "vendor" and self:Auction(itemID) or nil
   return Prices.Pick(source, auctionPrice, Compat.GetItemSellPrice(itemID))
+end
+
+-- What a container caught while fishing holds on average (Data/Containers.lua, user request 2026-11-21: trunks showed
+-- no value): its money and every content at its vendor price, the contents worth most at today's price instead
+-- (Value with the same source). Pure: c = the container's data row, valueOf(itemID) -> copper | nil. -> copper
+function Prices.ContainerEstimate(c, valueOf)
+  local total = c[2] or 0
+  local top = c[3] or {}
+  for i = 1, #top - 2, 3 do
+    local item, n, sell = top[i], top[i + 1], top[i + 2]
+    local now = valueOf(item)
+    if type(now) == "number" and now > 0 then total = total + n * (now - sell) end
+  end
+  return math.floor(total + 0.5)
+end
+
+function Prices:ContainerValue(itemID, source)
+  local c = ns.Data.Containers and ns.Data.Containers[itemID]
+  if not c then return nil end
+  local value = Prices.ContainerEstimate(c, function(id) return (self:Value(id, source)) end)
+  return value > 0 and value or nil
 end
 
 ---------------------------------------------------------------------------

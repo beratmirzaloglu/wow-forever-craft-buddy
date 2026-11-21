@@ -71,7 +71,13 @@ end
 
 -- copper, from of one item at the price setting.
 function Sessions:PriceOf(itemID)
-  return ns.Services.Prices:Value(itemID, db().sessions.price)
+  local Prices, source = ns.Services.Prices, db().sessions.price
+  local value, from = Prices:Value(itemID, source)
+  if not value or value <= 0 then -- a trunk or a crate: what it holds on average
+    local estimate = Prices:ContainerValue(itemID, source)
+    if estimate then return estimate, "estimate" end
+  end
+  return value, from
 end
 
 -- The session's (or a history record's) items valued at today's prices, and the total.

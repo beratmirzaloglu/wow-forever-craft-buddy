@@ -1392,6 +1392,7 @@ ns.Locale:Register("enUS", {
   SESSION_ITEM_COUNT = "Caught: {count}",
   SESSION_ITEM_EACH_AUCTION = "Each: {value} (auction)",
   SESSION_ITEM_EACH_VENDOR = "Each: {value} (vendor)",
+  SESSION_ITEM_EACH_ESTIMATE = "Each: ≈ {value} (what one holds on average)",
   SESSION_ITEM_TOTAL = "Total: {value}",
   SESSION_ITEM_NO_PRICE = "No price known",
   SESSION_STARTED = "{kind} session started.",

@@ -98,8 +98,9 @@ local function newItem()
     local lines = { { name or L:F("ITEM_ID", { id = item.itemID }), "text.primary" } }
     lines[#lines + 1] = { L:F("SESSION_ITEM_COUNT", { count = Util.FormatNumber(item.count) }), "text.secondary" }
     if item.each > 0 then
-      lines[#lines + 1] = { L:F(item.from == "auction" and "SESSION_ITEM_EACH_AUCTION" or "SESSION_ITEM_EACH_VENDOR",
-        { value = Compat.CoinText(item.each) }), "text.secondary" }
+      local key = item.from == "auction" and "SESSION_ITEM_EACH_AUCTION"
+        or item.from == "estimate" and "SESSION_ITEM_EACH_ESTIMATE" or "SESSION_ITEM_EACH_VENDOR"
+      lines[#lines + 1] = { L:F(key, { value = Compat.CoinText(item.each) }), "text.secondary" }
       lines[#lines + 1] = { L:F("SESSION_ITEM_TOTAL", { value = Compat.CoinText(item.total) }), "accent" }
     else
       lines[#lines + 1] = { L.SESSION_ITEM_NO_PRICE, "text.muted" }

@@ -910,6 +910,16 @@ describe("Gathering sessions", function()
     expect({ total, valued[1].itemID, valued[1].from, valued[2].from }).toEqual({ 2 * 1 + 50, 6358, "auction", "vendor" })
   end)
 
+  it("values a trunk caught while fishing by what it holds on average", function()
+    local t = start()
+    t.Sessions:Start("fishing")
+    t.cast()
+    t.loot({ { id = 21150, count = 1 } }, true) -- Iron Bound Trunk: no vendor price of its own
+    t.reel()
+    local valued, total = t.Sessions:Valued(t.Sessions:Get())
+    expect({ valued[1].itemID, valued[1].from, valued[1].each > 1000, total }).toEqual({ 21150, "estimate", true, valued[1].each })
+  end)
+
   it("counts a mining session only from mining, and all loot with its money in an all session", function()
     local t = start()
     t.Sessions:Start("mining")

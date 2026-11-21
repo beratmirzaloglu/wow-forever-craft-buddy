@@ -41,6 +41,18 @@ describe("Prices", function()
     expect(Prices.Pick("auction", nil, 0)).toBeNil()
   end)
 
+  it("values a fishing container by what it holds on average, the contents worth most at today's price", function()
+    local Prices, ns = start({ auctionator = { [4339] = 3000 } }) -- Mageweave Cloth at 30 silver
+    local trunk = ns.Data.Containers[21150] -- Iron Bound Trunk
+    expect({ trunk[1], trunk[2] > 1000 }).toEqual({ 150, true }) -- 1 s 50 c of money, over 10 silver at a vendor
+    expect(Prices.ContainerEstimate({ 50, 200, { 1, 0.5, 100, 2, 2, 10 } }, function(id) return ({ [1] = 300 })[id] end))
+      .toBe(300) -- 200 + 0.5 × (300 - 100); item 2 has no price now: its vendor price stays
+    local vendorOnly = Prices:ContainerValue(21150, "vendor")
+    expect(vendorOnly).toBe(trunk[2])
+    expect(Prices:ContainerValue(21150, "auction") > vendorOnly).toBe(true) -- the cloth sells for more there
+    expect(Prices:ContainerValue(2589, "auction")).toBeNil() -- not a container
+  end)
+
   it("uses vendor prices without Auctionator", function()
     local Prices, ns = start()
     expect({ Prices:HasAuction(), ns.Integrations:GetState("auctionator") }).toEqual({ false, "not_detected" })

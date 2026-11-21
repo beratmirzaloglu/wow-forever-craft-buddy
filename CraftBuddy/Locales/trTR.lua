@@ -1393,6 +1393,7 @@ ns.Locale:Register("trTR", {
   SESSION_ITEM_COUNT = "Toplanan: {count}",
   SESSION_ITEM_EACH_AUCTION = "Tanesi: {value} (müzayede)",
   SESSION_ITEM_EACH_VENDOR = "Tanesi: {value} (satıcı)",
+  SESSION_ITEM_EACH_ESTIMATE = "Tanesi: ≈ {value} (içinden ortalama çıkan)",
   SESSION_ITEM_TOTAL = "Toplam: {value}",
   SESSION_ITEM_NO_PRICE = "Fiyatı bilinmiyor",
   SESSION_STARTED = "Oturum başladı: {kind}.",

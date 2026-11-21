@@ -159,6 +159,7 @@ tools/build-data/
 ├─ build-recipes.lua         -- istemcinin tarif tabloları + cmangos/recipes.lua → Data/Recipes/Generated.lua (24); CMaNGOS'un bilmediği tarifin eşyası istemciden (forever/recipes/TeachItems.csv, ADR-090)
 ├─ build-recipe-sources.lua  -- QuestieDB (Forever, izlerle) → Data/Recipes/Sources.lua: tarifin satıcı/düşüş/nesne/görev/eğitmen yerleri, meslek eşyaları (24)
 ├─ cmangos-profession-items.js -- CMaNGOS dökümü → cmangos/profession_items.lua: becerisi artıran eşya, yem, eldiven enchant'ı (24)
+├─ cmangos-containers.js      -- CMaNGOS dökümü → Data/Containers.lua: balıkla çıkan kapların ortalama içeriği (24 §Toplama oturumu)
 ├─ build-no-disenchant.js   -- wago.tools ItemSparse (Flags_0 0x8000) → Data/NoDisenchant.lua (24)
 ├─ forever-tables.js         -- wago.tools'tan Forever istemci tabloları → forever/*.csv (http.js ile); --recipes: forever/recipes/*.csv
 ├─ build-travel.lua          -- forever/*.csv (uçuş, gemi, zeplin) → Data/Travel/Generated.lua (22 §Veri)

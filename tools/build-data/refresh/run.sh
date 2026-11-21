@@ -72,6 +72,10 @@ fi
 
 # 3. Everything the addon loads.
 step fishing "$LUA" tools/build-data/build-fishing.lua --questiedb "$QUESTIEDB"
+# what a fishing container holds on average: reads the fishing data just built
+if [ -n "$dump" ]; then
+  step cmangos-containers node tools/build-data/cmangos-containers.js --dump "$dump" --source "$cm${zver:+ ($zver)}"
+fi
 step travel "$LUA" tools/build-data/build-travel.lua
 step recipes "$LUA" tools/build-data/build-recipes.lua
 # where each recipe item is got: reads the recipes just built (ADR-090: Forever's recipe items, QuestieDB traces)
