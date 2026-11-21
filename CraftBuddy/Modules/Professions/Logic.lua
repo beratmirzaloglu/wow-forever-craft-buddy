@@ -734,8 +734,9 @@ Logic.SOURCE = { [0] = "unknown", "trainer", "item", "profession" }
 Logic.CHEAPER = 0.6 -- a recipe this share of the recommended one's cost per point (or less) is pointed out
 Logic.ROUTE_ROWS = 8
 
--- A Data/Recipes row as a table.
-function Logic.DecodeRecipe(row)
+-- A Data/Recipes row as a table. trainerLists: the line's Data/Recipes trainers (who teaches a trainer recipe: its
+-- row's 11th field indexes them; the 12th, a recipe item it also has).
+function Logic.DecodeRecipe(row, trainerLists)
   local reagents = {}
   local list = row[10] or {}
   for i = 1, #list - 1, 2 do reagents[#reagents + 1] = { itemID = list[i], count = list[i + 1] } end
@@ -745,7 +746,29 @@ function Logic.DecodeRecipe(row)
     yellow = row[5], gray = row[6], source = source,
     price = source == "trainer" and row[8] or nil, recipeItem = source == "item" and row[8] or nil,
     ups = row[9] or 1, reagents = reagents,
+    trainers = source == "trainer" and row[11] and trainerLists and trainerLists[row[11]] or nil,
+    altItem = source == "trainer" and (row[12] or 0) > 0 and row[12] or nil,
   }
+end
+
+-- A recipe as a character of a faction learns it (pure): a trainer recipe only trainers of the other side teach
+-- (user report 2026-11-21: Barbecued Buzzard Wing, only Slagg in Hammerfall, was shown at Stormwind's trainer) is
+-- learned from its recipe item when it has one, else from nowhere CraftBuddy knows. friendly(npc) -> bool | nil
+-- (nil: the trainer's side is not known, it counts). The recipe itself is not changed; a copy when it must be.
+function Logic.ForFaction(recipe, friendly)
+  if recipe.source ~= "trainer" or not recipe.trainers or not friendly then return recipe end
+  for _, id in ipairs(recipe.trainers) do
+    if friendly(id) ~= false then return recipe end
+  end
+  local copy = {}
+  for k, v in pairs(recipe) do copy[k] = v end
+  copy.price, copy.trainers, copy.otherSide = nil, nil, recipe.trainers
+  if recipe.altItem then
+    copy.source, copy.recipeItem = "item", recipe.altItem
+  else
+    copy.source = "unknown"
+  end
+  return copy
 end
 
 -- Where green starts: halfway from yellow to gray (the client's rule).
@@ -1483,7 +1506,8 @@ function Logic.MissingRecipes(o)
       local e = { recipe = r, item = r.recipeItem, kinds = {}, places = {}, skill = r.learn or r.yellow or 1 }
       local function add(p) place(e, p) end
       if r.source == "trainer" then
-        for _, id in ipairs(trainers[o.line] or {}) do
+        -- the trainers who teach this recipe (Data/Recipes), else the profession's
+        for _, id in ipairs(r.trainers or trainers[o.line] or {}) do
           if friendly(npcs[id] and npcs[id][5], o.faction) then add(npcPlace("trainer", id)) end
         end
         if #e.places == 0 then e.kinds.trainer = true end -- a trainer teaches it, the data knows none near

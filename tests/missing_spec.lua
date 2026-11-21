@@ -51,6 +51,58 @@ describe("Logic.MissingRecipes", function()
     expect({ list[1].world, #list[3].places, list[3].places[1].name }).toEqual({ 40, 1, "Trainer A" }) -- not the Horde's
   end)
 
+  it("shows a trainer recipe at the trainers who teach it, not at every trainer of the profession", function()
+    local only = { spell = 11, source = "trainer", learn = 50, trainers = { 5, 7 } } -- 7: not in the sources
+    local list = Logic.MissingRecipes({ rows = { only }, rank = 60, line = 197, faction = "H", sources = sources })
+    expect({ #list, #list[1].places, list[1].places[1].name }).toEqual({ 1, 1, "Trainer H" })
+    list = Logic.MissingRecipes({ rows = { only }, rank = 60, line = 197, faction = "A", sources = sources })
+    expect({ #list, list[1].kind, #list[1].places }).toEqual({ 1, "trainer", 0 }) -- not Trainer A, who does not teach it
+  end)
+
+  it("learns a recipe only the other side's trainers teach from its recipe item (Logic.ForFaction)", function()
+    local lists = { { 1, 5 }, { 5 } }
+    local wing = Logic.DecodeRecipe({ 4094, 4457, 1, 175, 215, 255, 1, 500, 1, { 3404, 1 }, 2, 4609 }, lists)
+    expect({ wing.source, wing.price, wing.trainers, wing.altItem }).toEqual({ "trainer", 500, { 5 }, 4609 })
+    local side = { [1] = "A", [5] = "H" }
+    local function friendlyTo(faction)
+      return function(id) if side[id] == nil then return nil end return side[id] == faction end
+    end
+    expect(Logic.ForFaction(wing, friendlyTo("H"))).toBe(wing) -- Horde: Slagg teaches it
+    local alliance = Logic.ForFaction(wing, friendlyTo("A"))
+    expect({ alliance.source, alliance.recipeItem, alliance.price, alliance.trainers, alliance.otherSide, wing.source })
+      .toEqual({ "item", 4609, nil, nil, { 5 }, "trainer" })
+    local noItem = Logic.DecodeRecipe({ 9, 0, 1, 1, 10, 20, 1, 100, 1, { 1, 1 }, 2, 0 }, lists)
+    expect({ noItem.altItem, Logic.ForFaction(noItem, friendlyTo("A")).source }).toEqual({ nil, "unknown" })
+    local unknownSide = Logic.DecodeRecipe({ 9, 0, 1, 1, 10, 20, 1, 100, 1, { 1, 1 }, 1, 0 }, { { 77 } })
+    expect(Logic.ForFaction(unknownSide, friendlyTo("A")).source).toBe("trainer") -- a trainer not known counts
+    local everyone = Logic.DecodeRecipe({ 9, 0, 1, 1, 10, 20, 1, 100, 1, { 1, 1 }, 1, 0 }, lists)
+    expect(Logic.ForFaction(everyone, friendlyTo("A")).source).toBe("trainer")
+    local old = Logic.DecodeRecipe({ 9, 0, 1, 1, 10, 20, 1, 100, 1, { 1, 1 } }, lists) -- a row without trainers
+    expect({ old.trainers, Logic.ForFaction(old, friendlyTo("A")).source }).toEqual({ nil, "trainer" })
+  end)
+
+  it("ships who teaches each trainer recipe: Barbecued Buzzard Wing only at Slagg (Horde), else its recipe", function()
+    local data, src = ns.Data.LoadRecipes(), ns.Data.LoadRecipeSources()
+    local wing
+    for _, row in ipairs(data.lines[185]) do if row[1] == 4094 then wing = Logic.DecodeRecipe(row, data.trainers[185]) end end
+    expect({ wing.source, wing.trainers, wing.altItem }).toEqual({ "trainer", { 2818 }, 4609 })
+    expect({ src.npcs[2818][1], src.npcs[2818][5] }).toEqual({ "Slagg", "H" })
+    -- an Alliance character's Cooking: not a trainer recipe there (the guide does not send it to Stephen Ryback)
+    expect(ns.Services.Player:GetFactionCode()).toBe("A")
+    local by = {}
+    for _, r in ipairs(P.Module:RecipesFor(185)) do by[r.spell] = r end
+    expect({ by[4094].source, by[4094].recipeItem }).toEqual({ "item", 4609 })
+    expect({ by[21175].source, #by[21175].trainers > 5 }).toEqual({ "trainer", true }) -- Spider Sausage: Stormwind too
+    -- every trainer of a trainer recipe has a place and a side
+    for line, lists in pairs(data.trainers) do
+      for _, npcs in ipairs(lists) do
+        for _, id in ipairs(npcs) do
+          if not src.npcs[id] then error(("trainer %d of line %d has no place"):format(id, line)) end
+        end
+      end
+    end
+  end)
+
   it("puts a vendor seen in game first, with what it asks", function()
     local seen = { [101] = { n = "Favor Quartermaster", m = 1453, x = 60, y = 70, price = 0,
       costs = { { name = "Merchant's Favor", amount = 5 } } } }

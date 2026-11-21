@@ -214,6 +214,24 @@ for _, id in ipairs(db.NpcIds()) do
   end
 end
 
+-- The trainers who teach a trainer recipe (Generated.lua's trainers, from CMaNGOS) and an Expert or Artisan rank
+-- (RankTrainers.lua): with a place and a faction, so a character is shown only its own side's (user report 2026-11-21).
+local placedTrainers, unplaced = 0, {}
+local function placeTrainer(id)
+  if useNpc(id) then placedTrainers = placedTrainers + 1 else unplaced[#unplaced + 1] = id end
+end
+for _, lists in pairs(recipes.trainers or {}) do
+  for _, npcList in ipairs(lists) do
+    for _, id in ipairs(npcList) do placeTrainer(id) end
+  end
+end
+assert(loadfile(root .. "CraftBuddy/Data/Recipes/RankTrainers.lua"))("CraftBuddy", ns)
+for _, steps in pairs(ns.Data.RankTrainers or {}) do
+  for _, step in ipairs(steps) do
+    for _, id in ipairs(step.t or {}) do placeTrainer(id) end
+  end
+end
+
 local ranks = {}
 for line, steps in pairs(RANKS) do
   ranks[line] = {}
@@ -320,6 +338,9 @@ local text = table.concat(out, "\n") .. "\n"
 
 local ok = sourced >= MIN_SOURCED and #text <= MAX_BYTES
 print(("recipe items %d sourced (%d world drops), %d bytes"):format(sourced, worldDrops, #text))
+table.sort(unplaced)
+print(("trainers of recipes and ranks: %d placed, not in QuestieDB or not spawned: %s"):format(placedTrainers,
+  #unplaced > 0 and table.concat(unplaced, ", ") or "none"))
 if not ok and not opts.force then
   io.stderr:write(("checks failed: sourced %d (min %d), %d bytes (max %d); not written\n"):format(sourced, MIN_SOURCED,
     #text, MAX_BYTES))

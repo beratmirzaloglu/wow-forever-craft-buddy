@@ -15,8 +15,13 @@
 -- A recipe row is positional, to stay small (decoded by Modules/Professions/Logic.DecodeRecipe):
 --   { spell, made item (0: an enchant), made count, learn (skill a trainer or recipe asks; 0: unknown),
 --     yellow, gray, source (1 trainer, 2 recipe item, 3 learned with the profession, 0 unknown),
---     trainer price in copper | recipe item ID | 0, skill points per craft, { reagent, count, reagent, count, ... } }
+--     trainer price in copper | recipe item ID | 0, skill points per craft, { reagent, count, reagent, count, ... }
+--     [, trainers (a trainer recipe: its index in the line's trainer lists), recipe item (one it also has, or 0)] }
 -- Orange runs from learn to yellow, yellow to green ((yellow + gray) / 2), green to gray (the client's colors).
+-- trainers[line] = { { npc, ... }, ... }: who teaches the line's trainer recipes (CMaNGOS's spawned trainers with the
+-- recipe on their list), each list once (user report 2026-11-21: Barbecued Buzzard Wing was shown at every Cooking
+-- trainer, only Slagg in Hammerfall teaches it). A character whose faction has none of them learns it from the recipe
+-- item, when there is one (Logic.ForFaction).
 
 local here = (arg and arg[0] or "tools/build-data/build-recipes.lua"):match("^(.*[/\\])") or "./"
 local root = here .. "../../"
@@ -96,13 +101,30 @@ local replaced = {} -- "spell: CMaNGOS item -> client item"
 
 local byLine, count, sourced, bySource, problems = {}, 0, 0, { [0] = 0, 0, 0, 0, client = 0 }, {}
 local seen = {}
+-- line -> { lists = { { npc, ... } }, index = { ["npc,npc"] = n } }
+local trainerSets = {}
+local function setIndex(line, npcs)
+  local sets = trainerSets[line]
+  if not sets then
+    sets = { lists = {}, index = {} }
+    trainerSets[line] = sets
+  end
+  local key = table.concat(npcs, ",")
+  if not sets.index[key] then
+    sets.lists[#sets.lists + 1] = npcs
+    sets.index[key] = #sets.lists
+  end
+  return sets.index[key]
+end
 for _, r in ipairs(read("SkillLineAbility")) do
   local line, spell = n(r.SkillLine), n(r.Spell)
   local yellow, gray = n(r.TrivialSkillLineRankLow), n(r.TrivialSkillLineRankHigh)
   if IS_LINE[line] and gray > 0 and reagents[spell] and not seen[spell] then
     seen[spell] = true
     local source, extra, learn = 0, 0, 0
+    local trainers, alt -- a trainer recipe: who teaches it, the recipe item it also has
     local t, it = learned.trainer[spell], learned.items[spell]
+    if t and #(t[3] or {}) == 0 then t = nil end -- on no spawned creature's list: no trainer teaches it
     local ti = teachItem[spell]
     -- the client's skill only when the item asks this profession; else unknown (0)
     local tiLearn = ti and ti[2] == line and ti[3] or 0
@@ -111,6 +133,10 @@ for _, r in ipairs(read("SkillLineAbility")) do
     end
     if t then
       source, learn, extra = 1, t[1], t[2]
+      trainers = setIndex(line, t[3])
+      if it and shown[spell] and shown[spell][it[1]] then alt = it[1]
+      elseif ti then alt = ti[1]
+      elseif it and not shown[spell] then alt = it[1] end
     elseif it and ti and not shown[spell][it[1]] then
       source, learn, extra = 2, tiLearn, ti[1]
       replaced[#replaced + 1] = ("%d: %d -> %d"):format(spell, it[1], ti[1])
@@ -130,7 +156,7 @@ for _, r in ipairs(read("SkillLineAbility")) do
       byLine[line] = list
     end
     list[#list + 1] = { spell, item[1], item[2], learn, yellow, gray, source, extra, math.max(1, n(r.NumSkillUps)),
-      reagents[spell] }
+      reagents[spell], trainers, alt or 0 }
     count = count + 1
     bySource[source] = bySource[source] + 1
     if source > 0 then sourced = sourced + 1 end
@@ -150,8 +176,9 @@ end
 ---------------------------------------------------------------------------
 
 local function row(r)
-  return ("{%d,%d,%d,%d,%d,%d,%d,%d,%d,{%s}}"):format(r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9],
-    table.concat(r[10], ","))
+  local tail = r[11] and (",%d,%d"):format(r[11], r[12]) or ""
+  return ("{%d,%d,%d,%d,%d,%d,%d,%d,%d,{%s}%s}"):format(r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9],
+    table.concat(r[10], ","), tail)
 end
 
 local out = {
@@ -159,7 +186,8 @@ local out = {
   ("-- Forever client recipe tables + %s: %d recipes, %d with a known source (P21-4b, ADR-053)."):format(
     learned.source, count, sourced),
   "-- Row: { spell, made item, made count, learn, yellow, gray, source (1 trainer, 2 recipe item, 3 with the",
-  "-- profession, 0 unknown), trainer price | recipe item, skill-ups, { reagent, count, ... } }. Built lazily.",
+  "-- profession, 0 unknown), trainer price | recipe item, skill-ups, { reagent, count, ... }[, trainers, recipe item] }.",
+  "-- trainers[line] = { { npc, ... } }: who teaches a trainer recipe (its row's trainers index). Built lazily.",
   "local _, ns = ...",
   "ns.Data = ns.Data or {}",
   "",
@@ -174,6 +202,16 @@ for _, line in ipairs(LINES) do
     out[#out + 1] = ("[%d] = {"):format(line)
     for _, r in ipairs(list) do out[#out + 1] = row(r) .. "," end
     out[#out + 1] = "},"
+  end
+end
+out[#out + 1] = "},"
+out[#out + 1] = "trainers = {"
+for _, line in ipairs(LINES) do
+  local sets = trainerSets[line]
+  if sets then
+    local lists = {}
+    for i, npcs in ipairs(sets.lists) do lists[i] = "{" .. table.concat(npcs, ",") .. "}" end
+    out[#out + 1] = ("[%d] = {%s},"):format(line, table.concat(lists, ","))
   end
 end
 out[#out + 1] = "},"
@@ -196,6 +234,10 @@ local function find(line, spell)
 end
 local tube = find(202, 3938) -- Bronze Tube: a trainer recipe, Engineering 105
 check(tube ~= nil and tube[7] == 1 and tube[4] == 105 and tube[2] == 4371, "Bronze Tube: trainer, 105, makes 4371")
+local wing = find(185, 4094) -- Barbecued Buzzard Wing: only Slagg (Hammerfall) teaches it, else Recipe 4609
+local wingSet = wing and wing[11] and trainerSets[185].lists[wing[11]]
+check(wingSet ~= nil and #wingSet == 1 and wingSet[1] == 2818 and wing[12] == 4609,
+  "Barbecued Buzzard Wing: only Slagg (2818) teaches it, recipe item 4609")
 local bandage = find(129, 3275) -- Linen Bandage
 check(bandage ~= nil and bandage[10][1] == 2589, "Linen Bandage: Linen Cloth")
 local anvil = find(164, 1263041) -- Camp Anvil: Forever's own, CMaNGOS does not know it; the client names its blueprint

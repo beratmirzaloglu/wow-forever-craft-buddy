@@ -83,15 +83,30 @@ function M:Switch(path, defaultOn)
 end
 M.BINDING = "CRAFTBUDDY_FISHING"
 
--- The recipes of a skill line (Data/Recipes through Services/Recipes, P21-4b), decoded on first use and kept.
+-- The recipes of a skill line (Data/Recipes through Services/Recipes, P21-4b), decoded on first use and kept, as the
+-- character's faction learns them (Logic.ForFaction: a recipe only the other side's trainers teach is not a trainer
+-- recipe here; its trainers' sides come from Data/Recipes/Sources.lua).
 local recipesByLine = {}
 function M:RecipesFor(line)
   if not line then return {} end
-  local list = recipesByLine[line]
+  local faction = ns.Services.Player:GetFactionCode()
+  local key = line .. ":" .. tostring(faction)
+  local list = recipesByLine[key]
   if list then return list end
+  local Logic = Professions.Logic
+  local friendly
+  local src = faction and Professions.Missing and Professions.Missing:Sources()
+  if src and src.npcs then
+    friendly = function(id)
+      local n = src.npcs[id]
+      if not (n and n[5]) then return n and false or nil end -- hostile, or not known
+      return n[5] == "AH" or n[5] == faction
+    end
+  end
   list = {}
-  for i, row in ipairs(ns.Services.Recipes:Rows(line)) do list[i] = Professions.Logic.DecodeRecipe(row) end
-  recipesByLine[line] = list
+  local lists = ns.Services.Recipes:Trainers(line)
+  for i, row in ipairs(ns.Services.Recipes:Rows(line)) do list[i] = Logic.ForFaction(Logic.DecodeRecipe(row, lists), friendly) end
+  recipesByLine[key] = list
   return list
 end
 
