@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.0-alpha.3
+## 1.2.0-alpha.4
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
   lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
@@ -32,6 +32,9 @@
   from 798), e.g. Recipe: Plain Ol' Paletusk at Martha Wellsworth in Riverglades.
 - **Fixed:** Expert Fishing - The Bass and You stayed under Next rank after you read it.
 
+- **Trunks have a value in sessions.** A trunk or crate caught while fishing (Iron Bound Trunk, Heavy Crate, locked
+  chests, bloated fish) is worth what it holds on average, e.g. about 16 silver for an Iron Bound Trunk at a vendor.
+
 **Türkçe**
 
 - **Kuyruğu sırala.** Bir mesleğin Kuyruk sekmesinde bir satırı sürükleyip başka bir yere bırak: bırakılacağı yer
@@ -61,6 +64,9 @@
 - **Daha çok tarif satıcısı.** Forever'ın kendi satıcıları artık Eksik tarifler'de (yeri belli tarif eşyası 798'den
   1225'e), örneğin Riverglades'te Martha Wellsworth'teki Recipe: Plain Ol' Paletusk.
 - **Düzeltme:** Expert Fishing - The Bass and You okunduktan sonra da Sonraki rütbe'de kalıyordu.
+- **Sandıkların oturumda değeri var.** Balıkla çıkan bir sandık ya da kasa (Iron Bound Trunk, Heavy Crate, kilitli
+  sandıklar, şişkin balıklar) içinden ortalama çıkan kadar değerli sayılır; örneğin Iron Bound Trunk satıcıya göre
+  yaklaşık 16 silver.
 
 ## 1.1.0
 
