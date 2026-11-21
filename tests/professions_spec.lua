@@ -269,6 +269,8 @@ local ITEMS = { -- name, quality, icon, vendor price, class, subclass, equip slo
   -- what a tailor makes: two pieces of gear, cloth, a bag (worn in a bag slot, not gear)
   [2568] = { "Brown Linen Vest", 1, 132719, 10, 4, 1, "INVTYPE_CHEST" }, [2570] = { "Linen Cloak", 1, 133753, 5, 4, 1, "INVTYPE_CLOAK" },
   [2996] = { "Bolt of Linen Cloth", 1, 132889, 25 }, [4238] = { "Linen Bag", 1, 133622, 30, 1, 0, "INVTYPE_BAG" },
+  [6351] = { "Dented Crate", 1, 132594, 2 }, -- a container with a token price of its own (user report 2026-11-21)
+  [280001] = { "Forever's Own Trunk", 1, 132594, 0 }, -- not in Data/Containers: its tooltip says it opens
 }
 
 local function start(opts)
@@ -918,6 +920,47 @@ describe("Gathering sessions", function()
     t.reel()
     local valued, total = t.Sessions:Valued(t.Sessions:Get())
     expect({ valued[1].itemID, valued[1].from, valued[1].each > 1000, total }).toEqual({ 21150, "estimate", true, valued[1].each })
+  end)
+
+  it("counts what comes out of an opened trunk instead of the trunk; a mob's loot meanwhile is not counted", function()
+    local t = start()
+    t.Sessions:Start("fishing")
+    t.cast()
+    t.loot({ { id = 21150, count = 1 } }, true) -- Iron Bound Trunk
+    t.reel()
+    t.s.bags[21150] = 1
+    t.loot({ { id = 2589, count = 1 } }, false, 30) -- a mob: the trunk stays in the bags
+    t.wait(2)
+    expect({ t.Sessions:Get().items, t.Sessions:Get().money }).toEqual({ { [21150] = 1 }, 0 })
+    t.loot({ { id = 2770, count = 3 } }, false, 150) -- the trunk opened: ore and 1 s 50 c
+    t.s.bags[21150] = 0
+    t.wait(2)
+    local s = t.Sessions:Get()
+    expect({ s.items, s.money, s.opened, s.catches }).toEqual({ { [2770] = 3 }, 150, 1, 1 })
+    local valued = t.Sessions:Valued(s)
+    expect(valued[1].from).toBe("vendor") -- a real price now, no estimate
+  end)
+
+  it("values a container by what it holds when its own price is a token, and counts Forever's own trunks when opened", function()
+    local t = start()
+    t.env.ITEM_OPENABLE = "<Right Click to Open>"
+    t.env.C_TooltipInfo = { GetItemByID = function(id)
+      return { lines = { { leftText = "x" }, id == 280001 and { leftText = "<Right Click to Open>" } or { leftText = "y" } } }
+    end }
+    t.Sessions:Start("fishing")
+    t.cast()
+    t.loot({ { id = 6351, count = 1 }, { id = 280001, count = 1 } }, true)
+    t.reel()
+    local valued = t.Sessions:Valued(t.Sessions:Get())
+    local crate
+    for _, v in ipairs(valued) do if v.itemID == 6351 then crate = v end end
+    expect({ crate.from, crate.each > 2 }).toEqual({ "estimate", true }) -- not its 2 copper
+    t.s.bags[6351], t.s.bags[280001] = 1, 1
+    t.loot({ { id = 2589, count = 2 } }, false, 40) -- Forever's trunk opened
+    t.s.bags[280001] = 0
+    t.wait(2)
+    local s = t.Sessions:Get()
+    expect({ s.items, s.money }).toEqual({ { [6351] = 1, [2589] = 2 }, 40 })
   end)
 
   it("counts a mining session only from mining, and all loot with its money in an all session", function()

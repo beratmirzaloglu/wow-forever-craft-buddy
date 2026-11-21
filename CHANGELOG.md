@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.0-alpha.4
+## 1.2.0-alpha.5
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
   lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
@@ -34,6 +34,8 @@
 
 - **Trunks have a value in sessions.** A trunk or crate caught while fishing (Iron Bound Trunk, Heavy Crate, locked
   chests, bloated fish) is worth what it holds on average, e.g. about 16 silver for an Iron Bound Trunk at a vendor.
+  Open it and what came out counts instead, at its real price; Forever's own trunks count this way too. A trunk with
+  a token price of its own (2 copper) no longer shows that.
 
 **Türkçe**
 
@@ -67,6 +69,8 @@
 - **Sandıkların oturumda değeri var.** Balıkla çıkan bir sandık ya da kasa (Iron Bound Trunk, Heavy Crate, kilitli
   sandıklar, şişkin balıklar) içinden ortalama çıkan kadar değerli sayılır; örneğin Iron Bound Trunk satıcıya göre
   yaklaşık 16 silver.
+  Açınca içinden çıkanlar gerçek fiyatlarıyla onun yerine sayılır; Forever'ın kendi sandıkları da böyle sayılır.
+  Kendi fiyatı sembolik (2 copper) olan sandık artık o değeri göstermiyor.
 
 ## 1.1.0
 

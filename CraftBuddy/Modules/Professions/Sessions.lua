@@ -9,6 +9,13 @@
 -- item left in the window for full bags is not counted. The window's money is GetMoney's change
 -- until LOOT_CLOSED. Fishing casts count on their channel.
 --
+-- An opened container (user request 2026-11-21: "what comes out of a trunk, its worth there"): while the session holds
+-- containers (Data/Containers.lua: trunks, crates, bloated fish; else an item whose tooltip says it opens), a loot
+-- window it would not count is held aside; a
+-- moment after it closes, a held container one fewer in the bags means it was opened: what was taken from it and its
+-- money join the session and the container leaves it (in an "all" session, whose windows count anyway, only the
+-- container leaves). Until then an unopened container is worth what it holds on average (PriceOf).
+--
 -- Only a running session listens to loot and casts; with "start on the first cast" on and no
 -- session, only the fishing channel is heard. Every change sends CRAFTBUDDY_SESSION_CHANGED.
 --
@@ -36,7 +43,9 @@ Sessions.MESSAGE = "CRAFTBUDDY_SESSION_CHANGED"
 local listening -- nil, "session" (loot and casts) or "autostart" (the fishing channel only)
 local gather -- { kind, at }: the last gathering cast (GetTime)
 local lootOpen = false -- a loot window is open (LOOT_READY and LOOT_OPENED both say so)
-local window -- the open loot window a session counts: { slots = { [index] = { itemID, count } }, money, caught }
+local window -- the open loot window a session counts: { slots = { [index] = { itemID, count } }, money, caught,
+  -- containers = { [itemID] = count in the bags } (one may be opening), held (counted only if one was), taken }
+Sessions.OPEN_CHECK = 1 -- seconds after a loot window closes before the bags are looked at for an opened container
 local gatherNames -- spell name -> session kind, from Data.Professions (built on first use)
 local watchingHand = false -- the main hand, for the weapon that ends a fishing session
 local finished -- { record }: the session that stopped by itself, shown for Logic.SESSION_LINGER seconds
@@ -73,10 +82,10 @@ end
 function Sessions:PriceOf(itemID)
   local Prices, source = ns.Services.Prices, db().sessions.price
   local value, from = Prices:Value(itemID, source)
-  if not value or value <= 0 then -- a trunk or a crate: what it holds on average
-    local estimate = Prices:ContainerValue(itemID, source)
-    if estimate then return estimate, "estimate" end
-  end
+  -- a trunk or a crate: what it holds on average, unless its own price says more (user report 2026-11-21: a trunk
+  -- showed its 2 copper vendor price)
+  local estimate = Prices:ContainerValue(itemID, source)
+  if estimate and estimate > (value or 0) then return estimate, "estimate" end
   return value, from
 end
 
@@ -121,11 +130,53 @@ local function onLootOpen()
   lootOpen = true
   local source = Logic.SourceOf({ fishing = Compat.IsFishingLoot(), gather = gather, now = GetTime() })
   gather = nil
+  local containers = source == "other" and Sessions.HeldContainers(s) or nil
   if not Logic.Counts(s.kind, source) then
-    window = nil
+    -- maybe a container of the session being opened: held aside until the bags tell
+    window = containers and { slots = Compat.GetLootItems(), money = Compat.GetMoney(), caught = false,
+      containers = containers, held = true, taken = {} } or nil
     return
   end
-  window = { slots = Compat.GetLootItems(), money = Compat.GetMoney(), caught = false }
+  window = { slots = Compat.GetLootItems(), money = Compat.GetMoney(), caught = false, containers = containers }
+end
+
+-- Whether an item is a container: in Data/Containers.lua, else (Forever's own trunks) its tooltip says it opens.
+local openable = {} -- itemID -> true | false, once the client knew
+function Sessions.IsContainer(itemID)
+  if ns.Data.Containers and ns.Data.Containers[itemID] then return true end
+  if openable[itemID] == nil then openable[itemID] = Compat.IsItemOpenable(itemID) end
+  return openable[itemID] == true
+end
+
+-- The containers the session holds, with how many of each the bags have now; nil when none.
+function Sessions.HeldContainers(s)
+  local out
+  for itemID, count in pairs(s.items or {}) do
+    if count > 0 and Sessions.IsContainer(itemID) then
+      out = out or {}
+      out[itemID] = Compat.GetItemCount(itemID)
+    end
+  end
+  return out
+end
+
+-- A moment after a window closed: the container one fewer in the bags was opened.
+local function checkOpened(w)
+  local s = Sessions:Get()
+  if not s then return end
+  local opened
+  for itemID, before in pairs(w.containers) do
+    if Compat.GetItemCount(itemID) < before then opened = itemID break end
+  end
+  if not opened then return end
+  local n = (s.items[opened] or 0) - 1
+  s.items[opened] = n > 0 and n or nil
+  s.opened = (s.opened or 0) + 1
+  if w.held then
+    for _, t in ipairs(w.taken) do Logic.AddItem(s, t.itemID, t.count) end
+    s.money = (s.money or 0) + (w.takenMoney or 0)
+  end
+  changed()
 end
 
 -- A gathering cast. The client may tell it after the loot window opened (V85): a window not
@@ -145,6 +196,10 @@ local function onSlotCleared(index)
   local slot = window and window.slots[index]
   if not (s and slot) then return end
   window.slots[index] = nil
+  if window.held then -- a container's, maybe: counted once the bags say it was opened
+    window.taken[#window.taken + 1] = slot
+    return
+  end
   Logic.AddItem(s, slot.itemID, slot.count)
   Sessions.lastCatch = { itemID = slot.itemID, at = GetTime() } -- the session card lights its tile up (catch recap)
   if not window.caught then
@@ -159,6 +214,11 @@ local function onLootClosed()
   window, lootOpen = nil, false
   if not (s and w) then return end
   local now = Compat.GetMoney()
+  if w.containers then C_Timer.After(Sessions.OPEN_CHECK, function() Util.SafeCallAs("professions:sessionOpen", checkOpened, w) end) end
+  if w.held then
+    w.takenMoney = (w.money and now and now > w.money) and (now - w.money) or 0
+    return
+  end
   if w.money and now and now > w.money then
     s.money = (s.money or 0) + (now - w.money)
     if not w.caught then s.catches = (s.catches or 0) + 1 end

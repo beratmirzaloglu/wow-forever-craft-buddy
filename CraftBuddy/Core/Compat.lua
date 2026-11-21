@@ -209,6 +209,18 @@ function Compat.GetItemTooltipTexts(itemID)
   return out
 end
 
+-- Whether an item opens with a right click (a trunk, a crate, a clam), by the client's own tooltip line (ITEM_OPENABLE,
+-- "<Right Click to Open>"): true, false, or nil while the client has no data for it yet.
+function Compat.IsItemOpenable(itemID)
+  local texts = Compat.GetItemTooltipTexts(itemID)
+  if not texts then return nil end
+  local openable = type(ITEM_OPENABLE) == "string" and ITEM_OPENABLE or "<Right Click to Open>"
+  for _, text in ipairs(texts) do
+    if text == openable then return true end
+  end
+  return false
+end
+
 -- How much an item adds to a profession, by its tooltip: the number in the first line that names the profession
 -- ("Equip: Increased Mining +4."), or nil. The client is English: word is the profession's English name. For Forever's
 -- own gear, whose effects the client tables do not tie to the item (the Items tab).
