@@ -1337,19 +1337,27 @@ function Logic.RouteLength(points, order)
 end
 
 
--- Where to level Fishing (user request, 0.2.0-test.9): a catch can give a point anywhere, a fish that gets away gives
--- nothing (CMaNGOS: catch chance = skill - base + 5 %, clean from base + 95). So the best waters are the clean ones,
--- the highest base among them first (better fish for the same points); then the ones that catch most.
--- areas = { [areaID] = { uiMapID, base, loot } } -> { { area, map, base, chance, clean } }, one per map, at most max.
--- near(map) -> yards from the player, or nil (another continent): within a tier the nearer waters come first.
-function Logic.LevelWaters(areas, skill, max, near)
+-- Where to level Fishing (user request, 0.2.0-test.9; reworked 2026-11-21). The server (CMaNGOS mangos-classic,
+-- GameObject::Use and Player::UpdateFishingSkill):
+--   a fish is caught when skill >= the water's base and a d100 roll <= skill - base + 5, so from base + 95 none gets
+--   away; skill is the whole Fishing skill: the rank and the lure, the pole and gear on it;
+--   the points come from the pure rank alone, about one every rank / 44 catches (Logic.FishingCatchesPerPoint), the
+--   water does not matter.
+-- So every clean water levels as fast as any other: the nearest clean ones come first (the higher base, the better
+-- fish, when they are as near); then the ones that catch most. A lure adds to the skill: more waters are clean.
+-- areas = { [areaID] = { uiMapID, base, loot } }, skill (with the lure), rank (without, nil: as skill)
+-- near(map) -> yards from the player, or nil (another continent, no position)
+-- -> { { area, map, base, chance, clean, lure (clean only with the lure), yards } }, one per map, at most max.
+function Logic.LevelWaters(areas, skill, max, near, rank)
   skill = tonumber(skill) or 0
+  rank = tonumber(rank) or skill
   local byMap = {}
   for area, a in pairs(areas or {}) do
     local base = a[2]
-    local chance = math_max(0, math_min(100, skill - base + 5))
+    local chance = skill >= base and math_max(0, math_min(100, skill - base + 5)) or 0
     if chance > 0 then
       local row = { area = area, map = a[1], base = base, chance = chance, clean = chance >= 100 }
+      row.lure = row.clean and rank - base + 5 < 100
       local have = byMap[a[1]]
       if not have or (row.clean and not have.clean) or (row.clean == have.clean and row.base > have.base) then
         byMap[a[1]] = row
@@ -1363,17 +1371,25 @@ function Logic.LevelWaters(areas, skill, max, near)
   end
   table_sort(out, function(x, y)
     if x.clean ~= y.clean then return x.clean end
-    if x.clean then
-      if x.base ~= y.base then return x.base > y.base end
-    elseif x.chance ~= y.chance then
-      return x.chance > y.chance
-    end
+    if not x.clean and x.chance ~= y.chance then return x.chance > y.chance end
     if (x.yards ~= nil) ~= (y.yards ~= nil) then return x.yards ~= nil end
+    -- as near: within Logic.LEVEL_NEAR yards the better fish first
+    if x.yards and y.yards and math.abs(x.yards - y.yards) > Logic.LEVEL_NEAR then return x.yards < y.yards end
+    if x.base ~= y.base then return x.base > y.base end
     if x.yards and y.yards and x.yards ~= y.yards then return x.yards < y.yards end
     return x.area < y.area
   end)
   for i = #out, (max or 8) + 1, -1 do out[i] = nil end
   return out
+end
+Logic.LEVEL_NEAR = 400 -- yards: two waters this close in distance count as as near
+
+-- About how many catches a point of Fishing takes at a rank (CMaNGOS's guess at the retail curve: 1 up to 75, then
+-- rank / 44, from 300 rank / 31; a lucky catch counts twice now and then, so a little fewer).
+function Logic.FishingCatchesPerPoint(rank)
+  rank = tonumber(rank) or 0
+  if rank < 75 then return 1 end
+  return math_floor(rank <= 300 and rank / 44 or rank / 31)
 end
 
 -- The next skill at which better waters stop losing fish: the smallest base + 95 above the skill, and that base.

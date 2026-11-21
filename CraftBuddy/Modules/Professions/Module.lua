@@ -42,6 +42,7 @@ local M = ns.ModuleManager:Register("Professions", {
     trackingPlace = { point = "CENTER", relPoint = "CENTER", x = 0, y = 120, locked = false }, -- UI.Movable
     sessions = { kind = "fishing", autoStart = true, autoStop = true, price = "auction" }, -- price: "auction" |
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
+    fishLevel = { lure = "auto" }, -- the Level up tab's lure: "auto" (the strongest in the bags) | 0 | 25 | 50 | 75 | 100
     hud = { enabled = true, scale = 1.0 },
     tooltips = { enabled = true },
     disenchantTip = { enabled = "auto" }, -- the disenchant value line on gear tooltips (Tooltips.lua); auto: Enchanting

@@ -386,14 +386,41 @@ describe("Minimap gathering route", function()
 end)
 
 describe("Fishing: where to level", function()
-  it("puts clean waters first, the highest first, then the ones that catch most; one per map", function()
-    local areas = { [1] = { 10, -20, {} }, [2] = { 20, 55, {} }, [3] = { 30, 130, {} }, [4] = { 10, -70, {} }, [5] = { 40, 205, {} } }
+  it("puts clean waters first, then the ones that catch most; one per map; nothing below the water's base", function()
+    local areas = { [1] = { 10, -20, {} }, [2] = { 20, 55, {} }, [3] = { 30, 130, {} }, [4] = { 10, -70, {} }, [5] = { 40, 205, {} },
+      [6] = { 50, 102, {} } }
     local w = Logic.LevelWaters(areas, 100)
     local maps = {}
     for i, r in ipairs(w) do maps[i] = r.map .. ":" .. (r.clean and "clean" or r.chance) end
-    expect(maps).toEqual({ "10:clean", "20:50" }) -- base 130 catches nothing yet at 100 (-25 %)
+    -- base 102 would say 3 % by the formula, but the server catches nothing below the base (CMaNGOS)
+    expect(maps).toEqual({ "10:clean", "20:50" })
     expect(Logic.NextCleanSkill(areas, 100)).toBe(150)
     expect(P.ProfPage.TabsFor("FISHING")[2].id).toBe("fishlevel")
+  end)
+
+  it("levels as fast in any clean water: the nearest first, the better fish when as near", function()
+    local areas = { [1] = { 10, -70, {} }, [2] = { 20, -20, {} }, [3] = { 30, 55, {} }, [4] = { 40, 55, {} } }
+    local yards = { [10] = 300, [20] = 5000, [30] = 450, [40] = nil } -- 40: another continent
+    local w = Logic.LevelWaters(areas, 160, 8, function(map) return yards[map] end)
+    local maps = {}
+    for i, r in ipairs(w) do maps[i] = r.map end
+    expect(maps).toEqual({ 30, 10, 20, 40 }) -- 300 and 450 yards are as near: base 55 first; far ones after
+  end)
+
+  it("counts a lure for catching: more clean waters, marked as clean only with it", function()
+    local areas = { [1] = { 10, -20, {} }, [2] = { 20, 130, {} }, [3] = { 30, 205, {} } }
+    local without = Logic.LevelWaters(areas, 194)
+    expect({ #without, without[1].map, without[2].map, without[2].chance }).toEqual({ 2, 10, 20, 69 })
+    local with = Logic.LevelWaters(areas, 194 + 75, 8, nil, 194)
+    local rows = {}
+    for i, r in ipairs(with) do rows[i] = { r.map, r.clean, r.lure, r.chance } end
+    expect(rows).toEqual({ { 20, true, true, 100 }, { 10, true, false, 100 }, { 30, false, false, 69 } })
+    expect(Logic.NextCleanSkill(areas, 269)).toBe(300)
+  end)
+
+  it("says about how many catches a point takes", function()
+    expect({ Logic.FishingCatchesPerPoint(10), Logic.FishingCatchesPerPoint(74), Logic.FishingCatchesPerPoint(194),
+      Logic.FishingCatchesPerPoint(300), Logic.FishingCatchesPerPoint(310) }).toEqual({ 1, 1, 4, 6, 10 })
   end)
 end)
 

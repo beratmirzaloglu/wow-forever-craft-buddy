@@ -98,6 +98,15 @@ Meslekler sayfasında **Nerede tutulur** kartı:
 - Beceri kuralı (CMaNGOS): taban becerinin altında balık tutulmaz; şans `beceri − taban + 5`, `taban + 95`'te hiç kaçmaz. Yem bonusu beceriye eklenir.
 - Veri: `CraftBuddy/Data/Fishing/Generated.lua` (`ns.Data.LoadFishing`, ilk kullanımda): 135 alan, 14 havuz türü, 1457 nokta, 128 eşya. Üretim: `build-cmangos-fishing.lua` → `cmangos/fishing.lua` → `build-fishing.lua --questiedb <QuestieDB>`.
 
+## Seviye atla (`FishLevel.lua`, kullanıcı isteği 0.2.0-test.9; 2026-11-21 yenilendi)
+
+- **Sunucunun kuralı (CMaNGOS mangos-classic, `GameObject::Use`, `Player::UpdateFishingSkill`):** oltaya gelen balık, toplam beceri (rütbe + yem + olta + ekipman) suyun tabanına **en az eşitse** ve d100 ≤ `beceri − taban + 5` ise tutulur; taban + 95'ten itibaren hiç kaçmaz. Puan saf rütbeden gelir, suya bağlı değildir: 75'e kadar her yakalama, sonra yaklaşık her `rütbe / 44` yakalamada bir (300'den sonra `rütbe / 31`; CMaNGOS'un perakende eğrisi tahmini). Kaçan balık puan vermez (ihtiyatlı kabul; CMaNGOS kaçışta da adım sayıyor, sıralamayı değiştirmez).
+- **Sonuç:** balık kaçmayan her su aynı hızda kasar; en hızlısı **en yakın temiz su**. `Logic.LevelWaters`: önce temiz sular en yakından (`LEVEL_NEAR` = 400 yarda içinde eşit sayılır, o zaman tabanı yüksek, yani balığı iyi olan önce), sonra en çok tutan sular. Taban becerinin üstündeyse su listelenmez (eskiden formül %1–4 diyordu). Mesafe, haritanın oyuncuya en yakın balık sürüsü noktasına (yoksa haritanın ortasına) dünya yardası; satıra tık o noktaya yol işareti koyar.
+- **Yem (kullanıcı isteği 2026-11-21):** `Yem: Yok · +25 · +50 · +75 · +100` (`fishLevel.lure`; varsayılan `"auto"`: çantadaki en güçlü yem, `Logic.BestLure`). Yem yakalama becerisine eklenir; sadece yemle temiz olan su `Yemle hiç balık kaçmaz` der. Altta `Balıkçılık 194 + yem 75 = 269`; olta ve ekipman bonusu henüz sayılmıyor (istemcinin bonus değeri Forever'da doğrulanmadı).
+- Altında: `194 becerisinde yaklaşık 4 yakalama bir puan verir.` (`Logic.FishingCatchesPerPoint`) ve daha iyi suların temizlendiği beceri (yemle: hangi rütbede).
+- **Veri:** taban değerleri CMaNGOS `skill_fishing_base_level` ile birebir (2026-11-21 karşılaştırıldı, 57 bölge). Forever'ın kendi bölgeleri (Riverglades, Zephras Isle …) CMaNGOS'ta olmadığı için listede yok.
+- Test: `tests/gathering_spec.lua` "Fishing: where to level", `tests/fishcook_spec.lua` "Level up".
+
 ## Beceri rehberi (`Guide.lua`, P21-4a, ADR-043)
 
 Meslek penceresi açıkken (`TRADE_SKILL_SHOW` … `TRADE_SKILL_CLOSE`) yanında küçük bir CraftBuddy penceresi:

@@ -86,6 +86,33 @@ describe("Fishing and Cooking together", function()
     expect({ cooking[#cooking - 1].id, cooking[#cooking].id }).toEqual({ "fishcook", "camping" })
   end)
 
+  it("Level up: counts the strongest lure in the bags until one is picked, and a water sets a waypoint", function()
+    local placed
+    local set = ns.Services.Waypoints.Set
+    ns.Services.Waypoints.Set = function(_, target, title) placed = { target.m, title } end
+    bags[6532] = 2 -- Bright Baubles, +75
+    ns.UI.MainFrame:Open("Prof:FISHING")
+    ctl.Advance(1)
+    local page = P.ProfPage:GetPage("FISHING")
+    page:SelectTab("fishlevel")
+    ctl.Advance(1)
+    local view = page:GetTabFrame("fishlevel")
+    expect(ctl.errors).toEqual({})
+    expect({ view:IsShown(), P.FishLevel.LureBonus(), view.skill:GetText():find("+ lure 75", 1, true) ~= nil })
+      .toEqual({ true, 75, true })
+    local row = view.rows[1]
+    expect({ row:IsShown(), row.water.clean, row.caption:GetText():find("No fish gets away", 1, true) ~= nil })
+      .toEqual({ true, true, true })
+    row:GetScript("OnClick")(row)
+    expect(placed[1]).toBe(row.water.map)
+    view.lure.set(0) -- the player picks no lure
+    expect({ P.FishLevel.LureBonus(), ns.DB:Get("modules.Professions.fishLevel.lure"), view.skill:GetText():find("lure", 1, true) })
+      .toEqual({ 0, 0, nil })
+    ns.DB:Set("modules.Professions.fishLevel.lure", "auto")
+    bags[6532] = nil
+    ns.Services.Waypoints.Set = set
+  end)
+
   it("shows the card you are on with your bags and the nearest waters, and a water sets a waypoint", function()
     local placed
     ns.Services.Waypoints.Set = function(_, target, title) placed = { target.m, title } end
