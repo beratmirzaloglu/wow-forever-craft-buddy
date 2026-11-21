@@ -1429,7 +1429,7 @@ ns.Locale:Register("enUS", {
   -- /craftbuddy debug skinning (V130–V132)
   DEBUG_SKINNING_STATE = "Skinning mark: running {on} · skill {skill} · combat {fighting} · interact key {interact} (held: {reach}) · corpse nameplate option {plate} · marks {marks}",
   DEBUG_SKINNING_TARGET = "Soft interact target: {guid} · dead {dead} · tooltip {line} · cursor {cursor} · level {level} · needs {need} · verdict {verdict} · nameplate {plate}",
-  DEBUG_GLOWS = "Glows: running {on} · in front {guid} ({name}) · cursor {cursor} · kind {kind} · quest log {quest} · nameplate {plate} (option {option}) · nameplates shown {plates} · glow {beacon}",
+  DEBUG_GLOWS = "Glows: running {on} · combat {combat} · interact targeting {interact} · in front {guid} ({name}) · cursor {cursor} · kind {kind} · quest log {quest} · nameplate {plate} (option {option}) · nameplates shown {plates} · glow {beacon}",
   DEBUG_GLOWS_BY_GUID = "yes (by its GUID)",
   DEBUG_NAMEPLATES_COUNT = "{n} nameplate, soft target and outline options on this client:",
   DEBUG_NAMEPLATES_NONE = "The client does not list its options.",
