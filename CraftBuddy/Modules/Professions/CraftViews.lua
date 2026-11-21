@@ -9,9 +9,11 @@
 -- Shopping: every reagent the whole way needs, what the bags and the bank hold, what is missing and what that costs;
 -- "Send to Auctionator" makes a shopping list there when Auctionator is loaded.
 -- Profit: the known recipes by profit (sale − reagents); a row queues it.
--- Queue: the crafts waiting for this profession; "Craft next" while its trade window is open. Under them every reagent
+-- Queue: the crafts waiting for this profession; "Craft next" while its trade window is open. A row is dragged to
+-- another place (the top one is crafted first), its count typed in its box, ✕ takes it out. Under them every reagent
 -- the queue needs, what the bags and the bank hold, what is missing and what that costs; "Send to Auctionator".
--- A guide step's row has its own "Queue n" button (the caption shows how many wait).
+-- A guide step's row has its own "Queue n" button (the caption shows how many wait); the step you are on also "Craft n"
+-- while its trade window is open. Hovering a recipe or a reagent shows its game tooltip under CraftBuddy's.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -47,6 +49,12 @@ local function costFn(mode, estimates)
     if estimated then estimates[id] = true end
     return price
   end
+end
+
+-- Whether the trade window is open on this profession's line.
+local function windowOn(line)
+  local _, _, _, open = Compat.GetTradeSkillRecipes()
+  return open ~= nil and open == line
 end
 
 local function lineOf(key)
@@ -198,6 +206,16 @@ local function recipeTitle(recipe)
   return name, quality, icon or Compat.GetSpellIcon(recipe.spell)
 end
 
+-- A row's or the guide card's tooltip: the name in its quality's colour, then more lines ({ text, token, wrap }).
+local function nameTip(name, quality, ...)
+  local lines = { { name or "?", quality and ("quality." .. quality) or "text.primary" } }
+  for i = 1, select("#", ...) do
+    local line = select(i, ...)
+    if line and line[1] and line[1] ~= "" then lines[#lines + 1] = line end
+  end
+  return lines
+end
+
 local function coin(copper)
   return Compat.CoinText(math_floor((copper or 0) + 0.5)) or tostring(copper)
 end
@@ -219,9 +237,15 @@ local function newRow(parent, area)
   row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
   row.title:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
   row.caption:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[3], 0)
-  row:SetScript("OnEnter", function() if row.onClick then Widgets.PaintOrHide(row.bg, "bg.hover") end end)
+  row:SetScript("OnEnter", function() if row.onClick or row.drag then Widgets.PaintOrHide(row.bg, "bg.hover") end end)
   row:SetScript("OnLeave", function() Widgets.PaintOrHide(row.bg, nil) end)
   row:SetScript("OnClick", function(_, button) if row.onClick then row.onClick(button) end end)
+  -- row.tip(row) -> lines, row.tipItem: the game's tooltip of that item under CraftBuddy's (set per use, cleared by
+  -- nextRow)
+  UI.Tooltip:Attach(row, function() return row.tip and row.tip(row) or nil end, "ANCHOR_RIGHT")
+  row:HookScript("OnEnter", function()
+    if row.tipItem and row.tip and not (row.view and row.view.dragging) then UI.Tooltip:ShowItemUnder(row.tipItem) end
+  end)
   row.area = area
   if area then area:Wheel(row) end
   return row
@@ -244,6 +268,63 @@ local function setAction(row, key, args, fn)
   row.value:SetPoint("RIGHT", row.action, "LEFT", -Theme.space[3], 0)
 end
 
+-- A Craft button (the guide's step card and rows): "Craft n" while the trade window is open on the profession and no
+-- other Craft click is making something, "Stop" while one makes its recipe. what() -> spell, count of the moment.
+local function craftOrStop(button, what)
+  local spell, count = what()
+  if not spell then return end
+  if button.stop then
+    local ok, why = Queue:Stop()
+    if not ok then Util.Print(L:F("CRAFT_STOP_FAILED", { reason = tostring(why) })) end
+    return
+  end
+  local ok, why = Queue:Craft(spell, count)
+  if not ok then Util.Print(L:F("QUEUE_FAILED", { reason = tostring(why) })) end
+end
+
+local function newCraftButton(parent, view, variant, what)
+  local button
+  button = UI.Button:Create(parent, { variant = variant, textKey = "GUIDE_CRAFT", onClick = function()
+    craftOrStop(button, what)
+  end })
+  UI.Tooltip:Attach(button, function()
+    if button:IsEnabled() then return nil end
+    return { { L:F("QUEUE_OPEN_WINDOW", { profession = L:Term("PROF_" .. view.key) }), "text.secondary", true } }
+  end, "ANCHOR_TOP")
+  if view.area then view.area:Wheel(button) end
+  return button
+end
+
+-- Its text and state for a recipe: Stop while a Craft click makes it, else Craft n.
+local function bindCraft(button, spell, count, line)
+  button.stop = Queue:IsCrafting(spell)
+  if button.stop then
+    button:SetTextKey("CRAFT_STOP")
+    button:SetEnabled(true)
+  else
+    button:SetTextKey("GUIDE_CRAFT", { n = count })
+    button:SetEnabled(windowOn(line) and not Queue:IsCrafting())
+  end
+end
+
+-- A row's Craft button left of its action button (setAction first), the value moving to its left; made on first use.
+local function setCraft(row, view, spell, count)
+  if not row.craft then
+    row.craft = newCraftButton(row, view, "secondary", function() return row.craftSpell, row.craftCount end)
+  end
+  row.craftSpell, row.craftCount = spell, count
+  bindCraft(row.craft, spell, count, view.line)
+  row.craft:ClearAllPoints()
+  if row.action and row.action:IsShown() then
+    row.craft:SetPoint("RIGHT", row.action, "LEFT", -Theme.space[2], 0)
+  else
+    row.craft:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
+  end
+  row.craft:Show()
+  row.value:ClearAllPoints()
+  row.value:SetPoint("RIGHT", row.craft, "LEFT", -Theme.space[3], 0)
+end
+
 local function rowPool(view)
   view.rows, view.used = view.rows or {}, 0
 end
@@ -255,12 +336,14 @@ local function nextRow(view)
     row = newRow(view.area.child, view.area)
     view.rows[view.used] = row
   end
-  row.onClick, row.onAction = nil, nil
-  if row.action then
-    row.action:Hide()
-    row.value:ClearAllPoints()
-    row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
-  end
+  row.onClick, row.onAction, row.drag, row.tip, row.tipItem = nil, nil, nil, nil, nil
+  if row.action then row.action:Hide() end
+  if row.remove then row.remove:Hide() end
+  if row.craft then row.craft:Hide() end
+  if row.count then row.count:Hide() end
+  row.value:ClearAllPoints()
+  row.value:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
+  row:SetAlpha(1)
   row.icon:SetIcon(nil)
   row.icon:SetLocked(false)
   Widgets.Paint(row.icon.rim, "icon.rim")
@@ -275,6 +358,7 @@ local function hideRest(view)
 end
 
 local function placeRow(view, row, y)
+  row.top = y -- from the list's top (the Queue tab's drop line)
   row:ClearAllPoints()
   row:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   row:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
@@ -389,7 +473,21 @@ local function buildHero(view)
   hero.caption:SetPoint("RIGHT", hero.costLabel, "LEFT", -Theme.space[3], 0)
   hero.reagents = fontString(hero, "caption", "text.secondary", true)
   hero.reagents:SetPoint("TOPLEFT", hero.icon, "BOTTOMLEFT", 0, -Theme.space[3]) -- its width: layoutHero
-  hero.queue = UI.Button:Create(hero, { variant = "primary", textKey = "GUIDE_QUEUE", onClick = function()
+  -- the recipe's icon and name: its tooltip (and the game's tooltip of what it makes) on hover
+  hero.hover = CreateFrame("Frame", nil, hero)
+  hero.hover:SetPoint("TOPLEFT", hero.icon, "TOPLEFT", 0, 0)
+  hero.hover:SetPoint("BOTTOM", hero.icon, "BOTTOM", 0, 0)
+  hero.hover:SetPoint("RIGHT", hero.title, "RIGHT", 0, 0)
+  hero.hover:EnableMouse(true)
+  view.area:Wheel(hero.hover)
+  UI.Tooltip:Attach(hero.hover, function() return hero.tip end, "ANCHOR_RIGHT")
+  hero.hover:HookScript("OnEnter", function() if hero.tip and hero.tipItem then UI.Tooltip:ShowItemUnder(hero.tipItem) end end)
+  -- crafts the step's count from the open trade window (the client stops when the reagents run out); Stop meanwhile
+  hero.craft = newCraftButton(hero, view, "primary", function()
+    local s = hero.step
+    if s and s.kind == "make" then return s.recipe.spell, s.crafts end
+  end)
+  hero.queue = UI.Button:Create(hero, { variant = "secondary", textKey = "GUIDE_QUEUE", onClick = function()
     local s = hero.step
     if s and s.kind == "make" then
       view.added[s.recipe.spell .. ":" .. s.from] = true
@@ -397,11 +495,6 @@ local function buildHero(view)
       Widgets.Flash(hero.queue, 0.4)
     end
   end })
-  hero.open = UI.Button:Create(hero, { variant = "secondary", textKey = "GUIDE_SHOW_IN_WINDOW", onClick = function()
-    local s = hero.step
-    if s and s.kind == "make" then Compat.OpenRecipe(s.recipe.spell) end
-  end })
-  hero.open:SetPoint("LEFT", hero.queue, "RIGHT", Theme.space[2], 0)
   hero.way = UI.Button:Create(hero, { variant = "primary", textKey = "GUIDE_SHOW_WAY", onClick = function()
     local p, title = hero.wayPlace, hero.wayTitle
     if p then ns.Services.Waypoints:Set({ m = p.m, x = p.x / 100, y = p.y / 100 }, title) end
@@ -427,7 +520,8 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.costLabel:SetText("")
     hero.reagents:SetText(hint)
     hero.queue:Hide()
-    hero.open:Hide()
+    hero.craft:Hide()
+    hero.tip, hero.tipItem = nil, nil
     hero.wayPlace, hero.wayTitle = place, title
     hero.way:SetShown(place ~= nil)
   else
@@ -461,13 +555,24 @@ local function layoutHero(view, hero, step, index, total, y)
     if queued then hero.queue:SetTextKey("GUIDE_QUEUED") else hero.queue:SetTextKey("GUIDE_QUEUE", { n = step.crafts }) end
     hero.queue:SetEnabled(not queued)
     hero.queue:Show()
+    -- Craft only for a recipe the character knows; it waits for the trade window of this profession
+    if step.known == true then
+      bindCraft(hero.craft, step.recipe.spell, step.crafts, view.line)
+      hero.craft:Show()
+      hero.queue:ClearAllPoints()
+      hero.queue:SetPoint("LEFT", hero.craft, "RIGHT", Theme.space[2], 0)
+    else
+      hero.craft:Hide()
+    end
+    hero.tip = nameTip(name, quality, { reagentLine(step.recipe, step.crafts), "text.secondary", true })
+    hero.tipItem = step.recipe.item
     hero.way:Hide()
-    hero.open:SetShown(Compat.CanOpenRecipe() and step.known == true)
   end
   hero.reagents:SetWidth(math_max(60, width - 2 * Theme.space[4]))
   local h = Theme.space[4] + Widgets.TextHeight(hero.overline) + Theme.space[2] + Theme.icon.card + Theme.space[3]
     + Widgets.TextHeight(hero.reagents)
-  local button = hero.queue:IsShown() and hero.queue or (hero.way:IsShown() and hero.way) or nil
+  local button = (hero.craft:IsShown() and hero.craft) or (hero.queue:IsShown() and hero.queue)
+    or (hero.way:IsShown() and hero.way) or nil
   if button then
     button:ClearAllPoints()
     button:SetPoint("TOPLEFT", hero, "TOPLEFT", Theme.space[4], -(h + Theme.space[3]))
@@ -568,6 +673,9 @@ local function guideRelayout(view)
         end
         row.caption:SetText(caption .. queuedNote(s.recipe.spell))
         row.value:SetText(coin(s.cost + (s.learnCost or 0)))
+        local reagents = reagentLine(s.recipe, s.crafts)
+        row.tip = function() return nameTip(name, quality, { reagents, "text.secondary", true }) end
+        row.tipItem = s.recipe.item
         -- once queued, the button says so until the recipe leaves the queue (user report 2026-11-16: clicks
         -- without feedback queued 6 × 69 knives)
         local stepKey = s.recipe.spell .. ":" .. s.from
@@ -580,6 +688,7 @@ local function guideRelayout(view)
             Widgets.Flash(row, 0.3)
           end)
         end
+        if s.known == true then setCraft(row, view, s.recipe.spell, s.crafts) end
       end
       y = placeRow(view, row, y)
     end
@@ -697,6 +806,8 @@ local function reagentRows(view, list, y)
     row.icon:SetIcon(icon)
     row.title:SetText(name or ("#" .. e.itemID))
     Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
+    row.tip = function() return nameTip(itemName(e.itemID) or ("#" .. e.itemID), quality) end
+    row.tipItem = e.itemID
     local _, source = Prices:Cost(e.itemID, db().mode)
     local where = source and L["SHOP_SOURCE_" .. source:upper()] or L.SHOP_SOURCE_UNKNOWN
     local caption = L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where
@@ -840,6 +951,9 @@ local function profitRelayout(view)
     end
     local spell = e.recipe.spell
     row.onClick = not learnable and function() Queue:Add(spell, 1, line, name); Widgets.Flash(row, 0.3) end or nil
+    local recipe = e.recipe
+    row.tip = function() return nameTip(name, quality, { reagentLine(recipe, 1), "text.secondary", true }) end
+    row.tipItem = recipe.item
     y = placeRow(view, row, y)
   end
   hideRest(view)
@@ -867,13 +981,180 @@ end
 -- Queue
 ---------------------------------------------------------------------------
 
--- Whether the trade window is open on this profession's line.
-local function windowOn(line)
-  local _, _, _, open = Compat.GetTradeSkillRecipes()
-  return open ~= nil and open == line
+-- Queue rows. Each is in a group (the smelting first, then this profession's crafts) and dragged to another place in
+-- it: a thin accent line shows where it lands, the list scrolls while the row is held at its top or bottom edge.
+-- The count is typed in the row's box (the profession window's own count box stops at what the bags can make now),
+-- ✕ takes the row out. Nothing is laid out again while a row is dragged; once it is dropped, the list is.
+CraftViews.DRAG_SCROLL = 320 -- px a second
+local COUNT_WIDTH = 48
+
+-- The cursor from the top of the list (the scroll child), or nil. view.CursorY replaces it in tests.
+local function cursorY(view)
+  if view.CursorY then return view:CursorY() end
+  local _, y = Compat.GetCursorPosition()
+  local child = view.area.child
+  local top = child:GetTop()
+  if not (y and top) then return nil end
+  local scale = (child:GetEffectiveScale() or 1) / ((UIParent and UIParent:GetEffectiveScale()) or 1)
+  if not scale or scale <= 0 then scale = 1 end
+  return top - y / scale
+end
+
+-- Where the dragged row would land now: gap (rows above the drop line), to (its new place), or nil.
+function CraftViews.QueueDropTarget(view, row)
+  local y = cursorY(view)
+  local rows = row.drag and view.groups[row.drag.group]
+  if not (y and rows) then return nil end
+  local middles = {}
+  for k, r in ipairs(rows) do middles[k] = r.top + ROW / 2 end
+  return Logic.QueueDropPlace(middles, row.drag.pos, y)
+end
+
+local function edgeScroll(view, elapsed)
+  local _, y = Compat.GetCursorPosition()
+  local area = view.area
+  local top, bottom = area:GetTop(), area:GetBottom()
+  if not (y and top and bottom) then return end
+  local scale = (area:GetEffectiveScale() or 1) / ((UIParent and UIParent:GetEffectiveScale()) or 1)
+  if not scale or scale <= 0 then scale = 1 end
+  y = y / scale
+  local edge, step = ROW / 2, CraftViews.DRAG_SCROLL * (elapsed or 0)
+  if y > top - edge then area:ScrollBy(-step) elseif y < bottom + edge then area:ScrollBy(step) end
+end
+
+local function dragTrack(view, elapsed)
+  local row = view.dragging
+  if not row then return end
+  edgeScroll(view, elapsed)
+  local gap, to = CraftViews.QueueDropTarget(view, row)
+  local rows = view.groups[row.drag.group]
+  local line = view.dropLine
+  if not gap or to == row.drag.pos then
+    line:Hide()
+    return
+  end
+  local y = gap < #rows and rows[gap + 1].top - 2 or rows[#rows].top + ROW
+  line:ClearAllPoints()
+  line:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  line:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
+  line:Show()
+end
+
+local function dragStart(row)
+  local view = row.view
+  if not row.drag or view.dragging then return end
+  view.dragging = row
+  row:SetAlpha(Theme.alpha.disabled)
+  UI.Tooltip:HideFor(row)
+  view:SetScript("OnUpdate", function(_, elapsed) Util.SafeCallAs("professions:queue:drag", dragTrack, view, elapsed) end)
+end
+
+-- Ends a drag: drop = true moves the row where the line is.
+local function dragEnd(view, drop)
+  local row = view.dragging
+  if not row then return end
+  local gap, to
+  if drop then gap, to = CraftViews.QueueDropTarget(view, row) end
+  view.dragging = nil
+  view:SetScript("OnUpdate", nil)
+  view.dropLine:Hide()
+  row:SetAlpha(1)
+  local moved = to ~= nil and to ~= row.drag.pos and Queue:Move(row.drag.line, row.drag.pos, to)
+  if view.dirty and not moved then -- something changed while dragging (a moved row lays the list out anyway)
+    view.dirty = nil
+    view:Schedule()
+  end
+end
+
+local function dragStop(row)
+  if row.view.dragging == row then dragEnd(row.view, true) end
+end
+
+-- The row's count box, made on first use. Enter (or a click elsewhere) keeps the number, ESC brings back the count.
+local function countBox(row)
+  if row.count then return row.count end
+  local box = CreateFrame("Frame", nil, row)
+  box:SetSize(COUNT_WIDTH, Theme.size.control)
+  Widgets.Surface(box, "control")
+  box.skinKind = "input" -- classic theme: the game's text box (ADR-081)
+  local edit = CreateFrame("EditBox", nil, box)
+  box.edit = edit
+  edit:SetFontObject(Theme.font("numeric"))
+  edit:SetTextColor(Theme.color("text.primary"))
+  edit:SetAutoFocus(false)
+  edit:SetNumeric(true)
+  edit:SetMaxLetters(4)
+  edit:SetJustifyH("CENTER")
+  edit:SetPoint("LEFT", box, "LEFT", Theme.space[1], 0)
+  edit:SetPoint("RIGHT", box, "RIGHT", -Theme.space[1], 0)
+  edit:SetHeight(Theme.size.control)
+  local function paint()
+    Widgets.SetSurface(box, "bg.raised", box.focused and "accent.rim" or "border.strong")
+  end
+  local function restore() edit:SetText(tostring(row.queueCount or "")) end
+  local function commit()
+    local n = tonumber(edit:GetText())
+    if not (n and row.queueIndex and Queue:SetCount(row.queueIndex, n)) then restore() end
+  end
+  edit:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  edit:SetScript("OnEscapePressed", function(self) restore(); self:ClearFocus() end)
+  edit:SetScript("OnEditFocusGained", function(self) box.focused = true; paint(); self:HighlightText() end)
+  edit:SetScript("OnEditFocusLost", function(self)
+    box.focused = false
+    paint()
+    self:HighlightText(0, 0)
+    Util.SafeCallAs("professions:queue:count", commit)
+  end)
+  UI.Tooltip:Attach(edit, "QUEUE_COUNT_TIP", "ANCHOR_TOP")
+  if row.area then row.area:Wheel(edit) end
+  paint()
+  row.count = box
+  return box
+end
+
+-- Binds a pooled row to a queue entry: it = { index, entry }, pos its place in its group (Queue:Move's line), name
+-- and quality for its tooltip, item what it makes.
+local function bindQueueRow(view, row, it, group, pos, line, name, quality, item)
+  row.view = view
+  row.drag = { group = group, pos = pos, line = line }
+  row.queueIndex, row.queueCount = it.index, it.entry.count
+  row.tip = function() return nameTip(name, quality, { row.caption:GetText(), "text.secondary", true },
+    { L.QUEUE_DRAG_TIP, "text.muted", true }) end
+  row.tipItem = item
+  if not row.dragReady then
+    row.dragReady = true
+    row:RegisterForDrag("LeftButton")
+    row:SetScript("OnDragStart", function(r) Util.SafeCallAs("professions:queue:drag", dragStart, r) end)
+    row:SetScript("OnDragStop", function(r) Util.SafeCallAs("professions:queue:drop", dragStop, r) end)
+  end
+  if not row.remove then
+    row.remove = UI.IconButton:Create(row, { icon = "close", tooltipKey = "QUEUE_REMOVE", onClick = function()
+      if row.queueIndex then Queue:Remove(row.queueIndex) end
+    end })
+    row.remove:SetPoint("RIGHT", row, "RIGHT", -Theme.space[2], 0)
+    if row.area then row.area:Wheel(row.remove) end
+  end
+  row.remove:Show()
+  local box = countBox(row)
+  box:ClearAllPoints()
+  box:SetPoint("RIGHT", row.remove, "LEFT", -Theme.space[2], 0)
+  if not box.edit:HasFocus() then box.edit:SetText(tostring(it.entry.count)) end
+  box:Show()
+  row.value:SetText("")
+  row.value:ClearAllPoints()
+  row.value:SetPoint("RIGHT", box, "LEFT", -Theme.space[3], 0)
+  local groups = view.groups
+  groups[group] = groups[group] or {}
+  groups[group][pos] = row
 end
 
 local function queueRelayout(view)
+  if view.dragging then -- the rows stay as they are under the dragged one; laid out once it is dropped
+    view.dirty = true
+    return
+  end
+  view.dirty = nil
+  view.groups = { smelt = {}, plain = {} }
   local width = view:GetWidth() or 0
   if width <= 0 then width = CraftViews.WIDTH end
   view.area.child:SetWidth(width - Theme.space[2])
@@ -886,12 +1167,15 @@ local function queueRelayout(view)
   local y = 0
   local nextEntry = entries[1] and entries[1].entry
   local open = windowOn(line)
-  if nextEntry then
+  view.craft.stop = nextEntry ~= nil and Queue:IsCrafting(nextEntry.spell)
+  if view.craft.stop then
+    view.craft:SetTextKey("CRAFT_STOP")
+  elseif nextEntry then
     view.craft:SetTextKey("QUEUE_CRAFT_NEXT", { name = nextEntry.name or "?", n = nextEntry.count })
   else
     view.craft:SetTextKey("QUEUE_CRAFT")
   end
-  view.craft:SetEnabled(nextEntry ~= nil and open)
+  view.craft:SetEnabled(view.craft.stop or (nextEntry ~= nil and open and not Queue:IsCrafting()))
   view.craft:ClearAllPoints()
   view.craft:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   view.clear:ClearAllPoints()
@@ -920,24 +1204,21 @@ local function queueRelayout(view)
   else
     view.smeltTitle:Hide()
   end
-  for _, it in ipairs(smelting) do
+  for pos, it in ipairs(smelting) do
     local e = it.entry
     local row = nextRow(view)
     local name, quality, icon
     if e.item then name, quality, icon = itemName(e.item) end
     row.icon.glyph:Hide()
     row.icon:SetIcon(icon or Compat.GetSpellIcon(e.spell))
-    row.title:SetText(L:F("GUIDE_MAKE_TITLE", { name = name or e.name or "?", n = e.count }))
+    row.title:SetText(name or e.name or "?")
     Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
     row.caption:SetText(L.QUEUE_SMELTING_WHERE)
-    row.value:SetText(L.QUEUE_REMOVE)
-    Widgets.TextColor(row.value, "text.muted")
-    local index = it.index
-    row.onClick = function() Queue:Remove(index) end
+    bindQueueRow(view, row, it, "smelt", pos, MINING, name or e.name, quality, e.item)
     y = placeRow(view, row, y)
   end
   local plain = {}
-  for _, it in ipairs(entries) do
+  for pos, it in ipairs(entries) do
     local e = it.entry
     plain[#plain + 1] = e
     local row = nextRow(view)
@@ -946,13 +1227,10 @@ local function queueRelayout(view)
     if recipe then name, quality, icon = recipeTitle(recipe) end
     row.icon.glyph:Hide()
     row.icon:SetIcon(icon or Compat.GetSpellIcon(e.spell))
-    row.title:SetText(L:F("GUIDE_MAKE_TITLE", { name = name or e.name or "?", n = e.count }))
+    row.title:SetText(name or e.name or "?")
     Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
     row.caption:SetText(recipe and reagentLine(recipe, e.count) or "")
-    row.value:SetText(L.QUEUE_REMOVE)
-    Widgets.TextColor(row.value, "text.muted")
-    local index = it.index
-    row.onClick = function() Queue:Remove(index) end
+    bindQueueRow(view, row, it, "plain", pos, line, name or e.name, quality, recipe and recipe.item)
     y = placeRow(view, row, y)
   end
   -- every reagent the queue needs: what the bags and the bank hold, what is missing, what that costs
@@ -998,6 +1276,11 @@ local function createQueue(parent, key)
   local view = newView(parent)
   view.key = key
   view.craft = UI.Button:Create(view.area.child, { variant = "primary", textKey = "QUEUE_CRAFT", onClick = function()
+    if view.craft.stop then
+      local ok, why = Queue:Stop()
+      if not ok then Util.Print(L:F("CRAFT_STOP_FAILED", { reason = tostring(why) })) end
+      return
+    end
     local ok, why = Queue:CraftNext(view.line)
     if not ok and why ~= "empty" then Util.Print(L:F("QUEUE_FAILED", { reason = tostring(why) })) end
   end })
@@ -1028,6 +1311,12 @@ local function createQueue(parent, key)
       Util.Print(L:F("SHOP_SENT", { name = name }))
     end
   end })
+  view.dropLine = view.area.child:CreateTexture(nil, "OVERLAY")
+  view.dropLine:SetColorTexture(1, 1, 1, 1)
+  Widgets.Paint(view.dropLine, "accent")
+  view.dropLine:SetHeight(2)
+  view.dropLine:Hide()
+  view.CancelDrag = function(self) dragEnd(self, false) end
   view.Relayout = queueRelayout
   view.Schedule = schedule
   return view
@@ -1041,11 +1330,14 @@ local function register(id, create, events)
   ProfPage:RegisterView(id, {
     create = function(parent, key) return create(parent, key) end,
     onShow = function(view) listenWhileShown(view, events); view:Relayout() end,
-    onHide = function(view) stopListening(view) end,
+    onHide = function(view)
+      stopListening(view)
+      if view.CancelDrag then view:CancelDrag() end
+    end,
   })
 end
 
-register("guide", createGuide, { "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
+register("guide", createGuide, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
 register("shopping", createShopping, { "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
 register("profit", createProfit, { "ITEM_DATA_LOAD_RESULT" })
 register("queue", createQueue, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })

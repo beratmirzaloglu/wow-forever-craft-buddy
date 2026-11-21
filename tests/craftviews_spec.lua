@@ -99,7 +99,10 @@ describe("Tailoring page tabs", function()
     local q = page:GetTabFrame("queue")
     expect({ q.empty:IsShown(), q.rows[1]:IsShown(), q.craft:IsEnabled() }).toEqual({ false, true, false }) -- no trade window open
     expect(q.note.text:GetText()).toContain("Open your Tailoring window to craft.")
-    q.rows[1]:GetScript("OnClick")(q.rows[1], "LeftButton")
+    q.rows[1]:GetScript("OnClick")(q.rows[1], "LeftButton") -- the row itself is dragged, a click does not remove it
+    ctl.Advance(1)
+    expect(P.Queue:Count(197)).toBe(1)
+    q.rows[1].remove:GetScript("OnClick")(q.rows[1].remove, "LeftButton") -- ✕ does
     ctl.Advance(1)
     expect({ P.Queue:Count(197), q.empty:IsShown() }).toEqual({ 0, true })
   end)
@@ -153,6 +156,123 @@ describe("Tailoring page tabs", function()
     expect(P.Queue:Queued(5001)).toBe(1)
     P.Queue:Clear(197)
     env.C_TradeSkillUI, env.C_Spell = nil, nil
+  end)
+
+  it("puts a row in another place by drag and drop, the other lines' rows staying where they are", function()
+    P.Queue:Clear()
+    P.Queue:Add(11, 1, 197, "A")
+    P.Queue:Add(91, 1, 186, "Smelt")
+    P.Queue:Add(12, 2, 197, "B")
+    P.Queue:Add(13, 3, 197, "C")
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("queue")
+    ctl.Advance(1)
+    local q = page:GetTabFrame("queue")
+    local plain = q.groups.plain
+    expect({ #plain, #q.groups.smelt, plain[1].title:GetText(), plain[3].title:GetText() }).toEqual({ 3, 1, "A", "C" })
+    -- held under the last row: the accent line goes there; dropped: A is crafted last
+    q.CursorY = function() return plain[3].top + 40 end
+    plain[1]:GetScript("OnDragStart")(plain[1])
+    expect(plain[1]:GetAlpha() < 1).toBe(true)
+    P.Queue:Add(14, 1, 197, "D") -- a change while dragging waits for the drop
+    ctl.Advance(1)
+    expect(q.groups.plain[1]).toBe(plain[1])
+    q:GetScript("OnUpdate")(q, 0.02)
+    expect(q.dropLine:IsShown()).toBe(true)
+    plain[1]:GetScript("OnDragStop")(plain[1])
+    ctl.Advance(1)
+    local order = {}
+    for _, it in ipairs(P.Queue:List()) do order[#order + 1] = it.entry.spell end
+    expect(order).toEqual({ 12, 91, 13, 11, 14 }) -- the smelting kept its slot
+    expect({ q.dropLine:IsShown(), q:GetScript("OnUpdate") }).toEqual({ false, nil })
+    expect(q.groups.plain[1].title:GetText()).toBe("B")
+    expect(P.Queue:Next(197).spell).toBe(12) -- Craft next follows the order
+    -- dropped where it was: nothing moves
+    q.CursorY = function() return q.groups.plain[1].top + 5 end
+    q.groups.plain[1]:GetScript("OnDragStart")(q.groups.plain[1])
+    q.groups.plain[1]:GetScript("OnDragStop")(q.groups.plain[1])
+    expect(P.Queue:Next(197).spell).toBe(12)
+    P.Queue:Clear()
+    ctl.Advance(1)
+  end)
+
+  it("takes a typed count from a queue row's box, ESC and nonsense bring the count back", function()
+    P.Queue:Clear()
+    P.Queue:Add(21, 7, 197, "Ribs")
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("queue")
+    ctl.Advance(1)
+    local q = page:GetTabFrame("queue")
+    local edit = q.groups.plain[1].count.edit
+    expect(edit:GetText()).toBe("7")
+    edit:SetText("44")
+    edit:GetScript("OnEnterPressed")(edit)
+    edit:GetScript("OnEditFocusLost")(edit)
+    ctl.Advance(1)
+    expect({ P.Queue:Queued(21), q.groups.plain[1].count.edit:GetText() }).toEqual({ 44, "44" })
+    edit:SetText("0")
+    edit:GetScript("OnEditFocusLost")(edit)
+    expect({ P.Queue:Queued(21), edit:GetText() }).toEqual({ 44, "44" })
+    edit:SetText("3")
+    edit:GetScript("OnEscapePressed")(edit)
+    edit:GetScript("OnEditFocusLost")(edit)
+    expect({ P.Queue:Queued(21), edit:GetText() }).toEqual({ 44, "44" })
+    P.Queue:Clear()
+    ctl.Advance(1)
+  end)
+
+  it("turns a Craft button into Stop while its recipe is made, until the count is done or it stops", function()
+    local repeating, stopped = false, 0
+    env.C_TradeSkillUI = { CraftRecipe = function() repeating = true end,
+      IsRecipeRepeating = function() return repeating end,
+      StopRecipeRepeat = function() stopped = stopped + 1; repeating = false end }
+    P.Queue:Clear()
+    expect(P.Queue:IsCrafting()).toBe(false)
+    expect(P.Queue:Craft(31, 2)).toBe(true)
+    expect({ P.Queue:IsCrafting(31), P.Queue:IsCrafting(32), P.Queue:IsCrafting() }).toEqual({ true, false, true })
+    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 31)
+    expect(P.Queue:IsCrafting(31)).toBe(true)
+    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 31)
+    expect(P.Queue:IsCrafting(31)).toBe(false) -- both made
+    P.Queue:Craft(31, 5)
+    ctl.Fire("UNIT_SPELLCAST_FAILED", "player", "guid", 777) -- another spell's failure is not ours
+    expect(P.Queue:IsCrafting(31)).toBe(true)
+    expect(P.Queue:Stop()).toBe(true)
+    expect({ stopped, P.Queue:IsCrafting(31) }).toEqual({ 1, false })
+    P.Queue:Craft(31, 5)
+    ctl.Fire("UNIT_SPELLCAST_INTERRUPTED", "player", "guid", 31) -- moved
+    expect(P.Queue:IsCrafting(31)).toBe(false)
+    -- the Queue tab's button says Stop while its next row is made
+    P.Queue:Add(31, 5, 197, "Bolt")
+    P.Queue:Craft(31, 5)
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("queue")
+    ctl.Advance(1)
+    local q = page:GetTabFrame("queue")
+    expect({ q.craft.label:GetText(), q.craft:IsEnabled() }).toEqual({ "Stop", true })
+    q.craft:GetScript("OnClick")(q.craft, "LeftButton")
+    ctl.Advance(1)
+    expect({ stopped, q.craft.label:GetText():match("^Craft") ~= nil }).toEqual({ 2, true })
+    P.Queue:Clear()
+    ctl.Advance(1)
+    env.C_TradeSkillUI = nil
+  end)
+
+  it("shows the recipe's tooltip on the step card and the rows, the game's item tooltip under it", function()
+    local page = ProfPage:GetPage("TAILORING")
+    page:SelectTab("guide")
+    ctl.Advance(1)
+    local view = page:GetTabFrame("guide")
+    local hero = view.hero
+    expect(hero.tip[1][1]).toContain("Item")
+    expect(hero.tipItem).toBe(hero.step.recipe.item)
+    expect(hero.open).toBe(nil) -- "Show in the trade window" is gone (the Craft button does the work)
+    local row
+    for _, r in ipairs(view.rows) do
+      if r:IsShown() and r.tip then row = r break end
+    end
+    expect(row).toBeTruthy()
+    expect(row.tip(row)[1][1]).toContain("Item")
   end)
 
   it("counts every reagent of the way in Shopping, and lists Profit", function()
@@ -306,6 +426,16 @@ describe("Skill-up route: the cost", function()
     can = P.CraftViews.Smeltable()
     expect({ can[2841] and can[2841].made, can[2842] == nil }).toEqual({ 2, true }) -- Bronze makes 2; Silver not known
     Player.GetProfession, Chars.KnownSet = get, known
+  end)
+
+  it("places a dragged queue row", function()
+    local middles = { 20, 62, 104 } -- three rows, 42 px apart
+    expect({ Logic.QueueDropPlace(middles, 1, 0) }).toEqual({ 0, 1 }) -- above all: stays first
+    expect({ Logic.QueueDropPlace(middles, 1, 70) }).toEqual({ 2, 2 })
+    expect({ Logic.QueueDropPlace(middles, 1, 500) }).toEqual({ 3, 3 })
+    expect({ Logic.QueueDropPlace(middles, 3, 0) }).toEqual({ 0, 1 })
+    expect({ Logic.QueueDropPlace(middles, 3, 70) }).toEqual({ 2, 3 }) -- just above itself: stays
+    expect({ Logic.QueueDropPlace(middles, 2, 30) }).toEqual({ 1, 2 })
   end)
 
   it("sums a queue's reagents", function()

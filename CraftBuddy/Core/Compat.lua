@@ -2118,6 +2118,22 @@ function Compat.CraftRecipe(recipeID, count)
   return false, tostring(err)
 end
 
+-- Whether the client repeats a recipe now (a count or Create All going on), or nil when it cannot tell.
+function Compat.IsRecipeRepeating()
+  if not (C_TradeSkillUI and type(C_TradeSkillUI.IsRecipeRepeating) == "function") then return nil end
+  local ok, repeating = pcall(C_TradeSkillUI.IsRecipeRepeating)
+  if not ok or Compat.IsSecret(repeating) then return nil end
+  return repeating == true
+end
+
+-- Stops the recipe the client repeats; the cast going on finishes. true, or false and why ("missing", the error).
+function Compat.StopCrafting()
+  if not (C_TradeSkillUI and type(C_TradeSkillUI.StopRecipeRepeat) == "function") then return false, "missing" end
+  local ok, err = pcall(C_TradeSkillUI.StopRecipeRepeat)
+  if ok then return true end
+  return false, tostring(err)
+end
+
 ---------------------------------------------------------------------------
 -- CraftBuddy 4.0 craft data (docs/26 §10–§12): the characters store, cooldowns, bank counts
 ---------------------------------------------------------------------------

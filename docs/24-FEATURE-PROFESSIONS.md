@@ -194,6 +194,16 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - Düğme CraftBuddy'nin kendi frame'i, pencereye sadece çocuk olarak eklenir; pencerenin hiçbir metodu değiştirilmez, kanca yok (altın kural 10).
 - **Beceri rehberinin parçası:** rehber açıkken ve rehber kartındaki `Kuyruğa ekle düğmesi` satırı (`guide.queueButton`, varsayılan açık) açıkken görünür. Ayrı bir özellik değil: "hepsi kapalı = yüklü değil" (ADR-072) bozulmasın diye. Kapalıyken düğme gizlenir, olay dinlenmez; düğme anahtar ilk açıldığında ve pencere yüklendiğinde (`ADDON_LOADED`, `TRADE_SKILL_SHOW`) bir kez yapılır.
 - Test: `tests/professions_spec.lua` "Add to queue button".
+- **Adet kutusu sınırı (kullanıcı raporu 2026-11-21: 44 eklendi, kuyrukta 7):** oyunun adet kutusu, çantadakilerle şu an yapılabilecek sayıdan fazlasını tutmaz (`NumericInputSpinner` en büyük değere kırpar; oyunda doğrulanacak, V156). Düğme kutunun değerini okuduğu için kuyruğa en çok yapılabilen sayı girer. Daha büyük bir adet Kuyruk sekmesinde satırın kutusuna yazılır; düğmenin tooltip'i bunu söyler.
+
+## Kuyruk sekmesi ve rehberin Yap düğmeleri (kullanıcı isteği 2026-11-21)
+
+- **Sıra:** Kuyruk sekmesinde bir satır sürüklenip başka bir yere bırakılır (`Queue:Move(hat, nereden, nereye)`; sadece aynı grubun satırları arasında: önce eritme, sonra mesleğin tarifleri). Başka mesleklerin satırları hesaptaki yerlerinde kalır. Sürüklenirken satır soluklaşır, bırakılacağı yer ince bir accent çizgisiyle görünür (`Logic.QueueDropPlace`), liste üst veya alt kenarda tutulunca kayar. Sürükleme sürerken liste yeniden dizilmez; bırakınca dizilir. En üstteki önce yapılır (`Sıradakini yap`).
+- **Adet:** her satırın sağında bir sayı kutusu (`Queue:SetCount`); Enter veya başka yere tık kaydeder, ESC ve geçersiz sayı eskisini geri getirir. Satırın kendisine tık artık bir şey silmez (sürüklemeyle karışmasın); ✕ düğmesi satırı çıkarır.
+- **Tooltip:** rehber kartının ikonu ve adı, rehberin adım satırları, Kuyruk, Alışveriş ve Kâr satırları fare üstündeyken tarifin adını (kalite renginde) ve malzemelerini, altında oyunun eşya tooltip'ini (`Tooltip:ShowItemUnder`) gösterir.
+- **Yap / Durdur:** rehber kartında `n tane yap` (birincil; `n tanesini kuyruğa ekle` ikincil oldu) ve bilinen tarifli adım satırlarında `n tane yap`. Meslek penceresi bu meslekte açık değilken soluk (tooltip: `Yapmak için … pencereni aç.`). Bir Yap tıkı (`Queue:Craft`) tarifi yaparken o tarifin düğmeleri (rehber kartı, satır, Kuyruk sekmesinin büyük düğmesi) `Durdur` olur (`Queue:IsCrafting`); tık `Queue:Stop` → `C_TradeSkillUI.StopRecipeRepeat` (süren döküm biter, sonrakiler başlamaz; V156). Adet bitince, döküm kesilince (`UNIT_SPELLCAST_INTERRUPTED` / o tarifin `UNIT_SPELLCAST_FAILED`), pencere kapanınca veya dinleme süresi dolunca düğme yine `Yap` olur. Bir tarif yapılırken başka tarifin Yap düğmesi soluktur. Kuyruktaki satır yine her başarılı dökümde azalır.
+- `Meslek penceresinde göster` düğmesi rehber kartından kalktı (Yap düğmesi işi görüyor; Beceri rehberi panelinin satır tıkı `OpenRecipe` ile durur).
+- Test: `tests/craftviews_spec.lua` "drag and drop", "typed count", "Stop", "tooltip".
 
 ## Balık + Aşçılık birlikte (`FishCook.lua`, `Data/Guides/FishCook.lua`, kullanıcı isteği 2026-11-17)
 

@@ -1091,6 +1091,19 @@ function Logic.SmeltCover(list, smelt, have)
   return list
 end
 
+-- Where a dragged queue row lands (the Queue tab): middles = the group's rows' middles from the top of the list,
+-- top to bottom (growing down), from = the dragged row's place, y = the cursor from the same top.
+-- -> gap (how many rows are above the cursor: the drop line sits under that many, 0 … #middles), to (the row's new
+-- place for Queue:Move; to == from: it stays).
+function Logic.QueueDropPlace(middles, from, y)
+  local gap = 0
+  for _, m in ipairs(middles) do
+    if m < y then gap = gap + 1 end
+  end
+  local to = gap < from and gap + 1 or gap
+  return gap, math.max(1, math.min(#middles, to))
+end
+
 -- Every reagent a queue needs: entries = { { spell, count } }, recipeOf(spell) -> recipe | nil.
 -- -> { [itemID] = n } (for Logic.ShoppingList); a queued recipe with no data adds nothing.
 function Logic.QueueReagents(entries, recipeOf)
