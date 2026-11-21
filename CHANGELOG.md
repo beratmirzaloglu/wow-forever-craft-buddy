@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.0-alpha.1
+## 1.2.0-alpha.2
 
 - **Reorder the queue.** In a profession's Queue tab, drag a craft to another place: a thin line shows where it
   lands, and the list scrolls when you hold it at the top or bottom. The top one is crafted first ("Craft next").
@@ -13,6 +13,11 @@
   **Stop**: the cast going on finishes, the rest are not started. "Show in the trade window" is gone from the card.
 - **Tooltips.** Hovering a recipe on the guide's card or rows, or a row in Queue, Shopping and Profit, shows its name
   and reagents with the game's item tooltip under it.
+
+- **Trainers that really teach a recipe.** The guide and Missing recipes showed a trainer recipe at every trainer of
+  the profession: Barbecued Buzzard Wing sent Alliance cooks to Stephen Ryback, who does not teach it (only Slagg in
+  Hammerfall does). Now a recipe shows only at the trainers who teach it, and one only the other faction's trainers
+  teach is not planned as a trainer recipe for you.
 
 **Türkçe**
 
@@ -28,6 +33,10 @@
   biter, sonrakiler başlamaz. "Meslek penceresinde göster" düğmesi karttan kalktı.
 - **Tooltip'ler.** Rehber kartında veya satırlarında bir tarifin, ya da Kuyruk, Alışveriş ve Kâr satırlarının
   üstüne gelince adı ve malzemeleri, altında oyunun eşya tooltip'i görünür.
+- **Tarifi gerçekten öğreten eğitmenler.** Rehber ve Eksik tarifler bir eğitmen tarifini mesleğin bütün
+  eğitmenlerinde gösteriyordu: Barbecued Buzzard Wing, Alliance aşçılarını onu öğretmeyen Stephen Ryback'e
+  gönderiyordu (yalnız Hammerfall'daki Slagg öğretiyor). Artık tarif yalnız onu öğreten eğitmenlerde görünüyor;
+  sadece karşı tarafın eğitmenlerinin öğrettiği tarif senin için eğitmen tarifi olarak planlanmıyor.
 
 ## 1.1.0
 
