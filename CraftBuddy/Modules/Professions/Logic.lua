@@ -1523,10 +1523,17 @@ function Logic.MissingRecipes(o)
       entries[#entries + 1] = e -- every rank still ahead: Expert's book and Artisan's quest (user report 2026-11-14)
     end
   end
-  -- what vendors were seen selling that the data has not
+  -- what vendors were seen selling that the data has not; a rank's book is not a recipe (user report 2026-11-21:
+  -- Expert Fishing - The Bass and You, seen at Old Man Heming, stayed after it was read): the ranks above show it
+  -- while it is still ahead
   local inData = {}
   for _, r in ipairs(o.rows or {}) do
     if r.recipeItem then inData[r.recipeItem] = true end
+  end
+  for _, steps in pairs(src.ranks or {}) do
+    for _, step in ipairs(steps) do
+      if step.item then inData[step.item] = true end
+    end
   end
   for item, seen in pairs(o.seen or {}) do
     if not inData[item] and seen.line == o.line and seen.name and not (o.knownName and o.knownName(seen.name)) then

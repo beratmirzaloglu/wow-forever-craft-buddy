@@ -131,6 +131,17 @@ describe("Logic.MissingRecipes", function()
     expect(#Logic.MissingRecipes({ rows = {}, rank = 300, max = 300, line = 185, faction = "A", sources = s })).toBe(0)
   end)
 
+  it("does not list a rank's book seen at a vendor as a recipe: once read, it is gone", function()
+    local s = { ranks = { [356] = { { max = 225, need = 125, item = 16083, name = "Expert Fishing - The Bass and You" },
+      { max = 300, need = 225, q = { 9 } } } }, items = { [16083] = { v = { 3 } } }, npcs = sources.npcs, quests = sources.quests }
+    local seen = { [16083] = { n = "Old Man Heming", m = 1434, x = 27, y = 77, price = 10000, line = 356,
+      name = "Expert Fishing - The Bass and You", skill = 125 } }
+    local list = Logic.MissingRecipes({ rows = {}, rank = 144, max = 225, line = 356, faction = "A", sources = s, seen = seen })
+    expect({ #list, list[1].kind, list[1].rank.max }).toEqual({ 1, "quest", 300 }) -- Expert read: only Artisan's quest
+    list = Logic.MissingRecipes({ rows = {}, rank = 144, max = 150, line = 356, faction = "A", sources = s, seen = seen })
+    expect({ #list, list[1].rank.max, list[2].rank.max }).toEqual({ 2, 225, 300 }) -- not read: the book, once
+  end)
+
   it("lists a recipe a vendor was seen selling that the data has not, unless it is known by name", function()
     local seen = { [900] = { n = "Favor Quartermaster", m = 1453, x = 1, y = 2, price = 0, line = 197, name = "Pattern: New Robe",
       costs = { { name = "Merchant's Favor", amount = 5 } } }, [901] = { n = "Q", m = 1, x = 1, y = 1, line = 185, name = "Recipe: X" },
