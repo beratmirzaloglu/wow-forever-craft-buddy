@@ -1186,3 +1186,22 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
 - **Karar:** `Modules/Conveniences/Quests.lua`, iki kart (`Yağma ve görevler` bölümü): `Görevleri otomatik kabul et` (`questAccept`) ve `Görevleri otomatik teslim et` (`questTurnIn`); ikisi de varsayılan kapalı (ilk kurulumda da), hızlı menüde anahtar. Shift basılıyken hiçbir şey yapılmaz. Ödül seçimi varsa teslimi oyuncu tamamlar (en iyi ödül parlar). Çağrılar oyunun kendi düğmelerinin yaptıkları (Forever arayüz kaynağı: `C_GossipInfo.SelectAvailableQuest` / `SelectActiveQuest`, eski karşılama için `SelectAvailableQuest` / `SelectActiveQuest`, `AcceptQuest` / `AcknowledgeAutoAcceptQuest`, `CompleteQuest`, `GetQuestReward`), `Compat` üzerinden, varlıkları sorulup. AutoTurnIn, QuickQuest ya da Leatrix Plus ya da Questie bu işi yapıyorsa kartta uyarı.
 - **Sonuçlar:** 13 §Görevler. Kapalıyken olay dinlenmez (ADR-072).
 
+
+## ADR-095 · 4.0 sayfa yapısı: her meslek aynı iskelet, ayarlar ⚙ arkasında, Bugün sayfası
+
+- **Durum:** Kabul (2026-11-22, kullanıcı kararı: arkadaşı addonu "çok karışık" buldu; kullanıcı tasarım önerisini, `CraftBuddy İlk Deneyim` kanvası, onaylayıp "tamamla bu ui'ı alpha çık" dedi).
+- **Bağlam:**
+  - Balıkçılık sayfasında 8, üretim mesleklerinde 5–7 sekme vardı; bazıları aynı soruyu cevaplıyordu (Beceri kas, Balık + Aşçılık, Nerede tutulur).
+  - Ayar kartları içerik sekmelerinin arasındaydı ("Balık" sekmesi).
+  - Mesleği olmayan yeni karakter boş bir pencere görüyordu; ilk kurulumda açık gelen özellikler (ADR-092) hiçbir yerde anlatılmıyordu.
+- **Karar:**
+  - **Meslek sayfası:** eski sekme kayıtları (`ProfPage.TABS`, `CRAFT_TABS`, `EXTRA`, `AddTab`) artık *parça*. `ProfPage.LAYOUT` onları her meslekte aynı sırayla birkaç sekmeye koyar: üretim **Yol** (Adımlar, Öğrenilecek tarifler, Kamp, Balık + Aşçılık) · **Liste** (Listem = kuyruk, 300'e kadar her şey = alışveriş) · **Kâr** (+ Büyücülükte Disenchant); Balıkçılık **Yol** (Nerede kasılır, Balık + Aşçılık, Sıradaki rütbe, Eşyalar) · **Balıklar** · **Oturumlar** (+ Analiz); toplama **Yol** · **Oturumlar**. Birden fazla parçalı sekmenin üstünde küçük bir seçici (Segmented) durur. Hiçbir sekmenin adını vermediği bir parça kaybolmaz, sona kendi sekmesi olarak eklenir.
+  - **Ayarlar ⚙ arkasında:** `ProfPage.SETTINGS`; sayfanın sağ üstündeki ⚙ bir panel açar (kart sayfası). Eski "Balık", "Takip ve ışıltılar", "Cesetler", Büyücülük "Ayarlar" sekmeleri gitti.
+  - **Şimdi kartı:** Balıkçılık → Yol en yakın temiz suyla açılır (yol tarifi düğmesi, balığın Aşçılıkta ne olacağı). Üretim → Yol zaten şimdiki adımla açılıyordu.
+  - **Bugün** (`Modules/Professions/Today.lua`, `NextStep.lua`): pencerenin ilk sayfası, kenar çubuğunun en üstünde. Her mesleğe tek adım ve tek düğme (Listeye ekle, Yol tarifi, Aç); listede bekleyen, son oturum, bilmen gereken üç kısayol. Mesleksiz karakterde nasıl meslek alınacağı. Hızlı menü de ilk adımları "Aç"ın hemen altında gösterir (`QuickMenu:AddEntry({ lead = true })`).
+  - **Karşılama 3. adım:** açık gelen özellikler anahtarlarıyla listelenir; bir şey sormaz (ADR-092 korunur).
+  - **Kolaylıklar:** sekmeler kalır (kullanıcı isteği 2026-11-22), adları çalıştıkları ana göre: Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda.
+  - **Ayarlar:** 6 sekme → 3: Genel (Profiller dahil) · Özellikler · Gelişmiş (Modüller, Uyumluluk, Veri ve hakkında). Eski sekme kimlikleri yeni sekmelerine gider (`SettingsPage.OLD_TABS`).
+  - **İmza:** bilgi çubuğu ve oturum penceresinin tooltip'i "CraftBuddy · <özellik>" der (`Tooltip.Signature`).
+- **Ertelenenler:** haritada bir kerelik ipucu (Bugün'deki kısayollar listesi şimdilik onun yerine), Bugün'de "bu oturumda CraftBuddy şunları yaptı" sayaçları, bilgi çubuğunun çubuğun kendisinden düzenlenmesi, Kolaylıklar'da tek satırlık özellik satırları, kanvastaki diğer ekranların Klasik tema çizimleri.
+- **Sonuçlar:** ADR-072 aynen: Bugün ve ⚙ paneli pencere içi; görünmezken dinlemezler. Oyun içi kontrol: her meslek sayfasında sekmeler ve ⚙, Bugün'deki düğmeler, karşılama 3. adım, Klasik temada ⚙ paneli ve Bugün.

@@ -1,5 +1,48 @@
 # CraftBuddy
 
+## 1.3.0-alpha.1
+
+A simpler CraftBuddy: the same few tabs on every page, settings out of the way, and a first page that says what to do.
+
+- **Today.** The window opens on a new first page: one step for each of your professions (make this recipe, fish
+  there, gather in that zone, learn the next rank) with one button that does it or takes you there. Below it: what
+  waits in your craft list, your last session and three shortcuts worth knowing. No profession yet? It tells you how
+  to get one.
+- **The same tabs on every profession.** Crafting: **Path** (the steps to 300 and the recipes to learn) · **List**
+  (your queue and everything to buy) · **Profit**. Fishing: **Path** · **Fish** · **Sessions**, down from eight tabs.
+  Gathering: **Path** · **Sessions**. When a tab holds more than one view, a small switch on top picks it.
+- **Settings behind the gear.** Each profession's settings (one-key fishing, the sound enhancer, glows, the profession
+  window panel …) moved out of the tabs into a panel behind the gear at the page's top right.
+- **Fishing opens on what to do now:** the nearest water where no fish gets away, a Directions button, and what that
+  fish cooks into.
+- **Welcome, step 3:** after the language and the look, the welcome window lists what CraftBuddy will do for you, each
+  with its switch. It asks nothing; it shows what is on.
+- **Quick menu:** your next step sits right under Open CraftBuddy.
+- **QoL tabs named by when they work:** At vendors · When looting · In quests · When asked · On screen.
+- **Settings in three tabs:** General (with Profiles) · Features · Advanced.
+- **CraftBuddy says it is CraftBuddy:** the info bar's and the session window's tooltips name it.
+
+**Türkçe**
+
+Daha sade bir CraftBuddy: her sayfada aynı birkaç sekme, ayarlar yolun dışında ve ne yapacağını söyleyen bir ilk sayfa.
+
+- **Bugün.** Pencere yeni bir ilk sayfayla açılıyor: her mesleğin için tek adım (şu tarifi yap, şurada balık tut, şu
+  bölgede topla, sıradaki rütbeyi öğren) ve onu yapan ya da seni oraya götüren tek bir düğme. Altında: listende bekleyen,
+  son oturumun ve bilmen gereken üç kısayol. Henüz mesleğin yoksa nasıl alacağını söylüyor.
+- **Her meslekte aynı sekmeler.** Üretim: **Yol** (300'e kadar adımlar ve öğrenilecek tarifler) · **Liste** (kuyruğun ve
+  alınacak her şey) · **Kâr**. Balıkçılık: **Yol** · **Balıklar** · **Oturumlar**; sekiz sekmeden üçe. Toplama: **Yol** ·
+  **Oturumlar**. Bir sekmede birden fazla görünüm varsa üstteki küçük seçici onu açıyor.
+- **Ayarlar dişlinin arkasında.** Her mesleğin ayarları (tek tuşla balık, ses güçlendirici, ışıltılar, meslek penceresi
+  paneli …) sekmelerden çıkıp sayfanın sağ üstündeki dişliyle açılan bir panele taşındı.
+- **Balıkçılık şimdi ne yapacağınla açılıyor:** hiç balığın kaçmadığı en yakın su, Yol tarifi düğmesi ve o balığın
+  Aşçılıkta ne olacağı.
+- **Karşılama, 3. adım:** dil ve görünümden sonra karşılama penceresi CraftBuddy'nin senin için ne yapacağını, her birinin
+  anahtarıyla listeliyor. Bir şey sormuyor; açık olanı gösteriyor.
+- **Hızlı menü:** sıradaki adımın "CraftBuddy'yi aç"ın hemen altında.
+- **Kolaylıklar sekmeleri ne zaman çalıştıklarına göre:** Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda.
+- **Ayarlar üç sekmede:** Genel (Profiller dahil) · Özellikler · Gelişmiş.
+- **CraftBuddy kendini tanıtıyor:** bilgi çubuğunun ve oturum penceresinin tooltip'i onun adını söylüyor.
+
 ## 1.2.2
 
 - **Skinning key.** Pick a key on the Skinnable corpses card: while a corpse you can skin is in front, it skins it,

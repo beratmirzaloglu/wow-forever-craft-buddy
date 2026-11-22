@@ -88,6 +88,16 @@
 |---|---|---|---|
 | [~] | C8-1 | Oyun çubukları kartı (Kolaylıklar › Oyun): duruş, pet, çanta çubuğu, mikro menü, XP çubuğu, görev takipçisi, minimap düğmeleri; her biri Görünür / Fare üstünde / Savaşta gizli / Gizli. Nestie'nin Arayüz kodu geri geldi; oyun alpha'yı kendisi geri açınca "fare üstünde" çubuğun açık kalması düzeldi (ADR-084, kullanıcı isteği 2026-11-15). Oyun içi: 09 §0 9z3 | — |
 
+## C9 · 4.0 sayfa yapısı (ADR-095)
+
+| Durum | ID | Görev | Bağımlı |
+|---|---|---|---|
+| [~] | C9-1 | Meslek sayfası: aynı birkaç sekme (Yol · Liste · Kâr; Balıkçılık Yol · Balıklar · Oturumlar), parça seçici, ayarlar ⚙ panelinde, Balıkçılık Şimdi kartı | — |
+| [~] | C9-2 | Bugün sayfası ve `NextStep`; hızlı menüde sıradaki adım | C9-1 |
+| [~] | C9-3 | Karşılama 3. adım (açık olanlar), Kolaylıklar sekme adları, Ayarlar 3 sekme, tooltip imzası | — |
+| [ ] | C9-4 | Haritada bir kerelik ipucu; Bugün'de oturum sayaçları; bilgi çubuğunu çubuktan düzenleme | C9-2 |
+| [ ] | C9-5 | Oyunda doğrulama (Modern ve Klasik), alpha geri bildirimi | C9-1 … C9-3 |
+
 ## C6 · Test paketi
 
 | Durum | ID | Görev | Bağımlı |
