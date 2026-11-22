@@ -1,139 +1,20 @@
 # CraftBuddy
 
-## 1.2.2-alpha.16
-
-- **Fixed: the Reload now button still did not show** on the Profiles card. Laid out while its row was hidden, it
-  stayed hidden; it now shows whenever its row does.
-
-**Türkçe**
-
-- **Düzeltme: Şimdi yeniden yükle düğmesi** Profiller kartında hâlâ görünmüyordu. Satırı gizliyken
-  yerleştirildiği için gizli kalıyordu; artık satır görünür olunca o da görünüyor.
-
-## 1.2.2-alpha.15
-
-- **Fixed: the pick over a glowing ore from afar with Platynator.** Platynator draws the game's icon itself and looks
-  at its option only when the vein first shows; the option is now off from the start with Platynator loaded, so only
-  the glow shows.
-
-**Türkçe**
-
-- **Düzeltme: Platynator ile parlayan madenin üstünde uzaktan kazma.** Platynator oyunun ikonunu kendisi çiziyor ve
-  ayarına sadece maden ilk göründüğünde bakıyor; Platynator yüklüyken ayar artık baştan kapalı, sadece ışık görünüyor.
-
-## 1.2.2-alpha.14
-
-- **Fixed: still two hides with Platynator.** Platynator's hide is found on its own frame too now, so CraftBuddy
-  draws none of its own there, only the glow. `/craftbuddy debug skinning` says whose hide shows.
-
-**Türkçe**
-
-- **Düzeltme: Platynator ile hâlâ iki post.** Platynator'ın postu artık kendi frame'inde de bulunuyor; CraftBuddy
-  orada kendi postunu çizmiyor, sadece ışığı koyuyor. `/craftbuddy debug skinning` hangi postun göründüğünü söylüyor.
-
-## 1.2.2-alpha.13
-
-- **Skinnable corpses: one hide.** When Platynator (or another nameplate addon) already shows the hide over the corpse,
-  CraftBuddy draws no second one, only the glow behind it once you are in reach; where none shows, CraftBuddy's bigger
-  hide does.
-
-**Türkçe**
-
-- **Deri yüzülebilir cesetler: tek post.** Platynator (ya da başka bir nameplate addonu) cesedin üstünde postu zaten
-  gösteriyorsa CraftBuddy ikinci bir post çizmiyor, sadece yüzebileceğin mesafede arkasına ışık koyuyor; post
-  görünmüyorsa CraftBuddy'nin büyük postu çıkıyor.
-
-## 1.2.2-alpha.12
-
-- **Skinnable corpses with Platynator.** CraftBuddy's bigger hide now sits exactly over Platynator's own, so one
-  hide shows instead of two. Platynator's nameplate is its own and stays as Platynator draws it (on a corpse that is
-  still your target it shows the full nameplate; clear the target and only the hide is left).
-
-**Türkçe**
-
-- **Platynator ile deri yüzülebilir cesetler.** CraftBuddy'nin büyük postu artık Platynator'ın kendi postunun tam
-  üstüne oturuyor; iki post yerine bir tane görünüyor. Platynator'ın nameplate'i onun; Platynator nasıl çiziyorsa
-  öyle kalıyor (hâlâ hedefindeki cesette tam nameplate gösteriyor; hedefi bırakınca sadece post kalıyor).
-
-## 1.2.2-alpha.11
-
-- **Fixed: the corpse's nameplate still showed** (name, empty health bar, level) under the hide, and the game's own
-  smaller hide showed beside CraftBuddy's: the game puts the nameplate back on each of its updates. It stays hidden
-  now, so only the one hide shows.
-
-**Türkçe**
-
-- **Düzeltme: cesedin nameplate'i hâlâ görünüyordu** (ad, boş can çubuğu, seviye) ve oyunun kendi küçük postu
-  CraftBuddy'ninkinin yanında çıkıyordu: oyun her güncellemesinde nameplate'i geri getiriyor. Artık gizli kalıyor,
-  tek post görünüyor.
-
-## 1.2.2-alpha.10
-
-- **Skinnable corpses: a bigger hide that glows.** The hide over a corpse is a little bigger and glows once you are
-  close enough to skin it; from afar it stays grey, as the game shows it.
-
-**Türkçe**
-
-- **Deri yüzülebilir cesetler: daha büyük, parlayan post.** Cesedin üstündeki post biraz daha büyük ve
-  yüzebileceğin mesafeye girince parlıyor; uzaktan oyunun gösterdiği gibi gri kalıyor.
-
-## 1.2.2-alpha.9
-
-- **Fixed: Pawn upgrades.** With Pawn (and no ForeverGear) the guide's Upgrades tab stayed on "Checking the
-  items…", the percentages in Missing recipes and the Pawn scale list stayed empty, and the best quest reward did not
-  glow: CraftBuddy waited for a Pawn flag that other addons cannot see. It now asks Pawn's own "ready" call.
-
-**Türkçe**
-
-- **Düzeltme: Pawn yükseltmeleri.** Pawn ile (ForeverGear olmadan) rehberin Yükseltmeler sekmesi "Eşyalara
-  bakılıyor…" yazısında kalıyordu; Eksik tarifler'deki yüzdeler ve Pawn ölçek listesi boş kalıyordu, en iyi görev
-  ödülü parlamıyordu: CraftBuddy, Pawn'ın başka addonların göremediği bir işaretini bekliyordu. Artık Pawn'ın kendi
-  "hazır mısın" çağrısına soruyor.
-
-## 1.2.2-alpha.8
-
-- **Fixed: the Reload now button** did not show beside "Reload the interface to use the change" on the Profiles
-  card: it sat under the window. It now stays on top of it (the same for the guide's enchant and the disenchant
-  buttons).
-
-**Türkçe**
-
-- **Düzeltme: Şimdi yeniden yükle düğmesi** Profiller kartında "Değişikliği kullanmak için arayüzü yeniden yükle"
-  yazısının yanında görünmüyordu: pencerenin altında kalıyordu. Artık hep üstünde (rehberin büyü ve disenchant
-  düğmeleri de öyle).
-
-## 1.2.2-alpha.7
-
-- **Skinnable corpses: just the hide.** The game's own coloured hide sits on top of the corpse, glowing; the
-  corpse's nameplate (name, empty health bar, level) and the mark under it are gone. Grey when your skill is too low.
-- **Fixed: the best quest reward with Pawn.** A reward Pawn calls an upgrade glows again; before, a busy Pawn could
-  answer "not sure" until the coin went on the one that sells for most. It follows the Pawn scale you picked.
-
-**Türkçe**
-
-- **Deri yüzülebilir cesetler: sadece post.** Cesedin üstünde oyunun kendi renkli post simgesi parlıyor; cesedin
-  nameplate'i (ad, boş can çubuğu, seviye) ve altındaki işaret gitti. Becerin yetmiyorsa gri.
-- **Düzeltme: Pawn ile en iyi görev ödülü.** Pawn'ın yükseltme dediği ödül yine parlıyor; önceden meşgul Pawn
-  "emin değilim" diyebiliyordu ve altın, en pahalıya satılana gidiyordu. Seçtiğin Pawn ölçeğine göre.
-
-## 1.2.2-alpha.6
+## 1.2.2
 
 - **Skinning key.** Pick a key on the Skinnable corpses card: while a corpse you can skin is in front, it skins it,
   no aiming, no clicking. Not on a grey corpse; the rest of the time the key does what you bound to it. It can be the
   same key as the gather key.
-
-**Türkçe**
-
-- **Deri yüzme tuşu.** Deri yüzülebilir cesetler kartından bir tuş seç: önünde derisini yüzebileceğin bir ceset varken
-  o tuş derisini yüzer, nişan almadan, tıklamadan. Gri cesette değil; geri kalan zamanda tuş ona atadığın şeyi yapar.
-  Toplama tuşuyla aynı tuş olabilir.
-
-## 1.2.2-alpha.5
-
+- **Skinnable corpses: just the hide.** The game's own hide sits over the corpse, a little bigger: grey from afar, as
+  the game shows it, coloured and glowing once you are close enough to skin it. With Blizzard's nameplates the
+  corpse's nameplate (name, empty health bar, level) is hidden. With Platynator its own hide stays and CraftBuddy only
+  adds the glow behind it; Platynator's nameplate is its own (on a corpse still targeted it shows in full).
 - **Brighter once in reach.** An ore vein or herb your skill allows glows small, dim and still from afar, and grows,
   breathes and shines with a second halo once you are close enough to gather it: you can tell when a click works.
-- **Pawn's upgrade percentages.** Missing recipes and the guide's Upgrades now show them with Pawn too (they showed
-  only with ForeverGear). Pick the Pawn scale they follow above the list: the best of your scales, or one of them.
+- **Fixed:** the game's pick showed over a glowing ore from afar (with Blizzard's nameplates and with Platynator).
+- **Pawn's upgrades.** Missing recipes and the guide's Upgrades show Pawn's percentages (they showed only with
+  ForeverGear); pick the Pawn scale they follow above the list. The best quest reward glows by Pawn too. Before,
+  CraftBuddy waited for a Pawn flag other addons cannot see, and the guide stayed on "Checking the items…".
 - **Fixed: profiles.** Choosing, copying or resetting a profile (and Reset in Settings) changed the settings but the
   game blocked the reload ("Interface action failed because of an AddOn"). Now a **Reload now** button shows on the
   Profiles card; or type /reload.
@@ -145,16 +26,24 @@
   Shift to do it yourself; with a choice of rewards you pick (the best one glows).
 - **Routes fly from a flight master you do not know yet** when that is faster (walk there, learn it, fly). No more
   detours just to learn flight paths: from Nighthaven a ~10 minute flight had become a 39 minute route.
-- **Fixed:** the game's pick still showed over a glowing ore from afar and went only once you came close.
 
 **Türkçe**
 
+- **Deri yüzme tuşu.** Deri yüzülebilir cesetler kartından bir tuş seç: önünde derisini yüzebileceğin bir ceset varken
+  o tuş derisini yüzer, nişan almadan, tıklamadan. Gri cesette değil; geri kalan zamanda tuş ona atadığın şeyi yapar.
+  Toplama tuşuyla aynı tuş olabilir.
+- **Deri yüzülebilir cesetler: sadece post.** Cesedin üstünde oyunun kendi postu, biraz daha büyük: uzaktan oyunun
+  gösterdiği gibi gri, yüzebileceğin mesafeye girince renkli ve parlıyor. Blizzard nameplate'lerinde cesedin
+  nameplate'i (ad, boş can çubuğu, seviye) gizleniyor. Platynator'da onun kendi postu kalıyor, CraftBuddy sadece
+  arkasına ışık koyuyor; Platynator'ın nameplate'i onun (hâlâ hedefteki cesette tam görünür).
 - **Erişince daha parlak.** Becerinin yettiği maden ya da bitki uzaktan küçük, soluk ve hareketsiz parlıyor;
   toplayabileceğin mesafeye girince büyüyor, nefes alıyor ve ikinci bir haleyle parlıyor: tıklayınca toplanacağını
   anlayabiliyorsun.
-- **Pawn'ın yükseltme yüzdeleri.** Eksik tarifler ve rehberin Yükseltmeler sekmesi artık Pawn ile de gösteriyor
-  (sadece ForeverGear ile çıkıyordu). Listenin üstünden hangi Pawn ölçeğine göre olacağını seç: ölçeklerinin en
-  iyisi ya da biri.
+- **Düzeltme:** parlayan madenin üstünde uzaktan kazma çıkıyordu (Blizzard nameplate'lerinde de Platynator'da da).
+- **Pawn yükseltmeleri.** Eksik tarifler ve rehberin Yükseltmeler sekmesi Pawn'ın yüzdelerini gösteriyor (sadece
+  ForeverGear ile çıkıyordu); listenin üstünden hangi Pawn ölçeğine göre olacağını seç. En iyi görev ödülü de Pawn'a
+  göre parlıyor. Önceden CraftBuddy, Pawn'ın başka addonların göremediği bir işaretini bekliyordu ve rehber
+  "Eşyalara bakılıyor…" yazısında kalıyordu.
 - **Düzeltme: profiller.** Profil seçmek, kopyalamak ya da sıfırlamak (ve Ayarlar'daki Sıfırla) ayarları değiştiriyor
   ama oyun yeniden yüklemeyi engelliyordu ("Interface action failed because of an AddOn"). Artık Profiller kartında
   **Şimdi yeniden yükle** düğmesi çıkıyor; ya da /reload yaz.
@@ -166,7 +55,6 @@
   Kendin yapmak için Shift'i basılı tut; ödül seçimi varsa sen seçersin (en iyisi parlar).
 - **Rotalar bilmediğin bir uçuş ustasından da kalkıyor**, daha hızlıysa (oraya yürü, öğren, uç). Sadece uçuş noktası
   öğrenmek için yoldan sapma yok: Nighthaven'dan ~10 dakikalık uçuş 39 dakikalık bir rota olmuştu.
-- **Düzeltme:** parlayan madenin üstünde oyunun kazması uzaktan hâlâ görünüyor, ancak yaklaşınca gidiyordu.
 
 ## 1.2.1
 
