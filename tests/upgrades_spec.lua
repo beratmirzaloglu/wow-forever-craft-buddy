@@ -79,6 +79,24 @@ describe("Upgrades from Pawn", function()
     expect({ U:PawnScale(), U:ItemPercent(501) }).toEqual({ "Ret Dungeon", 12 })
   end)
 
+  it("takes Pawn's item data for a quest reward while its throttled arrow is not sure (user report 2026-11-22)", function()
+    local t = start({ pawn = {} }) -- the arrow answers nil for everything: over its budget
+    local env, U = t.env, t.U
+    local minLevel = { [601] = 5, [602] = 5, [603] = 40 }
+    env.C_Item = env.C_Item or {}
+    env.C_Item.GetItemInfoInstant = function(l) return idOf(l), "Armor", "Cloth", "INVTYPE_LEGS", 1, 4, 1 end
+    env.C_Item.GetItemInfo = function(l) local id = idOf(l) return "Item " .. id, link(id), 2, 10, minLevel[id] end
+    env.UnitLevel = function() return 12 end
+    env.PawnGetItemData = function(l) return { Link = l, ID = idOf(l) } end
+    env.PawnIsItemAnUpgrade = function(item)
+      if item.ID ~= 602 then return { { ScaleName = "Druid Leveling", PercentUpgrade = 3.5 } } end
+    end
+    expect({ U:Ask("pawn", link(601)), U:Ask("pawn", link(602)), U:Ask("pawn", link(603)), U:Amount("pawn", link(601)) })
+      .toEqual({ true, false, false, 350 }) -- 603: the character is below its level
+    U:SetPawnScale("Druid Dungeon") -- another scale: not an upgrade there
+    expect(U:Ask("pawn", link(601))).toBe(false)
+  end)
+
   it("asks Pawn with the level check, says not yet when Pawn does, and never registers as a bag addon", function()
     local t = start({ pawn = { [10] = true, [11] = false } })
     expect({ t.ns.Integrations:GetState("pawn"), t.U:Resolve("auto"), t.U:Name("pawn") }).toEqual({ "active", "pawn", "Pawn" })

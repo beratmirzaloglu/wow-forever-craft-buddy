@@ -1,5 +1,19 @@
 # CraftBuddy
 
+## 1.2.2-alpha.7
+
+- **Skinnable corpses: just the hide.** The game's own coloured hide sits on top of the corpse, glowing; the
+  corpse's nameplate (name, empty health bar, level) and the mark under it are gone. Grey when your skill is too low.
+- **Fixed: the best quest reward with Pawn.** A reward Pawn calls an upgrade glows again; before, a busy Pawn could
+  answer "not sure" until the coin went on the one that sells for most. It follows the Pawn scale you picked.
+
+**Türkçe**
+
+- **Deri yüzülebilir cesetler: sadece post.** Cesedin üstünde oyunun kendi renkli post simgesi parlıyor; cesedin
+  nameplate'i (ad, boş can çubuğu, seviye) ve altındaki işaret gitti. Becerin yetmiyorsa gri.
+- **Düzeltme: Pawn ile en iyi görev ödülü.** Pawn'ın yükseltme dediği ödül yine parlıyor; önceden meşgul Pawn
+  "emin değilim" diyebiliyordu ve altın, en pahalıya satılana gidiyordu. Seçtiğin Pawn ölçeğine göre.
+
 ## 1.2.2-alpha.6
 
 - **Skinning key.** Pick a key on the Skinnable corpses card: while a corpse you can skin is in front, it skins it,

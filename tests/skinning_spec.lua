@@ -95,7 +95,10 @@ local function start(opts)
       if not s.tokenOf[id] then
         s.n = s.n + 1
         local token = "nameplate" .. s.n
-        s.tokenOf[id], s.plates[token] = token, { unit = id, frame = env.CreateFrame("Frame", nil, env.UIParent) }
+        local frame = env.CreateFrame("Frame", nil, env.UIParent)
+        frame.UnitFrame = env.CreateFrame("Frame", nil, frame) -- Blizzard's own unit frame, with its soft target icon
+        frame.UnitFrame.SoftTargetFrame = env.CreateFrame("Frame", nil, frame.UnitFrame)
+        s.tokenOf[id], s.plates[token] = token, { unit = id, frame = frame }
         ctl.Fire("NAME_PLATE_UNIT_ADDED", token)
       end
     end
@@ -195,10 +198,12 @@ describe("Skinnable corpse mark", function()
     t.corpse("wolf")
     t.face("wolf")
     local b = t.mark()
-    expect({ b ~= nil, b and b.icon, b and b.calm, b and b.glyph.craftbuddyToken, b and b.glow.craftbuddyToken })
-      .toEqual({ true, "pelt", false, "skin.ready", "skin.glow" })
+    -- the game's coloured hide where its soft target icon sits, the nameplate's own frame see-through (2026-11-22)
+    local uf = t.s.plates[t.s.tokenOf.wolf].frame.UnitFrame
+    expect({ b ~= nil, b and b.icon, b and b.calm, b and b.file, b and b.glow.craftbuddyToken, uf:GetAlpha() })
+      .toEqual({ true, "pelt", false, 131035, "skin.glow", 0 })
     t.face(nil)
-    expect({ t.s.cvars.SoftTargetNameplateInteract, t.Beacons:Count() }).toEqual({ "0", 0 })
+    expect({ t.s.cvars.SoftTargetNameplateInteract, t.Beacons:Count(), uf:GetAlpha() }).toEqual({ "0", 0, 1 })
     expect(t.ctl.errors).toEqual({})
   end)
 
@@ -249,7 +254,7 @@ describe("Skinnable corpse mark", function()
     t.corpse("wolf", { level = 15 }) -- needs 50
     t.face("wolf")
     local b = t.mark()
-    expect({ b ~= nil, b and b.calm, b and b.glyph.craftbuddyToken }).toEqual({ true, true, "skin.low" })
+    expect({ b ~= nil, b and b.calm, b and b.file }).toEqual({ true, true, 131062 })
     t.ns.DB:Set("modules.Professions.skinning.low", false)
     t.ctl.Advance(0)
     expect(t.mark()).toBeNil()
@@ -318,6 +323,24 @@ describe("Skinnable corpse mark", function()
     t.s.lockdown = false
     t.ctl.Fire("PLAYER_REGEN_ENABLED")
     expect({ t.s.cvars.SoftTargetNameplateInteract, t.Beacons:Count() }).toEqual({ "1", 2 })
+  end)
+
+  it("gives the nameplate's own frame its look back when combat starts and when the game takes the nameplate back", function()
+    local t = start({ skill = 50 })
+    t.on()
+    t.corpse("wolf")
+    t.s.extra.wolf = true -- the player's own options keep its nameplate through the fight
+    t.face("wolf")
+    local frame = t.s.plates[t.s.tokenOf.wolf].frame
+    expect(frame.UnitFrame:GetAlpha()).toBe(0)
+    t.ctl.Fire("PLAYER_REGEN_DISABLED")
+    expect(frame.UnitFrame:GetAlpha()).toBe(1)
+    t.ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect(frame.UnitFrame:GetAlpha()).toBe(0)
+    t.s.extra.wolf = nil
+    t.face(nil) -- the nameplate goes back to the game's pool: seen again on another unit, it must show
+    expect({ frame.UnitFrame:GetAlpha(), t.Beacons:Count() }).toEqual({ 1, 0 })
+    expect(t.ctl.errors).toEqual({})
   end)
 
   it("waits until Skinning is learned, then starts by itself", function()

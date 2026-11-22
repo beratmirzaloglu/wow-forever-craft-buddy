@@ -2352,6 +2352,26 @@ function Compat.GetSoftTargetIconFrame(plate)
   return nil
 end
 
+-- Makes the game's own unit frame of a nameplate (plate.UnitFrame, Blizzard's) see-through; returns it and its alpha
+-- before, or nil (no such frame: a nameplate addon draws its own, left alone). Only its alpha; out of combat only.
+function Compat.HidePlateUnitFrame(plate)
+  local uf = type(plate) == "table" and plate.UnitFrame
+  if type(uf) ~= "table" or type(uf.SetAlpha) ~= "function" or type(uf.GetAlpha) ~= "function" then return nil end
+  if Compat.InCombat() then return nil end
+  local ok, before = pcall(uf.GetAlpha, uf)
+  if not ok or type(before) ~= "number" or Compat.IsSecret(before) then before = 1 end
+  if before == 0 then before = 1 end -- already ours (hidden again after the game showed it)
+  if not pcall(uf.SetAlpha, uf, 0) then return nil end
+  return uf, before
+end
+
+-- Puts a unit frame Compat.HidePlateUnitFrame made see-through back to its alpha, when it is still see-through.
+function Compat.ShowPlateUnitFrame(uf, alpha)
+  if type(uf) ~= "table" or type(uf.SetAlpha) ~= "function" then return end
+  local ok, now = pcall(uf.GetAlpha, uf)
+  if ok and now == 0 then pcall(uf.SetAlpha, uf, alpha or 1) end
+end
+
 -- Calls fn(plate) after the game updates a nameplate's soft target icon (Forever's NamePlateDriverFrame
 -- :UpdateSoftTargetIconInternal, a post-hook: nothing of the game's is replaced). true once hooked; false while the
 -- game's nameplates are not loaded yet (asked again later).

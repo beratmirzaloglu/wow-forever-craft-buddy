@@ -223,11 +223,34 @@ local function pawnApi()
   return nil
 end
 
+-- Whether an item is an upgrade by Pawn's item data (PawnGetItemData, PawnIsItemAnUpgrade: its documented calls, not
+-- throttled) for the chosen scale (Upgrades:PawnScale), as the arrow does: not when the character's level is below the
+-- item's. nil when Pawn cannot tell yet (no item data, no such calls).
+local function pawnDirect(link)
+  local getData, isUpgrade = _G.PawnGetItemData, _G.PawnIsItemAnUpgrade
+  if type(getData) ~= "function" or type(isUpgrade) ~= "function" then return nil end
+  local info = Compat.GetItemEquipInfo(link)
+  if not info then return nil end
+  local level = Compat.UnitLevel("player")
+  if type(level) == "number" and level > 0 and level < (info.minLevel or 0) then return false end
+  local ok, item = pcall(getData, link)
+  if not ok then return false end
+  if type(item) ~= "table" or item.Link == nil then return nil end
+  local ok2, upgrades = pcall(isUpgrade, item)
+  if not ok2 then return false end
+  return Upgrades.PawnPercent(upgrades, Upgrades:PawnScale()) > 0
+end
+
 Upgrades:Register({
   id = "pawn", label = "Pawn",
   available = function() return pawnOn and pawnApi() ~= nil end,
   check = function(link)
     if _G.PawnIsInitialized ~= true then return nil end
+    -- Pawn's own item data first, by the chosen scale (user report 2026-11-22: a reward Pawn's tooltip called
+    -- +350 % did not glow). The arrow API below is throttled to 2/60 of each quarter second shared with every bag
+    -- addon asking it, so it can answer "not sure" until the reward mark gives up.
+    local direct = pawnDirect(link)
+    if direct ~= nil then return direct end
     local ok, answer = pcall(pawnApi(), link, true)
     if not ok then return false end
     if answer == nil or Compat.IsSecret(answer) then return nil end

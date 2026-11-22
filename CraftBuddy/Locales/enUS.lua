@@ -1520,7 +1520,7 @@ ns.Locale:Register("enUS", {
   SKINNING_KEY_SET_KEPT = "{key} now skins the corpse in front; the rest of the time it stays {action}.",
   SKINNING_KEY_CLEARED = "No skinning key now.",
   SKINNING_HOW = "How it works",
-  SKINNING_HOW_DESC = "CraftBuddy asks the game to give corpses a nameplate and hangs the mark under it: the corpse in front of you, and every other one the game leaves a nameplate on. While this is on, the interact key's targeting and those nameplates stay on (out of combat), so an NPC or object in front of you may show one too; turning it off puts your settings back. A corpse glows once its loot is taken and the fight is over.",
+  SKINNING_HOW_DESC = "CraftBuddy asks the game to give corpses a nameplate, makes it see-through and puts the game's own hide on top, glowing: the corpse in front of you, and every other one the game leaves a nameplate on. While this is on, the interact key's targeting and those nameplates stay on (out of combat), so an NPC or object in front of you may show one too; turning it off puts your settings back. A corpse glows once its loot is taken and the fight is over.",
   SKINNING_NOT_KNOWN = "Your character cannot skin yet",
   SKINNING_NOT_KNOWN_DESC = "The mark starts by itself once your character learns it.",
   SKINNING_REACH_OFF = "Interact targeting is off",

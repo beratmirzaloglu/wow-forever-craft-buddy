@@ -7,6 +7,12 @@
 --   ns.UI.NameplateBeacons:Set("nameplate3", { icon = "pelt", token = "skin.ready", glow = "skin.glow" })
 --   ns.UI.NameplateBeacons:Set("nameplate3", { icon = "pelt", token = "skin.low", glow = "skin.low", calm = true })
 --   ns.UI.NameplateBeacons:Set("softinteract", spec, plate)  -- on a nameplate found another way (by the unit's GUID)
+--   ns.UI.NameplateBeacons:Set("nameplate3", { file = 131035, hidePlate = true, token = "skin.ready", glow = "skin.glow" })
+--   file: a game texture drawn as it is instead of the icon (the skinning cursor, Theme.size.beaconFile);
+--   hidePlate: the nameplate's own unit frame is see-through while the beacon is on it, and the beacon sits where the
+--   game's soft target icon sits (user request 2026-11-22: "keep the coloured hide on top, lose the nameplate and the
+--   mark under it"). Only Blizzard's unit frame (plate.UnitFrame) and only its alpha, put back when the beacon goes
+--   (and before a fight, by the caller); a nameplate addon's own frames are left alone.
 --   scale: the whole beacon this many times (an ore vein's, Professions/Glows.lua); strong: a second, wider halo
 --   under the glow and a brighter breath, for a big object the game already brightens
 --                                                          -- false when the unit has no nameplate
@@ -162,10 +168,19 @@ local function paint(b, spec)
   b:SetScale(spec.scale or 1)
   b.halo:SetShown(b.strong)
   Widgets.Paint(b.halo, spec.glow or spec.token or "accent", Beacons.STRONG.halo)
-  b.icon = spec.icon
-  b.glyph:SetTexture(Theme.texture(spec.icon or "spark"))
+  b.icon, b.file = spec.icon, spec.file
+  local glyphSize = spec.file and Theme.size.beaconFile or Theme.size.beaconGlyph
+  b.glyph:SetSize(glyphSize, glyphSize)
+  b.shadow:SetSize(glyphSize, glyphSize)
+  if spec.file then
+    b.glyph:SetTexture(spec.file)
+    Widgets.Unpaint(b.glyph)
+  else
+    b.glyph:SetTexture(Theme.texture(spec.icon or "spark"))
+    Widgets.Paint(b.glyph, spec.token or "accent")
+  end
   b.shadow:SetTexture(Theme.texture(spec.icon or "spark"))
-  Widgets.Paint(b.glyph, spec.token or "accent")
+  b.shadow:SetShown(not spec.file)
   Widgets.Paint(b.shadow, "beacon.shadow")
   Widgets.Paint(b.glow, spec.glow or spec.token or "accent")
   for _, spark in ipairs(b.sparks) do Widgets.Paint(spark, spec.token or "accent") end
@@ -174,11 +189,34 @@ local function paint(b, spec)
   setMotion(b, not b.calm and Theme.motion.enabled)
 end
 
--- Hangs the beacon under the nameplate, one level below it (FrameLevel can be secret: then the default).
-local function attach(b, plate)
+-- The nameplate's own unit frame back as it was.
+local function showPlate(b)
+  if b.hidden then Compat.ShowPlateUnitFrame(b.hidden, b.hiddenAlpha) end
+  b.hidden, b.hiddenAlpha = nil, nil
+end
+
+-- The nameplate's own unit frame see-through (again: the game may have shown it since).
+local function hidePlate(b, plate)
+  local uf, before = Compat.HidePlateUnitFrame(plate)
+  if uf and b.hidden ~= uf then
+    showPlate(b)
+    b.hidden, b.hiddenAlpha = uf, before
+  end
+end
+
+-- Hangs the beacon under the nameplate (or, over a see-through one, where the game's soft target icon sits), one
+-- level below it (FrameLevel can be secret: then the default).
+local function attach(b, plate, onTop)
   b:SetParent(plate)
   b:ClearAllPoints()
-  b:SetPoint("CENTER", plate, "CENTER", 0, -Theme.size.beaconDrop)
+  local icon = onTop and Compat.GetSoftTargetIconFrame(plate)
+  if icon then
+    b:SetPoint("CENTER", icon, "CENTER", 0, 0)
+  elseif onTop then
+    b:SetPoint("CENTER", plate, "TOP", 0, 0)
+  else
+    b:SetPoint("CENTER", plate, "CENTER", 0, -Theme.size.beaconDrop)
+  end
   if b.SetIgnoreParentAlpha then b:SetIgnoreParentAlpha(true) end
   local ok, level = pcall(plate.GetFrameLevel, plate)
   if ok and type(level) == "number" and not Compat.IsSecret(level) then b:SetFrameLevel(math_max(level - 1, 0)) end
@@ -199,13 +237,16 @@ function Beacons:Set(unit, spec, plate)
   end
   local key = (spec.icon or "") .. "|" .. (spec.token or "") .. "|" .. (spec.glow or "") .. "|"
     .. tostring(spec.calm == true) .. "|" .. tostring(Theme.motion.enabled) .. "|" .. tostring(spec.scale or 1) .. "|"
-    .. tostring(spec.strong == true)
+    .. tostring(spec.strong == true) .. "|" .. tostring(spec.file or "")
+  local onTop = spec.hidePlate == true
   local ok = Util.SafeCallAs("nameplates:beacon", function()
-    if b.plate ~= plate then
-      attach(b, plate)
-      b.plate = plate
+    if b.plate ~= plate or b.onTop ~= onTop then
+      if b.plate ~= plate then showPlate(b) end
+      attach(b, plate, onTop)
+      b.plate, b.onTop = plate, onTop
       fresh = true
     end
+    if onTop then hidePlate(b, plate) else showPlate(b) end
     if b.key ~= key then
       paint(b, spec)
       b.key = key
@@ -225,10 +266,11 @@ function Beacons:Clear(unit)
   if not b then return end
   active[unit] = nil
   if b.moving then setMotion(b, false) end
+  showPlate(b)
   b:Hide()
   b:ClearAllPoints()
   b:SetParent(UIParent)
-  b.plate, b.key = nil, nil
+  b.plate, b.key, b.onTop = nil, nil, nil
   pool[#pool + 1] = b
 end
 

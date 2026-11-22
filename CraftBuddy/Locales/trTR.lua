@@ -1521,7 +1521,7 @@ ns.Locale:Register("trTR", {
   SKINNING_KEY_SET_KEPT = "{key} artık öndeki cesedin derisini yüzüyor; geri kalan zamanda {action} olarak kalır.",
   SKINNING_KEY_CLEARED = "Artık deri yüzme tuşu yok.",
   SKINNING_HOW = "Nasıl çalışır",
-  SKINNING_HOW_DESC = "CraftBuddy oyundan cesetlere nameplate vermesini ister ve işareti altına asar: önündeki ceset ve oyunun nameplate'ini açık bıraktığı diğer cesetler. Bu açıkken (savaş dışında) etkileşim tuşunun hedeflemesi ve bu nameplate'ler açık kalır; önündeki bir NPC ya da nesnede de nameplate görünebilir. Kapatınca ayarların geri gelir. Ceset, ganimeti alınınca ve savaş bitince parlar.",
+  SKINNING_HOW_DESC = "CraftBuddy oyundan cesetlere nameplate vermesini ister, nameplate'i görünmez yapar ve üstüne oyunun kendi post simgesini parlayarak koyar: önündeki ceset ve oyunun nameplate'ini açık bıraktığı diğer cesetler. Bu açıkken (savaş dışında) etkileşim tuşunun hedeflemesi ve bu nameplate'ler açık kalır; önündeki bir NPC ya da nesnede de nameplate görünebilir. Kapatınca ayarların geri gelir. Ceset, ganimeti alınınca ve savaş bitince parlar.",
   SKINNING_NOT_KNOWN = "Karakterin henüz deri yüzemiyor",
   SKINNING_NOT_KNOWN_DESC = "Karakterin öğrenince işaret kendiliğinden başlar.",
   SKINNING_REACH_OFF = "Etkileşim hedeflemesi kapalı",

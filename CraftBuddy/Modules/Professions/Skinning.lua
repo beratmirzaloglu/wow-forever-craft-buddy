@@ -48,9 +48,12 @@ Skinning.LOOT_DELAY = 0.2 -- seconds from the loot window closing to the look (t
 Skinning.SKILL_LINE = 393 -- Skinning (Data.Professions)
 
 -- How each verdict looks (Theme tokens, UI.NameplateBeacons).
+-- The game's own hide (its skinning cursors, the coloured one and the grey one) where the game's soft target icon
+-- sits, the corpse's nameplate see-through (user request 2026-11-22: "keep the coloured hide on top, lose the
+-- nameplate and the mark under it").
 Skinning.LOOK = {
-  ready = { icon = "pelt", token = "skin.ready", glow = "skin.glow" },
-  low = { icon = "pelt", token = "skin.low", glow = "skin.low", calm = true },
+  ready = { file = 131035, hidePlate = true, icon = "pelt", token = "skin.ready", glow = "skin.glow" },
+  low = { file = 131062, hidePlate = true, icon = "pelt", token = "skin.low", glow = "skin.low", calm = true },
 }
 
 -- Addons that change the same soft targeting options (Skinning:OtherAddons; only their being loaded is read).
