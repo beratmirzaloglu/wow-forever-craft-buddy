@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.2.1-alpha.3
+## 1.2.1
 
 - **Fixed:** the game's pick or cog still showed over a glowing object from afar and went only once you came close.
 - **Bright from afar.** An ore vein or herb your skill allows glowed grey and still from afar (as if your skill were
