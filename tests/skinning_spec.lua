@@ -109,6 +109,7 @@ local function start(opts)
     InCombatLockdown = function() return s.lockdown end,
     issecretvalue = function(v) return v == "SECRET" end,
     UNIT_SKINNABLE_LEATHER = "Skinnable",
+    CompactUnitFrame_UpdateCenterStatusIcon = function(frame) frame:SetAlpha(1) end, -- the game's range alpha
     UNIT_SKINNABLE_HERB = "Requires Herbalism",
     C_SkillInfo = { GetSkillLineInfoByID = function(id)
       if id == 393 and s.skill then return { name = "Skinning", rank = s.skill, maxRank = 150 } end
@@ -347,6 +348,8 @@ describe("Skinnable corpse mark", function()
     t.s.extra.wolf = true -- the player's own options keep its nameplate through the fight
     t.face("wolf")
     local frame = t.s.plates[t.s.tokenOf.wolf].frame
+    expect(frame.UnitFrame:GetAlpha()).toBe(0)
+    t.env.CompactUnitFrame_UpdateCenterStatusIcon(frame.UnitFrame) -- the game's status update puts its alpha back
     expect(frame.UnitFrame:GetAlpha()).toBe(0)
     t.ctl.Fire("PLAYER_REGEN_DISABLED")
     expect(frame.UnitFrame:GetAlpha()).toBe(1)

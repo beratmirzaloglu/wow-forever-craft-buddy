@@ -2360,8 +2360,23 @@ function Compat.GetSoftTargetIconFrame(plate)
   return nil
 end
 
--- Makes the game's own unit frame of a nameplate (plate.UnitFrame, Blizzard's) see-through; returns it and its alpha
--- before, or nil (no such frame: a nameplate addon draws its own, left alone). Only its alpha; out of combat only.
+-- The unit frames made see-through now -> true. The game puts a unit frame's alpha back whenever it updates its status
+-- (CompactUnitFrame_UpdateCenterStatusIcon: the unit set, range, phase; user report 2026-11-22: the corpse's nameplate
+-- still showed), so a post-hook on it makes the ones held here see-through again. Nothing of the game's is replaced.
+local seeThrough = setmetatable({}, { __mode = "k" })
+local statusHooked = false
+local function hookStatus()
+  if statusHooked or type(hooksecurefunc) ~= "function" or type(_G.CompactUnitFrame_UpdateCenterStatusIcon) ~= "function" then
+    return
+  end
+  statusHooked = pcall(hooksecurefunc, "CompactUnitFrame_UpdateCenterStatusIcon", function(frame)
+    if seeThrough[frame] and not Compat.InCombat() then pcall(frame.SetAlpha, frame, 0) end
+  end) == true
+end
+
+-- Makes the game's own unit frame of a nameplate (plate.UnitFrame, Blizzard's) see-through, and keeps it so until
+-- Compat.ShowPlateUnitFrame; returns it and its alpha before, or nil (no such frame: a nameplate addon draws its own,
+-- left alone). Only its alpha; out of combat only.
 function Compat.HidePlateUnitFrame(plate)
   local uf = type(plate) == "table" and plate.UnitFrame
   if type(uf) ~= "table" or type(uf.SetAlpha) ~= "function" or type(uf.GetAlpha) ~= "function" then return nil end
@@ -2370,12 +2385,15 @@ function Compat.HidePlateUnitFrame(plate)
   if not ok or type(before) ~= "number" or Compat.IsSecret(before) then before = 1 end
   if before == 0 then before = 1 end -- already ours (hidden again after the game showed it)
   if not pcall(uf.SetAlpha, uf, 0) then return nil end
+  hookStatus()
+  seeThrough[uf] = true
   return uf, before
 end
 
 -- Puts a unit frame Compat.HidePlateUnitFrame made see-through back to its alpha, when it is still see-through.
 function Compat.ShowPlateUnitFrame(uf, alpha)
   if type(uf) ~= "table" or type(uf.SetAlpha) ~= "function" then return end
+  seeThrough[uf] = nil
   local ok, now = pcall(uf.GetAlpha, uf)
   if ok and now == 0 then pcall(uf.SetAlpha, uf, alpha or 1) end
 end

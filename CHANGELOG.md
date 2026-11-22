@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.2.2-alpha.11
+
+- **Fixed: the corpse's nameplate still showed** (name, empty health bar, level) under the hide, and the game's own
+  smaller hide showed beside CraftBuddy's: the game puts the nameplate back on each of its updates. It stays hidden
+  now, so only the one hide shows.
+
+**Türkçe**
+
+- **Düzeltme: cesedin nameplate'i hâlâ görünüyordu** (ad, boş can çubuğu, seviye) ve oyunun kendi küçük postu
+  CraftBuddy'ninkinin yanında çıkıyordu: oyun her güncellemesinde nameplate'i geri getiriyor. Artık gizli kalıyor,
+  tek post görünüyor.
+
 ## 1.2.2-alpha.10
 
 - **Skinnable corpses: a bigger hide that glows.** The hide over a corpse is a little bigger and glows once you are
