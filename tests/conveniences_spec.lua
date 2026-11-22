@@ -79,6 +79,18 @@ describe("Conveniences module", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("warns of another addon only while it does the same (user report 2026-11-22)", function()
+    local t = start()
+    t.ctl.loadedAddons.Leatrix_Plus, t.ctl.loadedAddons.Questie = true, true
+    expect({ t.M:OtherAddons("repair"), t.M:OtherAddons("questAccept") }).toEqual({ {}, {} }) -- their settings not there: off
+    t.env.LeaPlusDB = { AutoRepairGear = "Off", AutomateQuests = "On", AutoQuestAvailable = "On", AutoQuestCompleted = "Off" }
+    t.env.Questie = { db = { profile = { autoAccept = { enabled = false }, autocomplete = true } } }
+    expect({ t.M:OtherAddons("repair"), t.M:OtherAddons("questAccept"), t.M:OtherAddons("questTurnIn") })
+      .toEqual({ {}, { "Leatrix Plus" }, { "Questie" } })
+    t.env.LeaPlusDB.AutoRepairGear = "On"
+    expect(t.M:OtherAddons("repair")).toEqual({ "Leatrix Plus" })
+  end)
+
   it("keeps saved choices and list entries", function()
     local t = start({ saved = { modules = { Conveniences = { repair = { enabled = true, source = "own" }, junk = { never = { [6948] = true } } } } } })
     local db = t.M.db

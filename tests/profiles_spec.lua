@@ -103,9 +103,13 @@ describe("Settings → Profiles", function()
     expect(ctl.ChatText()).toContain("Type a name for the profile first.")
     input.box:SetText("Gathering")
     fire(input.button, "OnClick", "LeftButton")
-    expect({ ctl.reloaded, ns.DB.global.profileKeys["Thrall - Forever"], ns.DB:HasProfile("Gathering") })
-      .toEqual({ true, "Gathering", true })
-    expect(ctl.ChatText()).toContain("New profile: Gathering. Reloading…")
+    -- Forever blocks ReloadUI from an addon (user report 2026-11-22): a secure /reload button asks for it
+    expect({ ctl.reloaded, ns.DB.global.profileKeys["Thrall - Forever"], ns.DB:HasProfile("Gathering"),
+      ns.UI.SettingsPage.ReloadWanted() }).toEqual({ false, "Gathering", true, true })
+    expect(ctl.ChatText()).toContain("New profile: Gathering. Reload the interface to use it.")
+    local button = env.CraftBuddyReloadButton
+    expect({ button ~= nil, button and button:GetAttribute("type"), button and button:GetAttribute("macrotext") })
+      .toEqual({ true, "macro", "/reload" })
   end)
 
   it("deletes a profile from its list, and its characters go back to Default", function()

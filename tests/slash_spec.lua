@@ -96,7 +96,7 @@ describe("Slash commands", function()
     run("reset confirm")
     expect(ns.DB:Get("settings.sounds")).toBe(true)
     expect(ns.DB:Get("settings.language")).toBeNil()
-    expect(ctl.reloaded).toBe(true)
+    expect(ctl.reloaded).toBe(false) -- the player types /reload (Forever blocks ReloadUI from an addon)
   end)
 
   it("lets other layers add commands", function()

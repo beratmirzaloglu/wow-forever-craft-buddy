@@ -1,11 +1,16 @@
 # CraftBuddy
 
-## 1.2.2-alpha.4
+## 1.2.2-alpha.5
 
 - **Brighter once in reach.** An ore vein or herb your skill allows glows small, dim and still from afar, and grows,
   breathes and shines with a second halo once you are close enough to gather it: you can tell when a click works.
 - **Pawn's upgrade percentages.** Missing recipes and the guide's Upgrades now show them with Pawn too (they showed
   only with ForeverGear). Pick the Pawn scale they follow above the list: the best of your scales, or one of them.
+- **Fixed: profiles.** Choosing, copying or resetting a profile (and Reset in Settings) changed the settings but the
+  game blocked the reload ("Interface action failed because of an AddOn"). Now a **Reload now** button shows on the
+  Profiles card; or type /reload.
+- **Another addon's warning only when it does the same.** Leatrix Plus warns only with its own repair, junk, loot,
+  resurrection or quest option on; Questie's own quest automation is recognised too.
 - **QoL in tabs.** Vendor & loot · Quests · Social · Interface: one tab of cards at a time instead of one long
   list, General under each. The search still goes straight to a setting.
 - **Auto-accept and auto turn in quests** are back in QoL (Quests tab), both off until you switch them on. Hold
@@ -22,6 +27,11 @@
 - **Pawn'ın yükseltme yüzdeleri.** Eksik tarifler ve rehberin Yükseltmeler sekmesi artık Pawn ile de gösteriyor
   (sadece ForeverGear ile çıkıyordu). Listenin üstünden hangi Pawn ölçeğine göre olacağını seç: ölçeklerinin en
   iyisi ya da biri.
+- **Düzeltme: profiller.** Profil seçmek, kopyalamak ya da sıfırlamak (ve Ayarlar'daki Sıfırla) ayarları değiştiriyor
+  ama oyun yeniden yüklemeyi engelliyordu ("Interface action failed because of an AddOn"). Artık Profiller kartında
+  **Şimdi yeniden yükle** düğmesi çıkıyor; ya da /reload yaz.
+- **Başka addon uyarısı sadece o da yapıyorsa.** Leatrix Plus ancak kendi tamir, çöp, yağma, diriltme ya da görev
+  ayarı açıksa uyarı veriyor; Questie'nin kendi görev otomasyonu da tanınıyor.
 - **QoL sekmelerde.** Satıcı ve yağma · Görevler · Sosyal · Arayüz: tek uzun liste yerine bir seferde bir sekmenin
   kartları, Genel her sekmenin altında. Arama yine doğrudan ayara götürüyor.
 - **Görevleri otomatik kabul et ve teslim et** QoL'e (Görevler sekmesi) geri geldi; ikisi de sen açana kadar kapalı.

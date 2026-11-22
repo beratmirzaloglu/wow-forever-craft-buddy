@@ -215,10 +215,10 @@ function Page.Groups()
     -- Quest automation (Quests.lua, ADR-093)
     { id = "questAccept", titleKey = "CONV_QUEST_ACCEPT_TITLE", descKey = "CONV_QUEST_ACCEPT_DESC", icon = "quest", section = QUESTS,
       switch = { get = function() return M:Settings().questAccept.enabled == true end, set = write("questAccept.enabled") },
-      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questAccept") } },
+      rows = { otherRow("questAccept", "CONV_OTHER_QUESTS") } },
     { id = "questTurnIn", titleKey = "CONV_QUEST_TURNIN_TITLE", descKey = "CONV_QUEST_TURNIN_DESC", icon = "check", section = QUESTS,
       switch = { get = function() return M:Settings().questTurnIn.enabled == true end, set = write("questTurnIn.enabled") },
-      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questTurnIn") } },
+      rows = { otherRow("questTurnIn", "CONV_OTHER_QUESTS") } },
     { id = "rewards", titleKey = "CONV_REWARDS_TITLE", descKey = "CONV_REWARDS_DESC", icon = "quest", section = QUESTS,
       switch = { get = function() return M:Settings().rewards.enabled == true end, set = write("rewards.enabled") },
       rows = {
@@ -251,7 +251,7 @@ function Page.Groups()
       } },
     { id = "resurrect", titleKey = "CONV_RESURRECT_TITLE", descKey = "CONV_RESURRECT_DESC", icon = "spark", section = SOCIAL,
       switch = { get = function() return M:Settings().resurrect.enabled == true end, set = write("resurrect.enabled") },
-      rows = {} },
+      rows = { otherRow("resurrect", "CONV_OTHER_RESURRECT") } },
     -- The sound follows the computer's output device (Audio.lua)
     { id = "audio", titleKey = "CONV_AUDIO_TITLE", descKey = "CONV_AUDIO_DESC", icon = "sound", section = GAME,
       switch = { get = function() return M:Settings().audio.enabled == true end, set = write("audio.enabled") },

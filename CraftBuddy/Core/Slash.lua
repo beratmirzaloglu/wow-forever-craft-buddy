@@ -111,8 +111,7 @@ Slash:Register("reset", function(arg)
     return
   end
   ns.DB:Reset()
-  Util.Print(L.RESET_DONE)
-  ReloadUI()
+  Util.Print(L.RESET_DONE) -- the player types /reload (Forever blocks ReloadUI from an addon)
 end, "HELP_RESET", "[confirm]")
 
 Slash:Register("debug", function(arg)

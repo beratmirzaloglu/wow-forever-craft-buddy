@@ -10,6 +10,7 @@ local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets = ns.UI.Theme, ns.Util, ns.UI.Widgets
 local L = ns.L
+local Compat = ns.Compat
 local UI = ns.UI
 local ipairs, pairs, type, tonumber = ipairs, pairs, type, tonumber
 local math_floor = math.floor
@@ -74,11 +75,51 @@ local function integrationDesc(id)
   return state
 end
 
+-- The interface must reload for a profile or a reset to take effect. Forever blocks ReloadUI from an addon's own
+-- code (user report 2026-11-22: "Interface action failed because of an AddOn", the settings copied but no reload), so
+-- a row asks for it: a secure macro button running /reload (the player's click runs it, as typing /reload would).
+local reloadWanted = false
+function SettingsPage.WantReload()
+  reloadWanted = true
+  if page then page:Schedule() end
+end
+
+function SettingsPage.ReloadWanted() return reloadWanted end
+
+local function reloadRow()
+  return { type = "custom", visible = function() return reloadWanted end,
+    create = function(row)
+      local box = CreateFrame("Frame", nil, row)
+      box.text = box:CreateFontString(nil, "OVERLAY")
+      box.text:SetFontObject(UI.Theme.font("body"))
+      box.text:SetJustifyH("LEFT")
+      box.text:SetWordWrap(true)
+      UI.Widgets.TextColor(box.text, "warning")
+      box.text:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
+      box.button = UI.Button:CreateMacro(box, { name = "CraftBuddyReloadButton", textKey = "SETTING_RELOAD_NOW", variant = "primary" })
+      if box.button then
+        Compat.SetMacroText(box.button, "/reload")
+        box.button:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
+        box.text:SetPoint("RIGHT", box.button, "LEFT", -UI.Theme.space[3], 0)
+      else
+        box.text:SetPoint("RIGHT", box, "RIGHT", 0, 0)
+      end
+      return box
+    end,
+    layout = function(box)
+      UI.Text.Set(box.text, box.button and "SETTING_RELOAD_DESC" or "SETTING_RELOAD_TYPE")
+      if box.button then box.button:SetWanted(reloadWanted) end
+      local height = math.max(UI.Widgets.TextHeight(box.text), box.button and UI.Theme.size.control or 0)
+      box:SetHeight(height)
+      return height
+    end }
+end
+
 local function resetClicked(button)
   if button.armed then
     ns.DB:Reset()
     Util.Print(L.RESET_DONE)
-    ReloadUI()
+    SettingsPage.WantReload()
     return
   end
   button.armed = true
@@ -144,6 +185,7 @@ local function data()
   return { id = "data", titleKey = "SETTINGS_DATA", rows = {
     { type = "button", labelKey = "SETTING_RESET", descKey = "SETTING_RESET_DESC", buttonKey = "ACTION_RESET",
       variant = "danger", onClick = resetClicked },
+    reloadRow(),
   } }
 end
 
@@ -204,7 +246,7 @@ end
 
 local function reload(key, name)
   Util.Print(L:F(key, { name = Pure.ProfileText(name) }))
-  ReloadUI()
+  SettingsPage.WantReload()
 end
 
 local function profileResetClicked(button)
@@ -227,6 +269,7 @@ end
 
 local function profiles()
   return { id = "profiles", titleKey = "SETTINGS_PROFILES", rows = {
+    reloadRow(),
     { type = "select", labelKey = "SETTING_PROFILE", descKey = "SETTING_PROFILE_DESC",
       options = function() return profileOptions() end,
       get = function() return ns.DB:GetProfile() end,

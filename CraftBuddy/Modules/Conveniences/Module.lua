@@ -120,11 +120,39 @@ function M:SetListed(itemID, list)
   self:Write("junk", junk)
 end
 
--- Addons that can repair, sell junk or loot fast too (12 §4). CraftBuddy only says they are loaded;
--- it never reads or changes their settings. folder: the AddOns folder name.
+-- Addons that can repair, sell junk, loot fast, answer or automate quests too (12 §4). A feature is true (the addon
+-- always does it), or a function that reads, never writes, the addon's own setting for it -> true | false | nil (nil:
+-- its setting cannot be read yet; both addons start with these off, so no warning). Leatrix Plus (LeaPlusDB, "On"/"Off": AutoRepairGear, AutoSellJunk,
+-- FasterLooting, AutoAcceptRes, AutomateQuests with AutoQuestAvailable / AutoQuestCompleted) and Questie
+-- (Questie.db.profile.autoAccept.enabled, .autocomplete) warn only while they do it (user report 2026-11-22: the
+-- warning showed for Leatrix with its repair off, and not for Questie's own quest automation). folder: the AddOns folder.
+local function leatrix(key, also)
+  local db = _G.LeaPlusDB
+  if type(db) ~= "table" then return nil end
+  if db[key] ~= "On" then return false end
+  if also and db[also] == "Off" then return false end
+  return true
+end
+
+local function questie(read)
+  local q = _G.Questie
+  local profile = type(q) == "table" and type(q.db) == "table" and q.db.profile
+  if type(profile) ~= "table" then return nil end
+  local ok, on = pcall(read, profile)
+  if not ok then return nil end
+  return on == true
+end
+
 Conveniences.OTHER_ADDONS = {
   { name = "Scrap", folder = "Scrap", repair = true, junk = true },
-  { name = "Leatrix Plus", folder = "Leatrix_Plus", repair = true, junk = true, loot = true, audio = true, quests = true },
+  { name = "Leatrix Plus", folder = "Leatrix_Plus",
+    repair = function() return leatrix("AutoRepairGear") end, junk = function() return leatrix("AutoSellJunk") end,
+    loot = function() return leatrix("FasterLooting") end, resurrect = function() return leatrix("AutoAcceptRes") end,
+    questAccept = function() return leatrix("AutomateQuests", "AutoQuestAvailable") end,
+    questTurnIn = function() return leatrix("AutomateQuests", "AutoQuestCompleted") end },
+  { name = "Questie", folder = "Questie",
+    questAccept = function() return questie(function(p) return type(p.autoAccept) == "table" and p.autoAccept.enabled end) end,
+    questTurnIn = function() return questie(function(p) return p.autocomplete end) end },
   { name = "AudioDeviceSync", folder = "AudioDeviceSync", audio = true },
   { name = "ElvUI", folder = "ElvUI", repair = true, junk = true, bars = true },
   { name = "ForeverPlus", folder = "ForeverPlus", bars = true },
@@ -134,15 +162,22 @@ Conveniences.OTHER_ADDONS = {
   { name = "AutoVendor", folder = "AutoVendor", repair = true, junk = true },
   { name = "SpeedyAutoLoot", folder = "SpeedyAutoLoot", loot = true },
   { name = "AutoLootPlus", folder = "AutoLootPlus", loot = true },
-  { name = "AutoTurnIn", folder = "AutoTurnIn", quests = true },
-  { name = "QuickQuest", folder = "QuickQuest", quests = true },
+  { name = "AutoTurnIn", folder = "AutoTurnIn", questAccept = true, questTurnIn = true },
+  { name = "QuickQuest", folder = "QuickQuest", questAccept = true, questTurnIn = true },
 }
 
--- Names of the loaded addons that can do a feature too ("repair" | "junk" | "loot"), in list order.
+-- Names of the loaded addons that do a feature too ("repair" | "junk" | "loot" | "questAccept" …), in list order.
 function M:OtherAddons(feature)
   local names = {}
   for _, addon in ipairs(Conveniences.OTHER_ADDONS) do
-    if addon[feature] and Compat.IsAddOnLoaded(addon.folder) then names[#names + 1] = addon.name end
+    local does = addon[feature]
+    if does and Compat.IsAddOnLoaded(addon.folder) then
+      if type(does) == "function" then
+        local ok, on = pcall(does)
+        does = ok and on == true
+      end
+      if does then names[#names + 1] = addon.name end
+    end
   end
   return names
 end
