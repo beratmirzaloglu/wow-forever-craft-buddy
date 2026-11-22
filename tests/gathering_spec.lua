@@ -212,6 +212,29 @@ describe("Glows", function()
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate = guidOf, cursorOf, getPlate
   end)
 
+  it("keeps a node the skill allows bright under the game's unable cursor (from afar)", function()
+    local G, C, Player = P.Glows, ns.Compat, ns.Services.Player
+    local nodes = ns.Data.GatherNodes
+    local ranks = { [186] = 151 }
+    local function skillOf(kind) return ranks[G.SKILL_LINE[kind]] end
+    expect({ G.SkillAllows("ore", "Iron Deposit", nodes, skillOf), G.SkillAllows("ore", "Mithril Deposit", nodes, skillOf),
+      G.SkillAllows("ore", "Forever's Own Vein", nodes, skillOf), G.SkillAllows("herb", "Peacebloom", nodes, skillOf) })
+      .toEqual({ true, false, false, false }) -- 125 ≤ 151 < 175; not listed; no Herbalism
+    local guidOf, cursorOf, nameOf, rankOf = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, Player.GetSkillRank
+    C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1735-ABC" end
+    C.UnitCursorTexture = function() return 131052 end -- unablemine
+    Player.GetSkillRank = function(_, line) return ranks[line] end
+    ns.DB:Set("modules.Professions.glows.ore", true)
+    C.GetUnitName = function() return "Iron Deposit" end
+    local look, kind = G:Look()
+    expect({ kind, look.calm }).toEqual({ "ore", nil }) -- bright
+    C.GetUnitName = function() return "Mithril Deposit" end
+    look = G:Look()
+    expect(look.calm).toBe(true) -- the skill is too low indeed: grey
+    C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, Player.GetSkillRank = guidOf, cursorOf, nameOf, rankOf
+    ns.DB:Set("modules.Professions.glows.ore", "auto")
+  end)
+
   it("tells a quest object by its name in the quest log, whatever the cursor", function()
     local Q = P.Glows.IsQuestObject
     local log = { "Gnoll Paw: 3/8", "0/6 Bundle of Wood", "Kill Murlocs: 2/10" }

@@ -16,6 +16,8 @@ CraftBuddy 3.0'dan beri **NPC veritabanı taşımaz** (ADR-060): eğitmen, satı
 | `Data/StatWeights.lua` | statik | Ekipman | `20-FEATURE-GEAR.md` §Ağırlıklar |
 | `Data/Presets.lua` | statik | İlk kurulum | `25-UI-REDESIGN.md` §7 |
 | `Data/Support.lua` | statik | Destek sayfası | `04-UI-UX.md` §4.10 |
+| `Data/GatherNodes.lua` | statik (elle) | Klasik maden ve bitkilerin istediği beceri, İngilizce adıyla (ışıltılar: uzaktan "yapamazsın" imleci) | `24-FEATURE-PROFESSIONS.md` §Işıltılar |
+| `Data/Containers.lua` | üretilen | Balıkla çıkan kapların ortalama içeriği | `24-FEATURE-PROFESSIONS.md` §Toplama oturumu |
 | `Data/Quests/Generated.lua` | üretilen | Nameplate görev işareti | `15-FEATURE-QUESTS.md` §Veri |
 | `Data/Fishing/Generated.lua` | üretilen | Nerede balık tutulur | `24-FEATURE-PROFESSIONS.md` §Nerede tutulur |
 | `Data/Recipes/Generated.lua` | üretilen | Meslek yol planı | `24-FEATURE-PROFESSIONS.md` §Yol planı |

@@ -41,6 +41,7 @@ Data\Recipes\Generated.lua
 Data\Recipes\Sources.lua
 Data\Recipes\RankTrainers.lua
 Data\Containers.lua
+Data\GatherNodes.lua
 
 Services\Player.lua
 Services\Geo.lua

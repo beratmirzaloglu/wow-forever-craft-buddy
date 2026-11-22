@@ -123,6 +123,18 @@ end
 
 local function db() return Professions.Module.db.glows end
 
+-- Whether the skill allows a vein or a herb the game's cursor calls "unable" (pure; user report 2026-11-21: grey and
+-- still from afar, bright once close: the game shows the unable cursor until the node is in reach). nodes =
+-- ns.Data.GatherNodes, skillOf(kind) -> the Mining or Herbalism rank, or nil. true only for a listed name the rank
+-- reaches; a name not listed (Forever's own nodes) or an unknown rank leaves it to the cursor.
+Glows.SKILL_LINE = { ore = 186, herb = 182 }
+function Glows.SkillAllows(kind, name, nodes, skillOf)
+  local need = nodes and nodes[kind] and type(name) == "string" and nodes[kind][name]
+  if not need then return false end
+  local rank = tonumber(skillOf(kind))
+  return rank ~= nil and rank >= need
+end
+
 local function wanted()
   local m = Professions.Module
   return m.enabled and db().enabled == true and not ns.Integrations:IsSafeMode() and #Glows:OtherAddons() == 0
@@ -248,6 +260,12 @@ function Glows:Look()
   local guid = Compat.GetSoftInteractGUID()
   if not guid or not guid:find("^GameObject") then return nil end
   local kind, low = Glows.KindOf(Compat.UnitCursorTexture(Glows.SOFT))
+  -- "unable" from afar over a node the skill allows: bright all the same
+  if low and Glows.SkillAllows(kind, Compat.GetUnitName(Glows.SOFT), ns.Data.GatherNodes, function(k)
+    return (ns.Services.Player:GetSkillRank(Glows.SKILL_LINE[k]))
+  end) then
+    low = false
+  end
   -- not a vein or herb: a quest object when the quest log asks for it by name
   if kind ~= "ore" and kind ~= "herb" and Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), questTexts()) then
     kind = "quest"

@@ -1,13 +1,17 @@
 # CraftBuddy
 
-## 1.2.1-alpha.1
+## 1.2.1-alpha.2
 
 - **Fixed:** the game's pick or cog still showed over a glowing object from afar and went only once you came close.
+- **Bright from afar.** An ore vein or herb your skill allows glowed grey and still from afar (as if your skill were
+  too low) and bright only once close. It is bright from afar now; grey only when your skill is really too low.
 
 **Türkçe**
 
 - **Düzeltme:** parlayan bir nesnenin üstünde oyunun kazması ya da çarkı uzaktan hâlâ görünüyor, ancak yaklaşınca
   gidiyordu.
+- **Uzaktan da parlak.** Becerinin yettiği bir maden ya da bitki uzaktan gri ve hareketsiz (becerin yetmiyormuş gibi),
+  ancak yaklaşınca parlak görünüyordu. Artık uzaktan da parlak; sadece becerin gerçekten yetmiyorsa gri.
 
 ## 1.2.0
 
