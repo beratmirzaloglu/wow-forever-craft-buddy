@@ -432,6 +432,24 @@ describe("Game bars: action bars (ADR-091)", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("leaves the taxi's Request Stop button drawn and clickable while the main bar is hidden or on hover", function()
+    local t = start({ actionBars = { "MainActionBar" } })
+    local bar, env = t.env.MainActionBar, t.env
+    local leave = env.CreateFrame("Button", "MainMenuBarVehicleLeaveButton", bar)
+    leave:EnableMouse(true)
+    local ignoring = false
+    function leave:SetIgnoreParentAlpha(on) ignoring = on end
+    function leave:IsIgnoringParentAlpha() return ignoring end
+    table.insert(bar.buttons, leave)
+    t.mode("action1", "hidden")
+    expect({ t.look("MainActionBar"), ignoring }).toEqual({ "0.0 - - - - m", true }) -- the bar hidden, not the button
+    t.set("action1", "mouseover")
+    expect({ t.look("MainActionBar"), ignoring }).toEqual({ "0.0 m m m m m", true })
+    t.set("action1", "shown")
+    expect({ t.look("MainActionBar"), ignoring }).toEqual({ "1.0 m m m m m", false }) -- given back
+    expect(t.ctl.errors).toEqual({})
+  end)
+
   it("keeps an action bar's buttons clickable when hidden in combat, and catches up its mouse after it", function()
     local t = start({ actionBars = { "MultiBarBottomRight" } })
     t.s.combat = true

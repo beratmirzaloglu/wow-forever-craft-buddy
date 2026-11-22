@@ -26,6 +26,12 @@
 -- the frame art), so nothing shows while the client's fade plays. Holding only the inside (1.0.0-alpha.3) was not
 -- enough on Forever: the bar stayed drawn (user report 2026-11-19, after /reload).
 --
+-- Frames inside a piece that stay the client's (user report 2026-11-21: "Request Stop" could not be clicked, and it
+-- hid with the action bars "on hover"): the taxi's and vehicle's leave button sits in MainActionBar (Forever's
+-- Blizzard_ActionBar VehicleLeaveButton.xml: parent="MainActionBar"). Its mouse is never taken and it ignores the
+-- bar's alpha while the piece is touched (SetIgnoreParentAlpha, given back after), so it shows and clicks whenever the
+-- client shows it.
+--
 -- The mouse is followed by events, not every frame: an OnEnter hook (HookScript) on the piece's buttons draws it at
 -- once, and only while the pointer is over a piece a 0.2 s timer looks whether it has left.
 local ADDON_NAME, ns = ...
@@ -43,6 +49,7 @@ local OWNER = "Conveniences.Bars"
 local SOURCE = "conveniences:bars"
 Bars.WATCH = 0.2 -- seconds between looks while the pointer is over a piece
 Bars.DEPTH = 4 -- frames under a piece that are walked (its buttons sit two or three deep)
+Bars.KEEP = { "MainMenuBarVehicleLeaveButton" } -- frames inside a piece CraftBuddy leaves as they are (above)
 
 -- The frames of each piece by the names the client gives them (V56): a piece is one or more frames, and of each
 -- frame's names the first one found wins. The micro menu's own frame comes first: its container also holds the
@@ -99,6 +106,7 @@ local editing = false
 local editHooked = false
 local inCombat = false
 local waiting = false -- a protected frame waits for the end of combat
+local keptAlpha = {} -- a Bars.KEEP frame -> whether it ignored its parent's alpha before CraftBuddy set it
 local listening = false
 local ticker
 
@@ -114,8 +122,17 @@ local function rootsOf(piece)
   return roots, names
 end
 
--- Calls fn on a frame and the frames under it (Bars.DEPTH deep).
+-- Whether a frame is one of Bars.KEEP.
+local function kept(frame)
+  for _, name in ipairs(Bars.KEEP) do
+    if _G[name] == frame then return true end
+  end
+  return false
+end
+
+-- Calls fn on a frame and the frames under it (Bars.DEPTH deep), leaving Bars.KEEP and what is under them out.
 local function each(frame, fn, depth)
+  if kept(frame) then return end
   fn(frame)
   if (depth or 0) >= Bars.DEPTH then return end
   local ok, children = pcall(function() return { frame:GetChildren() } end)
@@ -241,8 +258,38 @@ local function release(frame)
   end
 end
 
+-- Whether a frame sits under root (a few parents up).
+local function under(frame, root)
+  local parent = ask(frame, "GetParent")
+  for _ = 1, Bars.DEPTH do
+    if parent == nil then return false end
+    if parent == root then return true end
+    parent = ask(parent, "GetParent")
+  end
+  return false
+end
+
+-- Keeps the Bars.KEEP frames under a touched root drawn whatever the root's alpha (on), or gives them back.
+local function keepDrawn(root, on)
+  for _, name in ipairs(Bars.KEEP) do
+    local frame = _G[name]
+    if type(frame) == "table" and type(frame.SetIgnoreParentAlpha) == "function" and under(frame, root) then
+      if blocked(frame) then
+        waiting = true
+      elseif on and keptAlpha[frame] == nil then
+        keptAlpha[frame] = ask(frame, "IsIgnoringParentAlpha") == true
+        pcall(frame.SetIgnoreParentAlpha, frame, true)
+      elseif not on and keptAlpha[frame] ~= nil then
+        pcall(frame.SetIgnoreParentAlpha, frame, keptAlpha[frame])
+        keptAlpha[frame] = nil
+      end
+    end
+  end
+end
+
 -- Gives a root (and the frames held for it) its own alpha and mouse back and forgets them.
 local function restore(root)
+  keepDrawn(root, false)
   for frame in pairs(holding[root] or {}) do release(frame) end
   holding[root] = nil
   release(root)
@@ -258,6 +305,7 @@ local function apply(piece)
       restore(root)
     else
       setMouse(root, state.mouse)
+      keepDrawn(root, true)
       local list = holding[root] or {}
       holding[root] = list
       for _, frame in ipairs(alphaTargets(piece, root)) do

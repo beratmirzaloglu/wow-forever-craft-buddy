@@ -1,10 +1,12 @@
 # CraftBuddy
 
-## 1.2.1-alpha.2
+## 1.2.1-alpha.3
 
 - **Fixed:** the game's pick or cog still showed over a glowing object from afar and went only once you came close.
 - **Bright from afar.** An ore vein or herb your skill allows glowed grey and still from afar (as if your skill were
   too low) and bright only once close. It is bright from afar now; grey only when your skill is really too low.
+- **Fixed: Request Stop.** With the main action bar hidden or shown on hover, the taxi's Request Stop button hid with
+  it and could not be clicked. It now shows and clicks whenever the game shows it.
 
 **Türkçe**
 
@@ -12,6 +14,8 @@
   gidiyordu.
 - **Uzaktan da parlak.** Becerinin yettiği bir maden ya da bitki uzaktan gri ve hareketsiz (becerin yetmiyormuş gibi),
   ancak yaklaşınca parlak görünüyordu. Artık uzaktan da parlak; sadece becerin gerçekten yetmiyorsa gri.
+- **Düzeltme: Request Stop.** Ana eylem çubuğu gizli ya da fare üstünde gösterilirken uçuştaki Request Stop düğmesi
+  de onunla gizleniyor ve tıklanmıyordu. Artık oyun gösterdiği anda görünüyor ve tıklanıyor.
 
 ## 1.2.0
 

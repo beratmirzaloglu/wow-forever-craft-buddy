@@ -251,6 +251,8 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 
 ## Oyun çubukları (`Bars.lua`, ADR-084, ADR-091, kullanıcı istekleri 2026-11-15 ve 2026-11-19)
 
+- **Request Stop (kullanıcı raporu 2026-11-21):** uçuşun ve aracın iniş düğmesi (`MainMenuBarVehicleLeaveButton`) Forever'da `MainActionBar`'ın içinde (Blizzard_ActionBar `VehicleLeaveButton.xml`). Ana çubuk gizli ya da fare üstünde gösterken düğme çubuğun saydamlığını devralıp kayboluyor, gizliyken fare tıklaması da alınıyordu. Artık `Bars.KEEP` listesindeki çerçevelerin faresine dokunulmaz ve çubuk dokunuluyken çubuğun saydamlığını yok sayarlar (`SetIgnoreParentAlpha`, eski hâli geri verilir): oyun düğmeyi gösterdiği anda görünür ve tıklanır.
+
 - Oyunun kendi parçaları, her biri `Görünür` (varsayılan), `Fare üstünde`, `Savaşta gizli` veya `Gizli`. Kartın anahtarı `bars.enabled` (varsayılan kapalı); kapalıyken ya da her parça `Görünür`ken hiçbir frame'e dokunulmaz, olay dinlenmez (ADR-072). Ayarlar `bars.<parça>`.
 
 | Parça | Frame (ilk bulunan) |
