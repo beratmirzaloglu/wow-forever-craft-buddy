@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.2.2-alpha.6
+
+- **Skinning key.** Pick a key on the Skinnable corpses card: while a corpse you can skin is in front, it skins it,
+  no aiming, no clicking. Not on a grey corpse; the rest of the time the key does what you bound to it. It can be the
+  same key as the gather key.
+
+**Türkçe**
+
+- **Deri yüzme tuşu.** Deri yüzülebilir cesetler kartından bir tuş seç: önünde derisini yüzebileceğin bir ceset varken
+  o tuş derisini yüzer, nişan almadan, tıklamadan. Gri cesette değil; geri kalan zamanda tuş ona atadığın şeyi yapar.
+  Toplama tuşuyla aynı tuş olabilir.
+
 ## 1.2.2-alpha.5
 
 - **Brighter once in reach.** An ore vein or herb your skill allows glows small, dim and still from afar, and grows,

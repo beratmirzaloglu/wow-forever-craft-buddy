@@ -18,6 +18,12 @@
 -- tells. A corpse turns skinnable once its loot is gone: the loot window closing, and a slow look
 -- (Skinning.TICK, only while a corpse is in reach or has a nameplate) catch it.
 --
+-- The skinning key (skinning.key, none by default; user request 2026-11-22): while a corpse the skill allows is in
+-- front ("ready", not a grey one), the player's chosen key is the game's interact key (an override binding to
+-- INTERACTTARGET, like the gather key: CraftBuddy never writes the player's key bindings); otherwise the key does what
+-- the player bound to it. It may be the gather key too: both bind the same action, each on its own owner. Let go before
+-- a fight's lockdown (PLAYER_REGEN_DISABLED) and while the mark is off.
+--
 -- The player wins: an option the player (or another addon) changes while CraftBuddy holds it is let go and not
 -- written again until the switch is turned off and on (CVarGuard). While the switch is off nothing listens.
 local ADDON_NAME, ns = ...
@@ -63,6 +69,8 @@ local plateHold -- nil, "held" (the nameplate option is CraftBuddy's now), "comb
 local reach -- nil, "held" (CraftBuddy switched the interact key's soft targeting on) or "pending" (refused: after combat)
 local ticker
 local lootTimer
+local keyOwner -- the frame the skinning key's override binding belongs to
+local keyBound -- the key that skins now, or nil
 
 local function M() return Professions.Module end
 local function db() return Professions.Module.db.skinning end
@@ -157,6 +165,44 @@ local function checkPlates()
 end
 
 ---------------------------------------------------------------------------
+-- The skinning key
+---------------------------------------------------------------------------
+
+-- The key that skins the corpse in front (pure but for the settings): its verdict, or nil for nothing.
+function Skinning.KeyFor(verdict)
+  if verdict ~= "ready" then return nil end
+  local key = db().key
+  return type(key) == "string" and key ~= "" and key or nil
+end
+
+local function bindKey(verdict)
+  if Compat.InCombat() then return end
+  local target = Skinning.KeyFor(verdict)
+  if target == keyBound then return end
+  if not keyOwner then keyOwner = CreateFrame("Frame") end
+  Compat.ClearOverrideBindings(keyOwner)
+  keyBound = nil
+  if target and Compat.SetOverrideAction(keyOwner, target, "INTERACTTARGET") then keyBound = target end
+end
+
+function Skinning:GetKeyBinding() return keyBound end
+
+-- Sets the skinning key (nil: none); says what it does.
+function Skinning:SetKey(key)
+  local before = key and Compat.GetBindingAction(key)
+  ns.DB:Set(Professions.Module.PATH .. "skinning.key", key or false)
+  if key then
+    Util.Print(L:F(before and "SKINNING_KEY_SET_KEPT" or "SKINNING_KEY_SET", { key = Compat.GetBindingText(key),
+      action = before and (_G["BINDING_NAME_" .. before] or before) or nil }))
+  else
+    Util.Print(L.SKINNING_KEY_CLEARED)
+  end
+  bindKey(nil)
+  if running then self:Evaluate() end
+  return true
+end
+
+---------------------------------------------------------------------------
 -- Looking
 ---------------------------------------------------------------------------
 
@@ -210,6 +256,7 @@ function Skinning:Evaluate()
   else
     ns.UI.NameplateBeacons:Clear(Skinning.SOFT)
   end
+  bindKey(softVerdict)
   setTicking(watch)
 end
 
@@ -240,6 +287,7 @@ end
 -- Combat starts (before the lockdown): the nameplate option goes back now, the marks go away.
 local function onCombat()
   fighting = true
+  bindKey(nil)
   checkPlates()
   releasePlates("combat")
   setTicking(false)
@@ -272,6 +320,7 @@ local function stopRunning()
   if not running then return end
   running = false
   Events:OffAll(OWNER)
+  bindKey(nil)
   setTicking(false)
   if lootTimer then
     lootTimer:Cancel()

@@ -475,6 +475,21 @@ function Page.Groups()
         UI.SettingRows.OtherAddons(function() return Skinning:OtherAddons() end, "SKINNING_OTHER"),
         { type = "toggle", labelKey = "SKINNING_LOW", descKey = "SKINNING_LOW_DESC",
           get = on("skinning", "low"), set = write("skinning.low") },
+        -- the skinning key (Skinning.lua)
+        { type = "value", labelKey = "SKINNING_KEY", descKey = "SKINNING_KEY_DESC",
+          value = function()
+            if Fishing:IsCapturing() then return L.FISHING_KEY_WAITING end
+            local key = M.db.skinning.key
+            return type(key) == "string" and key ~= "" and Compat.GetBindingText(key) or L.FISHING_KEY_NONE
+          end },
+        { type = "button", labelKey = "SKINNING_SET_KEY", descKey = "ENCHANT_SET_KEY_DESC", buttonKey = "FISHING_SET_KEY_BUTTON",
+          onClick = function()
+            Fishing:CaptureKey(relayout, function(key) return Skinning:SetKey(key) end)
+            relayout()
+          end },
+        { type = "button", labelKey = "SKINNING_CLEAR_KEY", buttonKey = "ACTION_REMOVE",
+          onClick = function() Skinning:SetKey(nil); relayout() end,
+          visible = function() local key = M.db.skinning.key return type(key) == "string" and key ~= "" end },
         { type = "info", labelKey = "SKINNING_HOW", descKey = "SKINNING_HOW_DESC" },
         { type = "info", labelKey = "SKINNING_NOT_KNOWN", descKey = "SKINNING_NOT_KNOWN_DESC",
           visible = function() return not Skinning:Knows() end },

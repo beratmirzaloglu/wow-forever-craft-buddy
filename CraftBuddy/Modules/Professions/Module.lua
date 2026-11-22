@@ -37,7 +37,8 @@ local M = ns.ModuleManager:Register("Professions", {
       -- P35); upgrades: whose word the Upgrades tab takes ("auto" | an upgrade source's id, Services/Upgrades)
     autoOpen = { enabled = false }, -- the CraftBuddy window opens and closes with the profession window (AutoOpen.lua)
     guidePlace = { locked = false }, -- UI.Movable; no x and y: beside the profession window
-    skinning = { enabled = true, low = true }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low
+    skinning = { enabled = true, low = true, key = false }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low;
+      -- key: the skinning key (Skinning.lua)
     tracking = { enabled = true }, -- an icon while Find Herbs or Find Minerals is off (Tracking.lua)
     trackingPlace = { point = "CENTER", relPoint = "CENTER", x = 0, y = 120, locked = false }, -- UI.Movable
     sessions = { kind = "fishing", autoStart = true, autoStop = true, price = "auction" }, -- price: "auction" |

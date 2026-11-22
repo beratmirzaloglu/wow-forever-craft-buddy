@@ -419,4 +419,33 @@ describe("Skinnable corpse mark", function()
     t.s.skill = 10
     expect(notKnown.visible()).toBe(false)
   end)
+  it("makes the skinning key interact only while a corpse it may skin is in front (user request 2026-11-22)", function()
+    local t = start({ skill = 50 })
+    local C, overrides = t.ns.Compat, {}
+    C.SetOverrideAction = function(_, key, action) overrides[key] = action return true end
+    C.ClearOverrideBindings = function() overrides = {} return true end
+    expect(t.M.defaults.skinning.key).toBe(false)
+    t.on()
+    t.Skinning:SetKey("G")
+    t.corpse("wolf")
+    t.corpse("bear", { level = 30 }) -- needs 150: grey
+    t.face("wolf")
+    expect({ t.Skinning:GetKeyBinding(), overrides.G }).toEqual({ "G", "INTERACTTARGET" })
+    t.face("bear")
+    expect({ t.Skinning:GetKeyBinding(), overrides.G }).toEqual({ nil, nil })
+    t.face("wolf")
+    t.ctl.Fire("PLAYER_REGEN_DISABLED") -- a fight: let go before the lockdown
+    expect(t.Skinning:GetKeyBinding()).toBeNil()
+    t.ctl.Fire("PLAYER_REGEN_ENABLED")
+    expect(t.Skinning:GetKeyBinding()).toBe("G")
+    t.face(nil)
+    expect(t.Skinning:GetKeyBinding()).toBeNil()
+    t.face("wolf")
+    t.on(false) -- the mark off: the key is the player's again
+    expect({ t.Skinning:GetKeyBinding(), overrides.G }).toEqual({ nil, nil })
+    t.on()
+    t.Skinning:SetKey(nil)
+    expect({ t.Skinning:GetKeyBinding(), t.ns.DB:Get("modules.Professions.skinning.key") }).toEqual({ nil, false })
+    expect(t.ctl.errors).toEqual({})
+  end)
 end)
