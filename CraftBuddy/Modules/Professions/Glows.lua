@@ -56,6 +56,19 @@ Glows.ICON_CVARS = { SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1
 -- reads it) and the game's icon on it goes (SoftTargetIconInteract: Forever's NamePlateDriverMixin
 -- UpdateSoftTargetIconInternal shows the cog only with it on). Making the icon see-through did not do (the cog stayed).
 Glows.ICON_BEACON_CVARS = { SoftTargetIconGameObject = "1", SoftTargetIconInteract = "0" }
+-- Nameplate addons that draw the soft target icon themselves and read SoftTargetIconInteract only when a nameplate comes
+-- and when the object in front changes (Platynator's NameplateMixin:UpdateSoftInteract): the icon option is held off
+-- from the start with one loaded, or it draws the pick from afar and keeps it until the object in front changes (user
+-- report 2026-11-22). Only their being loaded is read.
+Glows.ICON_ADDONS = { "Platynator" }
+
+-- Whether a loaded nameplate addon draws the soft target icon itself (Glows.ICON_ADDONS).
+function Glows.AddonDrawsIcon()
+  for _, folder in ipairs(Glows.ICON_ADDONS) do
+    if Compat.IsAddOnLoaded(folder) then return true end
+  end
+  return false
+end
 Glows.LOOK = {
   ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.SCALE, strong = true },
   herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.SCALE, strong = true },
@@ -194,7 +207,8 @@ local function showIcon(mode)
   if mode == iconShown then return end
   iconShown = mode
   if mode then
-    ns.Services.CVarGuard:Apply(Glows.ICON_OWNER, mode == "beacon" and Glows.ICON_BEACON_CVARS or Glows.ICON_CVARS)
+    local quiet = mode == "beacon" or Glows.AddonDrawsIcon()
+    ns.Services.CVarGuard:Apply(Glows.ICON_OWNER, quiet and Glows.ICON_BEACON_CVARS or Glows.ICON_CVARS)
   else
     ns.Services.CVarGuard:Release(Glows.ICON_OWNER)
   end

@@ -1,5 +1,16 @@
 # CraftBuddy
 
+## 1.2.2-alpha.15
+
+- **Fixed: the pick over a glowing ore from afar with Platynator.** Platynator draws the game's icon itself and looks
+  at its option only when the vein first shows; the option is now off from the start with Platynator loaded, so only
+  the glow shows.
+
+**Türkçe**
+
+- **Düzeltme: Platynator ile parlayan madenin üstünde uzaktan kazma.** Platynator oyunun ikonunu kendisi çiziyor ve
+  ayarına sadece maden ilk göründüğünde bakıyor; Platynator yüklüyken ayar artık baştan kapalı, sadece ışık görünüyor.
+
 ## 1.2.2-alpha.14
 
 - **Fixed: still two hides with Platynator.** Platynator's hide is found on its own frame too now, so CraftBuddy

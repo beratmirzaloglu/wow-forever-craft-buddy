@@ -217,6 +217,28 @@ describe("Glows", function()
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate = guidOf, cursorOf, getPlate
   end)
 
+  it("holds the icon option off from the start with Platynator, which reads it only when the nameplate comes", function()
+    local G, C = P.Glows, ns.Compat
+    local guidOf, cursorOf, getPlate = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate
+    C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1617-ABC" end
+    C.UnitCursorTexture = function() return 131025 end -- a vein
+    C.GetNamePlate = function() return nil end -- no nameplate yet: the game's icon would mark it
+    local Guard = ns.Services.CVarGuard
+    local apply = Guard.Apply
+    local interact = {}
+    Guard.Apply = function(self, owner, v)
+      if owner == G.ICON_OWNER then interact[#interact + 1] = v.SoftTargetIconInteract end
+      return apply(self, owner, v)
+    end
+    ctl.loadedAddons.Platynator = true
+    ns.DB:Set("modules.Professions.glows.enabled", true)
+    expect({ G.AddonDrawsIcon(), interact }).toEqual({ true, { "0" } })
+    ns.DB:Set("modules.Professions.glows.enabled", false)
+    ctl.loadedAddons.Platynator = nil
+    Guard.Apply = apply
+    C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate = guidOf, cursorOf, getPlate
+  end)
+
   it("keeps a node the skill allows bright under the game's unable cursor (from afar)", function()
     local G, C, Player = P.Glows, ns.Compat, ns.Services.Player
     local nodes = ns.Data.GatherNodes
