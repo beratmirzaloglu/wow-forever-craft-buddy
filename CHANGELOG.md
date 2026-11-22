@@ -1,5 +1,18 @@
 # CraftBuddy
 
+## 1.2.2-alpha.9
+
+- **Fixed: Pawn upgrades.** With Pawn (and no ForeverGear) the guide's Upgrades tab stayed on "Checking the
+  items…", the percentages in Missing recipes and the Pawn scale list stayed empty, and the best quest reward did not
+  glow: CraftBuddy waited for a Pawn flag that other addons cannot see. It now asks Pawn's own "ready" call.
+
+**Türkçe**
+
+- **Düzeltme: Pawn yükseltmeleri.** Pawn ile (ForeverGear olmadan) rehberin Yükseltmeler sekmesi "Eşyalara
+  bakılıyor…" yazısında kalıyordu; Eksik tarifler'deki yüzdeler ve Pawn ölçek listesi boş kalıyordu, en iyi görev
+  ödülü parlamıyordu: CraftBuddy, Pawn'ın başka addonların göremediği bir işaretini bekliyordu. Artık Pawn'ın kendi
+  "hazır mısın" çağrısına soruyor.
+
 ## 1.2.2-alpha.8
 
 - **Fixed: the Reload now button** did not show beside "Reload the interface to use the change" on the Profiles

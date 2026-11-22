@@ -173,7 +173,7 @@ end
 function Upgrades:PawnScales()
   local out = {}
   local fn = _G.PawnGetAllScalesEx
-  if not (self:IsAvailable("pawn") and _G.PawnIsInitialized == true and type(fn) == "function") then return out end
+  if not (self:IsAvailable("pawn") and Upgrades.PawnReady() and type(fn) == "function") then return out end
   local ok, list = pcall(fn)
   if not ok or type(list) ~= "table" then return out end
   for _, scale in ipairs(list) do
@@ -212,10 +212,22 @@ end
 ---------------------------------------------------------------------------
 -- Pawn: PawnShouldItemLinkHaveUpgradeArrow(link, checkLevel) -> true | false | nil ("not sure yet": no item
 -- data, or over its time budget of 2/60 of each quarter second). It complains in chat when asked before
--- PawnIsInitialized. Its documented contract for other addons (Pawn.lua).
+-- Pawn is ready (Upgrades.PawnReady). Its documented contract for other addons (Pawn.lua).
 ---------------------------------------------------------------------------
 
 local pawnOn = false
+
+-- Whether Pawn is ready to work out upgrades: its documented PawnIsReady() (user report 2026-11-22: the guide's Upgrades
+-- stayed on "Checking the items…"; PawnIsInitialized is local to Pawn.lua, never a global, so reading it always said
+-- "not yet"). A global of that name is still taken, should a Pawn version have one.
+function Upgrades.PawnReady()
+  local fn = _G.PawnIsReady
+  if type(fn) == "function" then
+    local ok, ready = pcall(fn)
+    return ok and ready == true
+  end
+  return _G.PawnIsInitialized == true
+end
 
 local function pawnApi()
   local fn = _G.PawnShouldItemLinkHaveUpgradeArrow
@@ -245,7 +257,7 @@ Upgrades:Register({
   id = "pawn", label = "Pawn",
   available = function() return pawnOn and pawnApi() ~= nil end,
   check = function(link)
-    if _G.PawnIsInitialized ~= true then return nil end
+    if not Upgrades.PawnReady() then return nil end
     -- Pawn's own item data first, by the chosen scale (user report 2026-11-22: a reward Pawn's tooltip called
     -- +350 % did not glow). The arrow API below is throttled to 2/60 of each quarter second shared with every bag
     -- addon asking it, so it can answer "not sure" until the reward mark gives up.
@@ -260,7 +272,7 @@ Upgrades:Register({
   -- shows (Upgrades:PawnScale; 0: no upgrade). PawnIsItemAnUpgrade's PercentUpgrade is a share (0.15: 15 %).
   amount = function(link)
     local getData, isUpgrade = _G.PawnGetItemData, _G.PawnIsItemAnUpgrade
-    if _G.PawnIsInitialized ~= true or type(getData) ~= "function" or type(isUpgrade) ~= "function" then return nil end
+    if not Upgrades.PawnReady() or type(getData) ~= "function" or type(isUpgrade) ~= "function" then return nil end
     local item = getData(link)
     if type(item) ~= "table" then return nil end
     return Upgrades.PawnPercent(isUpgrade(item), Upgrades:PawnScale())

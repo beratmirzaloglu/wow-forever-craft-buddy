@@ -1,7 +1,7 @@
 -- Services/Upgrades (docs/24-FEATURE-PROFESSIONS.md §Yükseltmeler, docs/12-COMPATIBILITY.md §3, ADR-068): whose
 -- word an upgrade is. A fake Pawn and a fake ForeverGear, each with the public contract its own source documents:
 -- Pawn's PawnShouldItemLinkHaveUpgradeArrow(link, checkLevel) -> true | false | nil (it complains when asked before
--- PawnIsInitialized; registering as a bag addon would switch its bag arrows off), ForeverGear's ForeverGearAPI
+-- PawnIsReady(); registering as a bag addon would switch its bag arrows off), ForeverGear's ForeverGearAPI
 -- (IsReady, IsUpgrade, RegisterCallback, UnregisterCallback).
 
 local function link(id) return "|cff1eff00|Hitem:" .. id .. "::::|h[Item " .. id .. "]|h|r" end
@@ -12,7 +12,7 @@ local function start(opts)
   local s = { pawnAsked = {}, pawnBags = 0, fgCallbacks = {}, fgUnregistered = 0, pawnReady = opts.pawnReady ~= false }
   local globals = { UISpecialFrames = {} }
   if opts.pawn then
-    globals.PawnIsInitialized = s.pawnReady
+    globals.PawnIsReady = function() return s.pawnReady end -- Pawn's own flag is local to Pawn.lua
     globals.PawnShouldItemLinkHaveUpgradeArrow = function(l, checkLevel)
       s.pawnAsked[#s.pawnAsked + 1] = { idOf(l), checkLevel }
       return opts.pawn[idOf(l)]
@@ -109,7 +109,7 @@ describe("Upgrades from Pawn", function()
   it("waits for Pawn to initialize, and stays away when the player switches it off", function()
     local t = start({ pawn = { [10] = true }, pawnReady = false })
     expect({ t.U:Ask("pawn", link(10)), #t.s.pawnAsked }).toEqual({ nil, 0 })
-    t.env.PawnIsInitialized = true
+    t.s.pawnReady = true
     expect(t.U:Ask("pawn", link(10))).toBe(true)
     local before = t.changes
     t.ns.Integrations:SetEnabled("pawn", false)

@@ -382,7 +382,7 @@ local function start(opts)
   end
   if opts.pawn then -- Pawn's contract (Pawn.lua): true, false, or nil while it is not sure yet
     s.pawnAsked = 0
-    globals.PawnIsInitialized = true
+    globals.PawnIsReady = function() return true end
     globals.PawnShouldItemLinkHaveUpgradeArrow = function(l)
       s.pawnAsked = s.pawnAsked + 1
       return opts.pawn[tonumber(tostring(l):match("item:(%d+)"))]
