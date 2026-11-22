@@ -1,12 +1,14 @@
 # CraftBuddy
 
-## 1.2.2-alpha.3
+## 1.2.2-alpha.4
 
 - **Brighter once in reach.** An ore vein or herb your skill allows glows small, dim and still from afar, and grows,
   breathes and shines with a second halo once you are close enough to gather it: you can tell when a click works.
 - **Pawn's upgrade percentages.** Missing recipes and the guide's Upgrades now show them with Pawn too (they showed
   only with ForeverGear). Pick the Pawn scale they follow above the list: the best of your scales, or one of them.
-- **Auto-accept and auto turn in quests** are back in QoL (Loot & quests), both off until you switch them on. Hold
+- **QoL in tabs.** Vendor & loot · Quests · Social · Interface: one tab of cards at a time instead of one long
+  list, General under each. The search still goes straight to a setting.
+- **Auto-accept and auto turn in quests** are back in QoL (Quests tab), both off until you switch them on. Hold
   Shift to do it yourself; with a choice of rewards you pick (the best one glows).
 - **Routes fly from a flight master you do not know yet** when that is faster (walk there, learn it, fly). No more
   detours just to learn flight paths: from Nighthaven a ~10 minute flight had become a 39 minute route.
@@ -20,7 +22,9 @@
 - **Pawn'ın yükseltme yüzdeleri.** Eksik tarifler ve rehberin Yükseltmeler sekmesi artık Pawn ile de gösteriyor
   (sadece ForeverGear ile çıkıyordu). Listenin üstünden hangi Pawn ölçeğine göre olacağını seç: ölçeklerinin en
   iyisi ya da biri.
-- **Görevleri otomatik kabul et ve teslim et** QoL'e (Yağma ve görevler) geri geldi; ikisi de sen açana kadar kapalı.
+- **QoL sekmelerde.** Satıcı ve yağma · Görevler · Sosyal · Arayüz: tek uzun liste yerine bir seferde bir sekmenin
+  kartları, Genel her sekmenin altında. Arama yine doğrudan ayara götürüyor.
+- **Görevleri otomatik kabul et ve teslim et** QoL'e (Görevler sekmesi) geri geldi; ikisi de sen açana kadar kapalı.
   Kendin yapmak için Shift'i basılı tut; ödül seçimi varsa sen seçersin (en iyisi parlar).
 - **Rotalar bilmediğin bir uçuş ustasından da kalkıyor**, daha hızlıysa (oraya yürü, öğren, uç). Sadece uçuş noktası
   öğrenmek için yoldan sapma yok: Nighthaven'dan ~10 dakikalık uçuş 39 dakikalık bir rota olmuştu.

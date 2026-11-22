@@ -22,7 +22,10 @@
 --   page:SetGroups(groups)      -- other cards
 --
 -- Groups with section = "KEY" get a section heading over their first card; with two or more sections
--- the header shows a chip per section that scrolls to it (and follows the scrolling). Inside a tabbed page
+-- the header shows a chip per section that scrolls to it (and follows the scrolling).
+-- opts.tabs (QoL, user request 2026-11-22: "too many settings in one list"): the sections are tabs instead, and only
+-- the chosen tab's cards show (no section headings: the tab names them); a group with everyTab = true (General)
+-- shows under every tab. page:SelectTab(key), page:GetTab(); Reveal and ScrollToSection go to the card's tab. Inside a tabbed page
 -- (parent.craftbuddyEmbedded: Settings, a profession page) the title is not drawn: the tabs name the page.
 local ADDON_NAME, ns = ...
 
@@ -53,6 +56,47 @@ local function placeSection(self, key, y)
   return y + Theme.size.listHeader + Theme.space[1]
 end
 
+-- The sections in page order (the tabs of a tabbed page).
+local function sectionKeys(self)
+  local keys, seen = {}, {}
+  for _, card in ipairs(self.cards) do
+    local key = card.group.section
+    if key and not card.group.everyTab and not seen[key] then
+      seen[key] = true
+      keys[#keys + 1] = key
+    end
+  end
+  return keys
+end
+
+-- Whether a card shows under the chosen tab (always on a page without tabs).
+local function inTab(self, card)
+  if not self.tabbed or card.group.everyTab then return true end
+  return card.group.section == self:GetTab()
+end
+
+function Methods:GetTab()
+  if not self.tabbed then return nil end
+  local keys = sectionKeys(self)
+  for _, key in ipairs(keys) do
+    if key == self.tab then return key end
+  end
+  return keys[1]
+end
+
+function Methods:SelectTab(key)
+  if not self.tabbed then return false end
+  for _, k in ipairs(sectionKeys(self)) do
+    if k == key then
+      self.tab = key
+      self.scroll:SetVerticalScroll(0)
+      self:Relayout()
+      return true
+    end
+  end
+  return false
+end
+
 function Methods:Relayout()
   local Theme = UI.Theme
   local child = self.child
@@ -60,9 +104,13 @@ function Methods:Relayout()
   for _, header in pairs(self.sectionHeaders) do header:Hide() end
   local y, section = 0, nil
   for _, card in ipairs(self.cards) do
-    if UI.SettingRows:LayoutCard(card) then
+    if not inTab(self, card) then
+      card:Hide()
+    elseif UI.SettingRows:LayoutCard(card) then
       local key = card.group.section
-      if key and key ~= section then
+      if self.tabbed then
+        key = nil -- the tab names the cards
+      elseif key and key ~= section then
         if y > 0 then y = y + Theme.space[1] end
         y = placeSection(self, key, y)
       end
@@ -88,6 +136,32 @@ function Methods:LayoutHeader()
   self.subtitle:SetPoint("TOPLEFT", self.header, "TOPLEFT", 0, -y)
   self.subtitle:SetPoint("RIGHT", self.header, "RIGHT", 0, 0)
   if (self.subtitle:GetText() or "") ~= "" then y = y + Widgets.TextHeight(self.subtitle) end
+  if self.tabbed then
+    local keys = sectionKeys(self)
+    local signature = table.concat(keys, ",")
+    if self.tabsSignature ~= signature then
+      local tabs = {}
+      for i, key in ipairs(keys) do tabs[i] = { value = key, textKey = key } end
+      if not self.tabsRow then
+        self.tabsRow = UI.Tabs:Create(self.header, { line = true, tabs = tabs,
+          get = function() return self:GetTab() end, set = function(key) self:SelectTab(key) end })
+      else
+        self.tabsRow:SetTabs(tabs)
+      end
+      self.tabsSignature = signature
+    end
+    self.tabsRow:ClearAllPoints()
+    self.tabsRow:SetPoint("TOPLEFT", self.header, "TOPLEFT", 0, -(y + Theme.space[3]))
+    self.tabsRow:SetPoint("RIGHT", self.header, "RIGHT", 0, 0)
+    self.tabsRow:Show()
+    self.tabsRow:Refresh()
+    y = y + Theme.space[3] + Theme.size.tabs
+    self.header:SetHeight(y)
+    self.scroll:ClearAllPoints()
+    self.scroll:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(y + Theme.space[3]))
+    self.scroll:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
+    return
+  end
   local keys = {}
   for _, s in ipairs(self.sectionTops) do keys[#keys + 1] = s.key end
   local signature = table.concat(keys, ",")
@@ -141,6 +215,7 @@ function Methods:ScrollTo(y)
 end
 
 function Methods:ScrollToSection(key)
+  if self.tabbed then return self:SelectTab(key) end
   for _, s in ipairs(self.sectionTops or {}) do
     if s.key == key then
       self.pinnedSection = key
@@ -181,6 +256,7 @@ end
 function Methods:Reveal(cardId, labelKey)
   local card = self:GetCard(cardId)
   if not card then return false end
+  if self.tabbed and not card.group.everyTab and card.group.section then self.tab = card.group.section end
   self:Relayout()
   local _, _, _, _, y = card:GetPoint(1)
   self:ScrollTo(-(y or 0) - UI.Theme.space[2])
@@ -219,6 +295,7 @@ function CardPage:Create(parent, opts)
   local page = CreateFrame("Frame", nil, parent)
   Widgets.Mix(page, Methods)
   page.embedded = parent and parent.craftbuddyEmbedded == true or nil
+  page.tabbed = opts.tabs == true or nil
 
   page.header = CreateFrame("Frame", nil, page)
   page.header:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)

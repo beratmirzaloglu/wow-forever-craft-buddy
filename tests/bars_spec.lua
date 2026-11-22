@@ -495,6 +495,7 @@ describe("Game bars card", function()
 
   it("is a Game card on the Conveniences page with every piece and its mode", function()
     MF:Open("Conveniences")
+    Conveniences.Page:GetFrame():SelectTab("CONV_SECTION_GAME") -- the Interface tab (QoL's tabs, 2026-11-22)
     card = Conveniences.Page:GetFrame():GetCard("bars")
     M:Write("bars.enabled", true)
     settle()

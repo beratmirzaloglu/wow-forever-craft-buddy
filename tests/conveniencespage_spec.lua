@@ -63,7 +63,7 @@ describe("Conveniences page", function()
     expect({ page.title:GetText(), page.subtitle:GetText() }).toEqual({ "QoL", "CraftBuddy handles it at vendors, when you loot and when someone asks" })
     expect({ repair.headTitle:GetText(), repair.headDesc:GetText(), junk.headTitle:GetText(), repair.headIcon.icon })
       .toEqual({ "Auto-repair", "Repairs your gear when you open a vendor.", "Auto-sell junk", "hammer" })
-    expect({ general.overline:IsShown(), general.headTitle }).toEqual({ false, nil }) -- the section names it
+    expect({ general.overline:IsShown(), general.headTitle }).toEqual({ true, nil }) -- under every tab, its own name
     expect({ repair.switch:GetChecked(), junk.switch:GetChecked(), general.switch }).toEqual({ false, false, nil })
     expect({ repair.folded, texts(repair), repair.divider:IsShown() }).toEqual({ true, {}, false })
     local source = row(repair, "CONV_REPAIR_SOURCE")
@@ -71,18 +71,22 @@ describe("Conveniences page", function()
     expect(page:GetItemList("never"):IsEnabled()).toBe(false)
   end)
 
-  it("groups the cards in sections and scrolls to one from its chip", function()
-    local keys, ids = {}, {}
-    for _, s in ipairs(page.sectionTops) do keys[#keys + 1] = s.key end
-    for _, card in ipairs(page.cards) do ids[#ids + 1] = card.group.id end
-    expect(keys).toEqual({ "CONV_SECTION_VENDOR", "CONV_SECTION_LOOT", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME", "SETTINGS_GENERAL" })
-    expect(ids).toEqual({ "repair", "junk", "food", "loot", "rewards", "bop", "questAccept", "questTurnIn", "duel", "invite", "resurrect", "audio", "cursor", "bars", "general" })
-    expect({ page.chips:IsShown(), #page.chips.segments, page.sectionHeaders.CONV_SECTION_LOOT.label:GetText() })
-      .toEqual({ true, 5, "LOOT & QUESTS" })
-    expect(page.currentSection).toBe("CONV_SECTION_VENDOR")
-    fire(page.chips.segments[3], "OnClick")
-    expect(page.currentSection).toBe("CONV_SECTION_SOCIAL")
+  it("shows one tab of cards at a time, General under each (user request 2026-11-22)", function()
+    local function shown()
+      local ids = {}
+      for _, card in ipairs(page.cards) do if card:IsShown() then ids[#ids + 1] = card.group.id end end
+      return ids
+    end
+    expect({ page:GetTab(), page.tabsRow:IsShown(), page.chips }).toEqual({ "CONV_SECTION_VENDOR", true, nil })
+    expect(shown()).toEqual({ "repair", "junk", "food", "loot", "bop", "general" })
+    expect(page:SelectTab("CONV_SECTION_QUESTS")).toBe(true)
+    expect(shown()).toEqual({ "questAccept", "questTurnIn", "rewards", "general" })
+    expect(page:ScrollToSection("CONV_SECTION_SOCIAL")).toBe(true)
+    expect(shown()).toEqual({ "duel", "invite", "resurrect", "general" })
     expect(page:ScrollToSection("NOPE")).toBe(false)
+    expect(page:Reveal("cursor")).toBe(true) -- the search goes to the card's tab
+    expect({ page:GetTab(), shown() }).toEqual({ "CONV_SECTION_GAME", { "audio", "cursor", "bars", "general" } })
+    page:SelectTab("CONV_SECTION_VENDOR")
   end)
 
   it("switches auto-repair on and locks the guild choices outside a guild", function()
@@ -237,8 +241,8 @@ describe("Conveniences page", function()
     settle()
     expect({ page.title:GetText(), repair.headTitle:GetText(), junk.headTitle:GetText(), row(repair, "CONV_REPAIR_SOURCE").label:GetText() })
       .toEqual({ "Kolaylıklar", "Otomatik tamir", "Çöpleri otomatik sat", "Para kaynağı" })
-    expect({ repair.headDesc:GetText(), page.sectionHeaders.CONV_SECTION_VENDOR.label:GetText() })
-      .toEqual({ "Satıcıyı açınca eşyaların tamir edilir.", "SATICIDA" })
+    expect({ repair.headDesc:GetText(), ns.L.CONV_SECTION_VENDOR })
+      .toEqual({ "Satıcıyı açınca eşyaların tamir edilir.", "Satıcı ve yağma" })
     expect(page:GetItemList("never").box.label:GetText()).toBe("Eşyayı buraya sürükle")
     expect(page:GetCard("loot").headTitle:GetText()).toBe("Hızlı yağma")
     ns.Locale:Set("enUS")

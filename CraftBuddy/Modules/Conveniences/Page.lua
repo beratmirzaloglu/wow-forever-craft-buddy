@@ -165,7 +165,9 @@ end
 
 -- Every card in page order.
 function Page.Groups()
-  local VENDOR, LOOT, SOCIAL, GAME = "CONV_SECTION_VENDOR", "CONV_SECTION_LOOT", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME"
+  -- the page's tabs (user request 2026-11-22): vendor and loot · quests · social · interface; General under each
+  local VENDOR, QUESTS, SOCIAL, GAME = "CONV_SECTION_VENDOR", "CONV_SECTION_QUESTS", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME"
+  local LOOT = VENDOR
   return {
     { id = "repair", titleKey = "CONV_REPAIR_TITLE", descKey = "CONV_REPAIR_DESC", icon = "hammer", section = VENDOR,
       switch = { get = function() return M:Settings().repair.enabled == true end, set = write("repair.enabled") },
@@ -207,7 +209,17 @@ function Page.Groups()
         { type = "info", labelKey = "CONV_LOOT_GAME_OFF", descKey = "CONV_LOOT_GAME_OFF_DESC",
           visible = function() return not Compat.IsAutoLootDefault() end },
       } },
-    { id = "rewards", titleKey = "CONV_REWARDS_TITLE", descKey = "CONV_REWARDS_DESC", icon = "quest", section = LOOT,
+    { id = "bop", titleKey = "CONV_BOP_TITLE", descKey = "CONV_BOP_DESC", icon = "lock", section = LOOT,
+      switch = { get = function() return M:Settings().bop.enabled == true end, set = write("bop.enabled") },
+      rows = {} },
+    -- Quest automation (Quests.lua, ADR-093)
+    { id = "questAccept", titleKey = "CONV_QUEST_ACCEPT_TITLE", descKey = "CONV_QUEST_ACCEPT_DESC", icon = "quest", section = QUESTS,
+      switch = { get = function() return M:Settings().questAccept.enabled == true end, set = write("questAccept.enabled") },
+      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questAccept") } },
+    { id = "questTurnIn", titleKey = "CONV_QUEST_TURNIN_TITLE", descKey = "CONV_QUEST_TURNIN_DESC", icon = "check", section = QUESTS,
+      switch = { get = function() return M:Settings().questTurnIn.enabled == true end, set = write("questTurnIn.enabled") },
+      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questTurnIn") } },
+    { id = "rewards", titleKey = "CONV_REWARDS_TITLE", descKey = "CONV_REWARDS_DESC", icon = "quest", section = QUESTS,
       switch = { get = function() return M:Settings().rewards.enabled == true end, set = write("rewards.enabled") },
       rows = {
         { type = "select", labelKey = "CONV_REWARDS_SOURCE", descKey = "CONV_REWARDS_SOURCE_DESC",
@@ -222,16 +234,6 @@ function Page.Groups()
           return id and L:F("CONV_REWARDS_USING", { source = ns.Services.Upgrades:Name(id) }) or L.CONV_REWARDS_NONE
         end },
       } },
-    { id = "bop", titleKey = "CONV_BOP_TITLE", descKey = "CONV_BOP_DESC", icon = "lock", section = LOOT,
-      switch = { get = function() return M:Settings().bop.enabled == true end, set = write("bop.enabled") },
-      rows = {} },
-    -- Quest automation (Quests.lua, ADR-093)
-    { id = "questAccept", titleKey = "CONV_QUEST_ACCEPT_TITLE", descKey = "CONV_QUEST_ACCEPT_DESC", icon = "quest", section = LOOT,
-      switch = { get = function() return M:Settings().questAccept.enabled == true end, set = write("questAccept.enabled") },
-      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questAccept") } },
-    { id = "questTurnIn", titleKey = "CONV_QUEST_TURNIN_TITLE", descKey = "CONV_QUEST_TURNIN_DESC", icon = "check", section = LOOT,
-      switch = { get = function() return M:Settings().questTurnIn.enabled == true end, set = write("questTurnIn.enabled") },
-      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questTurnIn") } },
     -- Social answers (Social.lua, P22-4)
     { id = "duel", titleKey = "CONV_DUEL_TITLE", descKey = "CONV_DUEL_DESC", icon = "sword", section = SOCIAL,
       switch = { get = function() return M:Settings().duel.enabled == true end, set = write("duel.enabled") },
@@ -280,7 +282,7 @@ function Page.Groups()
     { id = "bars", titleKey = "CONV_BARS_TITLE", descKey = "CONV_BARS_DESC", icon = "layout", section = GAME,
       switch = { get = function() return M:Settings().bars.enabled == true end, set = write("bars.enabled") },
       rows = barRows() },
-    { id = "general", titleKey = "SETTINGS_GENERAL", section = "SETTINGS_GENERAL", rows = {
+    { id = "general", titleKey = "SETTINGS_GENERAL", everyTab = true, rows = {
         { type = "toggle", labelKey = "CONV_QUICK_MENU", descKey = "CONV_QUICK_MENU_DESC",
           get = function() return M:Settings().quickMenu == true end, set = write("quickMenu") },
         { type = "toggle", labelKey = "CONV_SUMMARY", descKey = "CONV_SUMMARY_DESC",
@@ -316,7 +318,8 @@ function M:GetSearchGroups()
 end
 
 function M:CreatePage(parent)
-  frame = UI.CardPage:Create(parent, { titleKey = "MODULE_CONVENIENCES_TITLE", subtitleKey = "CONV_SUBTITLE", groups = Page.Groups() })
+  frame = UI.CardPage:Create(parent, { titleKey = "MODULE_CONVENIENCES_TITLE", subtitleKey = "CONV_SUBTITLE", groups = Page.Groups(),
+    tabs = true })
   UI.Widgets.Mix(frame, Methods)
   return frame
 end
