@@ -519,6 +519,8 @@ ns.Locale:Register("enUS", {
   MISSING_ONLY_NOW = "Only what I can learn now",
   MISSING_HIDE_PERCENT = "Hide upgrade %",
   MISSING_SORT_UPGRADE = "Sort by upgrade",
+  UPGRADE_PAWN_BEST = "Pawn: best of my scales",
+  UPGRADE_PAWN_SCALE_TIP = "Which Pawn scale the upgrade percentages follow: the largest over the scales Pawn shows for this character, or one of them.",
   UPGRADE_PERCENT = "{sign}{value}%",
   MISSING_OPEN_WINDOW = "Open your {profession} window once so CraftBuddy knows which recipes you have. Until then every recipe shows here.",
   MISSING_VENDOR_SEEN = "Remembered {n} recipes {vendor} sells: they are on your professions' Missing recipes tab.",

@@ -520,6 +520,8 @@ ns.Locale:Register("trTR", {
   MISSING_ONLY_NOW = "Sadece şimdi öğrenebileceklerim",
   MISSING_HIDE_PERCENT = "Yükseltme %'sini gizle",
   MISSING_SORT_UPGRADE = "Yükseltmeye göre sırala",
+  UPGRADE_PAWN_BEST = "Pawn: ölçeklerimin en iyisi",
+  UPGRADE_PAWN_SCALE_TIP = "Yükseltme yüzdelerinin hangi Pawn ölçeğine göre gösterileceği: bu karakter için Pawn'da görünen ölçeklerin en büyüğü ya da bunlardan biri.",
   UPGRADE_PERCENT = "{sign}%{value}",
   MISSING_OPEN_WINDOW = "Hangi tariflerin olduğunu CraftBuddy'nin bilmesi için {profession} penceresini bir kez aç. O zamana kadar her tarif burada görünür.",
   MISSING_VENDOR_SEEN = "{vendor} satıcısının sattığı {n} tarif hatırlandı: mesleklerinin Eksik tarifler sekmesinde.",

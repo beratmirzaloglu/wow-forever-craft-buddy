@@ -53,6 +53,32 @@ describe("Upgrades.Pick", function()
 end)
 
 describe("Upgrades from Pawn", function()
+  it("reads Pawn's percentage for the chosen scale, Pawn not writing on CraftBuddy's tooltip (user report 2026-11-22)", function()
+    local t = start({ pawn = {} })
+    local env, U = t.env, t.U
+    env.C_Item = env.C_Item or {}
+    env.C_Item.GetItemInfo = function(id) return "Item " .. id, link(id), 2, 30, 30, "Armor", "Mail", 1, "INVTYPE_WAIST", 1, 100, 4 end
+    env.PawnGetItemData = function(l) return { Link = l, ID = idOf(l) } end
+    env.PawnIsItemAnUpgrade = function(item)
+      if item.ID == 501 then
+        return { { ScaleName = "Ret Dungeon", PercentUpgrade = 0.12 }, { ScaleName = "Ret Leveling", PercentUpgrade = 0.2 } }
+      end
+    end
+    env.PawnGetAllScalesEx = function()
+      return { { Name = "Ret Dungeon", LocalizedName = "Ret Dungeon", IsVisible = true },
+        { Name = "Ret Leveling", LocalizedName = "Ret Leveling 37-39", IsVisible = true },
+        { Name = "Druid: Balance", LocalizedName = "Druid: Balance", IsVisible = false } }
+    end
+    expect(U.PawnPercent({ { ScaleName = "A", PercentUpgrade = 0.05 }, { ScaleName = "B", PercentUpgrade = 0.3 } }, "best")).toBe(30)
+    expect(U.PawnPercent({ { ScaleName = "A", PercentUpgrade = 0.05 } }, "B")).toBe(0)
+    expect(U.PawnPercent(nil, "best")).toBe(0)
+    local scales = U:PawnScales()
+    expect({ #scales, scales[2].label }).toEqual({ 2, "Ret Leveling 37-39" }) -- only the ones Pawn shows
+    expect({ U:PawnScale(), U:ItemPercent(501), U:ItemPercent(502) }).toEqual({ "best", 20, nil })
+    U:SetPawnScale("Ret Dungeon")
+    expect({ U:PawnScale(), U:ItemPercent(501) }).toEqual({ "Ret Dungeon", 12 })
+  end)
+
   it("asks Pawn with the level check, says not yet when Pawn does, and never registers as a bag addon", function()
     local t = start({ pawn = { [10] = true, [11] = false } })
     expect({ t.ns.Integrations:GetState("pawn"), t.U:Resolve("auto"), t.U:Name("pawn") }).toEqual({ "active", "pawn", "Pawn" })

@@ -917,7 +917,7 @@ function Guide.UpdateUpgrades(recipes, rank, line, priceOf)
   local source = upSource
   ups, upTotal, upPending, upTooHigh = Logic.UpgradePlan(candidates, function(itemID) return answer(source, itemID) end,
     Logic.UPGRADE_ROWS, {
-      pct = function(itemID) return ns.Services.Upgrades:TooltipPercent(itemID) end,
+      pct = function(itemID) return ns.Services.Upgrades:ItemPercent(itemID) end,
       level = Compat.UnitLevel("player"), needs = function(itemID) return select(2, Compat.GetItemLevels(itemID)) end,
       onlyLevel = M().db.guide.onlyLevel == true,
     })

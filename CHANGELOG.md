@@ -1,9 +1,11 @@
 # CraftBuddy
 
-## 1.2.2-alpha.2
+## 1.2.2-alpha.3
 
 - **Brighter once in reach.** An ore vein or herb your skill allows glows small, dim and still from afar, and grows,
   breathes and shines with a second halo once you are close enough to gather it: you can tell when a click works.
+- **Pawn's upgrade percentages.** Missing recipes and the guide's Upgrades now show them with Pawn too (they showed
+  only with ForeverGear). Pick the Pawn scale they follow above the list: the best of your scales, or one of them.
 - **Auto-accept and auto turn in quests** are back in QoL (Loot & quests), both off until you switch them on. Hold
   Shift to do it yourself; with a choice of rewards you pick (the best one glows).
 - **Routes fly from a flight master you do not know yet** when that is faster (walk there, learn it, fly). No more
@@ -15,6 +17,9 @@
 - **Erişince daha parlak.** Becerinin yettiği maden ya da bitki uzaktan küçük, soluk ve hareketsiz parlıyor;
   toplayabileceğin mesafeye girince büyüyor, nefes alıyor ve ikinci bir haleyle parlıyor: tıklayınca toplanacağını
   anlayabiliyorsun.
+- **Pawn'ın yükseltme yüzdeleri.** Eksik tarifler ve rehberin Yükseltmeler sekmesi artık Pawn ile de gösteriyor
+  (sadece ForeverGear ile çıkıyordu). Listenin üstünden hangi Pawn ölçeğine göre olacağını seç: ölçeklerinin en
+  iyisi ya da biri.
 - **Görevleri otomatik kabul et ve teslim et** QoL'e (Yağma ve görevler) geri geldi; ikisi de sen açana kadar kapalı.
   Kendin yapmak için Shift'i basılı tut; ödül seçimi varsa sen seçersin (en iyisi parlar).
 - **Rotalar bilmediğin bir uçuş ustasından da kalkıyor**, daha hızlıysa (oraya yürü, öğren, uç). Sadece uçuş noktası

@@ -336,7 +336,7 @@ local function bindRow(row, e, key)
   row.entry = e
   local name, icon = recipeLook(e)
   row.icon:SetIcon(icon)
-  local pct = percentsOn(key) and Missing.PercentText(ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e))) or ""
+  local pct = percentsOn(key) and Missing.PercentText(ns.Services.Upgrades:ItemPercent(Missing.ProductOf(e))) or ""
   row.title:SetText(pct ~= "" and name and (name .. " " .. pct) or name)
   Widgets.TextColor(row.title, e.rank and "accent" or (e.now and "text.primary" or "text.secondary"))
   local target = Missing.Target(e, ns.Services.Position:Get())
@@ -354,7 +354,7 @@ local function layoutHeader(view)
   local space = Theme.space
   local width = view:GetWidth() or 0
   local shown = {}
-  for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do
+  for _, t in ipairs({ view.scale, view.sortPct, view.hidePct, view.only }) do
     if t:IsShown() then shown[#shown + 1] = t end
   end
   local total = 0
@@ -404,6 +404,20 @@ local function relayout(view)
   view.hidePct:SetShown(upgrades)
   view.sortPct:Refresh()
   view.sortPct:SetShown(upgrades)
+  -- Pawn's scale for the percentages (user request 2026-11-22: several scales can be on in Pawn)
+  local scales = upgrades and ns.Services.Upgrades:PawnScales() or {}
+  local options, names = { { value = ns.Services.Upgrades.PAWN_BEST, textKey = "UPGRADE_PAWN_BEST" } }, {}
+  for _, sc in ipairs(scales) do
+    options[#options + 1] = { value = sc.name, text = sc.label }
+    names[#names + 1] = sc.name
+  end
+  local signature = table.concat(names, "\1")
+  if signature ~= view.scaleSignature then
+    view.scaleSignature = signature
+    view.scale:SetOptions(options)
+  end
+  view.scale:SetShown(#scales > 0 and db().hidePercent ~= true)
+  view.scale:Refresh()
   layoutHeader(view)
   local entries, counts, known = Missing:Entries(key)
   for _, kind in ipairs({ "all", "trainer", "vendor", "drop", "quest" }) do view.tabs:SetCount(kind, counts[kind]) end
@@ -432,7 +446,7 @@ local function relayout(view)
     shown = Logic.SlotFilter(shown, slot)
   end
   if db().sortUpgrade == true and upgrades then
-    shown = Missing.SortByUpgrade(shown, function(e) return ns.Services.Upgrades:TooltipPercent(Missing.ProductOf(e)) end)
+    shown = Missing.SortByUpgrade(shown, function(e) return ns.Services.Upgrades:ItemPercent(Missing.ProductOf(e)) end)
   end
 
   local width = (view:GetWidth() or 0) - Theme.space[2]
@@ -503,6 +517,11 @@ local function create(parent, key)
     get = function() return db().hidePercent == true end, set = function(v) db().hidePercent = v; scheduleAll() end })
   view.sortPct = UI.Toggle:Create(view, { labelKey = "MISSING_SORT_UPGRADE",
     get = function() return db().sortUpgrade == true end, set = function(v) db().sortUpgrade = v; scheduleAll() end })
+  view.scale = UI.Dropdown:Create(view, { options = { { value = ns.Services.Upgrades.PAWN_BEST, textKey = "UPGRADE_PAWN_BEST" } },
+    get = function() return ns.Services.Upgrades:PawnScale() end,
+    set = function(v) ns.Services.Upgrades:SetPawnScale(v) end })
+  UI.Tooltip:Attach(view.scale, "UPGRADE_PAWN_SCALE_TIP", "ANCHOR_TOP")
+  view.scale:Hide()
   view.tabs = UI.Tabs:Create(view, { line = true,
     tabs = {
       { value = "all", textKey = "MISSING_TAB_ALL" }, { value = "trainer", textKey = "MISSING_KIND_TRAINER" },

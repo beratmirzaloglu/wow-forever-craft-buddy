@@ -142,6 +142,62 @@ end
 
 function Upgrades:Forget() percents = {} end
 
+-- The upgrade percentage of an item for the lists (Missing recipes, the guide's Upgrades): what an addon writes on
+-- every tooltip (ForeverGear: Upgrades:TooltipPercent), else Pawn's own answer for the chosen scale (user report
+-- 2026-11-22: with Pawn instead of ForeverGear no percentage showed; Pawn writes only on the game's own GameTooltip,
+-- not on CraftBuddy's scanning tooltip). A number (positive: better by that much), or nil (none, no data yet).
+function Upgrades:ItemPercent(itemID)
+  local value = self:TooltipPercent(itemID)
+  if value ~= nil then return value end
+  if not (itemID and self:IsAvailable("pawn")) or ns.Integrations:IsSafeMode() then return nil end
+  local link = Compat.GetItemLink(itemID)
+  if not link then return nil end
+  local pct = self:Amount("pawn", link)
+  if pct and pct > 0 then return pct end
+  return nil
+end
+
+-- Pawn's scale for the percentages: "best" (the largest over every scale Pawn shows) or a scale's name.
+Upgrades.PAWN_BEST = "best"
+function Upgrades:PawnScale()
+  local scale = ns.DB:IsReady() and ns.DB:Get("settings.upgrades.pawnScale")
+  return type(scale) == "string" and scale ~= "" and scale or Upgrades.PAWN_BEST
+end
+
+function Upgrades:SetPawnScale(scale)
+  ns.DB:Set("settings.upgrades.pawnScale", scale or Upgrades.PAWN_BEST)
+  self:Changed()
+end
+
+-- The scales Pawn shows for this character: { { name, label } } (PawnGetAllScalesEx, its documented list), {} without Pawn.
+function Upgrades:PawnScales()
+  local out = {}
+  local fn = _G.PawnGetAllScalesEx
+  if not (self:IsAvailable("pawn") and _G.PawnIsInitialized == true and type(fn) == "function") then return out end
+  local ok, list = pcall(fn)
+  if not ok or type(list) ~= "table" then return out end
+  for _, scale in ipairs(list) do
+    if type(scale) == "table" and scale.IsVisible and type(scale.Name) == "string" then
+      out[#out + 1] = { name = scale.Name, label = type(scale.LocalizedName) == "string" and scale.LocalizedName or scale.Name }
+    end
+  end
+  return out
+end
+
+-- The percent an item is better by in Pawn's upgrade list (pure): the chosen scale's entry, or the largest one
+-- ("best"); 0 when not an upgrade there. upgrades: PawnIsItemAnUpgrade's list ({ ScaleName, PercentUpgrade = 0.15 }).
+function Upgrades.PawnPercent(upgrades, scale)
+  local best = 0
+  for _, u in ipairs(type(upgrades) == "table" and upgrades or {}) do
+    local pct = type(u) == "table" and tonumber(u.PercentUpgrade)
+    if pct and (scale == nil or scale == Upgrades.PAWN_BEST or u.ScaleName == scale) then
+      pct = pct * 100
+      if pct > best then best = pct end
+    end
+  end
+  return best
+end
+
 -- The same by the source the choice uses now, and that source's id.
 function Upgrades:Check(link, choice)
   local id = self:Resolve(choice)
@@ -177,20 +233,14 @@ Upgrades:Register({
     if answer == nil or Compat.IsSecret(answer) then return nil end
     return answer == true
   end,
-  -- Pawn's own item data: the largest percent an item is better by, over the player's scales (0: no upgrade).
+  -- Pawn's own item data: the percent an item is better by for the chosen scale, or the largest over the scales Pawn
+  -- shows (Upgrades:PawnScale; 0: no upgrade). PawnIsItemAnUpgrade's PercentUpgrade is a share (0.15: 15 %).
   amount = function(link)
     local getData, isUpgrade = _G.PawnGetItemData, _G.PawnIsItemAnUpgrade
     if _G.PawnIsInitialized ~= true or type(getData) ~= "function" or type(isUpgrade) ~= "function" then return nil end
     local item = getData(link)
     if type(item) ~= "table" then return nil end
-    local info = isUpgrade(item)
-    if type(info) ~= "table" then return 0 end
-    local best = 0
-    for _, u in ipairs(info) do
-      local pct = type(u) == "table" and tonumber(u.PercentUpgrade)
-      if pct and pct > best then best = pct end
-    end
-    return best
+    return Upgrades.PawnPercent(isUpgrade(item), Upgrades:PawnScale())
   end,
 })
 
