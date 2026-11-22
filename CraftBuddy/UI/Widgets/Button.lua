@@ -197,9 +197,24 @@ end
 -- show: made before its page sat in the window, it kept a lower strata, and a raised window covers it too).
 local function followOwner(b)
   if ns.Compat.InCombat() then return end
+  if not b.owner:IsVisible() then -- its page or card went away without an OnHide reaching the owner
+    b:Hide()
+    return
+  end
   local strata, level = b.owner:GetFrameStrata(), (b.owner:GetFrameLevel() or 1) + 10
   if b:GetFrameStrata() ~= strata then b:SetFrameStrata(strata) end
   if b:GetFrameLevel() ~= level then b:SetFrameLevel(level) end
+end
+
+-- While the owner shows, the button shows when wanted (user report 2026-11-22, again: the reload button stayed away:
+-- laid out while its row was still hidden, it was hidden, and no OnShow of the row's own reached its owner).
+local function ownerShows(b)
+  if ns.Compat.InCombat() then return end
+  local want = b.wanted ~= false
+  if b:IsShown() ~= want then
+    b:SetShown(want)
+    if want then followOwner(b) end
+  end
 end
 
 function Button:CreateMacro(owner, opts)
@@ -239,6 +254,7 @@ function Button:CreateMacro(owner, opts)
     Widgets.TextColor(self.label, v.text)
   end
   b:HookScript("OnUpdate", followOwner)
+  owner:HookScript("OnUpdate", function() ownerShows(b) end)
   b:HookScript("OnEnter", function(self) self:Paint(true) end)
   b:HookScript("OnLeave", function(self) self:Paint(false) end)
   b:Paint(false)

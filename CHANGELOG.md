@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 1.2.2-alpha.16
+
+- **Fixed: the Reload now button still did not show** on the Profiles card. Laid out while its row was hidden, it
+  stayed hidden; it now shows whenever its row does.
+
+**Türkçe**
+
+- **Düzeltme: Şimdi yeniden yükle düğmesi** Profiller kartında hâlâ görünmüyordu. Satırı gizliyken
+  yerleştirildiği için gizli kalıyordu; artık satır görünür olunca o da görünüyor.
+
 ## 1.2.2-alpha.15
 
 - **Fixed: the pick over a glowing ore from afar with Platynator.** Platynator draws the game's icon itself and looks
