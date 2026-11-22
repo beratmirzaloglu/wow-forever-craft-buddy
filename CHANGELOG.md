@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.2.2-alpha.12
+
+- **Skinnable corpses with Platynator.** CraftBuddy's bigger hide now sits exactly over Platynator's own, so one
+  hide shows instead of two. Platynator's nameplate is its own and stays as Platynator draws it (on a corpse that is
+  still your target it shows the full nameplate; clear the target and only the hide is left).
+
+**Türkçe**
+
+- **Platynator ile deri yüzülebilir cesetler.** CraftBuddy'nin büyük postu artık Platynator'ın kendi postunun tam
+  üstüne oturuyor; iki post yerine bir tane görünüyor. Platynator'ın nameplate'i onun; Platynator nasıl çiziyorsa
+  öyle kalıyor (hâlâ hedefindeki cesette tam nameplate gösteriyor; hedefi bırakınca sadece post kalıyor).
+
 ## 1.2.2-alpha.11
 
 - **Fixed: the corpse's nameplate still showed** (name, empty health bar, level) under the hide, and the game's own

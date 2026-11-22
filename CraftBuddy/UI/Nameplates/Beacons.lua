@@ -49,6 +49,11 @@ Beacons.GLOW = { low = 0.4, high = 0.85, rest = 0.65, calm = 0.3 }
 Beacons.STRONG = { low = 0.7, high = 1, rest = 0.9, halo = 0.55, haloSize = 2 } -- a strong beacon: its glow, its halo
 Beacons.GLYPH_CALM = Theme.alpha.locked -- a calm beacon's hide
 Beacons.SPARK_REST = 0.7 -- a spark while motion is reduced
+-- Where the game puts its soft target icon on a nameplate (Blizzard_NamePlates.xml SoftTargetFrame: 24 px, its bottom
+-- 8 px below the nameplate's top); Platynator puts its own the same way. A beacon on top centres on that spot, so its
+-- bigger copy covers whichever icon is drawn there (user report 2026-11-22: two hides with Platynator).
+Beacons.GAME_ICON = { size = 24, sink = 8 }
+Beacons.ON_TOP_LEVELS = 10 -- frame levels above the nameplate for a beacon on top
 
 local active = {} -- unit -> beacon
 local pool = {}
@@ -221,19 +226,17 @@ end
 local function attach(b, plate, onTop)
   b:SetParent(plate)
   b:ClearAllPoints()
-  local icon = onTop and Compat.GetSoftTargetIconFrame(plate)
-  if icon then
-    b:SetPoint("CENTER", icon, "CENTER", 0, 0)
-  elseif onTop then
-    b:SetPoint("CENTER", plate, "TOP", 0, 0)
+  if onTop then
+    b:SetPoint("CENTER", plate, "TOP", 0, Beacons.GAME_ICON.size / 2 - Beacons.GAME_ICON.sink)
   else
     b:SetPoint("CENTER", plate, "CENTER", 0, -Theme.size.beaconDrop)
   end
   if b.SetIgnoreParentAlpha then b:SetIgnoreParentAlpha(true) end
-  local over = icon or plate -- over the game's icon (it shows the same, smaller), else just below the nameplate
-  local ok, level = pcall(over.GetFrameLevel, over)
+  -- on top: over the nameplate and what a nameplate addon hangs on it (the icon there shows the same, smaller); else
+  -- just below the nameplate, so its name stays readable
+  local ok, level = pcall(plate.GetFrameLevel, plate)
   if ok and type(level) == "number" and not Compat.IsSecret(level) then
-    b:SetFrameLevel(icon and level + 2 or math_max(level - 1, 0))
+    b:SetFrameLevel(onTop and level + Beacons.ON_TOP_LEVELS or math_max(level - 1, 0))
   end
 end
 

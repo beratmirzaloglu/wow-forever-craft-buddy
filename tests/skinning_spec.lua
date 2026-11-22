@@ -361,6 +361,23 @@ describe("Skinnable corpse mark", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("leaves a nameplate addon's frames alone: Platynator took the game's unit frame (user report 2026-11-22)", function()
+    local t = start({ skill = 50 })
+    t.on()
+    t.corpse("wolf")
+    t.face("wolf")
+    local frame = t.s.plates[t.s.tokenOf.wolf].frame
+    t.face(nil)
+    -- Platynator parents the game's unit frame to a hidden frame of its own and draws its nameplate itself
+    local hidden = t.env.CreateFrame("Frame")
+    frame.UnitFrame:SetParent(hidden)
+    t.face("wolf")
+    expect({ t.mark() ~= nil, frame.UnitFrame:GetAlpha() }).toEqual({ true, 1 }) -- the hide still shows; theirs untouched
+    t.face(nil)
+    expect(frame.UnitFrame:GetAlpha()).toBe(1)
+    expect(t.ctl.errors).toEqual({})
+  end)
+
   it("waits until Skinning is learned, then starts by itself", function()
     local t = start()
     t.on()

@@ -2381,9 +2381,13 @@ function Compat.HidePlateUnitFrame(plate)
   local uf = type(plate) == "table" and plate.UnitFrame
   if type(uf) ~= "table" or type(uf.SetAlpha) ~= "function" or type(uf.GetAlpha) ~= "function" then return nil end
   if Compat.InCombat() then return nil end
+  -- a nameplate addon that took the game's unit frame (Platynator parents it to its own hidden frame) owns it: left alone
+  local okParent, parent = pcall(uf.GetParent, uf)
+  if not okParent or parent ~= plate then return nil end
   local ok, before = pcall(uf.GetAlpha, uf)
   if not ok or type(before) ~= "number" or Compat.IsSecret(before) then before = 1 end
-  if before == 0 then before = 1 end -- already ours (hidden again after the game showed it)
+  if before == 0 and not seeThrough[uf] then return nil end -- see-through already, by someone else: theirs
+  if before == 0 then before = 1 end -- ours (hidden again after the game showed it)
   if not pcall(uf.SetAlpha, uf, 0) then return nil end
   hookStatus()
   seeThrough[uf] = true
