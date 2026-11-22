@@ -1896,6 +1896,14 @@ function Compat.UnitCursorTexture(unit)
   return nil
 end
 
+-- Draws the cursor the game shows over a unit on a texture of ours (what the game's soft target icon draws:
+-- SetUnitCursorTexture, as NamePlateDriverMixin calls it); true when there is one.
+function Compat.SetCursorTexture(texture, unit)
+  if type(SetUnitCursorTexture) ~= "function" or type(texture) ~= "table" then return false end
+  local ok, has = pcall(SetUnitCursorTexture, texture, unit, nil, nil, true)
+  return ok and has == true
+end
+
 -- The item in an equipment slot (the fishing pole in the main hand, V87), or nil.
 function Compat.GetEquippedItemID(slot)
   return number(try(GetInventoryItemID, "player", slot))

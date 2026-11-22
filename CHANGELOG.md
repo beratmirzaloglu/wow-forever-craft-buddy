@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 1.2.2-alpha.10
+
+- **Skinnable corpses: a bigger hide that glows.** The hide over a corpse is a little bigger and glows once you are
+  close enough to skin it; from afar it stays grey, as the game shows it.
+
+**Türkçe**
+
+- **Deri yüzülebilir cesetler: daha büyük, parlayan post.** Cesedin üstündeki post biraz daha büyük ve
+  yüzebileceğin mesafeye girince parlıyor; uzaktan oyunun gösterdiği gibi gri kalıyor.
+
 ## 1.2.2-alpha.9
 
 - **Fixed: Pawn upgrades.** With Pawn (and no ForeverGear) the guide's Upgrades tab stayed on "Checking the

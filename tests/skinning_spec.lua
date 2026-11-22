@@ -207,6 +207,21 @@ describe("Skinnable corpse mark", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("copies the game's hide: grey and still from afar, coloured and glowing in reach (user request 2026-11-22)", function()
+    local t = start({ skill = 50 })
+    t.on()
+    local wolf = t.corpse("wolf", { cursor = "Interface\\Cursor\\UnableSkin" }) -- the game greys it from afar
+    t.face("wolf")
+    local b = t.mark()
+    expect({ b.cursor, b.glowless, b.glow:IsShown(), b.calm }).toEqual({ true, true, false, true })
+    wolf.cursor = "Interface\\Cursor\\Skin" -- in reach
+    t.ctl.Advance(t.Skinning.TICK)
+    b = t.mark()
+    expect({ b.cursor, b.glowless, b.glow:IsShown(), b.calm, b.glyph:GetWidth() })
+      .toEqual({ true, false, true, false, t.ns.UI.Theme.size.beaconFile })
+    expect(t.ctl.errors).toEqual({})
+  end)
+
   it("lights three corpses at once when the game leaves each its nameplate (P31-7)", function()
     local t = start({ skill = 50, keep = true })
     t.on()

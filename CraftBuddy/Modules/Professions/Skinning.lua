@@ -48,13 +48,24 @@ Skinning.LOOT_DELAY = 0.2 -- seconds from the loot window closing to the look (t
 Skinning.SKILL_LINE = 393 -- Skinning (Data.Professions)
 
 -- How each verdict looks (Theme tokens, UI.NameplateBeacons).
--- The game's own hide (its skinning cursors, the coloured one and the grey one) where the game's soft target icon
--- sits, the corpse's nameplate see-through (user request 2026-11-22: "keep the coloured hide on top, lose the
--- nameplate and the mark under it").
+-- The game's own hide where the game's soft target icon sits, a little bigger, the corpse's nameplate see-through (user
+-- requests 2026-11-22: "keep the coloured hide on top, lose the nameplate and the mark under it"; "make that icon a
+-- bit bigger and let it glow; from afar it is grey, keep that"). It copies the cursor the game shows over the corpse
+-- now (cursor; the file when the game gives none): coloured in reach, glowing (ready); grey from afar, as the game
+-- draws it (far); grey when the skill is too low (low).
 Skinning.LOOK = {
-  ready = { file = 131035, hidePlate = true, icon = "pelt", token = "skin.ready", glow = "skin.glow" },
-  low = { file = 131062, hidePlate = true, icon = "pelt", token = "skin.low", glow = "skin.low", calm = true },
+  ready = { cursor = true, file = 131035, hidePlate = true, icon = "pelt", token = "skin.ready", glow = "skin.glow" },
+  far = { cursor = true, file = 131062, hidePlate = true, icon = "pelt", token = "skin.low", glow = "skin.low",
+    calm = true, glowless = true },
+  low = { cursor = true, file = 131062, hidePlate = true, icon = "pelt", token = "skin.low", glow = "skin.low",
+    calm = true, glowless = true },
 }
+
+-- The look for a unit's verdict: a corpse the skill allows that the game still greys (out of reach) looks far.
+function Skinning.LookFor(unit, verdict)
+  if verdict == "ready" and Logic.CursorKind(Compat.UnitCursorTexture(unit)) == "unable" then return Skinning.LOOK.far end
+  return Skinning.LOOK[verdict]
+end
 
 -- Addons that change the same soft targeting options (Skinning:OtherAddons; only their being loaded is read).
 Skinning.OTHER_ADDONS = {
@@ -223,7 +234,7 @@ end
 local function markPlate(unit)
   local verdict = Skinning:VerdictOf(unit)
   if shown(verdict) then
-    ns.UI.NameplateBeacons:Set(unit, Skinning.LOOK[verdict])
+    ns.UI.NameplateBeacons:Set(unit, Skinning.LookFor(unit, verdict))
     return true
   end
   ns.UI.NameplateBeacons:Clear(unit)
@@ -255,7 +266,7 @@ function Skinning:Evaluate()
   -- The corpse in reach's nameplate, should no NAME_PLATE_UNIT_ADDED have named it (V130).
   local softPlate = shown(softVerdict) and Compat.GetNamePlate(Skinning.SOFT)
   if softPlate and not known(softPlate) then
-    ns.UI.NameplateBeacons:Set(Skinning.SOFT, Skinning.LOOK[softVerdict])
+    ns.UI.NameplateBeacons:Set(Skinning.SOFT, Skinning.LookFor(Skinning.SOFT, softVerdict))
   else
     ns.UI.NameplateBeacons:Clear(Skinning.SOFT)
   end
