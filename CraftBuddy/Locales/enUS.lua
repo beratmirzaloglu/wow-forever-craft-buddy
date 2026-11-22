@@ -936,6 +936,10 @@ ns.Locale:Register("enUS", {
   CONV_QUICK_MENU_DESC = "Right-click CraftBuddy's minimap button to turn these automations on and off without opening the window.",
   QUICK_SWITCHES_TITLE = "Automation",
   QUICK_OPEN_WINDOW = "Open CraftBuddy",
+  TOOLTIP_SIGNATURE = "CraftBuddy · {feature}",
+  TOOLTIP_SIGNATURE_HINT = "Right-click: menu, to hide it or turn it off",
+  QUICK_NEXT_TITLE = "Next step",
+  QUICK_NEXT_LINE = "{profession}: {step}",
   QUICK_MENU_UNAVAILABLE = "This game client can't open menus.",
   SOCIAL_DUEL_DECLINED = "Declined a duel from {name}",
   SOCIAL_INVITE_ACCEPTED = "Accepted the group invite from {name}",
@@ -1072,7 +1076,7 @@ ns.Locale:Register("enUS", {
   -- Welcome dialog (04 §4.8): drawn in both languages at once, from each dictionary
   WELCOME_TITLE = "Welcome to CraftBuddy",
   WELCOME_FOOTER = "You can change this anytime in Settings.",
-  THEME_STEP = "Step 2 of 2",
+  THEME_STEP = "Step 2 of 3",
   THEME_TITLE = "Choose a look",
   THEME_SUBTITLE = "It changes at once, so try both. You can switch anytime in Settings.",
   THEME_MODERN = "Modern",
@@ -1081,6 +1085,11 @@ ns.Locale:Register("enUS", {
   THEME_CLASSIC_DESC = "The game's own look: its frames, red buttons and gold text.",
   PRESET_START = "Start",
   PRESET_BACK = "Back",
+  FEATURES_STEP_EMPTY = "Nothing is on yet. Settings > Features has every switch, each with a line on what it does.",
+  PRESET_NEXT = "Next",
+  FEATURES_STEP = "Step 3 of 3",
+  FEATURES_STEP_TITLE = "CraftBuddy will do this for you",
+  FEATURES_STEP_SUBTITLE = "It is all on already; you do not have to choose anything. Turn off what you do not want: Settings > Features brings it back.",
   DEBUG_WELCOME_SHOWN = "Welcome dialog shown (it does not count as a first-login prompt).",
 
   -- Settings page (04 §4.7)

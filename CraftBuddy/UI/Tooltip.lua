@@ -114,6 +114,15 @@ local function turkishFonts(tt)
   end
 end
 
+-- 4.0 (ADR-095): CraftBuddy's own frames out in the game say they are CraftBuddy's, so a player who did not set them
+-- up knows where they come from. withHint: also how to turn them off (for frames whose lines do not say it already).
+-- Appends to lines and returns them.
+function Tooltip.Signature(lines, featureKey, withHint)
+  lines[#lines + 1] = { L:F("TOOLTIP_SIGNATURE", { feature = L[featureKey] }), "accent" }
+  if withHint then lines[#lines + 1] = { L.TOOLTIP_SIGNATURE_HINT, "text.muted" } end
+  return lines
+end
+
 function Tooltip:Show(owner, anchor, lines)
   if type(anchor) == "table" then anchor, lines = lines, anchor end -- (owner, lines, anchor) works too
   local tt = self:Get()

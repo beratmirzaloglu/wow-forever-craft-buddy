@@ -87,3 +87,31 @@ describe("Today page", function()
     ns.Locale:Set("enUS")
   end)
 end)
+
+describe("Quick menu: the next step", function()
+  local function fakeDesc(kind, text)
+    local d = { kind = kind, text = text, items = {} }
+    local function add(child) d.items[#d.items + 1] = child; return child end
+    function d:CreateDivider() return add(fakeDesc("divider")) end
+    function d:CreateTitle(t) return add(fakeDesc("title", t)) end
+    function d:CreateButton(t, fn) local c = add(fakeDesc("button", t)); c.onClick = fn; return c end
+    function d:CreateCheckbox(t) return add(fakeDesc("checkbox", t)) end
+    function d:AddInitializer() end
+    return d
+  end
+
+  it("sits right under Open window, before the switches, and its button opens or does the step", function()
+    local root = fakeDesc("root")
+    ns.UI.QuickMenu.Build(nil, root)
+    local kinds = {}
+    for i = 1, 4 do kinds[i] = root.items[i].kind .. ":" .. tostring(root.items[i].text) end
+    expect({ kinds[1], kinds[3], kinds[4]:find("^title:Next step") ~= nil }).toEqual({ "title:CraftBuddy", "divider:nil", true })
+    local line
+    for _, item in ipairs(root.items) do
+      if item.kind == "button" and item.text and item.text:find("^Tailoring: ") then line = item end
+    end
+    expect(line.text).toBe("Tailoring: Open your Tailoring window once")
+    line.onClick()
+    expect(ns.UI.MainFrame:GetPage()).toBe("Prof:TAILORING")
+  end)
+end)

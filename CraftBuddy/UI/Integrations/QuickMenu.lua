@@ -69,7 +69,8 @@ end
 
 ---------------------------------------------------------------------------
 -- Entries: a row other parts of CraftBuddy build themselves, with a submenu when they need one.
---   QuickMenu:AddEntry({ id, owner, order, build(root), isVisible() })   build adds its rows to the menu
+--   QuickMenu:AddEntry({ id, owner, order, build(root), isVisible(), lead })   build adds its rows to the menu;
+--   lead = true puts it right under "Open window", before the switches (4.0: the next step)
 ---------------------------------------------------------------------------
 
 local entries = {}
@@ -124,6 +125,13 @@ end
 function QuickMenu.Build(owner, root)
   styled(root:CreateTitle(ns.UI.Launcher and ns.UI.Launcher.BRAND or "CraftBuddy"))
   styled(root:CreateButton(L.QUICK_OPEN_WINDOW, function() ns.UI.MainFrame:Toggle() end))
+  local extra = not ns.Integrations:IsSafeMode() and QuickMenu:GetEntries() or {}
+  for _, e in ipairs(extra) do
+    if e.lead then
+      root:CreateDivider()
+      Util.SafeCallAs("quickmenu:" .. e.id, e.build, root)
+    end
+  end
   local list = QuickMenu:GetSwitches()
   if #list > 0 and not ns.Integrations:IsSafeMode() then
     root:CreateDivider()
@@ -137,10 +145,11 @@ function QuickMenu.Build(owner, root)
         end))
     end
   end
-  local extra = not ns.Integrations:IsSafeMode() and QuickMenu:GetEntries() or {}
-  if #extra > 0 then
+  local rest = {}
+  for _, e in ipairs(extra) do if not e.lead then rest[#rest + 1] = e end end
+  if #rest > 0 then
     root:CreateDivider()
-    for _, e in ipairs(extra) do Util.SafeCallAs("quickmenu:" .. e.id, e.build, root) end
+    for _, e in ipairs(rest) do Util.SafeCallAs("quickmenu:" .. e.id, e.build, root) end
   end
   local layout = ns.UI.LayoutMode
   if layout then

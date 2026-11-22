@@ -166,7 +166,7 @@ local function build()
     local lines = { { L.SESSION_HUD_TITLE, "text.primary" } }
     if not sessions():Get() and sessions():Finished() then lines[#lines + 1] = { L.SESSION_HUD_ENDED_HINT, "text.secondary", true } end
     lines[#lines + 1] = { locked() and L.NAV_HINT_LOCKED or L.NAV_HINT, "text.muted" }
-    return lines
+    return UI.Tooltip.Signature(lines, "SESSION_HUD_TITLE")
   end, "ANCHOR_TOP")
 end
 

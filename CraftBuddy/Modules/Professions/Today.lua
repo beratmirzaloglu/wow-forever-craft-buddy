@@ -284,3 +284,18 @@ UI.MainFrame:RegisterPage(Today.PAGE, {
     ns.Events:OffAll(OWNER)
   end,
 })
+
+-- The quick menu (4.0): the first next step right under "Open window", one click away.
+Today.MENU_STEPS = 2
+UI.QuickMenu:AddEntry({ id = "professions.next", owner = "Professions.Today", order = 1, lead = true,
+  isVisible = function() return #NextStep.All() > 0 end,
+  build = function(root)
+    UI.QuickMenu.Styled(root:CreateTitle(L.QUICK_NEXT_TITLE))
+    for i, step in ipairs(NextStep.All()) do
+      if i > Today.MENU_STEPS then break end
+      local text = L:F("QUICK_NEXT_LINE", { profession = L:Term("PROF_" .. step.key), step = step.title })
+      UI.QuickMenu.Styled(root:CreateButton(text, function()
+        if step.action then step.action.run() else UI.MainFrame:Open(ProfPage.PageId(step.key)) end
+      end))
+    end
+  end })

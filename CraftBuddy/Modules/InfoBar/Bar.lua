@@ -407,7 +407,7 @@ local function tooltipLines(el)
   local ok, lines = Util.SafeCallAs("infobar:tooltip", ELEMENTS[el.id].tooltip)
   lines = ok and lines or {}
   lines[#lines + 1] = { locked() and L.NAV_HINT_LOCKED or L.NAV_HINT, "text.muted" }
-  return lines
+  return UI.Tooltip.Signature(lines, "MODULE_INFOBAR_TITLE")
 end
 
 local function newElement(id)

@@ -20,8 +20,17 @@
 --   └──────────────────┘ └──────────────────┘
 --                                                  [Back] [Start]
 --
--- Start closes the window and the hint on how to open CraftBuddy follows in the chosen language. The features start
--- as their defaults set them (ADR-092: ready on the first install); the "What do you do?" step went with that.
+-- Next goes to the third step (4.0, ADR-095; a friend found CraftBuddy "too confusing": things happened and nobody
+-- said why): what CraftBuddy will do, the features that are on now, each with its switch. It asks nothing (ADR-092: ready
+-- on the first install); it shows. Start closes the window and the hint on how to open CraftBuddy follows in the
+-- chosen language.
+--
+--   ▬ ▬ ▬ Step 3 of 3
+--   CraftBuddy will do this for you
+--   It is all on already. Turn off what you do not want; Settings → Features brings it back.
+--   [●] Auto-repair             Repairs your gear when you open a vendor.
+--   [●] Skinnable corpses       …                              (the list scrolls)
+--                                                  [Back] [Start]
 -- ESC and clicks outside do not close it; its ✕ does: on the first step English stays in use, nothing
 -- is saved, and the window comes back once more on the next login (hints.languagePrompt counts the
 -- showings, at most 2); on the later ones the language and the theme stay. A language set
@@ -142,7 +151,7 @@ local function fontString(parent, token, colorToken)
 end
 
 -- The step bars and "Step n of 2" over the second step: done and current steps in the accent.
-WelcomeDialog.STEPS = 2
+WelcomeDialog.STEPS = 3
 local OPTION_PAD = Theme.space[3] -- inside a theme card
 local CHECK = 18 -- a theme card's tick
 local function buildSteps()
@@ -337,7 +346,7 @@ local function buildThemes()
   Widgets.TextColor(dialog.themeSubtitle, "text.secondary")
   dialog.themeCards = {}
   for i, theme in ipairs(Theme.THEMES) do dialog.themeCards[i] = newThemeCard(theme) end
-  dialog.next = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = function() start() end })
+  dialog.next = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_NEXT", onClick = function() showStep(3) end })
   dialog.themeBack = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(1) end })
   dialog.step2 = { dialog.themeTitle, dialog.themeSubtitle, dialog.next, dialog.themeBack }
   for _, card in ipairs(dialog.themeCards) do dialog.step2[#dialog.step2 + 1] = card end
@@ -382,6 +391,110 @@ local function layoutThemes()
   y = y + Theme.size.control
   dialog:SetHeight(y + pad)
   paintThemeCards()
+end
+
+---------------------------------------------------------------------------
+-- The third step: what is on (4.0, ADR-095)
+---------------------------------------------------------------------------
+
+WelcomeDialog.LIST_HEIGHT = 260 -- the list's most height; it scrolls past it
+local FEATURE_ROW = 44
+
+local function buildFeatures()
+  dialog.featTitle = fontString(dialog, "title", "text.primary")
+  dialog.featTitle:SetJustifyH("LEFT")
+  dialog.featSubtitle = fontString(dialog, "body", "text.secondary")
+  dialog.featSubtitle:SetJustifyH("LEFT")
+  dialog.featSubtitle:SetWordWrap(true)
+  dialog.featList = UI.ScrollArea:Create(dialog)
+  dialog.featRows = {}
+  dialog.start = UI.Button:Create(dialog, { variant = "primary", textKey = "PRESET_START", onClick = function() start() end })
+  dialog.featBack = UI.Button:Create(dialog, { variant = "ghost", textKey = "PRESET_BACK", onClick = function() showStep(2) end })
+  dialog.step3 = { dialog.featTitle, dialog.featSubtitle, dialog.featList, dialog.start, dialog.featBack }
+  for _, region in ipairs(dialog.step3) do region:Hide() end
+end
+
+local function featureRow(i)
+  local row = dialog.featRows[i]
+  if row then return row end
+  row = CreateFrame("Frame", nil, dialog.featList.child)
+  row:SetHeight(FEATURE_ROW)
+  row.toggle = UI.Toggle:Create(row, {
+    get = function() return row.id ~= nil and ns.Services.Features:IsOn(row.id) end,
+    set = function(on) if row.id then ns.Services.Features:Set(row.id, on) end end })
+  row.toggle:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -Theme.space[1])
+  row.name = fontString(row, "body", "text.primary")
+  row.name:SetJustifyH("LEFT")
+  row.name:SetPoint("TOPLEFT", row, "TOPLEFT", Theme.space[6] + Theme.space[2], -Theme.space[1])
+  row.desc = fontString(row, "caption", "text.secondary")
+  row.desc:SetJustifyH("LEFT")
+  row.desc:SetWordWrap(true)
+  dialog.featList:Wheel(row)
+  dialog.featRows[i] = row
+  return row
+end
+
+-- The features on when the step first shows stay listed (turning one off keeps its row, off).
+local function layoutFeatures()
+  local pad = Theme.space[6]
+  local width = Theme.size.welcomePresets
+  dialog:SetWidth(width)
+  local inner = width - 2 * pad
+  local y = layoutSteps(3, "FEATURES_STEP")
+  ns.UI.Text.Set(dialog.featTitle, "FEATURES_STEP_TITLE")
+  if not dialog.featIds then
+    dialog.featIds = {}
+    for _, def in ipairs(ns.Services.Features:List()) do
+      if ns.Services.Features:IsOn(def.id) then dialog.featIds[#dialog.featIds + 1] = def end
+    end
+  end
+  ns.UI.Text.Set(dialog.featSubtitle, #dialog.featIds > 0 and "FEATURES_STEP_SUBTITLE" or "FEATURES_STEP_EMPTY")
+  dialog.featTitle:ClearAllPoints()
+  dialog.featTitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
+  y = y + Widgets.TextHeight(dialog.featTitle) + Theme.space[1]
+  dialog.featSubtitle:SetWidth(inner)
+  dialog.featSubtitle:ClearAllPoints()
+  dialog.featSubtitle:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
+  y = y + Widgets.TextHeight(dialog.featSubtitle) + Theme.space[4]
+  local child = dialog.featList.child
+  child:SetWidth(inner)
+  local h = 0
+  for i, def in ipairs(dialog.featIds) do
+    local row = featureRow(i)
+    row.id = def.id
+    ns.UI.Text.Set(row.name, def.labelKey)
+    row.toggle:Refresh()
+    if def.descKey then ns.UI.Text.Set(row.desc, def.descKey) else ns.UI.Text.Clear(row.desc) end
+    row.desc:SetWidth(inner - Theme.space[6])
+    row.desc:ClearAllPoints()
+    row.desc:SetPoint("TOPLEFT", row, "TOPLEFT", Theme.space[6] + Theme.space[2], -(Theme.space[1] + 20))
+    local rh = math_max(FEATURE_ROW, 20 + Theme.space[1] + Widgets.TextHeight(row.desc) + Theme.space[2])
+    row:SetHeight(rh)
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -h)
+    row:SetPoint("RIGHT", child, "RIGHT", 0, 0)
+    row:Show()
+    h = h + rh
+  end
+  for i = #dialog.featIds + 1, #dialog.featRows do dialog.featRows[i]:Hide() end
+  dialog.featList:SetContentHeight(h)
+  local listHeight = math.min(h, WelcomeDialog.LIST_HEIGHT)
+  dialog.featList:ClearAllPoints()
+  dialog.featList:SetPoint("TOPLEFT", dialog, "TOPLEFT", pad, -y)
+  dialog.featList:SetSize(inner, math_max(1, listHeight))
+  y = y + listHeight + Theme.space[4]
+  dialog.start:ClearAllPoints()
+  dialog.start:SetPoint("TOPRIGHT", dialog, "TOPRIGHT", -pad, -y)
+  dialog.featBack:ClearAllPoints()
+  dialog.featBack:SetPoint("RIGHT", dialog.start, "LEFT", -Theme.space[2], 0)
+  y = y + Theme.size.control
+  dialog:SetHeight(y + pad)
+end
+
+function WelcomeDialog:GetFeatureRows()
+  local out = {}
+  for _, row in ipairs(dialog and dialog.featRows or {}) do if row:IsShown() then out[#out + 1] = row end end
+  return out
 end
 
 local function build()
@@ -431,6 +544,7 @@ local function build()
   dialog.step1 = { dialog.logo, dialog.title, dialog.subtitle, dialog.buttons[1], dialog.buttons[2], dialog.footers[1], dialog.footers[2] }
   buildSteps()
   buildThemes()
+  buildFeatures()
 end
 
 -- Texts and the vertical layout; again when the long text test is turned on or off.
@@ -468,15 +582,21 @@ local function refresh()
   dialog:SetHeight(y + pad)
 end
 
--- Which step the window shows: 1 the language, 2 the look.
+-- Which step the window shows: 1 the language, 2 the look, 3 what is on.
 showStep = function(step)
   dialog.step = step
   ns.Bus:UnlistenAll(OWNER)
   for _, region in ipairs(dialog.step1) do region:SetShown(step == 1) end
   for _, region in ipairs(dialog.step2) do region:SetShown(step == 2) end
+  for _, region in ipairs(dialog.step3) do region:SetShown(step == 3) end
   for _, region in ipairs(dialog.bars) do region:SetShown(step > 1) end
   dialog.stepText:SetShown(step > 1)
-  if step == 2 then
+  if step == 3 then
+    layoutFeatures()
+    ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function()
+      if dialog:IsShown() and dialog.step == 3 then layoutFeatures() end
+    end, OWNER)
+  elseif step == 2 then
     layoutThemes()
     -- a theme chosen here (or elsewhere) changes the fonts: the step is measured again in them
     ns.Bus:Listen("CRAFTBUDDY_LANGUAGE_CHANGED", function()
@@ -519,6 +639,7 @@ function WelcomeDialog:Show(fromLoginRule)
     end
     ns.DB:Set("hints.languagePrompt", shown + 1)
   end
+  dialog.featIds = nil -- the third step lists what is on when it is reached
   if dialog.fadeOut then dialog.fadeOut:Stop() end
   dialog:SetAlpha(1)
   dialog:Show()

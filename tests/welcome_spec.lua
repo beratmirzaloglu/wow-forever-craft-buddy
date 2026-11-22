@@ -59,9 +59,23 @@ describe("WelcomeDialog", function()
     expect({ W:IsShown(), W:GetStep(), ns.Locale:Get(), ns.DB:Get("settings.language"), ns.DB:Get("hints.welcome") })
       .toEqual({ true, 2, "trTR", "trTR", false }) -- the hint waits for Start
     expect({ d.themeTitle:GetText(), d.stepText:GetText(), d.themeCards[1].title:GetText(), d.themeCards[2].title:GetText(),
-      d.next.label:GetText(), d.themeBack.label:GetText() }).toEqual({ "Bir görünüm seç", "Adım 2 / 2", "Modern", "Klasik", "Başla", "Geri" })
-    expect({ d.buttons[2]:IsShown(), d.title:IsShown(), #d.bars }).toEqual({ false, false, 2 })
+      d.next.label:GetText(), d.themeBack.label:GetText() }).toEqual({ "Bir görünüm seç", "Adım 2 / 3", "Modern", "Klasik", "İleri", "Geri" })
+    expect({ d.buttons[2]:IsShown(), d.title:IsShown(), #d.bars }).toEqual({ false, false, 3 })
     fire(d.next, "OnClick", "LeftButton")
+    -- 4.0: the third step lists what is on, each with its switch; it asks nothing
+    local rows = W:GetFeatureRows()
+    expect({ W:GetStep(), d.stepText:GetText(), d.featTitle:GetText(), #rows, d.start.label:GetText() })
+      .toEqual({ 3, "Adım 3 / 3", "CraftBuddy senin için bunları yapacak", ON_BY_DEFAULT, "Başla" })
+    expect(d.featSubtitle:GetText()).toContain("Ayarlar > Özellikler") -- nothing on here: it says where the switches are
+    ns.Services.Features:Set("conveniences.repair", true)
+    fire(d.featBack, "OnClick", "LeftButton")
+    d.featIds = nil -- the list is read again when the step is entered anew (a new showing)
+    fire(d.next, "OnClick", "LeftButton")
+    local first = W:GetFeatureRows()[1]
+    expect({ first.id, first.name:GetText() }).toEqual({ "conveniences.repair", "Otomatik tamir" })
+    fire(first.toggle, "OnClick", "LeftButton")
+    expect({ ns.Services.Features:IsOn(first.id), #W:GetFeatureRows() }).toEqual({ false, 1 }) -- off, still listed
+    fire(d.start, "OnClick", "LeftButton")
     expect({ W:IsShown(), ns.DB:Get("hints.welcome"), ns.UI.Theme.Current(), (ns.Services.Features:Count()) })
       .toEqual({ false, true, "modern", ON_BY_DEFAULT })
     expect(chatSince(ctl, before)).toContain(HINT_TR)
@@ -136,6 +150,7 @@ describe("WelcomeDialog", function()
     env.SlashCmdList.CRAFTBUDDY("lang tr")
     expect({ ns.UI.WelcomeDialog:IsShown(), ns.UI.WelcomeDialog:GetStep(), ns.DB:Get("settings.language") }).toEqual({ true, 2, "trTR" })
     fire(ns.UI.WelcomeDialog:GetFrame().next, "OnClick", "LeftButton")
+    fire(ns.UI.WelcomeDialog:GetFrame().start, "OnClick", "LeftButton")
     expect(chatSince(ctl, before)).toContain(HINT_TR)
   end)
 

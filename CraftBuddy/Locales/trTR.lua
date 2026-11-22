@@ -937,6 +937,10 @@ ns.Locale:Register("trTR", {
   CONV_QUICK_MENU_DESC = "CraftBuddy'nin minimap butonuna sağ tıklayarak bu otomasyonları pencereyi açmadan aç ve kapat.",
   QUICK_SWITCHES_TITLE = "Otomasyon",
   QUICK_OPEN_WINDOW = "CraftBuddy'yi aç",
+  TOOLTIP_SIGNATURE = "CraftBuddy · {feature}",
+  TOOLTIP_SIGNATURE_HINT = "Sağ tık: gizlemek ya da kapatmak için menü",
+  QUICK_NEXT_TITLE = "Sıradaki adım",
+  QUICK_NEXT_LINE = "{profession}: {step}",
   QUICK_MENU_UNAVAILABLE = "Bu oyun istemcisi menü açamıyor.",
   SOCIAL_DUEL_DECLINED = "{name} düello istedi, reddedildi",
   SOCIAL_INVITE_ACCEPTED = "{name} gruba davet etti, kabul edildi",
@@ -1073,7 +1077,7 @@ ns.Locale:Register("trTR", {
   -- Hoş geldin penceresi (04 §4.8): iki dilde birden, her biri kendi sözlüğünden
   WELCOME_TITLE = "CraftBuddy'ye hoş geldin",
   WELCOME_FOOTER = "Ayarlar'dan istediğin zaman değiştirebilirsin.",
-  THEME_STEP = "Adım 2 / 2",
+  THEME_STEP = "Adım 2 / 3",
   THEME_TITLE = "Bir görünüm seç",
   THEME_SUBTITLE = "Hemen değişir, ikisini de dene. Ayarlar'dan istediğin zaman değiştirebilirsin.",
   THEME_MODERN = "Modern",
@@ -1082,6 +1086,11 @@ ns.Locale:Register("trTR", {
   THEME_CLASSIC_DESC = "Oyunun kendi görünümü: çerçeveleri, kırmızı düğmeleri ve altın yazıları.",
   PRESET_START = "Başla",
   PRESET_BACK = "Geri",
+  FEATURES_STEP_EMPTY = "Henüz hiçbir şey açık değil. Ayarlar > Özellikler'de her anahtar, ne yaptığını söyleyen bir satırla duruyor.",
+  PRESET_NEXT = "İleri",
+  FEATURES_STEP = "Adım 3 / 3",
+  FEATURES_STEP_TITLE = "CraftBuddy senin için bunları yapacak",
+  FEATURES_STEP_SUBTITLE = "Hepsi şimdiden açık, bir şey seçmen gerekmiyor. İstemediğini kapat; Ayarlar > Özellikler'den geri açarsın.",
   DEBUG_WELCOME_SHOWN = "Hoş geldin penceresi gösterildi (ilk giriş sorusu olarak sayılmaz).",
 
   -- Ayarlar sayfası (04 §4.7)
