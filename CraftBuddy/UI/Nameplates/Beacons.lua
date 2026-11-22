@@ -245,7 +245,7 @@ end
 -- (user request 2026-11-22: "if Platynator's icon shows, hide ours; if not, show it"). Looked at on every update: the
 -- addon shows its icon only for the corpse in front.
 local function place(b, plate, unit)
-  local other = Compat.FindPlateCursorIcon(plate, unit) or false
+  local other = Compat.FindPlateCursorIcon(plate, unit, b) or false
   if other ~= b.other then
     b.other = other
     b:ClearAllPoints()

@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 1.2.2-alpha.14
+
+- **Fixed: still two hides with Platynator.** Platynator's hide is found on its own frame too now, so CraftBuddy
+  draws none of its own there, only the glow. `/craftbuddy debug skinning` says whose hide shows.
+
+**Türkçe**
+
+- **Düzeltme: Platynator ile hâlâ iki post.** Platynator'ın postu artık kendi frame'inde de bulunuyor; CraftBuddy
+  orada kendi postunu çizmiyor, sadece ışığı koyuyor. `/craftbuddy debug skinning` hangi postun göründüğünü söylüyor.
+
 ## 1.2.2-alpha.13
 
 - **Skinnable corpses: one hide.** When Platynator (or another nameplate addon) already shows the hide over the corpse,

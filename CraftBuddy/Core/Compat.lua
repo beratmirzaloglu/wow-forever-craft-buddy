@@ -1904,24 +1904,59 @@ function Compat.SetCursorTexture(texture, unit)
   return ok and has == true
 end
 
--- The icon a nameplate addon shows on a nameplate for the cursor over its unit (Platynator draws its soft target icon
--- as a texture of the nameplate itself, the cursor's atlas on it), or nil. Only read: the nameplate's own textures,
--- the one shown with the unit's cursor on it.
-function Compat.FindPlateCursorIcon(plate, unit)
-  local want = Compat.UnitCursorTexture(unit)
-  if want == nil or type(plate) ~= "table" or type(plate.GetRegions) ~= "function" then return nil end
-  local ok, regions = pcall(function() return { plate:GetRegions() } end)
-  if not ok then return nil end
-  for _, r in ipairs(regions) do
-    if type(r) == "table" and try(r.GetObjectType, r) == "Texture" and try(r.IsShown, r) == true then
-      local atlas, file = try(r.GetAtlas, r), try(r.GetTexture, r)
-      if (atlas ~= nil and not Compat.IsSecret(atlas) and atlas == want)
-        or (file ~= nil and not Compat.IsSecret(file) and file == want) then
-        return r
+-- The icon a nameplate addon shows on a nameplate for the cursor over its unit, or nil (user report 2026-11-22: two
+-- hides with Platynator). Platynator draws its soft target icon with SetUnitCursorTexture on a texture of the nameplate
+-- or of its own frame on it, so the nameplate's textures and those of the frames on it (a few levels down) are looked
+-- at, never changed: the one shown with the unit's cursor on it (by its atlas when the cursor is one; a sheet's file is
+-- shared by many icons). `skip`: a frame of ours, not looked into.
+Compat.PLATE_ICON_DEPTH = 3
+local cursorKeyProbe
+local function cursorKeys(unit)
+  if type(SetUnitCursorTexture) ~= "function" then return nil, nil end
+  if not cursorKeyProbe then
+    cursorKeyProbe = UIParent:CreateTexture(nil, "BACKGROUND")
+    cursorKeyProbe:Hide()
+  end
+  local ok, has = pcall(SetUnitCursorTexture, cursorKeyProbe, unit)
+  if not ok or Compat.IsSecret(has) or not has then return nil, nil end
+  local atlas, file = try(cursorKeyProbe.GetAtlas, cursorKeyProbe), try(cursorKeyProbe.GetTexture, cursorKeyProbe)
+  if Compat.IsSecret(atlas) or atlas == "" then atlas = nil end
+  if Compat.IsSecret(file) then file = nil end
+  return atlas, file
+end
+
+function Compat.FindPlateCursorIcon(plate, unit, skip)
+  if type(plate) ~= "table" or type(plate.GetRegions) ~= "function" then return nil end
+  local atlas, file = cursorKeys(unit)
+  if atlas == nil and file == nil then return nil end
+  local function matches(r)
+    if type(r) ~= "table" or try(r.GetObjectType, r) ~= "Texture" or try(r.IsShown, r) ~= true then return false end
+    if atlas then
+      local a = try(r.GetAtlas, r)
+      return a ~= nil and not Compat.IsSecret(a) and a == atlas
+    end
+    local f = try(r.GetTexture, r)
+    return f ~= nil and not Compat.IsSecret(f) and f == file
+  end
+  local function look(frame, depth)
+    local ok, regions = pcall(function() return { frame:GetRegions() } end)
+    if ok then
+      for _, r in ipairs(regions) do
+        if matches(r) then return r end
       end
     end
+    if depth <= 0 or type(frame.GetChildren) ~= "function" then return nil end
+    local okc, children = pcall(function() return { frame:GetChildren() } end)
+    if not okc then return nil end
+    for _, child in ipairs(children) do
+      if child ~= skip and type(child) == "table" and try(child.IsShown, child) == true then
+        local found = look(child, depth - 1)
+        if found then return found end
+      end
+    end
+    return nil
   end
-  return nil
+  return look(plate, Compat.PLATE_ICON_DEPTH)
 end
 
 -- The item in an equipment slot (the fishing pole in the main hand, V87), or nil.

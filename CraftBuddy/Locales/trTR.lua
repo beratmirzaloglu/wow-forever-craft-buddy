@@ -1441,6 +1441,7 @@ ns.Locale:Register("trTR", {
   DEBUG_FISHING_LURE_PENDING = "{name} takılıyor",
   -- /craftbuddy debug skinning (V130–V132)
   DEBUG_SKINNING_STATE = "Deri işareti: çalışıyor {on} · beceri {skill} · savaş {fighting} · etkileşim tuşu {interact} (tutulan: {reach}) · ceset nameplate ayarı {plate} · işaret {marks}",
+  DEBUG_SKINNING_ICON = "Post: CraftBuddy'nin {ours} · başka addonun (Platynator) {theirs} · ışık {glow}",
   DEBUG_SKINNING_TARGET = "Soft interact hedefi: {guid} · ölü {dead} · tooltip {line} · imleç {cursor} · seviye {level} · gereken {need} · karar {verdict} · nameplate {plate}",
   DEBUG_GLOWS = "Parıltılar: çalışıyor {on} · savaş {combat} · etkileşim hedeflemesi {interact} · istemci {client} · öndeki {guid} ({name}) · imleç {cursor} · tür {kind} · görev günlüğü {quest} · nameplate {plate} (ayar {option}) · ekrandaki nameplate {plates} · parıltı {beacon}",
   DEBUG_GLOWS_BY_GUID = "evet (GUID'iyle)",

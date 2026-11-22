@@ -147,7 +147,9 @@ local function start(opts)
       local u = unitOf(token)
       if not (u and u.cursor) then return false end
       local file = u.cursor
+      local atlas = type(file) == "string" and not file:find("\\", 1, true) and file or nil -- Forever's cursors are atlases ("Crosshair_Skin_64")
       texture.GetTexture = function() return file end
+      texture.GetAtlas = function() return atlas end
       return true
     end,
   } })
@@ -396,6 +398,13 @@ describe("Skinnable corpse mark", function()
     theirs:Hide() -- the addon hides its icon: ours again
     t.ctl.Advance(t.Skinning.TICK)
     expect({ t.mark().other, t.mark().glyph:IsShown() }).toEqual({ false, true })
+    -- a newer Platynator: the icon on its own frame on the nameplate
+    local display = t.env.CreateFrame("Frame", nil, frame)
+    local onDisplay = display:CreateTexture()
+    onDisplay.GetAtlas = function() return "Crosshair_Skin_64" end
+    onDisplay:Show()
+    t.ctl.Advance(t.Skinning.TICK)
+    expect({ t.mark().other == onDisplay, t.mark().glyph:IsShown() }).toEqual({ true, false })
     expect(t.ctl.errors).toEqual({})
   end)
 

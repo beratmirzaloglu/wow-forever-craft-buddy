@@ -429,6 +429,20 @@ ns.Slash:RegisterDebug("skinning", function()
     need = corpse and Logic.SkinningRequired(corpse.level, current) or "?",
     verdict = verdict or L.DEBUG_VALUE_NONE, plate = yes(Compat.GetNamePlate(Skinning.SOFT) ~= nil),
   }))
+  -- whose hide shows: CraftBuddy's, or a nameplate addon's (then only the glow is CraftBuddy's)
+  local plate = Compat.GetNamePlate(Skinning.SOFT)
+  local mark = ns.UI.NameplateBeacons:Get(Skinning.SOFT)
+  if not (mark and mark.plate == plate) then
+    mark = nil
+    for unit in pairs(plates) do
+      local b = ns.UI.NameplateBeacons:Get(unit)
+      if b and b.plate == plate then mark = b end
+    end
+  end
+  Util.Print(L:F("DEBUG_SKINNING_ICON", {
+    ours = yes(mark ~= nil and mark.glyph:IsShown()), theirs = yes(plate ~= nil and Compat.FindPlateCursorIcon(plate,
+      Skinning.SOFT, mark) ~= nil), glow = yes(mark ~= nil and mark.glow:IsShown()),
+  }))
 end)
 
 -- Tests: what is held and watched.
