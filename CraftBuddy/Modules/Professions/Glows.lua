@@ -63,6 +63,14 @@ Glows.LOOK = {
   chest = { icon = "bag", token = "glow.chest", glow = "glow.chest", scale = Glows.SCALE, strong = true },
   low = { icon = "spark", token = "skin.low", glow = "skin.low", calm = true, scale = Glows.SCALE },
 }
+-- A vein or herb the skill allows, still out of reach (the game's "unable" cursor from afar): the same colour, smaller
+-- and without the second halo; once in reach it grows and shines brighter (Glows.LOOK, strong), so the player sees
+-- when a click gathers it (user request 2026-11-21).
+Glows.FAR_SCALE = Glows.SCALE * 0.8
+Glows.FAR = {
+  ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.FAR_SCALE },
+  herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.FAR_SCALE },
+}
 
 -- The game's cursors over an object, by file ID: kind, and whether the skill is too low (the "unable" one).
 Glows.CURSOR_FILES = {
@@ -173,6 +181,13 @@ end
 -- The game's icon options: mode nil (the player's own), "icon" (the game's icon marks the object), "beacon" (the
 -- object's nameplate without the icon: the beacon marks it).
 local iconShown = nil
+-- The nameplate the beacon hangs on. The game draws its icon there with the option's value it last heard of, and
+-- redraws only when the object in front changes (user report 2026-11-21, /craftbuddy debug glows: SoftTargetIconInteract
+-- 0 and the pick still there from afar): after each of its icon updates on that nameplate, the icon goes.
+local beaconPlate
+local function afterGameIcon(plate)
+  if plate ~= nil and plate == beaconPlate and iconShown == "beacon" then Compat.HideSoftTargetIcon(plate) end
+end
 local function showIcon(mode)
   mode = mode or nil
   if mode == iconShown then return end
@@ -260,17 +275,19 @@ function Glows:Look()
   local guid = Compat.GetSoftInteractGUID()
   if not guid or not guid:find("^GameObject") then return nil end
   local kind, low = Glows.KindOf(Compat.UnitCursorTexture(Glows.SOFT))
-  -- "unable" from afar over a node the skill allows: bright all the same
+  -- "unable" from afar over a node the skill allows: not grey, the out-of-reach look (it brightens once in reach)
+  local far = false
   if low and Glows.SkillAllows(kind, Compat.GetUnitName(Glows.SOFT), ns.Data.GatherNodes, function(k)
     return (ns.Services.Player:GetSkillRank(Glows.SKILL_LINE[k]))
   end) then
-    low = false
+    low, far = false, true
   end
   -- not a vein or herb: a quest object when the quest log asks for it by name
   if kind ~= "ore" and kind ~= "herb" and Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), questTexts()) then
     kind = "quest"
   end
   if not kind or not Professions.Module:Switch("glows." .. kind, true) then return nil end
+  if far and Glows.FAR[kind] then return Glows.FAR[kind], kind, true end
   return low and Glows.LOOK.low or Glows.LOOK[kind], kind
 end
 
@@ -293,9 +310,15 @@ function Glows:Evaluate()
     -- gives the object its nameplate, whose NAME_PLATE_UNIT_ADDED comes back here)
     showIcon(placed and "beacon" or "icon")
     -- the game drew its icon before the option went off and redraws only when the object in front changes
-    if placed then Compat.HideSoftTargetIcon(plate) end
+    beaconPlate = placed and plate or nil
+    if placed then
+      Compat.HookSoftTargetIcon(afterGameIcon)
+      Compat.HideSoftTargetIcon(plate)
+      C_Timer.After(0, function() afterGameIcon(plate) end) -- once the game has handled the same event too
+    end
     quietIcon(placed and Compat.GetSoftTargetIconFrame(plate) or nil)
   else
+    beaconPlate = nil
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
     quietIcon(nil)
   end

@@ -176,6 +176,7 @@ describe("Glows", function()
 
   it("hides the game's icon above the object while the beacon marks it, and gives it back", function()
     local G, C = P.Glows, ns.Compat
+    env.NamePlateDriverFrame = { UpdateSoftTargetIconInternal = function() end } -- Forever's nameplate driver
     local guidOf, cursorOf, getPlate = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate
     local plate = env.CreateFrame("Frame", nil, env.UIParent)
     plate.UnitFrame = env.CreateFrame("Frame", nil, plate)
@@ -198,6 +199,10 @@ describe("Glows", function()
     expect({ ns.UI.NameplateBeacons:Get("softinteract") ~= nil, icon:GetAlpha(), G:IconQuieted() }).toEqual({ true, 0, true })
     -- user request 2026-11-21: the cog stayed; its option goes off, the object keeps its nameplate
     expect({ interact, icon.Icon:IsShown() }).toEqual({ { "0/1" }, false }) -- hidden now, not on the game's next redraw
+    -- the game draws its icon again on that nameplate (an option value it had not heard of yet): it goes after it
+    icon.Icon:Show()
+    env.NamePlateDriverFrame.UpdateSoftTargetIconInternal(env.NamePlateDriverFrame, plate)
+    expect(icon.Icon:IsShown()).toBe(false)
     Guard.Apply = apply
     ctl.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1") -- the nameplate goes back to the pool: its icon first
     expect(icon:GetAlpha()).toBe(1)
@@ -226,8 +231,12 @@ describe("Glows", function()
     Player.GetSkillRank = function(_, line) return ranks[line] end
     ns.DB:Set("modules.Professions.glows.ore", true)
     C.GetUnitName = function() return "Iron Deposit" end
-    local look, kind = G:Look()
-    expect({ kind, look.calm }).toEqual({ "ore", nil }) -- bright
+    local look, kind, far = G:Look()
+    expect({ kind, look.calm, far, look.strong, look.scale < G.SCALE }).toEqual({ "ore", nil, true, nil, true }) -- bright, smaller
+    C.UnitCursorTexture = function() return 131025 end -- in reach: the mine cursor
+    look, kind, far = G:Look()
+    expect({ kind, far, look.strong, look.scale }).toEqual({ "ore", nil, true, G.SCALE }) -- grows, a second halo
+    C.UnitCursorTexture = function() return 131052 end
     C.GetUnitName = function() return "Mithril Deposit" end
     look = G:Look()
     expect(look.calm).toBe(true) -- the skill is too low indeed: grey

@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.2.2-alpha.1
+
+- **Brighter once in reach.** An ore vein or herb your skill allows glows a little smaller from afar and grows, with
+  a second halo and a brighter glow, once you are close enough to gather it: you can tell when a click works.
+- **Fixed:** the game's pick still showed over a glowing ore from afar and went only once you came close.
+
+**Türkçe**
+
+- **Erişince daha parlak.** Becerinin yettiği maden ya da bitki uzaktan biraz daha küçük parlıyor; toplayabileceğin
+  mesafeye girince büyüyor, ikinci bir hale ve daha parlak bir ışıkla: tıklayınca toplanacağını anlayabiliyorsun.
+- **Düzeltme:** parlayan madenin üstünde oyunun kazması uzaktan hâlâ görünüyor, ancak yaklaşınca gidiyordu.
+
 ## 1.2.1
 
 - **Fixed:** the game's pick or cog still showed over a glowing object from afar and went only once you came close.

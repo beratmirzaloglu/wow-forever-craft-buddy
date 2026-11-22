@@ -2286,6 +2286,20 @@ function Compat.GetSoftTargetIconFrame(plate)
   return nil
 end
 
+-- Calls fn(plate) after the game updates a nameplate's soft target icon (Forever's NamePlateDriverFrame
+-- :UpdateSoftTargetIconInternal, a post-hook: nothing of the game's is replaced). true once hooked; false while the
+-- game's nameplates are not loaded yet (asked again later).
+local softIconHooked = false
+function Compat.HookSoftTargetIcon(fn)
+  if softIconHooked then return true end
+  local driver = NamePlateDriverFrame
+  if type(driver) ~= "table" or type(driver.UpdateSoftTargetIconInternal) ~= "function" or type(hooksecurefunc) ~= "function" then
+    return false
+  end
+  softIconHooked = pcall(hooksecurefunc, driver, "UpdateSoftTargetIconInternal", function(_, plate) fn(plate) end) == true
+  return softIconHooked
+end
+
 -- Hides the game's soft target icon on a nameplate now, as the game itself does once SoftTargetIconInteract is off:
 -- Forever's NamePlateDriverMixin redraws it only when the object in front changes, not when the option does (user
 -- report 2026-11-21: the pick showed from afar, went once close). Only the icon texture's shown state; the game shows
