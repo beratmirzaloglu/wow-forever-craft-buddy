@@ -178,9 +178,9 @@ local function paint(b, spec, unit)
   b.icon, b.file = spec.icon, spec.file
   local game = spec.cursor or spec.file -- a game texture, drawn as it is
   local glyphSize = game and Theme.size.beaconFile or Theme.size.beaconGlyph
-  b.glyph:SetSize(glyphSize, glyphSize)
-  b.shadow:SetSize(glyphSize, glyphSize)
   b.cursor = spec.cursor and Compat.SetCursorTexture(b.glyph, unit) or false
+  b.glyph:SetSize(glyphSize, glyphSize) -- after the cursor: an atlas may bring its own size
+  b.shadow:SetSize(glyphSize, glyphSize)
   if b.cursor then
     Widgets.Unpaint(b.glyph)
   elseif spec.file then
@@ -240,6 +240,28 @@ local function attach(b, plate, onTop)
   end
 end
 
+-- On top: when a nameplate addon already shows the cursor's icon there (Platynator), only the glow goes behind that
+-- icon and CraftBuddy's own hide stays hidden; with no icon there, CraftBuddy's bigger hide shows where the game's sits
+-- (user request 2026-11-22: "if Platynator's icon shows, hide ours; if not, show it"). Looked at on every update: the
+-- addon shows its icon only for the corpse in front.
+local function place(b, plate, unit)
+  local other = Compat.FindPlateCursorIcon(plate, unit) or false
+  if other ~= b.other then
+    b.other = other
+    b:ClearAllPoints()
+    local ok, level = pcall(plate.GetFrameLevel, plate)
+    if not (ok and type(level) == "number" and not Compat.IsSecret(level)) then level = nil end
+    if other then
+      b:SetPoint("CENTER", other, "CENTER", 0, 0)
+      if level then b:SetFrameLevel(math_max(level - 1, 0)) end -- the glow behind their icon
+    else
+      b:SetPoint("CENTER", plate, "TOP", 0, Beacons.GAME_ICON.size / 2 - Beacons.GAME_ICON.sink)
+      if level then b:SetFrameLevel(level + Beacons.ON_TOP_LEVELS) end
+    end
+  end
+  b.glyph:SetShown(not other)
+end
+
 -- Puts (or updates) the beacon of a unit; false when the unit has no nameplate we may use.
 function Beacons:Set(unit, spec, plate)
   plate = plate or Compat.GetNamePlate(unit)
@@ -262,7 +284,7 @@ function Beacons:Set(unit, spec, plate)
     if b.plate ~= plate or b.onTop ~= onTop then
       if b.plate ~= plate then showPlate(b) end
       attach(b, plate, onTop)
-      b.plate, b.onTop = plate, onTop
+      b.plate, b.onTop, b.other = plate, onTop, nil
       fresh = true
     end
     if onTop then hidePlate(b, plate) else showPlate(b) end
@@ -270,6 +292,7 @@ function Beacons:Set(unit, spec, plate)
       paint(b, spec, unit)
       b.key = key
     end
+    if onTop then place(b, plate, unit) else b.glyph:Show() end
     b:Show()
     if fresh then Widgets.FadeIn(b, Theme.motion.page) end
   end)
@@ -289,7 +312,8 @@ function Beacons:Clear(unit)
   b:Hide()
   b:ClearAllPoints()
   b:SetParent(UIParent)
-  b.plate, b.key, b.onTop = nil, nil, nil
+  b.plate, b.key, b.onTop, b.other = nil, nil, nil, nil
+  b.glyph:Show()
   pool[#pool + 1] = b
 end
 

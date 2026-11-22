@@ -1904,6 +1904,26 @@ function Compat.SetCursorTexture(texture, unit)
   return ok and has == true
 end
 
+-- The icon a nameplate addon shows on a nameplate for the cursor over its unit (Platynator draws its soft target icon
+-- as a texture of the nameplate itself, the cursor's atlas on it), or nil. Only read: the nameplate's own textures,
+-- the one shown with the unit's cursor on it.
+function Compat.FindPlateCursorIcon(plate, unit)
+  local want = Compat.UnitCursorTexture(unit)
+  if want == nil or type(plate) ~= "table" or type(plate.GetRegions) ~= "function" then return nil end
+  local ok, regions = pcall(function() return { plate:GetRegions() } end)
+  if not ok then return nil end
+  for _, r in ipairs(regions) do
+    if type(r) == "table" and try(r.GetObjectType, r) == "Texture" and try(r.IsShown, r) == true then
+      local atlas, file = try(r.GetAtlas, r), try(r.GetTexture, r)
+      if (atlas ~= nil and not Compat.IsSecret(atlas) and atlas == want)
+        or (file ~= nil and not Compat.IsSecret(file) and file == want) then
+        return r
+      end
+    end
+  end
+  return nil
+end
+
 -- The item in an equipment slot (the fishing pole in the main hand, V87), or nil.
 function Compat.GetEquippedItemID(slot)
   return number(try(GetInventoryItemID, "player", slot))

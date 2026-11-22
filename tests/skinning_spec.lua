@@ -378,6 +378,27 @@ describe("Skinnable corpse mark", function()
     expect(t.ctl.errors).toEqual({})
   end)
 
+  it("only glows behind a nameplate addon's own hide, and shows its own when there is none (user request 2026-11-22)", function()
+    local t = start({ skill = 50 })
+    t.on()
+    t.corpse("wolf", { cursor = "Crosshair_Skin_64" }) -- Forever's skinning cursor, in reach
+    t.face("wolf")
+    local b = t.mark()
+    expect({ b.other, b.glyph:IsShown(), b.glow:IsShown() }).toEqual({ false, true, true }) -- no other icon: ours
+    -- Platynator draws the cursor's icon as a texture of the nameplate itself
+    local frame = t.s.plates[t.s.tokenOf.wolf].frame
+    local theirs = frame:CreateTexture()
+    theirs.GetAtlas = function() return "Crosshair_Skin_64" end
+    theirs:Show()
+    t.ctl.Advance(t.Skinning.TICK)
+    b = t.mark()
+    expect({ b.other == theirs, b.glyph:IsShown(), b.glow:IsShown() }).toEqual({ true, false, true }) -- only the glow
+    theirs:Hide() -- the addon hides its icon: ours again
+    t.ctl.Advance(t.Skinning.TICK)
+    expect({ t.mark().other, t.mark().glyph:IsShown() }).toEqual({ false, true })
+    expect(t.ctl.errors).toEqual({})
+  end)
+
   it("waits until Skinning is learned, then starts by itself", function()
     local t = start()
     t.on()

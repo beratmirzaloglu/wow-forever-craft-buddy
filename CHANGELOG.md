@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.2.2-alpha.13
+
+- **Skinnable corpses: one hide.** When Platynator (or another nameplate addon) already shows the hide over the corpse,
+  CraftBuddy draws no second one, only the glow behind it once you are in reach; where none shows, CraftBuddy's bigger
+  hide does.
+
+**Türkçe**
+
+- **Deri yüzülebilir cesetler: tek post.** Platynator (ya da başka bir nameplate addonu) cesedin üstünde postu zaten
+  gösteriyorsa CraftBuddy ikinci bir post çizmiyor, sadece yüzebileceğin mesafede arkasına ışık koyuyor; post
+  görünmüyorsa CraftBuddy'nin büyük postu çıkıyor.
+
 ## 1.2.2-alpha.12
 
 - **Skinnable corpses with Platynator.** CraftBuddy's bigger hide now sits exactly over Platynator's own, so one
