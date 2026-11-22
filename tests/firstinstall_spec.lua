@@ -43,9 +43,9 @@ describe("The first install", function()
     expect({ ns.DB:Get(C .. "repair.source"), ns.DB:Get(C .. "quickMenu"), ns.DB:Get(C .. "bars.action1"),
       ns.DB:Get(C .. "bars.xpbar") }).toEqual({ "guildFirst", true, "shown", "shown" })
     expect({ ns.DB:Get("settings.hideInCombat"), ns.DB:Get("settings.navEta"), ns.DB:Get("settings.routes.flightTimes"),
-      ns.DB:Get("settings.routes.learnFlights"), ns.DB:Get("settings.routes.chat"), ns.DB:Get("settings.navPill"),
+      ns.DB:Get("settings.routes.chat"), ns.DB:Get("settings.navPill"),
       ns.DB:Get("settings.showSupport"), ns.DB:Get("settings.sounds"), ns.DB:Get("settings.minimapButton.hide") })
-      .toEqual({ true, true, true, true, false, "auto", true, true, false })
+      .toEqual({ true, true, true, false, "auto", true, true, false })
   end)
 
   it("puts the Info Bar's clock, FPS, latency, durability, gold, bag space and XP in that order", function()

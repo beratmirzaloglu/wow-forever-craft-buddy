@@ -1201,8 +1201,6 @@ ns.Locale:Register("enUS", {
   ROUTE_GO_FLIGHT = "Go to the flight master",
   ROUTE_LEARN = "Learn the flight path",
   ROUTE_PILL_LEARN = "Learn the flight path: {place}",
-  SETTING_ROUTE_LEARN = "Learn flight paths on the way",
-  SETTING_ROUTE_LEARN_DESC = "A flight master you do not know yet, a short way off your walk, becomes a step: talk to it and the flight path is yours. Only with \"Flight points: mine\".",
   ROUTE_GO_BOAT = "Go to the boat",
   ROUTE_GO_ZEPPELIN = "Go to the zeppelin tower",
   ROUTE_GO_AIRSHIP = "Go to the airship",

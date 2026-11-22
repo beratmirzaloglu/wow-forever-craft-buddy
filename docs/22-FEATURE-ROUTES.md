@@ -125,10 +125,11 @@ Rota Menethil Harbor'dan Silverpine'a dümdüz yürütüyordu ("13 dk"): düz ç
 - **Dikişsiz haritada** (OpenMap, ADR-064): OpenMap dikişsiz görünümdeyken (`OpenMapAPI.IsStitched()`) imlecin altındaki yer alttaki harita değildir; nokta OpenMap'in herkese açık API'siyle okunur (major 1, sürüm ≥ 3: `CursorPosition` → `MapAt` → `MapFromWorld`), 2.x'teki gibi. Açık denizde waypoint kurulmaz. Uyumluluk'taki `OpenMap` anahtarı kapalıysa ya da API başka bir sürümse dikişsiz haritadaki tık bir şey kurmaz; düz görünümde her zaman çalışır. CraftBuddy'nin kendi dikişsiz haritası 3.0'da kaldırıldı.
 - Haritanın altında bir kez ipucu yok: ipucu Ayarlar'da ve ilk rota kurulduğunda sohbette bir kez (`hints.routes`).
 
-## Yoldaki uçuş noktalarını öğren (`Services/Routes.lua`, kullanıcı isteği 2026-11-13)
+## Bilinmeyen uçuş ustasından kalkış (`Services/Routing.lua`, `Services/Routes.lua`, kullanıcı raporu 2026-11-21)
 
-- Rotanın her yürüme bacağında (A → B): oyuncunun fraksiyonundan, henüz bilmediği, aynı kıtadaki bir uçuş ustası uğramak en çok `LEARN_DETOUR` (60 sn) yürüyüş ekliyorsa bacak A → P (`learn = true`) → B olur. Adım "Uçuş yolunu öğren · Sentinel Hill"; pill'de uçuş glifi, rota kartında kendi satırı. Her nokta en çok bir kez; zaten yanında durulan (40 yd) eklenmez. `Pure.LearnStops`, saf.
-- Uçuş ustasıyla konuşunca harita açılır (`TAXIMAP_OPENED`), nokta öğrenilir, rota onsuz yeniden kurulur. Sadece "Uçuş noktaları: Bildiklerim"de; ayar `settings.routes.learnFlights` (varsayılan açık, Navigasyon sayfası).
+- **Sorun:** rota sadece bilinen uçuş noktalarından kalkıyordu. Nighthaven'da, 184 yd ötedeki bilinmeyen uçuş ustası yerine bilinen Talonbranch Glade'e yürütüp yoldaki üç uçuş ustasını "öğrenme" adımı olarak ekliyordu: doğrudan ~10 dk'lık yol 39 dk oldu. Kısa bir yürüyüşte de (Moonglade'de kuşçuya Shift + sağ tık) önce yandaki uçuş ustasına uğratıyordu.
+- **Şimdi:** fraksiyonun bilinmeyen uçuş noktaları da yerdir (`unknown = true`, `Pure.Places`): oraya yürümek onu öğretir, uçuş oradan **kalkabilir**; hiçbir uçuş oraya inmez ya da üstünden geçmez (oyun sadece bilinen noktalar arasında uçurur; o noktaya gelen bağlantı eklenmez). Rota bunu sadece daha hızlıysa seçer. O yürüyüşün adımı `Uçuş yolunu öğren · Nighthaven` (`Pure.MarkLearn`, ardından `Uç`); konuşunca harita açılır, nokta öğrenilir, rota yeniden kurulur ve aynı yerdeki adımın başlığı yenilenir.
+- **Kaldırıldı:** sadece ileride işe yarasın diye yoldan sapıp uçuş noktası öğrenme durakları (2026-11-13, `LEARN_DETOUR`, `Pure.LearnStops`) ve ayarı `settings.routes.learnFlights`.
 - Rota denetimi (`tests/routeaudit_spec.lua`): gerçek veride iki fraksiyon, bütün ve yarı bilinen uçuş noktalarıyla her yerden her yere binlerce rota: bulunur, bacaklar uç uca, yürüme ve uçuş tek kıtada, sadece fraksiyonun noktaları ve seferleri, süreler sıfırdan büyük ve toplamı tutar, art arda iki yürüme yok, düz yürümekten yavaş değil.
 
 ## Uçuş haritasında hedef (`UI/Nav/TaxiHighlight.lua`, kullanıcı isteği 2026-11-13)
@@ -179,7 +180,6 @@ Stormwind > Lakeshire > Darkshire               oyunun rotası, aktarma varsa
 | `settings.routes.flights` | `known` | Uçuş noktaları: Bildiklerim / Fraksiyonumun hepsi |
 | `settings.routes.mapClick` | açık | Haritada Shift + sağ tık |
 | `settings.routes.chat` | kapalı | Rota kurulunca sohbete özet |
-| `settings.routes.learnFlights` | açık | Yoldaki uçuş noktalarını öğren (§Yoldaki uçuş noktalarını öğren) |
 | `settings.routes.trail` | açık | Haritalarda noktalı yol (§Noktalı yol) |
 | `settings.routes.flightTimes` | kapalı | Uçuş noktalarının ipucunda uçuş süreleri (§Uçuş süreleri) |
 | `CraftBuddyCharDB.routes.known` | `{}` | Karakterin bildiği uçuş noktaları (`TaxiNodes.ID → true`) |

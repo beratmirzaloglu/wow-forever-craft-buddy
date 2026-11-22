@@ -81,8 +81,6 @@ function Navigation.Groups()
           { value = "known", textKey = "SETTING_ROUTE_FLIGHTS_KNOWN" }, { value = "all", textKey = "SETTING_ROUTE_FLIGHTS_ALL" },
         },
         get = get("settings.routes.flights", "known"), set = write("settings.routes.flights") },
-      { type = "toggle", labelKey = "SETTING_ROUTE_LEARN", descKey = "SETTING_ROUTE_LEARN_DESC",
-        get = on("settings.routes.learnFlights"), set = write("settings.routes.learnFlights") },
       { type = "toggle", labelKey = "SETTING_ROUTE_CHAT", descKey = "SETTING_ROUTE_CHAT_DESC",
         get = is("settings.routes.chat"), set = write("settings.routes.chat") },
     } },

@@ -151,63 +151,18 @@ function Pure.NextArrival(t, seen, stop, now)
   return (at - now) % t.cycle
 end
 
--- Flight paths to learn on the way (user request 2026-11-13): a flight master of the player's faction they do not
--- know yet, close to a walk of the route, becomes a stop of its own: "Learn the flight path · Sentinel Hill". Only
--- unknown ones; only when stopping by adds at most LEARN_DETOUR seconds of walking; each at most once. The walk
--- A -> B becomes A -> P (learn = true) -> B. Talking to the flight master opens the flight map, which teaches it
--- (TAXIMAP_OPENED), and the route is planned again without it.
-Pure.LEARN_DETOUR = 60
-
-local function straightTime(a, b, speed)
-  local Routing = ns.Services.Routing.Pure
-  return math.sqrt((b.wx - a.wx) ^ 2 + (b.wy - a.wy) ^ 2) * Routing.WALK_FACTOR / speed
-end
-
-local function near(a, b)
-  return math.sqrt((a.wx - b.wx) ^ 2 + (a.wy - b.wy) ^ 2) <= Pure.REACH.walk
-end
-
--- legs with the learn stops put in (a new list; the legs it keeps are the same tables), and the seconds they add.
--- unknown: flight places ({ kind = "flight", id, c, wx, wy, z, name }) the player does not know; speed: yards a
--- second; walkTime(a, b): seconds walking (Routing's, through the gates between zones; straight when nil).
-function Pure.LearnStops(legs, unknown, speed, walkTime)
-  if not (unknown and #unknown > 0) then return legs, 0 end
-  walkTime = walkTime or function(a, b) return straightTime(a, b, speed) end
-  local out, used, added = {}, {}, 0
-  local goal = legs[#legs] and legs[#legs].to
-  for _, leg in ipairs(legs) do
-    if leg.kind ~= "walk" or leg.learn then
-      out[#out + 1] = leg
-    else
-      local a, b = leg.from, leg.to
-      local stops = {}
-      for _, p in ipairs(unknown) do
-        -- not one already there or at the walk's end or the goal (a gate on the border, the goal itself)
-        if not used[p.id] and p.c == a.c and p.c == b.c and not near(p, a) and not near(p, b)
-            and not (goal and goal.c == p.c and near(p, goal)) then
-          local toP, fromP = walkTime(a, p), walkTime(p, b)
-          if toP + fromP - leg.seconds <= Pure.LEARN_DETOUR then stops[#stops + 1] = { p = p, at = toP } end
-        end
-      end
-      table.sort(stops, function(x, y) return x.at < y.at end)
-      local here = a
-      for _, s in ipairs(stops) do
-        local seconds = walkTime(here, s.p)
-        out[#out + 1] = { kind = "walk", from = here, to = s.p, seconds = seconds, learn = true, z = s.p.z }
-        used[s.p.id] = true
-        added = added + seconds
-        here = s.p
-      end
-      if here == a then
-        out[#out + 1] = leg
-      else
-        local seconds = walkTime(here, b)
-        out[#out + 1] = { kind = "walk", from = here, to = b, seconds = seconds, z = leg.z }
-        added = added + seconds - leg.seconds
-      end
+-- A flight master not known yet that the route walks to, to fly from (Routing's places: unknown = true): its walk is
+-- the step "Learn the flight path · Nighthaven"; talking to it opens the flight map, which teaches it (TAXIMAP_OPENED),
+-- and the route is planned again. The detours to learn flight paths only for later (2026-11-13) are gone (user report
+-- 2026-11-21: a 40 minute route through three flight masters to learn, and a stop by one beside a short walk).
+function Pure.MarkLearn(legs)
+  for i, leg in ipairs(legs or {}) do
+    local nextLeg = legs[i + 1]
+    if leg.kind == "walk" and leg.to and leg.to.kind == "flight" and leg.to.unknown and nextLeg and nextLeg.kind == "fly" then
+      leg.learn = true
     end
   end
-  return out, added
+  return legs
 end
 
 ---------------------------------------------------------------------------
@@ -243,30 +198,11 @@ local function findOpts()
   }, all
 end
 
--- The faction's flight points the character does not know, as route places (built once per known set).
-local unknownKey, unknownList
-local function unknownFlights(opts)
-  if unknownKey == opts.key then return unknownList end
-  unknownKey, unknownList = opts.key, {}
-  local data = ns.Services.Routing:Data()
-  if not data then return unknownList end
-  for _, p in ipairs(ns.Services.Routing.Pure.Places(data, opts.faction, nil, ns.Services.Routing:Walker())) do
-    if p.kind == "flight" and not opts.known[p.id] then unknownList[#unknownList + 1] = p end
-  end
-  return unknownList
-end
-
 local function plan(pos, goal)
   local opts, all = findOpts()
   local Routing = ns.Services.Routing
   local found = Routing:Find({ c = pos.continentID, wx = pos.wx, wy = pos.wy, m = pos.uiMapID, kind = "start" }, goal, opts)
-  if found and not all and setting("learnFlights") ~= false then
-    local walker = Routing:Walker()
-    local legs, added = Pure.LearnStops(found.legs, unknownFlights(opts), opts.speed, function(a, b)
-      return Routing.Pure.WalkSeconds(a, b, opts.speed, walker)
-    end)
-    if added > 0 then found = { legs = legs, seconds = found.seconds + added } end -- a plan with a stop is no plain walk
-  end
+  if found then Pure.MarkLearn(found.legs) end
   return found, not all and next(opts.known) == nil
 end
 
@@ -295,11 +231,12 @@ local function show(reason)
   local last = #route.legs == 1
   local target = leg.to
   local active = ns.Services.Waypoints:GetActive()
-  if reason ~= "start" and active and active.leg and Pure.SameTarget(active, target) then
+  local title = last and route.goal.title
+    or L:F("ROUTE_STEP_TITLE", { step = L[Pure.StepKey(leg, last)], place = target.name or "?" })
+  -- the same place under the same step stays; a new step there (the flight path learned) gets its title
+  if reason ~= "start" and active and active.leg and Pure.SameTarget(active, target) and active.title == title then
     route.provider = active.provider
   else
-    local title = last and route.goal.title
-      or L:F("ROUTE_STEP_TITLE", { step = L[Pure.StepKey(leg, last)], place = target.name or "?" })
     local provider = ns.Services.Waypoints:Set(target, title, { leg = true, arrival = Pure.Arrival(leg, last) })
     if not provider then
       finish("failed")

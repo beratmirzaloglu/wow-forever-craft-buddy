@@ -136,7 +136,7 @@ DB.defaults = {
     navEta = true, -- the Nav Pill's arrival time at the player's speed (docs/14 §Varış süresi)
     -- step-by-step routes (docs/22-FEATURE-ROUTES.md): flights "known" | "all" (of the faction)
     -- flightTimes: the flight times window beside the flight map (22 §Uçuş süreleri, off by default: ADR-044)
-    routes = { auto = true, flights = "known", mapClick = true, chat = false, flightTimes = true, trail = true, learnFlights = true },
+    routes = { auto = true, flights = "known", mapClick = true, chat = false, flightTimes = true, trail = true },
     minimapButton = { hide = false, minimapPos = 215 }, -- minimapPos: degrees, LibDBIcon's format
     layoutGrid = false, -- the layout mode's grid (P23-15): a drop snaps to 32 px from the screen's centre
     pins = { minimap = true }, -- the CraftBuddy waypoint's pin on the minimap (UI/Pins/MinimapPins.lua)

@@ -10,10 +10,11 @@ end
 -- Pure rules
 ---------------------------------------------------------------------------
 
-local Pure
+local Pure, Routing
 do
   local env = T.WoW.NewEnv()
-  Pure = T.WoW.Load(env, T.WoW.ReadToc()).Services.Routes.Pure
+  local loaded = T.WoW.Load(env, T.WoW.ReadToc())
+  Pure, Routing = loaded.Services.Routes.Pure, loaded.Services.Routing.Pure
 end
 
 describe("Routes.Pure", function()
@@ -111,13 +112,6 @@ end
 local function start(state)
   state.map, state.x, state.y = state.map or 100, state.x or 0.1, state.y or 0.12
   state.routes = {}
-  -- the flight paths to learn on the way have tests of their own (state.learn); the others plan without them
-  if not state.learn then
-    state.saved = state.saved or {}
-    state.saved.settings = state.saved.settings or {}
-    state.saved.settings.routes = state.saved.settings.routes or {}
-    if state.saved.settings.routes.learnFlights == nil then state.saved.settings.routes.learnFlights = false end
-  end
   local env, ctl = T.WoW.NewEnv({ globals = {
     UnitFactionGroup = function() return state.faction or "Alliance" end,
     UnitClass = function() return "Localized", "WARRIOR" end,
@@ -340,41 +334,32 @@ describe("Routes", function()
   end)
 end)
 
-describe("Flight paths to learn on the way", function()
-  it("stops at an unknown flight master a short way off a walk, and not at one far off", function()
-    local P = Pure
-    local a, b = { c = 0, wx = 0, wy = 0 }, { c = 0, wx = 1000, wy = 0 }
-    local walk = { kind = "walk", from = a, to = b, seconds = 1000 * 1.3 / 7 }
-    local near = { kind = "flight", id = 5, c = 0, wx = 500, wy = 60, name = "Near" } -- ~7 yd more walking
-    local far = { kind = "flight", id = 6, c = 0, wx = 500, wy = 900, name = "Far" }
-    local legs, added = P.LearnStops({ walk }, { far, near }, 7)
-    expect({ #legs, legs[1].learn, legs[1].to.name, legs[2].to == b, legs[2].learn }).toEqual({ 2, true, "Near", true, nil })
-    expect(added > 0 and added < P.LEARN_DETOUR).toBe(true)
-    expect(P.StepKey(legs[1], false)).toBe("ROUTE_LEARN")
-    local same = P.LearnStops({ walk }, {}, 7)
-    expect(same[1]).toBe(walk)
-    local boat = { kind = "boat", from = a, to = b, seconds = 100 }
-    expect(P.LearnStops({ boat }, { near }, 7)[1]).toBe(boat) -- only walks
+describe("A flight master not known yet on the way", function()
+  it("is a place to fly from, never one to fly to or over", function()
+    local data = travel()
+    local places = Routing.Places(data, "A", { [2] = true })
+    local byId = {}
+    for _, p in ipairs(places) do if p.kind == "flight" then byId[p.id] = p end end
+    expect({ byId[1].unknown, byId[2].unknown, byId[3] }).toEqual({ true, nil, nil }) -- Gamma: the Horde's
+    expect({ #byId[1].fly, #byId[2].fly }).toEqual({ 1, 0 }) -- Alpha (unknown) -> Beta; nothing flies to Alpha
+    local legs = Pure.MarkLearn({ { kind = "walk", to = byId[1] }, { kind = "fly", to = byId[2] } })
+    expect({ legs[1].learn, Pure.StepKey(legs[1], false) }).toEqual({ true, "ROUTE_LEARN" })
+    expect(Pure.MarkLearn({ { kind = "walk", to = byId[1] } })[1].learn).toBeNil() -- walked to, not flown from
   end)
 
-  it("puts the unknown flight master on the way into the route, and drops it once learned", function()
-    local t = start({ learn = true })
+  it("walks to it, learns it and flies from there when that is faster; nothing else to learn", function()
+    local t = start({ savedChar = { routes = { known = { [2] = true } } } }) -- Beta known, Alpha 200 yards off is not
     t.Waypoints:Set(GOAL, "Thrall")
-    expect(t.kinds()).toEqual({ "walk", "walk", "boat", "walk" })
+    expect(t.kinds()).toEqual({ "walk", "fly", "walk", "boat", "walk" })
     expect(t.title()).toBe("Learn the flight path · Alpha")
-    expect(t.ns.UI.NavPill:GetFrame().name:GetText()).toBe("1/3 · Learn the flight path: Alpha")
-    t.learn({ 1 }) -- talked to Alpha's flight master: the flight map opened
-    expect(t.kinds()).toEqual({ "walk", "boat", "walk" })
-    expect(t.title()).toBe("Go to the boat · West Dock")
+    t.learn({ 1, 2 }) -- talked to Alpha's flight master: the flight map opened
+    expect(t.title()).toBe("Go to the flight master · Alpha")
   end)
 
-  it("adds none with every flight point counted or the setting off", function()
-    local all = start({ learn = true, saved = { settings = { routes = { flights = "all" } } } })
-    all.Waypoints:Set(GOAL, "Thrall")
-    expect(all.title()).toBe("Go to the flight master · Alpha")
-    local off = start({ learn = true, saved = { settings = { routes = { learnFlights = false } } } })
-    off.Waypoints:Set(GOAL, "Thrall")
-    expect(off.kinds()).toEqual({ "walk", "boat", "walk" })
+  it("makes no stop to learn a flight path when no flight helps (user report 2026-11-21)", function()
+    local t = start({})
+    t.Waypoints:Set(GOAL, "Thrall")
+    expect(t.kinds()).toEqual({ "walk", "boat", "walk" }) -- Alpha and Beta unknown: no flight lands at Beta
   end)
 end)
 

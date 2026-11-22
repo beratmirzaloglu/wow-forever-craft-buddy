@@ -57,6 +57,9 @@ end
 -- { { kind = "flight" | "dock", c, wx, wy, m, x, y (0-1), name, id | t + stop, fly = { { i, s } }, ride = { { i, s } } } }
 -- known: set of TaxiNodes IDs, or nil for every flight point of the faction. walker: Pure.Walker(data.walk), for
 -- each place's zone (z).
+-- A flight point of the faction not known yet is a place too (unknown = true; user report 2026-11-21: a flight master
+-- 184 yards off, not known, and the route walked to a known one 5 minutes away): walking to it teaches it, so a flight
+-- may start there; none lands there or flies over it (the game flies only between known points).
 function Pure.Places(data, faction, known, walker)
   local list, byFlight = {}, {}
   local ids = {}
@@ -64,9 +67,10 @@ function Pure.Places(data, faction, known, walker)
   table_sort(ids)
   for _, id in ipairs(ids) do
     local f = data.flights[id]
-    if Pure.CanFly(f.f, faction) and (not known or known[id]) then
+    if Pure.CanFly(f.f, faction) then
       list[#list + 1] = { kind = "flight", id = id, c = f[2], wx = f[3], wy = f[4], m = f[5], x = f[6] / 100,
-        y = f[7] / 100, name = Pure.PlaceName(f[1]), fly = {}, z = walker and (walker:Zone(f.z) or walker:ZoneFor(f[5], f[2], f[3], f[4])) }
+        y = f[7] / 100, name = Pure.PlaceName(f[1]), fly = {}, unknown = (known and not known[id]) or nil,
+        z = walker and (walker:Zone(f.z) or walker:ZoneFor(f[5], f[2], f[3], f[4])) }
       byFlight[id] = #list
     end
   end
@@ -75,7 +79,7 @@ function Pure.Places(data, faction, known, walker)
     if i then
       for to, s in pairs(data.links[id] or {}) do
         local j = byFlight[to]
-        if j then list[i].fly[#list[i].fly + 1] = { j, s } end
+        if j and not list[j].unknown then list[i].fly[#list[i].fly + 1] = { j, s } end
       end
     end
   end

@@ -1202,8 +1202,6 @@ ns.Locale:Register("trTR", {
   ROUTE_GO_FLIGHT = "Uçuş ustasına git",
   ROUTE_LEARN = "Uçuş yolunu öğren",
   ROUTE_PILL_LEARN = "Uçuş yolunu öğren: {place}",
-  SETTING_ROUTE_LEARN = "Yoldaki uçuş noktalarını öğren",
-  SETTING_ROUTE_LEARN_DESC = "Yürüdüğün yoldan az sapan, henüz bilmediğin bir uçuş ustası bir adım olur: onunla konuş, uçuş yolu senin. Sadece \"Uçuş noktaları: bildiklerim\" seçiliyken.",
   ROUTE_GO_BOAT = "Gemiye git",
   ROUTE_GO_ZEPPELIN = "Zeplin kulesine git",
   ROUTE_GO_AIRSHIP = "Hava gemisine git",
