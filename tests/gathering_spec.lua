@@ -427,8 +427,11 @@ describe("Guides without recipes", function()
 
   it("puts Guide first on gathering pages, Camping on Cooking and a guide on Lockpicking", function()
     local PP = P.ProfPage
-    expect({ PP.TabsFor("MINING")[1].id, PP.TabsFor("LOCKPICKING")[1].id, PP.TabsFor("COOKING")[#PP.TabsFor("COOKING")].id })
+    expect({ PP.PartsFor("MINING")[1].id, PP.PartsFor("LOCKPICKING")[1].id, PP.PartsFor("COOKING")[#PP.PartsFor("COOKING")].id })
       .toEqual({ "gather", "lockpicking", "camping" })
+    -- 4.0: the guide is the Path tab's first part; gathering pages have Path and Sessions only
+    local mining = PP.TabsFor("MINING")
+    expect({ #mining, mining[1].id, mining[1].parts[1].id, mining[2].id }).toEqual({ 2, "path", "gather", "sessions" })
   end)
 end)
 
@@ -461,7 +464,7 @@ describe("Fishing: where to level", function()
     -- base 102 would say 3 % by the formula, but the server catches nothing below the base (CMaNGOS)
     expect(maps).toEqual({ "10:clean", "20:50" })
     expect(Logic.NextCleanSkill(areas, 100)).toBe(150)
-    expect(P.ProfPage.TabsFor("FISHING")[2].id).toBe("fishlevel")
+    expect(P.ProfPage.PartsFor("FISHING")[2].id).toBe("fishlevel")
   end)
 
   it("levels as fast in any clean water: the nearest first, the better fish when as near", function()

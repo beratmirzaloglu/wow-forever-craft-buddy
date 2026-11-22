@@ -69,6 +69,28 @@ local function spotFor(d, map, pos)
   return bx, by, best
 end
 
+-- The nearest clean water to level at now (Today, the quick menu; 4.0): { area, map, x, y, yards, clean, chance,
+-- place }, or nil without fishing data or Fishing.
+function FishLevel.Best()
+  local d = Where:Data()
+  local entry = ns.Services.Player:GetProfession("FISHING")
+  local rank = Where:Skill() or (entry and entry.rank) or 0
+  if not d then return nil end
+  local skill = rank + FishLevel.LureBonus()
+  local pos = ns.Services.Position:Get()
+  local spots = {}
+  local function near(map)
+    local x, y, yards = spotFor(d, map, pos)
+    spots[map] = { x, y }
+    return yards
+  end
+  local best = Logic.LevelWaters(d.areas, skill, 1, near, rank)[1]
+  if not best then return nil end
+  best.x, best.y = spots[best.map] and spots[best.map][1] or 50, spots[best.map] and spots[best.map][2] or 50
+  best.place = Where:PlaceName(best.area, best.map)
+  return best
+end
+
 local function newRow(view)
   local row = CreateFrame("Button", nil, view.area.child)
   row:SetHeight(ROW)
@@ -113,11 +135,36 @@ local function relayout(view)
   end
   local waters = d and Logic.LevelWaters(d.areas, skill, FishLevel.ROWS, near, rank) or {}
   local nextAt = d and Logic.NextCleanSkill(d.areas, skill)
+  -- 4.0 (ADR-095): the one thing to do now on top, the nearest clean water, with a way there
+  local y = 0
+  local best = waters[1]
+  if best then
+    best.x, best.y = spots[best.map] and spots[best.map][1] or 50, spots[best.map] and spots[best.map][2] or 50
+    local prof = ns.Data.ProfessionByKey.FISHING
+    local cook = Professions.FishCook and Professions.FishCook.NowHint and Professions.FishCook.NowHint()
+    local state = best.clean and L.FISHLEVEL_CLEAN or L:F("FISHLEVEL_CHANCE", { chance = math.floor(best.chance) })
+    view.now:Bind({
+      icon = prof and (Compat.GetSpellIcon(prof.spell) or prof.iconFallback),
+      title = L:F("FISHLEVEL_NOW_TITLE", { place = Where:PlaceName(best.area, best.map) }),
+      subtitle = cook and (state .. L.LIST_SEPARATOR .. cook) or state,
+      distance = best.yards,
+      action = { textKey = "ACTION_DIRECTIONS", icon = "waypoint", onClick = function()
+        ns.Services.Waypoints:Set({ m = best.map, x = best.x / 100, y = best.y / 100 }, Where:PlaceName(best.area, best.map))
+      end },
+    })
+    view.now:ClearAllPoints()
+    view.now:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, 0)
+    view.now:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
+    view.now:Show()
+    y = (view.now:GetHeight() or 0) + Theme.space[4]
+  else
+    view.now:Hide()
+  end
   view.intro:SetWidth(inner)
   UI.Text.Set(view.intro, "FISHLEVEL_INTRO")
   view.intro:ClearAllPoints()
-  view.intro:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, 0)
-  local y = Widgets.TextHeight(view.intro) + Theme.space[3]
+  view.intro:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  y = y + Widgets.TextHeight(view.intro) + Theme.space[3]
   -- the lure: its own row, the skill it makes beside it
   view.lureLabel:ClearAllPoints()
   view.lureLabel:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + (Theme.size.control - 12) / 2))
@@ -169,6 +216,8 @@ local function create(parent)
   local view = CreateFrame("Frame", nil, parent)
   view.area = UI.ScrollArea:Create(view)
   view.area:SetAllPoints(view)
+  view.now = UI.Card:Create(view.area.child, { variant = "highlight", overlineKey = "NOW_OVERLINE" })
+  view.now:Hide()
   view.intro = fontString(view.area.child, "body", "text.secondary", true)
   view.lureLabel = fontString(view.area.child, "body", "text.primary")
   UI.Text.Set(view.lureLabel, "FISHLEVEL_LURE")

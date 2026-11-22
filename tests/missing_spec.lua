@@ -206,7 +206,8 @@ describe("Missing recipes tab", function()
     local MF = ns.UI.MainFrame
     local tabs = {}
     for _, t in ipairs(P.ProfPage.TabsFor("TAILORING")) do tabs[#tabs + 1] = t.id end
-    expect(tabs[#tabs]).toBe("missing")
+    expect(tabs).toEqual({ "path", "list", "profit" }) -- 4.0: three tabs, the recipes a part of Path
+    expect(P.ProfPage.Find("TAILORING", "missing").id).toBe("path")
     expect(P.ProfPage.TabsFor("ENCHANTING")[#P.ProfPage.TabsFor("ENCHANTING")].id).toBe("disenchant")
     MF:Open("Prof:TAILORING")
     P.ProfPage:GetPage("TAILORING"):SelectTab("missing")
@@ -365,7 +366,7 @@ describe("Missing recipes: what the game says of an item", function()
 
   it("gives Fishing a Next rank tab", function()
     local found
-    for _, t in ipairs(P.ProfPage.TabsFor("FISHING")) do if t.id == "missing" then found = t end end
+    for _, t in ipairs(P.ProfPage.PartsFor("FISHING")) do if t.id == "missing" then found = t end end
     expect({ found.view, found.labelKey }).toEqual({ "missing", "PROFPAGE_TAB_RANK" })
   end)
 end)

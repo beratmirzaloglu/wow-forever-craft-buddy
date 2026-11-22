@@ -66,7 +66,7 @@ end)
 describe("Items tab", function()
   it("is on Fishing, Mining, Herbalism and Skinning, lists the items and goes to one", function()
     local function has(key)
-      for _, t in ipairs(P.ProfPage.TabsFor(key)) do if t.id == "items" then return true end end
+      for _, t in ipairs(P.ProfPage.PartsFor(key)) do if t.id == "items" then return true end end
       return false
     end
     expect({ has("FISHING"), has("MINING"), has("HERBALISM"), has("SKINNING"), has("TAILORING") })

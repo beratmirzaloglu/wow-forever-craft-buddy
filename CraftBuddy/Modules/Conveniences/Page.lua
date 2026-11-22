@@ -165,9 +165,10 @@ end
 
 -- Every card in page order.
 function Page.Groups()
-  -- the page's tabs (user request 2026-11-22): vendor and loot · quests · social · interface; General under each
+  -- the page's tabs (user request 2026-11-22), named by the moment they work in (4.0, ADR-095): at vendors · when
+  -- looting · in quests · when someone asks · on screen; General under each
   local VENDOR, QUESTS, SOCIAL, GAME = "CONV_SECTION_VENDOR", "CONV_SECTION_QUESTS", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME"
-  local LOOT = VENDOR
+  local LOOT = "CONV_SECTION_LOOT"
   return {
     { id = "repair", titleKey = "CONV_REPAIR_TITLE", descKey = "CONV_REPAIR_DESC", icon = "hammer", section = VENDOR,
       switch = { get = function() return M:Settings().repair.enabled == true end, set = write("repair.enabled") },

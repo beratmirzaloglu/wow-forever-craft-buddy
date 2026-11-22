@@ -36,6 +36,7 @@ UI.Sidebar = Sidebar
 local Pure = {}
 Sidebar.Pure = Pure
 
+Sidebar.TODAY = "Today" -- 4.0: the first page (Modules/Professions/Today.lua registers it)
 Sidebar.SETTINGS = "Settings"
 Sidebar.SUPPORT = "Support"
 Sidebar.PROF_PREFIX = "Prof:" -- a profession's page id: "Prof:TAILORING"
@@ -117,8 +118,9 @@ local function professions()
   return out
 end
 
--- The first profession's page id, or nil (MainFrame:DefaultPage).
+-- Today when it is there (4.0), else the first profession's page id, or nil (MainFrame:DefaultPage).
 function Sidebar.FirstPage()
+  if UI.MainFrame:IsRegistered(Sidebar.TODAY) then return Sidebar.TODAY end
   local list = professions()
   return list[1] and list[1].id or nil
 end
@@ -306,6 +308,9 @@ end
 -- the modules.
 function Sidebar.Pages()
   local out = {}
+  if UI.MainFrame:IsRegistered(Sidebar.TODAY) then
+    out[#out + 1] = { id = Sidebar.TODAY, labelKey = "NAV_TODAY", icon = "home" }
+  end
   for _, p in ipairs(professions()) do
     local prof = ns.Data.ProfessionByKey[p.key]
     out[#out + 1] = { id = p.id, labelKey = "PROF_" .. p.key, term = true, profession = p.key,
@@ -353,6 +358,13 @@ function Sidebar:Refresh()
     y = y + Theme.size.sidebarItem + 2
   end
 
+  if UI.MainFrame:IsRegistered(Sidebar.TODAY) then
+    local item = table_remove(pool) or newItem(child)
+    item.module = nil
+    bind(item, Sidebar.TODAY, "NAV_TODAY", "home")
+    bindBadge(item)
+    placeItem(item)
+  end
   title("GROUP_PROFESSIONS")
   local list = professions()
   emptyNote:ClearAllPoints()

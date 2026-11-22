@@ -120,6 +120,18 @@ local function extrasOf(dishes)
   return out
 end
 
+-- One line for Fishing's Now card (4.0): what the fish you catch now cook into, while the character has Cooking.
+function FishCook.NowHint()
+  local entry = ns.Services.Player:GetProfession("COOKING")
+  local steps = ns.Data.Guides and ns.Data.Guides.FishCook
+  if not entry or not steps or #steps == 0 then return nil end
+  local step = steps[FishCook.StepAt(steps, entry.rank or 1)]
+  if not step or (entry.rank or 0) >= step.to then return nil end
+  local dishes = names(step.dishes, MADE)
+  if not dishes or dishes == "" then return nil end
+  return L:F("FISHLEVEL_NOW_COOK", { dishes = dishes, cooking = entry.rank or 1 })
+end
+
 local function block(view, i)
   local b = view.blocks[i]
   if b then return b end

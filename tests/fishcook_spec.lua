@@ -80,10 +80,15 @@ describe("Fishing and Cooking together", function()
   it("is a tab on the Fishing and the Cooking page", function()
     local PP = P.ProfPage
     local fishing = {}
-    for i, t in ipairs(PP.TabsFor("FISHING")) do if i <= 4 then fishing[i] = t.id end end
+    for i, t in ipairs(PP.PartsFor("FISHING")) do if i <= 4 then fishing[i] = t.id end end
     expect(fishing).toEqual({ "fishing", "fishlevel", "fishcook", "where" })
-    local cooking = PP.TabsFor("COOKING")
+    local cooking = PP.PartsFor("COOKING")
     expect({ cooking[#cooking - 1].id, cooking[#cooking].id }).toEqual({ "fishcook", "camping" })
+    -- 4.0: on the page they are parts of the Path tab
+    local path = PP.TabsFor("FISHING")[1]
+    local ids = {}
+    for i, p in ipairs(path.parts) do ids[i] = p.id end
+    expect({ path.id, ids }).toEqual({ "path", { "fishlevel", "fishcook", "missing", "items" } })
   end)
 
   it("Level up: counts the strongest lure in the bags until one is picked, and a water sets a waypoint", function()
@@ -103,6 +108,8 @@ describe("Fishing and Cooking together", function()
     local row = view.rows[1]
     expect({ row:IsShown(), row.water.clean, row.caption:GetText():find("No fish gets away", 1, true) ~= nil })
       .toEqual({ true, true, true })
+    -- 4.0: the nearest clean water also sits on top as the Now card, and is Fishing's next step on Today
+    expect({ view.now:IsShown(), P.NextStep.For("FISHING").kind, P.FishLevel.Best().map }).toEqual({ true, "fish", row.water.map })
     row:GetScript("OnClick")(row)
     expect(placed[1]).toBe(row.water.map)
     view.lure.set(0) -- the player picks no lure

@@ -24,25 +24,27 @@ end)
 describe("Settings page", function()
   local page
 
-  it("is the window's Settings page, built when first shown, in five tabs without module cards", function()
+  it("is the window's Settings page, built when first shown, in three tabs without module cards (4.0)", function()
     expect(SettingsPage:GetPage()).toBeNil()
     MF:Open("Settings")
     page = SettingsPage:GetPage()
     local ids, tabs = {}, {}
     for _, card in ipairs(SettingsPage.Groups()) do ids[#ids + 1] = card.tab .. ":" .. card.id end
-    expect(ids).toEqual({ "general:general", "profiles:profiles", "modules:modules", "compat:compat", "about:data", "about:about" })
+    expect(ids).toEqual({ "general:general", "general:profiles", "advanced:modules", "advanced:compat", "advanced:data", "advanced:about" })
     for i, tab in ipairs(page.tabs.tabs) do tabs[i] = tab.label:GetText() end
-    expect(tabs).toEqual({ "General", "Profiles", "Features", "Modules", "Compatibility", "About" }) -- maps and routes: the Navigation page
-    expect({ page.title:GetText(), page:GetTab(), page.built.general:IsShown(), page.built.modules }).toEqual({ "Settings", "general", true, nil })
+    expect(tabs).toEqual({ "General", "Features", "Advanced" }) -- maps and routes: the Navigation page
+    expect({ page.title:GetText(), page:GetTab(), page.built.general:IsShown(), page.built.advanced }).toEqual({ "Settings", "general", true, nil })
     expect({ page:GetCard("general").overline:GetText(), page:GetCard("module.Services") }).toEqual({ "GENERAL", nil })
   end)
 
   it("shows a tab's cards from the tab row and remembers the tab", function()
-    fire(page.tabs.tabs[4], "OnClick", "LeftButton")
-    expect({ page:GetTab(), page.built.modules:IsShown(), page.built.general:IsShown(), ns.DB:Get("window").tabs.Settings })
-      .toEqual({ "modules", true, false, "modules" })
+    fire(page.tabs.tabs[3], "OnClick", "LeftButton")
+    expect({ page:GetTab(), page.built.advanced:IsShown(), page.built.general:IsShown(), ns.DB:Get("window").tabs.Settings })
+      .toEqual({ "advanced", true, false, "advanced" })
+    page:SelectTab("general")
     expect(page:Reveal("compat", "SETTING_SAFE_MODE")).toBe(true)
-    expect(page:GetTab()).toBe("compat")
+    expect(page:GetTab()).toBe("advanced")
+    expect(page:SelectTab("profiles")).toBe("general") -- a tab of 3.x goes to the tab that holds it now
     page:SelectTab("general")
   end)
 

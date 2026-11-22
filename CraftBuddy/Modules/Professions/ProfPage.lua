@@ -1,17 +1,20 @@
 -- Profession pages (docs/26 §4.2–4.3, ui-mockup-v4.html §2 and §4, C1-4): one page per profession, "Prof:<KEY>",
 -- listed in the sidebar for the professions the character has.
 --
---   [icon]  Tailoring  [JOURNEYMAN]                         142 / 150
+--   [icon]  Tailoring  [JOURNEYMAN]                      142 / 150  [⚙]
 --           ████████████████░░░░│░░░░░░░░│░░░░░░░░          the skill out of 300, a tick at every rank's cap
 --           75          150          225          300
 --   ┌ ⚠ At your cap: learn the next rank from a trainer. ┐   while the skill sits at its rank's cap (C5-2)
---   Guide   Shopping   Profit   Queue                       tabs for this kind of profession
+--   Path   List   Profit                                    the same few tabs on every page (4.0, ADR-095)
 --   ─────────────────────────────────────────────────
---   (the tab: its cards, or its own view)
+--   [Steps|Recipes to learn]                                a switch when a tab holds more than one part
+--   (the part: its cards, or its own view)
 --
--- A tab is either cards from the Professions page (Page.Groups(), by id) or a view another file registers with
+-- Other files register parts (ProfPage.TABS / CRAFT_TABS / EXTRA / AddTab, the tabs of 3.x); ProfPage.LAYOUT puts
+-- them in tabs. A part is either cards from the Professions page (Page.Groups(), by id) or a view registered with
 -- ProfPage:RegisterView(id, { create = fn(parent, key) -> frame, onShow = fn(frame, key), onHide = fn(frame) }).
--- Nothing listens while no profession page is shown.
+-- The setting cards sit behind ⚙ in a panel over the page (ProfPage.SETTINGS). Nothing listens while no profession
+-- page is shown.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -65,7 +68,8 @@ end
 -- crafting tab added later reaches them too.
 ProfPage.EXTRA = {}
 
-function ProfPage.TabsFor(key)
+-- The parts a profession has (the tabs other files register above), in their order.
+function ProfPage.PartsFor(key)
   if ProfPage.TABS[key] then return ProfPage.TABS[key] end
   local extra = ProfPage.EXTRA[key]
   if not extra then return ProfPage.CRAFT_TABS end
@@ -73,6 +77,95 @@ function ProfPage.TabsFor(key)
   for i, t in ipairs(ProfPage.CRAFT_TABS) do out[i] = t end
   for _, t in ipairs(extra) do out[#out + 1] = t end
   return out
+end
+
+-- 4.0 (ADR-095, the friend's "too confusing"): every profession page has the same few tabs, in the same order:
+-- the way up first, then the work, then what it earns. A tab holds one or more parts; with more than one a small
+-- switch over them picks which (Fishing went from eight tabs to three). The setting cards are no tab at all: they
+-- live behind the ⚙ at the page's top right (ProfPage.SETTINGS). labels: a part's name inside its tab.
+ProfPage.LAYOUT = {
+  craft = {
+    { id = "path", labelKey = "PROFPAGE_TAB_PATH", parts = { "guide", "missing", "fishcook", "camping" },
+      labels = { guide = "PROFPAGE_PART_STEPS", missing = "PROFPAGE_PART_RECIPES" } },
+    { id = "list", labelKey = "PROFPAGE_TAB_LIST", parts = { "queue", "shopping" },
+      labels = { queue = "PROFPAGE_PART_MINE", shopping = "PROFPAGE_PART_ALL" } },
+    { id = "profit", labelKey = "PROFPAGE_TAB_PROFIT", parts = { "profit" } },
+    { id = "disenchant", labelKey = "PROFPAGE_TAB_DISENCHANT", parts = { "disenchant" } },
+  },
+  FISHING = {
+    { id = "path", labelKey = "PROFPAGE_TAB_PATH", parts = { "fishlevel", "fishcook", "missing", "items" },
+      labels = { fishlevel = "PROFPAGE_PART_WHERE_LEVEL" } },
+    { id = "fish", labelKey = "PROFPAGE_TAB_FISH", parts = { "where" } },
+    { id = "sessions", labelKey = "PROFPAGE_TAB_SESSION", parts = { "session", "analysis" },
+      labels = { session = "PROFPAGE_PART_HISTORY" } },
+  },
+  gather = {
+    { id = "path", labelKey = "PROFPAGE_TAB_PATH", parts = { "gather", "lockpicking", "items" },
+      labels = { gather = "PROFPAGE_PART_WHERE_LEVEL" } },
+    { id = "sessions", labelKey = "PROFPAGE_TAB_SESSION", parts = { "session", "analysis" },
+      labels = { session = "PROFPAGE_PART_HISTORY" } },
+  },
+}
+ProfPage.GATHER = { MINING = true, HERBALISM = true, SKINNING = true, LOCKPICKING = true }
+
+-- The setting cards behind ⚙, by profession (craft: every crafting profession). These parts are left out of the tabs.
+ProfPage.SETTINGS = {
+  craft = { "guide" },
+  ENCHANTING = { "guide", "enchantKey" },
+  FISHING = { "oneKey", "sound", "lure", "fishAlerts", "outfit" },
+  MINING = { "tracking", "glows" },
+  HERBALISM = { "tracking", "glows" },
+  SKINNING = { "skinning" },
+}
+-- The registered parts that were setting cards (they move behind ⚙).
+ProfPage.SETTING_PARTS = { fishing = true, tracking = true, corpses = true, settings = true }
+
+local function layoutKind(key)
+  if ProfPage.LAYOUT[key] then return key end
+  if ProfPage.GATHER[key] then return "gather" end
+  return "craft"
+end
+
+-- The setting card ids behind ⚙ for a profession ({} when none).
+function ProfPage.SettingsFor(key)
+  return ProfPage.SETTINGS[key] or (layoutKind(key) == "craft" and ProfPage.SETTINGS.craft) or {}
+end
+
+-- The tabs of a profession's page: { { id, labelKey, parts = { part, … } }, … }, each part a registered part
+-- ({ id, labelKey, view | cards }) with labelKey as its tab names it. A tab whose parts are all missing is left out; a
+-- registered part no tab names gets its own tab at the end, so nothing registered goes missing.
+function ProfPage.TabsFor(key)
+  local registered, byId = ProfPage.PartsFor(key), {}
+  for _, p in ipairs(registered) do byId[p.id] = p end
+  local used, out = {}, {}
+  for _, tab in ipairs(ProfPage.LAYOUT[layoutKind(key)]) do
+    local parts = {}
+    for _, id in ipairs(tab.parts) do
+      local p = byId[id]
+      if p and not used[id] then
+        used[id] = true
+        local label = tab.labels and tab.labels[id] or p.labelKey
+        parts[#parts + 1] = { id = p.id, labelKey = label, view = p.view, cards = p.cards }
+      end
+    end
+    if #parts > 0 then out[#out + 1] = { id = tab.id, labelKey = tab.labelKey, parts = parts } end
+  end
+  for _, p in ipairs(registered) do
+    if not used[p.id] and not ProfPage.SETTING_PARTS[p.id] then
+      out[#out + 1] = { id = p.id, labelKey = p.labelKey, parts = { p } }
+    end
+  end
+  return out
+end
+
+-- The tab that holds a part (or is that id), and the part: tab, part (nil, nil when neither).
+function ProfPage.Find(key, id)
+  for _, tab in ipairs(ProfPage.TabsFor(key)) do
+    if tab.id == id then return tab, nil end
+    for _, p in ipairs(tab.parts) do
+      if p.id == id then return tab, p end
+    end
+  end
 end
 
 -- The rank name key for a cap (75 -> RANK_APPRENTICE), nil for an unknown cap.
@@ -137,14 +230,14 @@ local function groupsFor(cards)
   return out
 end
 
-local function buildTab(page, tab)
-  local holder = page.content
+-- A part's frame in a holder: its registered view, else its setting cards.
+local function buildPart(page, part, holder)
   local frame
-  if tab.view and views[tab.view] then
-    local ok, made = Util.SafeCall(views[tab.view].create, holder, page.key)
+  if part.view and views[part.view] then
+    local ok, made = Util.SafeCall(views[part.view].create, holder, page.key)
     frame = ok and made or nil
   else
-    frame = UI.CardPage:Create(holder, { groups = groupsFor(tab.cards or {}) })
+    frame = UI.CardPage:Create(holder, { groups = groupsFor(part.cards or {}) })
   end
   if not frame then return nil end
   frame:SetParent(holder)
@@ -154,55 +247,168 @@ local function buildTab(page, tab)
   return frame
 end
 
-local function tabShown(page, tab, shown)
-  local frame = page.built[tab.id]
-  if not frame then return end
-  if tab.view and views[tab.view] then
-    local fn = shown and views[tab.view].onShow or views[tab.view].onHide
-    if fn then Util.SafeCall(fn, frame, page.key) end
-  elseif frame.Listen then
-    if shown then
-      frame:Listen(OWNER .. page.key, { "UPDATE_BINDINGS", "SPELLS_CHANGED", "ADDON_LOADED", "SKILL_LINES_CHANGED" })
-      ns.Bus:Listen(Professions.Sessions.MESSAGE, function() frame:Schedule() end, OWNER .. page.key)
-      ns.Bus:Listen("CRAFTBUDDY_ZONE_CHANGED", function() frame:Schedule() end, OWNER .. page.key)
-      ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, function() frame:Schedule() end, OWNER .. page.key)
-      frame:Relayout()
-    else
-      frame:Unlisten(OWNER .. page.key)
-    end
+-- A card page starts or stops following what its cards show.
+local function cardsShown(page, frame, shown, owner)
+  if not frame.Listen then return end
+  if shown then
+    frame:Listen(owner, { "UPDATE_BINDINGS", "SPELLS_CHANGED", "ADDON_LOADED", "SKILL_LINES_CHANGED" })
+    ns.Bus:Listen(Professions.Sessions.MESSAGE, function() frame:Schedule() end, owner)
+    ns.Bus:Listen("CRAFTBUDDY_ZONE_CHANGED", function() frame:Schedule() end, owner)
+    ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, function() frame:Schedule() end, owner)
+    frame:Relayout()
+  else
+    frame:Unlisten(owner)
+    ns.Bus:UnlistenAll(owner)
   end
+end
+
+local function partShown(page, part, shown)
+  local frame = part and page.built[part.id]
+  if not frame then return end
+  if part.view and views[part.view] then
+    local fn = shown and views[part.view].onShow or views[part.view].onHide
+    if fn then Util.SafeCall(fn, frame, page.key) end
+  else
+    cardsShown(page, frame, shown, OWNER .. page.key)
+  end
+end
+
+local function partOf(tab, id)
+  for _, p in ipairs(tab.parts) do if p.id == id then return p end end
+end
+
+-- A tab's frame: the part alone, or a switch over its parts with the chosen part under it.
+local function buildTab(page, tab)
+  local holder = CreateFrame("Frame", nil, page.content)
+  holder:SetAllPoints(page.content)
+  holder:Hide()
+  holder.tab = tab
+  holder.body = holder
+  holder.craftbuddyEmbedded = true
+  if #tab.parts > 1 then
+    local options = {}
+    for i, p in ipairs(tab.parts) do options[i] = { value = p.id, textKey = p.labelKey } end
+    holder.switch = UI.Segmented:Create(holder, { options = options,
+      get = function() return page.parts[tab.id] end,
+      set = function(value) page:SelectTab(value) end })
+    holder.switch:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+    holder.body = CreateFrame("Frame", nil, holder)
+    holder.body:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -(Theme.size.control + Theme.space[3]))
+    holder.body:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", 0, 0)
+    holder.body.craftbuddyEmbedded = true
+  end
+  return holder
 end
 
 local Methods = {}
 
+-- id: a tab, or a part (its tab is chosen with it; old remembered tabs were parts). Unknown: the first tab.
 function Methods:SelectTab(id)
   local tabs = ProfPage.TabsFor(self.key)
-  local chosen = tabs[1]
-  for _, t in ipairs(tabs) do if t.id == id then chosen = t end end
+  local chosen, part = ProfPage.Find(self.key, id)
+  chosen = chosen or tabs[1]
   if not chosen then return end
-  if self.current and self.current ~= chosen.id then
-    for _, t in ipairs(tabs) do
-      if t.id == self.current then
-        tabShown(self, t, false)
-        if self.built[t.id] then self.built[t.id]:Hide() end
-      end
+  local remembered = ns.DB:Get("window")
+  remembered.profParts = remembered.profParts or {}
+  remembered.profParts[self.key] = remembered.profParts[self.key] or {}
+  local saved = remembered.profParts[self.key]
+  part = part or partOf(chosen, saved[chosen.id] or "") or chosen.parts[1]
+  -- what was showing goes
+  local oldTab = self.current and self.tabFrames[self.current]
+  local oldPart = self.current and self.parts[self.current]
+  if self.current ~= chosen.id or oldPart ~= part.id then
+    if oldTab and oldPart then
+      local old = partOf(oldTab.tab, oldPart)
+      partShown(self, old, false)
+      if self.built[oldPart] then self.built[oldPart]:Hide() end
     end
+    if oldTab and self.current ~= chosen.id then oldTab:Hide() end
   end
   self.current = chosen.id
-  local window = ns.DB:Get("window")
-  window.profTabs = window.profTabs or {}
-  window.profTabs[self.key] = chosen.id
-  if not self.built[chosen.id] then self.built[chosen.id] = buildTab(self, chosen) end
-  local frame = self.built[chosen.id]
+  self.parts[chosen.id] = part.id
+  saved[chosen.id] = part.id
+  remembered.profTabs = remembered.profTabs or {}
+  remembered.profTabs[self.key] = chosen.id
+  local holder = self.tabFrames[chosen.id]
+  if not holder then
+    holder = buildTab(self, chosen)
+    self.tabFrames[chosen.id] = holder
+  end
+  holder:Show()
+  if holder.switch then holder.switch:Refresh() end
+  if not self.built[part.id] then self.built[part.id] = buildPart(self, part, holder.body) end
+  local frame = self.built[part.id]
   if frame then
     frame:Show()
-    if self.visible then tabShown(self, chosen, true) end
+    if self.visible then partShown(self, part, true) end
   end
   self.tabs:Refresh()
 end
 
 function Methods:GetTab() return self.current end
-function Methods:GetTabFrame(id) return self.built[id] end
+function Methods:GetPart() return self.current and self.parts[self.current] end
+-- A part's frame (a tab id gives its chosen part's).
+function Methods:GetTabFrame(id)
+  if self.built[id] then return self.built[id] end
+  local part = self.parts[id]
+  return part and self.built[part] or nil
+end
+
+---------------------------------------------------------------------------
+-- ⚙: the profession's setting cards in a panel over the page
+---------------------------------------------------------------------------
+
+ProfPage.DRAWER_WIDTH = 360
+
+function Methods:IsSettingsShown() return self.drawer ~= nil and self.drawer:IsShown() end
+
+function Methods:ShowSettings(shown)
+  local cards = ProfPage.SettingsFor(self.key)
+  if shown and #cards == 0 then return end
+  if shown and not self.drawer then
+    local drawer = CreateFrame("Frame", nil, self)
+    drawer:SetFrameLevel((self:GetFrameLevel() or 1) + 20)
+    drawer:SetPoint("TOPRIGHT", self.content, "TOPRIGHT", 0, 0)
+    drawer:SetPoint("BOTTOMRIGHT", self.content, "BOTTOMRIGHT", 0, 0)
+    drawer:SetWidth(ProfPage.DRAWER_WIDTH)
+    drawer:EnableMouse(true)
+    drawer.skinKind = "dialog"
+    Widgets.Surface(drawer, "card")
+    Widgets.SetSurface(drawer, "bg.window", "border.strong")
+    drawer.title = fontString(drawer, "heading", "text.primary")
+    drawer.title:SetPoint("TOPLEFT", drawer, "TOPLEFT", Theme.space[4], -Theme.space[4])
+    drawer.close = UI.IconButton:Create(drawer, { icon = "close", tooltipKey = "ACTION_CLOSE",
+      onClick = function() self:ShowSettings(false) end })
+    drawer.close:SetPoint("TOPRIGHT", drawer, "TOPRIGHT", -Theme.space[2], -Theme.space[2])
+    drawer.note = fontString(drawer, "caption", "text.secondary")
+    drawer.note:SetWordWrap(true)
+    drawer.note:SetPoint("TOPLEFT", drawer.title, "BOTTOMLEFT", 0, -Theme.space[1])
+    drawer.note:SetPoint("RIGHT", drawer, "RIGHT", -Theme.space[4], 0)
+    drawer.body = CreateFrame("Frame", nil, drawer)
+    drawer.body.craftbuddyEmbedded = true
+    drawer.cards = UI.CardPage:Create(drawer.body, { groups = groupsFor(cards) })
+    drawer.cards:SetAllPoints(drawer.body)
+    self.drawer = drawer
+  end
+  local drawer = self.drawer
+  if not drawer then return end
+  if shown then
+    local prof = ns.Data.ProfessionByKey[self.key]
+    drawer.title:SetText(L:F("PROFPAGE_SETTINGS_TITLE", { profession = L:Term("PROF_" .. self.key) }))
+    UI.Text.Set(drawer.note, self.key == "FISHING" and "PROFPAGE_SETTINGS_NOTE_FISHING" or "PROFPAGE_SETTINGS_NOTE")
+    drawer.body:ClearAllPoints()
+    drawer.body:SetPoint("TOPLEFT", drawer, "TOPLEFT", Theme.space[3],
+      -(Theme.space[4] + Widgets.TextHeight(drawer.title) + Theme.space[1] + Widgets.TextHeight(drawer.note) + Theme.space[3]))
+    drawer.body:SetPoint("BOTTOMRIGHT", drawer, "BOTTOMRIGHT", -Theme.space[2], Theme.space[2])
+    drawer:Show()
+    cardsShown(self, drawer.cards, true, OWNER .. self.key .. ".settings")
+    if prof and self.gear then self.gear:SetIcon("close") end
+  else
+    if drawer:IsShown() then cardsShown(self, drawer.cards, false, OWNER .. self.key .. ".settings") end
+    drawer:Hide()
+    if self.gear then self.gear:SetIcon("gear") end
+  end
+end
 
 -- Skill, rank, the bar and the cap band again.
 function Methods:Refresh()
@@ -269,16 +475,16 @@ end
 
 function Methods:SetWindowShown(shown)
   self.visible = shown
-  for _, t in ipairs(ProfPage.TabsFor(self.key)) do
-    if t.id == self.current then tabShown(self, t, shown) end
-  end
+  local holder = self.current and self.tabFrames[self.current]
+  if holder then partShown(self, partOf(holder.tab, self.parts[self.current] or ""), shown) end
+  if not shown then self:ShowSettings(false) end
 end
 
 local function build(key, parent)
   local prof = ns.Data.ProfessionByKey[key]
   local page = CreateFrame("Frame", nil, parent)
   Widgets.Mix(page, Methods)
-  page.key, page.built = key, {}
+  page.key, page.built, page.tabFrames, page.parts = key, {}, {}, {}
 
   page.icon = Widgets.IconTile(page, Theme.size.pageIcon)
   page.icon:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
@@ -294,6 +500,13 @@ local function build(key, parent)
   page.skill = fontString(page, "heading", "text.primary")
   page.skill:SetJustifyH("RIGHT")
   page.skill:SetPoint("TOPRIGHT", page, "TOPRIGHT", -(Theme.size.iconButton + Theme.space[3]), -4)
+
+  -- ⚙: the profession's settings (ProfPage.SETTINGS), where the setting tabs used to be
+  if #ProfPage.SettingsFor(key) > 0 then
+    page.gear = UI.IconButton:Create(page, { icon = "gear", tooltipKey = "PROFPAGE_SETTINGS_TIP",
+      onClick = function() page:ShowSettings(not page:IsSettingsShown()) end })
+    page.gear:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -2)
+  end
 
   page.track = page:CreateTexture(nil, "ARTWORK")
   page.track:SetColorTexture(1, 1, 1, 1)

@@ -42,7 +42,7 @@ local function sidebarTexts()
   return found
 end
 
-local ALL = { "Prof:TAILORING", "Prof:FISHING", "Characters", "Navigation", "InfoBar", "Conveniences", "Settings", "Support" }
+local ALL = { "Today", "Prof:TAILORING", "Prof:FISHING", "Characters", "Navigation", "InfoBar", "Conveniences", "Settings", "Support" }
 
 describe("Sidebar.Pure", function()
   it("puts the modules in their groups by order, leaving hidden modules and empty groups out", function()
@@ -67,9 +67,15 @@ describe("Sidebar.Pure", function()
 end)
 
 describe("Sidebar", function()
-  it("opens on the first profession: the brand, the search, the professions, General, Settings and Support", function()
+  it("opens on Today: the brand, the search, Today, the professions, General, Settings and Support", function()
     MF:Open()
-    expect({ MF:GetPage(), Sidebar:GetSelected() }).toEqual({ "Prof:TAILORING", "Prof:TAILORING" })
+    expect({ MF:GetPage(), Sidebar:GetSelected() }).toEqual({ "Today", "Today" })
+    -- 4.0: Today has one row per profession with its next step and a button
+    local today = ns.Modules.Professions.Today:GetFrame()
+    local shown = 0
+    for _, row in ipairs(today.rows or {}) do if row:IsShown() then shown = shown + 1 end end
+    expect({ today:IsShown(), today.title:GetText(), shown >= 1, today.rows[1].title:GetText() ~= "" }).toEqual({ true, "Today", true, true })
+    expect(item("Today").label:GetText()).toBe("Today")
     expect(ids()).toEqual(ALL)
     local tailoring, fishing = item("Prof:TAILORING"), item("Prof:FISHING")
     expect({ tailoring.label:GetText(), tailoring.skill:GetText(), tailoring.skill.craftbuddyToken, tailoring.tile.rim.craftbuddyToken })
@@ -84,16 +90,25 @@ describe("Sidebar", function()
   end)
 
   it("shows a profession's page: header, rank, skill, the cap band and its tabs", function()
+    MF:Open("Prof:TAILORING")
     local page = ns.Modules.Professions.ProfPage:GetPage("TAILORING")
     expect({ page:IsShown(), page.name:GetText(), page.rank.label:GetText(), page.skill:GetText():match("^150"), page.cap:IsShown() })
       .toEqual({ true, "Tailoring", "Journeyman", "150", true })
-    expect(page:GetTab()).toBe("guide")
+    expect({ page:GetTab(), page:GetPart() }).toEqual({ "path", "guide" })
     MF:Open("Prof:FISHING")
     local fish = ns.Modules.Professions.ProfPage:GetPage("FISHING")
-    expect({ fish.cap:IsShown(), fish:GetTab(), fish:GetTabFrame("fishing"):IsShown() }).toEqual({ false, "fishing", true })
+    expect({ fish.cap:IsShown(), fish:GetTab(), fish:GetPart(), fish:GetTabFrame("fishlevel"):IsShown() })
+      .toEqual({ false, "path", "fishlevel", true })
     fish:SelectTab("where")
-    expect({ fish:GetTab(), fish:GetTabFrame("fishing"):IsShown(), fish:GetTabFrame("where"):IsShown(), ns.DB:Get("window.profTabs").FISHING })
-      .toEqual({ "where", false, true, "where" })
+    expect({ fish:GetTab(), fish:GetTabFrame("fishlevel"):IsShown(), fish:GetTabFrame("where"):IsShown(), ns.DB:Get("window.profTabs").FISHING })
+      .toEqual({ "fish", false, true, "fish" })
+    -- the old Fishing tab's cards are behind ⚙ now
+    expect(fish:IsSettingsShown()).toBe(false)
+    fish.gear:GetScript("OnClick")(fish.gear, "LeftButton")
+    expect({ fish:IsSettingsShown(), fish.drawer.cards:GetCard("oneKey") ~= nil, fish.drawer.title:GetText() })
+      .toEqual({ true, true, "Fishing settings" })
+    fish.drawer.close:GetScript("OnClick")(fish.drawer.close, "LeftButton")
+    expect(fish:IsSettingsShown()).toBe(false)
   end)
 
   it("marks the page the window shows: fill, text and bar", function()
@@ -124,7 +139,7 @@ describe("Sidebar", function()
   it("drops a module that is switched off, moving off its page, and brings it back", function()
     MF:Open("InfoBar")
     ns.ModuleManager:SetEnabled("InfoBar", false)
-    expect({ ids()[5], MF:GetPage() }).toEqual({ "Conveniences", "Prof:TAILORING" })
+    expect({ ids()[6], MF:GetPage() }).toEqual({ "Conveniences", "Today" })
     ns.ModuleManager:SetEnabled("InfoBar", true)
     expect(ids()).toEqual(ALL)
   end)
@@ -183,7 +198,9 @@ describe("Sidebar without professions", function()
   it("says how to get one, and the window opens on the first page", function()
     local _, ctl2, ns2 = T.WoW.Boot({ globals = { UISpecialFrames = {} } })
     ns2.UI.MainFrame:Open()
-    expect({ ns2.UI.MainFrame:GetPage(), ns2.UI.Sidebar:GetItems()[1].id }).toEqual({ "Characters", "Characters" })
+    expect({ ns2.UI.MainFrame:GetPage(), ns2.UI.Sidebar:GetItems()[1].id }).toEqual({ "Today", "Today" })
+    -- Today says how to get a profession
+    expect(ns2.Modules.Professions.Today:GetFrame().empty:IsShown()).toBe(true)
     local found = false
     for _, region in ipairs(ctl2.frames) do
       if region.__type == "FontString" and region:IsShown() and region:GetText() == "No profession yet. A trainer in any city teaches one." then found = true end

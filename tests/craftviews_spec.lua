@@ -77,7 +77,7 @@ describe("Tailoring page tabs", function()
     ctl.Advance(1)
     local page = ProfPage:GetPage("TAILORING")
     local view = page:GetTabFrame("guide")
-    expect({ page:GetTab(), view:IsShown() }).toEqual({ "guide", true })
+    expect({ page:GetTab(), page:GetPart(), view:IsShown() }).toEqual({ "path", "guide", true })
     expect(view.summary:GetText()).toContain("1-" .. (view.data.path.gap or 300)) -- a gap ends the way there
     expect(view.note.text:GetText()).toContain("Open your Tailoring window once")
     expect({ view.hero:IsShown(), view.hero.overline:GetText():match("^NOW") ~= nil }).toEqual({ true, true })

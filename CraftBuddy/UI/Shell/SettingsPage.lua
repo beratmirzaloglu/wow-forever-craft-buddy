@@ -1,5 +1,6 @@
 -- Settings page (docs/04-UI-UX.md §4.7, 25 §3.5, docs/26 §4.3 #8): Features (every switch, UI/Shell/FeaturesView.lua)
--- and cards of setting rows in more tabs: General; Profiles (ADR-093); Modules; Compatibility; Data and about
+-- and cards of setting rows in two more tabs (4.0, ADR-095): General (with Profiles, ADR-093); Advanced (Modules,
+-- Compatibility, Data and about)
 -- (Data, About). Module settings are on the
 -- modules' own card pages. Every change is written at once and applies
 -- without a reload. It is the main window's "Settings" page, built the first time it is shown; while
@@ -315,14 +316,15 @@ end
 
 -- The page's tabs (25 §3.5, A5) and their cards, in order. Module settings live on the modules'
 -- pages (UI/Shell/CardPage.lua, A4).
+-- 4.0 (ADR-095): three tabs instead of six. General holds the profiles; Features every switch; Advanced the
+-- modules, the other addons, the data and the version.
 SettingsPage.TABS = {
-  { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general() } end },
-  { id = "profiles", labelKey = "SETTINGS_PROFILES", cards = function() return { profiles() } end },
+  { id = "general", labelKey = "SETTINGS_TAB_GENERAL", cards = function() return { general(), profiles() } end },
   { id = "features", labelKey = "SETTINGS_TAB_FEATURES", view = function(parent) return UI.FeaturesView:Create(parent) end },
-  { id = "modules", labelKey = "SETTINGS_MODULES", cards = function() return { modules() } end },
-  { id = "compat", labelKey = "SETTINGS_COMPAT", cards = function() return { compat() } end },
-  { id = "about", labelKey = "SETTINGS_TAB_ABOUT", cards = function() return { data(), about() } end },
+  { id = "advanced", labelKey = "SETTINGS_TAB_ADVANCED", cards = function() return { modules(), compat(), data(), about() } end },
 }
+-- The tabs of 3.x, by the tab that holds their cards now (a remembered tab, the search, old callers).
+SettingsPage.OLD_TABS = { profiles = "general", modules = "advanced", compat = "advanced", about = "advanced" }
 
 -- Every card in page order.
 function SettingsPage.Groups()
@@ -375,7 +377,8 @@ function Methods:TabPage(id)
 end
 
 function Methods:SelectTab(id)
-  if not tabDef(id) then id = savedTab().Settings end
+  id = SettingsPage.OLD_TABS[id] or id
+  if not tabDef(id) then id = SettingsPage.OLD_TABS[savedTab().Settings] or savedTab().Settings end
   if not tabDef(id) then id = SettingsPage.TABS[1].id end
   local ok, made = Util.SafeCall(self.TabPage, self, id)
   if not (ok and made) then return self.current end -- the tab could not be built: stay where we are
