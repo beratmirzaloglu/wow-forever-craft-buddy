@@ -188,8 +188,18 @@ local function syncMacro(b)
     end, "UI.Button.macro")
     return
   end
+  b:SetFrameStrata(b.owner:GetFrameStrata())
   b:SetFrameLevel((b.owner:GetFrameLevel() or 1) + 10) -- stays over the owner when the owner was raised
   b:SetShown(b.owner:IsVisible() and b.wanted ~= false)
+end
+
+-- While it shows, the button follows its owner's strata and level (user report 2026-11-22: the reload button did not
+-- show: made before its page sat in the window, it kept a lower strata, and a raised window covers it too).
+local function followOwner(b)
+  if ns.Compat.InCombat() then return end
+  local strata, level = b.owner:GetFrameStrata(), (b.owner:GetFrameLevel() or 1) + 10
+  if b:GetFrameStrata() ~= strata then b:SetFrameStrata(strata) end
+  if b:GetFrameLevel() ~= level then b:SetFrameLevel(level) end
 end
 
 function Button:CreateMacro(owner, opts)
@@ -228,6 +238,7 @@ function Button:CreateMacro(owner, opts)
     Widgets.SetSurface(self, v.fill, self.hovered and "border.strong" or v.border)
     Widgets.TextColor(self.label, v.text)
   end
+  b:HookScript("OnUpdate", followOwner)
   b:HookScript("OnEnter", function(self) self:Paint(true) end)
   b:HookScript("OnLeave", function(self) self:Paint(false) end)
   b:Paint(false)

@@ -110,6 +110,12 @@ describe("Settings → Profiles", function()
     local button = env.CraftBuddyReloadButton
     expect({ button ~= nil, button and button:GetAttribute("type"), button and button:GetAttribute("macrotext") })
       .toEqual({ true, "macro", "/reload" })
+    -- it follows its row's strata and level while it shows (user report 2026-11-22: it did not show, under the window)
+    local own
+    for _, r in ipairs(page:GetCard("profiles").rows) do if r.custom and r.custom.button then own = r.custom.button end end
+    own.owner:SetFrameLevel(40) -- the window was raised
+    fire(own, "OnUpdate", 0)
+    expect({ own:IsShown(), own:GetFrameLevel() }).toEqual({ true, 50 })
   end)
 
   it("deletes a profile from its list, and its characters go back to Default", function()

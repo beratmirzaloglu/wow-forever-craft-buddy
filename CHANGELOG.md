@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.2.2-alpha.8
+
+- **Fixed: the Reload now button** did not show beside "Reload the interface to use the change" on the Profiles
+  card: it sat under the window. It now stays on top of it (the same for the guide's enchant and the disenchant
+  buttons).
+
+**Türkçe**
+
+- **Düzeltme: Şimdi yeniden yükle düğmesi** Profiller kartında "Değişikliği kullanmak için arayüzü yeniden yükle"
+  yazısının yanında görünmüyordu: pencerenin altında kalıyordu. Artık hep üstünde (rehberin büyü ve disenchant
+  düğmeleri de öyle).
+
 ## 1.2.2-alpha.7
 
 - **Skinnable corpses: just the hide.** The game's own coloured hide sits on top of the corpse, glowing; the
