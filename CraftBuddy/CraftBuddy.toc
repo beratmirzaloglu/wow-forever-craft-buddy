@@ -120,6 +120,7 @@ UI\Integrations\GameOptions.lua
 Modules\Conveniences\Logic.lua
 Modules\Conveniences\Module.lua
 Modules\Conveniences\Social.lua
+Modules\Conveniences\Quests.lua
 Modules\Conveniences\Audio.lua
 Modules\Conveniences\Cursor.lua
 Modules\Conveniences\Bars.lua

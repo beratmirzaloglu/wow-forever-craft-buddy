@@ -70,9 +70,9 @@ end
 
 -- The band about other addons doing the same; shown only while one is loaded. Its button turns the
 -- feature off here.
-local function otherRow(feature, key)
+local function otherRow(feature, key, card)
   return UI.SettingRows.OtherAddons(function() return M:OtherAddons(feature) end, key,
-    function() M:Write(feature .. ".enabled", false) end)
+    function() M:Write((card or feature) .. ".enabled", false) end)
 end
 
 -- Item IDs of a junk list in ID order.
@@ -225,6 +225,13 @@ function Page.Groups()
     { id = "bop", titleKey = "CONV_BOP_TITLE", descKey = "CONV_BOP_DESC", icon = "lock", section = LOOT,
       switch = { get = function() return M:Settings().bop.enabled == true end, set = write("bop.enabled") },
       rows = {} },
+    -- Quest automation (Quests.lua, ADR-093)
+    { id = "questAccept", titleKey = "CONV_QUEST_ACCEPT_TITLE", descKey = "CONV_QUEST_ACCEPT_DESC", icon = "quest", section = LOOT,
+      switch = { get = function() return M:Settings().questAccept.enabled == true end, set = write("questAccept.enabled") },
+      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questAccept") } },
+    { id = "questTurnIn", titleKey = "CONV_QUEST_TURNIN_TITLE", descKey = "CONV_QUEST_TURNIN_DESC", icon = "check", section = LOOT,
+      switch = { get = function() return M:Settings().questTurnIn.enabled == true end, set = write("questTurnIn.enabled") },
+      rows = { otherRow("quests", "CONV_OTHER_QUESTS", "questTurnIn") } },
     -- Social answers (Social.lua, P22-4)
     { id = "duel", titleKey = "CONV_DUEL_TITLE", descKey = "CONV_DUEL_DESC", icon = "sword", section = SOCIAL,
       switch = { get = function() return M:Settings().duel.enabled == true end, set = write("duel.enabled") },

@@ -63,13 +63,14 @@ Glows.LOOK = {
   chest = { icon = "bag", token = "glow.chest", glow = "glow.chest", scale = Glows.SCALE, strong = true },
   low = { icon = "spark", token = "skin.low", glow = "skin.low", calm = true, scale = Glows.SCALE },
 }
--- A vein or herb the skill allows, still out of reach (the game's "unable" cursor from afar): the same colour, smaller
--- and without the second halo; once in reach it grows and shines brighter (Glows.LOOK, strong), so the player sees
--- when a click gathers it (user request 2026-11-21).
+-- A vein or herb the skill allows, still out of reach (the game's "unable" cursor from afar): the same colour, smaller,
+-- dim and still (calm); once in reach it grows, breathes and shines with the second halo (Glows.LOOK, strong), so the
+-- player sees when a click gathers it (user request 2026-11-21; 1.2.2-alpha.1's smaller-only look was too like it:
+-- "it still glows from afar").
 Glows.FAR_SCALE = Glows.SCALE * 0.8
 Glows.FAR = {
-  ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.FAR_SCALE },
-  herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.FAR_SCALE },
+  ore = { icon = "spark", token = "glow.ore", glow = "glow.ore", scale = Glows.FAR_SCALE, calm = true },
+  herb = { icon = "spark", token = "glow.herb", glow = "glow.herb", scale = Glows.FAR_SCALE, calm = true },
 }
 
 -- The game's cursors over an object, by file ID: kind, and whether the skill is too low (the "unable" one).

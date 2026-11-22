@@ -66,6 +66,7 @@ describe("Conveniences module", function()
       junk = { enabled = false, buybackSafe = true, never = {}, always = {} },
       loot = { enabled = false },
       duel = { enabled = false }, invite = { enabled = false, from = "both" }, resurrect = { enabled = false },
+      questAccept = { enabled = false }, questTurnIn = { enabled = false },
       bop = { enabled = false }, food = { enabled = false }, rewards = { enabled = false, source = "auto" }, quickMenu = false,
       summary = true,
     })

@@ -235,6 +235,16 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - Hızlı yağmanın (§Hızlı yağma) "BoP onayı kendiliğinden geçilmez" kuralı değişmedi: o, hızlı yağmanın kendisi için; bu kart ayrı ve isteğe bağlı.
 - Leatrix Plus da düello/davet/diriltme otomasyonu sunar; ikisi birlikte açıksa ilk cevaplayan kazanır, ikinci çağrı boşa gider, hata olmaz (12 §4).
 
+## Görevler (`Quests.lua`, ADR-094, kullanıcı isteği 2026-11-22)
+
+| Kart | Olay | Ne yapar |
+|---|---|---|
+| `Görevleri otomatik kabul et` (`questAccept`) | `GOSSIP_SHOW` / `QUEST_GREETING`, sonra `QUEST_DETAIL` | NPC'nin sunduğu, oyuncunun yok saymadığı ilk görevi seçer (`Logic.QuestToAccept`), görev penceresinde kabul eder (otomatik kabul görevinde `AcknowledgeAutoAcceptQuest`). Sohbete `Görev kabul edildi: …` |
+| `Görevleri otomatik teslim et` (`questTurnIn`) | `GOSSIP_SHOW` / `QUEST_GREETING`, `QUEST_PROGRESS`, `QUEST_COMPLETE` | Önce biten görevi seçer (`Logic.QuestToTurnIn`), eşyalar tamamsa teslim eder (`IsQuestCompletable` → `CompleteQuest`), ödül seçimi yoksa ödülü alır (`GetQuestReward`); seçim varsa oyuncu seçer, en iyisi parlar (`Rewards.lua`). Sohbete `Görev teslim edildi: …` |
+
+- Shift basılıyken hiçbir şey yapılmaz. İkisi de varsayılan kapalı; kapalıyken ve güvenli modda olay dinlenmez. Sohbet özeti Genel kartındaki `Sohbete özet yaz`'a bağlı. AutoTurnIn, QuickQuest, Leatrix Plus yüklüyse kartta uyarı ve kapatma düğmesi.
+- `Yağma` bölümü `Yağma ve görevler` oldu (bölüm kısayolları en çok 5).
+
 ## Ses cihazı (`Audio.lua`, kullanıcı isteği 2026-11-13)
 
 - Oyun, çıkışı "System Default" olsa bile açıldığı ses cihazında kalır. Anahtar (`audio.enabled`, varsayılan kapalı, Oyun bölümü): cihazlar değişince oyunun ses sistemi yeniden başlatılır (`Sound_GameSystem_RestartSoundSystem`), böylece bilgisayarın varsayılan cihazına geçer. Leatrix Plus ve AudioDeviceSync aynı işi yapar; yüklüyse kartta sarı bant.

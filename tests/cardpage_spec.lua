@@ -34,14 +34,14 @@ describe("CardPage", function()
   it("puts a heading over each section's first card and a chip per section", function()
     local p = page({ group("a", "CONV_SECTION_VENDOR"), group("b", "CONV_SECTION_VENDOR"), group("c", "CONV_SECTION_LOOT") })
     local vendor, loot = p.sectionHeaders.CONV_SECTION_VENDOR, p.sectionHeaders.CONV_SECTION_LOOT
-    expect({ vendor.label:GetText(), loot.label:GetText(), #p.sectionTops, p.sectionTops[1].top }).toEqual({ "AT VENDORS", "LOOT", 2, 0 })
+    expect({ vendor.label:GetText(), loot.label:GetText(), #p.sectionTops, p.sectionTops[1].top }).toEqual({ "AT VENDORS", "LOOT & QUESTS", 2, 0 })
     local heading = Theme.size.listHeader + Theme.space[1]
     expect({ select(5, p:GetCard("a"):GetPoint(1)) }).toEqual({ -heading })
     local cardH = p:GetCard("a"):GetHeight()
     local lootTop = heading + 2 * (cardH + Theme.space[3]) + Theme.space[1]
     expect({ p.sectionTops[2].top, select(5, p:GetCard("c"):GetPoint(1)) }).toEqual({ lootTop, -(lootTop + heading) })
     expect({ p.chips:IsShown(), #p.chips.segments, p.chips.segments[2].label:GetText(), p.currentSection })
-      .toEqual({ true, 2, "Loot", "CONV_SECTION_VENDOR" })
+      .toEqual({ true, 2, "Loot & quests", "CONV_SECTION_VENDOR" })
     expect(p.header:GetHeight()).toBe(12 + Theme.space[1] + 12 + Theme.space[3] + p.chips:GetHeight())
   end)
 

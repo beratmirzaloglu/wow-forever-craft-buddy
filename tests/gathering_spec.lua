@@ -232,14 +232,15 @@ describe("Glows", function()
     ns.DB:Set("modules.Professions.glows.ore", true)
     C.GetUnitName = function() return "Iron Deposit" end
     local look, kind, far = G:Look()
-    expect({ kind, look.calm, far, look.strong, look.scale < G.SCALE }).toEqual({ "ore", nil, true, nil, true }) -- bright, smaller
+    expect({ kind, look.calm, look.token, far, look.strong, look.scale < G.SCALE })
+      .toEqual({ "ore", true, "glow.ore", true, nil, true }) -- its colour, not grey; dim, still and smaller
     C.UnitCursorTexture = function() return 131025 end -- in reach: the mine cursor
     look, kind, far = G:Look()
     expect({ kind, far, look.strong, look.scale }).toEqual({ "ore", nil, true, G.SCALE }) -- grows, a second halo
     C.UnitCursorTexture = function() return 131052 end
     C.GetUnitName = function() return "Mithril Deposit" end
     look = G:Look()
-    expect(look.calm).toBe(true) -- the skill is too low indeed: grey
+    expect({ look.calm, look.token }).toEqual({ true, "skin.low" }) -- the skill is too low indeed: grey
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, Player.GetSkillRank = guidOf, cursorOf, nameOf, rankOf
     ns.DB:Set("modules.Professions.glows.ore", "auto")
   end)

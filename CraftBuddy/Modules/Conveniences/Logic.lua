@@ -258,6 +258,22 @@ end
 
 Logic.INVITE_FROM = { friends = true, guild = true, both = true }
 
+-- The next quest to accept from an NPC's list (pure): the first the player does not ignore. list = { { id, ignored } }
+function Logic.QuestToAccept(list)
+  for _, q in ipairs(list or {}) do
+    if not q.ignored then return q end
+  end
+  return nil
+end
+
+-- The next quest to turn in (pure): the first completed one. list = { { id, complete } }
+function Logic.QuestToTurnIn(list)
+  for _, q in ipairs(list or {}) do
+    if q.complete then return q end
+  end
+  return nil
+end
+
 -- Whether a group invite is accepted: from = "friends" (Battle.net friends too) | "guild" | "both" (unknown:
 -- "both"); relation = Compat.Relation(guid). Anyone else's invite stays the player's.
 function Logic.InviteAllowed(relation, from)

@@ -38,6 +38,9 @@ local M = ns.ModuleManager:Register("Conveniences", {
     invite = { enabled = false, from = "both" }, -- accept group invites: "friends" | "guild" | "both"
     resurrect = { enabled = false }, -- accept a resurrection from someone out of combat
     bop = { enabled = false }, -- confirm bind-on-pickup loot while not in a group
+    -- Quests.lua (ADR-093): off until the player switches them on
+    questAccept = { enabled = false }, -- accept the quests an NPC offers
+    questTurnIn = { enabled = false }, -- turn in completed quests (the reward when there is no choice)
     audio = { enabled = false }, -- Audio.lua: the sound follows the computer's output device
     cursor = { enabled = false, size = 48, color = "accent", combat = false }, -- Cursor.lua: the mouse circle;
       -- color: "accent" | "class" | "white"; combat: only while fighting
@@ -121,7 +124,7 @@ end
 -- it never reads or changes their settings. folder: the AddOns folder name.
 Conveniences.OTHER_ADDONS = {
   { name = "Scrap", folder = "Scrap", repair = true, junk = true },
-  { name = "Leatrix Plus", folder = "Leatrix_Plus", repair = true, junk = true, loot = true, audio = true },
+  { name = "Leatrix Plus", folder = "Leatrix_Plus", repair = true, junk = true, loot = true, audio = true, quests = true },
   { name = "AudioDeviceSync", folder = "AudioDeviceSync", audio = true },
   { name = "ElvUI", folder = "ElvUI", repair = true, junk = true, bars = true },
   { name = "ForeverPlus", folder = "ForeverPlus", bars = true },
@@ -131,6 +134,8 @@ Conveniences.OTHER_ADDONS = {
   { name = "AutoVendor", folder = "AutoVendor", repair = true, junk = true },
   { name = "SpeedyAutoLoot", folder = "SpeedyAutoLoot", loot = true },
   { name = "AutoLootPlus", folder = "AutoLootPlus", loot = true },
+  { name = "AutoTurnIn", folder = "AutoTurnIn", quests = true },
+  { name = "QuickQuest", folder = "QuickQuest", quests = true },
 }
 
 -- Names of the loaded addons that can do a feature too ("repair" | "junk" | "loot"), in list order.
@@ -343,6 +348,8 @@ M.FEATURES = {
   { "food", "CONV_FOOD_TITLE", "CONV_FOOD_DESC", "food" }, { "loot", "CONV_LOOT_TITLE", "CONV_LOOT_DESC", "bolt" },
   { "bop", "CONV_BOP_TITLE", "CONV_BOP_DESC", "lock" }, { "duel", "CONV_DUEL_TITLE", "CONV_DUEL_DESC", "sword" },
   { "rewards", "CONV_REWARDS_TITLE", "CONV_REWARDS_DESC", "quest" },
+  { "questAccept", "CONV_QUEST_ACCEPT_TITLE", "CONV_QUEST_ACCEPT_DESC", "quest" },
+  { "questTurnIn", "CONV_QUEST_TURNIN_TITLE", "CONV_QUEST_TURNIN_DESC", "check" },
   { "invite", "CONV_INVITE_TITLE", "CONV_INVITE_DESC", "chat" }, { "resurrect", "CONV_RESURRECT_TITLE", "CONV_RESURRECT_DESC", "spark" },
   { "audio", "CONV_AUDIO_TITLE", "CONV_AUDIO_DESC", "sound" },
   { "cursor", "CONV_CURSOR_TITLE", "CONV_CURSOR_DESC", "target" },
@@ -367,6 +374,7 @@ function M:OnEnable()
   -- The social answers (Social.lua) and the vendor food note (Food.lua) follow their settings and safe mode;
   -- switching to this character's own settings changes all of them.
   Conveniences.Social:Refresh()
+  Conveniences.Quests:Refresh()
   Conveniences.Audio:Refresh()
   Conveniences.Cursor:Refresh()
   Conveniences.Bars:Refresh()
@@ -379,6 +387,7 @@ function M:OnEnable()
     if key:match("^duel") or key:match("^invite") or key:match("^resurrect") or key:match("^bop") then
       Conveniences.Social:Refresh()
     end
+    if key:match("^quest") then Conveniences.Quests:Refresh() end
     if key:match("^audio") then Conveniences.Audio:Refresh() end
     if key:match("^cursor") then Conveniences.Cursor:Refresh() end
     if key:match("^bars") then Conveniences.Bars:Refresh() end
@@ -387,6 +396,7 @@ function M:OnEnable()
   end)
   self:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function()
     Conveniences.Social:Refresh()
+    Conveniences.Quests:Refresh()
     Conveniences.Audio:Refresh()
     Conveniences.Cursor:Refresh()
     Conveniences.Bars:Refresh()
@@ -407,6 +417,8 @@ M.SWITCHES = {
   { key = "resurrect.enabled", labelKey = "CONV_RESURRECT_TITLE" },
   { key = "bop.enabled", labelKey = "CONV_BOP_TITLE" },
   { key = "rewards.enabled", labelKey = "CONV_REWARDS_TITLE" },
+  { key = "questAccept.enabled", labelKey = "CONV_QUEST_ACCEPT_TITLE" },
+  { key = "questTurnIn.enabled", labelKey = "CONV_QUEST_TURNIN_TITLE" },
   { key = "audio.enabled", labelKey = "CONV_AUDIO_TITLE" },
   { key = "cursor.enabled", labelKey = "CONV_CURSOR_TITLE" },
   { key = "bars.enabled", labelKey = "CONV_BARS_TITLE" },
@@ -427,6 +439,7 @@ end
 -- Switched off mid-visit: selling stops, late timers find the visit closed and stay silent.
 function M:OnDisable()
   Conveniences.Social:Stop()
+  Conveniences.Quests:Stop()
   Conveniences.Audio:Stop()
   Conveniences.Cursor:Stop()
   Conveniences.Bars:Stop()

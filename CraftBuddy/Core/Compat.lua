@@ -1276,6 +1276,72 @@ function Compat.ConfirmBindLoot(slot)
   return answer(ConfirmLootSlot, { "LOOT_BIND" }, slot)
 end
 
+---------------------------------------------------------------------------
+-- Quests offered by an NPC (Conveniences/Quests.lua): the calls the game's own quest buttons make (Forever's
+-- GossipFrameShared and QuestFrame). Each one is looked for first.
+---------------------------------------------------------------------------
+
+-- The title of the quest the quest frame shows, or nil.
+function Compat.GetQuestTitle()
+  local title = try(GetTitleText)
+  if type(title) ~= "string" or title == "" or Compat.IsSecret(title) then return nil end
+  return title
+end
+
+-- The gossip window's quests: { available = { { id, ignored } }, active = { { id, complete } }, selectAvailable(q),
+-- selectActive(q) }.
+function Compat.GetGossipQuests()
+  local g = C_GossipInfo
+  local out = { available = {}, active = {} }
+  for _, q in ipairs(g and try(g.GetAvailableQuests) or {}) do
+    if type(q) == "table" and q.questID then out.available[#out.available + 1] = { id = q.questID, ignored = q.isIgnored == true } end
+  end
+  for _, q in ipairs(g and try(g.GetActiveQuests) or {}) do
+    if type(q) == "table" and q.questID then out.active[#out.active + 1] = { id = q.questID, complete = q.isComplete == true } end
+  end
+  function out.selectAvailable(q) return g and pcall(g.SelectAvailableQuest, q.id) == true end
+  function out.selectActive(q) return g and pcall(g.SelectActiveQuest, q.id) == true end
+  return out
+end
+
+-- The old quest greeting's quests (QUEST_GREETING), by their index there.
+function Compat.GetGreetingQuests()
+  local out = { available = {}, active = {} }
+  for i = 1, number(try(GetNumAvailableQuests)) or 0 do out.available[#out.available + 1] = { id = i } end
+  for i = 1, number(try(GetNumActiveQuests)) or 0 do
+    local ok, _, complete = pcall(GetActiveTitle, i)
+    out.active[#out.active + 1] = { id = i, complete = ok and complete == true }
+  end
+  function out.selectAvailable(q) return type(SelectAvailableQuest) == "function" and pcall(SelectAvailableQuest, q.id) == true end
+  function out.selectActive(q) return type(SelectActiveQuest) == "function" and pcall(SelectActiveQuest, q.id) == true end
+  return out
+end
+
+-- Accepts the quest the quest frame offers (an auto-accept quest is acknowledged). true when asked.
+function Compat.AcceptOfferedQuest()
+  if try(QuestGetAutoAccept) == true then
+    return type(AcknowledgeAutoAcceptQuest) == "function" and pcall(AcknowledgeAutoAcceptQuest) == true
+  end
+  return type(AcceptQuest) == "function" and pcall(AcceptQuest) == true
+end
+
+-- Hands the quest's items in when it can be completed. true when asked.
+function Compat.CompleteOfferedQuest()
+  if try(IsQuestCompletable) ~= true then return false end
+  return type(CompleteQuest) == "function" and pcall(CompleteQuest) == true
+end
+
+-- How many rewards the player chooses from (0: none to choose).
+function Compat.GetQuestChoiceCount()
+  return number(try(GetNumQuestChoices)) or 0
+end
+
+-- Takes the quest's reward (choice: the chosen one's index, nil when there is none to choose). true when asked.
+function Compat.TakeQuestReward(choice)
+  if type(GetQuestReward) ~= "function" then return false end
+  return pcall(GetQuestReward, choice) == true
+end
+
 -- Who the owner of a GUID is to the player: { friend, guild, bnet }, all false for a secret or missing GUID.
 function Compat.Relation(guid)
   local out = { friend = false, guild = false, bnet = false }

@@ -1179,3 +1179,10 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Ayarlar → **Profiller** sekmesi: kullanılan profil (liste), bu profildeki karakter sayısı, yeni profil (ad kutusu + Oluştur, Enter), şuradan kopyala, profil sil, bu profili sıfırla (iki tık), profilde neler olduğu. `SettingRows`'a `input` satırı ve seçenekleri fonksiyon olan `select` eklendi.
   - Kolaylıklar'ın karaktere özel kopyası (`CraftBuddyCharDB.modules.Conveniences.own/settings`) ilk yüklemede `"Ad - Sunucu"` profiline taşınır: kullandığı profilin kopyası, Kolaylıklar kısmı kendi ayarları. Hiçbir ayar kaybolmaz.
 - **Sonuç:** `tests/profiles_spec.lua`. Profil değişiminde pencere kapalı açılır (yeniden yükleme).
+
+## ADR-094 · Görev otomasyonu Kolaylıklar'da (kabul et, teslim et)
+
+- **Durum:** Kabul (2026-11-22, kullanıcı kararı: "auto accept quests, auto turn in quests seçeneklerini geri ekleyelim"). ADR-060'ın "görevler bilerek yok" kuralını bu iki otomasyon için değiştirir; görev hedefleri, görev listesi ya da görev rehberi yine yok.
+- **Karar:** `Modules/Conveniences/Quests.lua`, iki kart (`Yağma ve görevler` bölümü): `Görevleri otomatik kabul et` (`questAccept`) ve `Görevleri otomatik teslim et` (`questTurnIn`); ikisi de varsayılan kapalı (ilk kurulumda da), hızlı menüde anahtar. Shift basılıyken hiçbir şey yapılmaz. Ödül seçimi varsa teslimi oyuncu tamamlar (en iyi ödül parlar). Çağrılar oyunun kendi düğmelerinin yaptıkları (Forever arayüz kaynağı: `C_GossipInfo.SelectAvailableQuest` / `SelectActiveQuest`, eski karşılama için `SelectAvailableQuest` / `SelectActiveQuest`, `AcceptQuest` / `AcknowledgeAutoAcceptQuest`, `CompleteQuest`, `GetQuestReward`), `Compat` üzerinden, varlıkları sorulup. AutoTurnIn, QuickQuest ya da Leatrix Plus yüklüyse kartta uyarı.
+- **Sonuçlar:** 13 §Görevler. Kapalıyken olay dinlenmez (ADR-072).
+

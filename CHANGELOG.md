@@ -1,15 +1,24 @@
 # CraftBuddy
 
-## 1.2.2-alpha.1
+## 1.2.2-alpha.2
 
-- **Brighter once in reach.** An ore vein or herb your skill allows glows a little smaller from afar and grows, with
-  a second halo and a brighter glow, once you are close enough to gather it: you can tell when a click works.
+- **Brighter once in reach.** An ore vein or herb your skill allows glows small, dim and still from afar, and grows,
+  breathes and shines with a second halo once you are close enough to gather it: you can tell when a click works.
+- **Auto-accept and auto turn in quests** are back in QoL (Loot & quests), both off until you switch them on. Hold
+  Shift to do it yourself; with a choice of rewards you pick (the best one glows).
+- **Routes fly from a flight master you do not know yet** when that is faster (walk there, learn it, fly). No more
+  detours just to learn flight paths: from Nighthaven a ~10 minute flight had become a 39 minute route.
 - **Fixed:** the game's pick still showed over a glowing ore from afar and went only once you came close.
 
 **Türkçe**
 
-- **Erişince daha parlak.** Becerinin yettiği maden ya da bitki uzaktan biraz daha küçük parlıyor; toplayabileceğin
-  mesafeye girince büyüyor, ikinci bir hale ve daha parlak bir ışıkla: tıklayınca toplanacağını anlayabiliyorsun.
+- **Erişince daha parlak.** Becerinin yettiği maden ya da bitki uzaktan küçük, soluk ve hareketsiz parlıyor;
+  toplayabileceğin mesafeye girince büyüyor, nefes alıyor ve ikinci bir haleyle parlıyor: tıklayınca toplanacağını
+  anlayabiliyorsun.
+- **Görevleri otomatik kabul et ve teslim et** QoL'e (Yağma ve görevler) geri geldi; ikisi de sen açana kadar kapalı.
+  Kendin yapmak için Shift'i basılı tut; ödül seçimi varsa sen seçersin (en iyisi parlar).
+- **Rotalar bilmediğin bir uçuş ustasından da kalkıyor**, daha hızlıysa (oraya yürü, öğren, uç). Sadece uçuş noktası
+  öğrenmek için yoldan sapma yok: Nighthaven'dan ~10 dakikalık uçuş 39 dakikalık bir rota olmuştu.
 - **Düzeltme:** parlayan madenin üstünde oyunun kazması uzaktan hâlâ görünüyor, ancak yaklaşınca gidiyordu.
 
 ## 1.2.1
