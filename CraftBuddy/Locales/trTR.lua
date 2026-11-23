@@ -259,6 +259,7 @@ ns.Locale:Register("trTR", {
   PROFPAGE_PART_HISTORY = "Şimdi ve önce",
   PROFPAGE_SETTINGS_TITLE = "{profession} ayarları",
   PROFPAGE_SETTINGS_TIP = "Bu mesleğin ayarları",
+  PROFPAGE_SETTINGS_BUTTON = "Ayarlar",
   PROFPAGE_SETTINGS_NOTE = "Buradaki her şey kapatılabilir.",
   PROFPAGE_SETTINGS_NOTE_FISHING = "Hepsi sadece elinde olta varken çalışır.",
   PROFPAGE_TAB_TRACKING = "Takip ve ışıltılar",

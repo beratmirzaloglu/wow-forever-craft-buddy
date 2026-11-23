@@ -103,7 +103,9 @@ describe("Sidebar", function()
     expect({ fish:GetTab(), fish:GetTabFrame("fishlevel"):IsShown(), fish:GetTabFrame("where"):IsShown(), ns.DB:Get("window.profTabs").FISHING })
       .toEqual({ "fish", false, true, "fish" })
     -- the old Fishing tab's cards are behind ⚙ now
-    expect(fish:IsSettingsShown()).toBe(false)
+    expect({ fish:IsSettingsShown(), fish.gear.label:GetText(), fish.gear:IsShown() }).toEqual({ false, "Settings", true })
+    -- the labelled button sits at the end of the tab row (alpha.2 feedback), the tabs end before it
+    expect(select(2, fish.tabs:GetPoint(2))).toBe(fish.gear)
     fish.gear:GetScript("OnClick")(fish.gear, "LeftButton")
     expect({ fish:IsSettingsShown(), fish.drawer.cards:GetCard("oneKey") ~= nil, fish.drawer.title:GetText() })
       .toEqual({ true, true, "Fishing settings" })

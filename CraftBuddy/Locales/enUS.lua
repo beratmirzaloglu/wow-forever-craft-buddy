@@ -258,6 +258,7 @@ ns.Locale:Register("enUS", {
   PROFPAGE_PART_HISTORY = "Now and before",
   PROFPAGE_SETTINGS_TITLE = "{profession} settings",
   PROFPAGE_SETTINGS_TIP = "Settings for this profession",
+  PROFPAGE_SETTINGS_BUTTON = "Settings",
   PROFPAGE_SETTINGS_NOTE = "Everything here can be turned off.",
   PROFPAGE_SETTINGS_NOTE_FISHING = "They only work while a fishing pole is in your hand.",
   PROFPAGE_TAB_TRACKING = "Tracking and glows",

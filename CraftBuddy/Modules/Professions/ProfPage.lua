@@ -1,11 +1,11 @@
 -- Profession pages (docs/26 §4.2–4.3, ui-mockup-v4.html §2 and §4, C1-4): one page per profession, "Prof:<KEY>",
 -- listed in the sidebar for the professions the character has.
 --
---   [icon]  Tailoring  [JOURNEYMAN]                      142 / 150  [⚙]
+--   [icon]  Tailoring  [JOURNEYMAN]                         142 / 150
 --           ████████████████░░░░│░░░░░░░░│░░░░░░░░          the skill out of 300, a tick at every rank's cap
 --           75          150          225          300
 --   ┌ ⚠ At your cap: learn the next rank from a trainer. ┐   while the skill sits at its rank's cap (C5-2)
---   Path   List   Profit                                    the same few tabs on every page (4.0, ADR-095)
+--   Path   List   Profit                        [⚙ Settings]  the same few tabs on every page (4.0, ADR-095)
 --   ─────────────────────────────────────────────────
 --   [Steps|Recipes to learn]                                a switch when a tab holds more than one part
 --   (the part: its cards, or its own view)
@@ -13,7 +13,7 @@
 -- Other files register parts (ProfPage.TABS / CRAFT_TABS / EXTRA / AddTab, the tabs of 3.x); ProfPage.LAYOUT puts
 -- them in tabs. A part is either cards from the Professions page (Page.Groups(), by id) or a view registered with
 -- ProfPage:RegisterView(id, { create = fn(parent, key) -> frame, onShow = fn(frame, key), onHide = fn(frame) }).
--- The setting cards sit behind ⚙ in a panel over the page (ProfPage.SETTINGS). Nothing listens while no profession
+-- The setting cards sit behind "⚙ Settings" at the end of the tab row, in a panel over the page (ProfPage.SETTINGS). Nothing listens while no profession
 -- page is shown.
 local ADDON_NAME, ns = ...
 
@@ -393,7 +393,6 @@ function Methods:ShowSettings(shown)
   local drawer = self.drawer
   if not drawer then return end
   if shown then
-    local prof = ns.Data.ProfessionByKey[self.key]
     drawer.title:SetText(L:F("PROFPAGE_SETTINGS_TITLE", { profession = L:Term("PROF_" .. self.key) }))
     UI.Text.Set(drawer.note, self.key == "FISHING" and "PROFPAGE_SETTINGS_NOTE_FISHING" or "PROFPAGE_SETTINGS_NOTE")
     drawer.body:ClearAllPoints()
@@ -402,11 +401,9 @@ function Methods:ShowSettings(shown)
     drawer.body:SetPoint("BOTTOMRIGHT", drawer, "BOTTOMRIGHT", -Theme.space[2], Theme.space[2])
     drawer:Show()
     cardsShown(self, drawer.cards, true, OWNER .. self.key .. ".settings")
-    if prof and self.gear then self.gear:SetIcon("close") end
   else
     if drawer:IsShown() then cardsShown(self, drawer.cards, false, OWNER .. self.key .. ".settings") end
     drawer:Hide()
-    if self.gear then self.gear:SetIcon("gear") end
   end
 end
 
@@ -465,7 +462,13 @@ function Methods:Relayout()
   end
   self.tabs:ClearAllPoints()
   self.tabs:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
-  self.tabs:SetPoint("RIGHT", self, "RIGHT", 0, 0)
+  if self.gear then
+    self.gear:ClearAllPoints()
+    self.gear:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -(y + math.floor((Theme.size.tabs - Theme.size.control) / 2) - Theme.space[1]))
+    self.tabs:SetPoint("RIGHT", self.gear, "LEFT", -Theme.space[3], 0)
+  else
+    self.tabs:SetPoint("RIGHT", self, "RIGHT", 0, 0)
+  end
   self.tabs:Relayout()
   y = y + Theme.size.tabs + Theme.space[3]
   self.content:ClearAllPoints()
@@ -501,11 +504,12 @@ local function build(key, parent)
   page.skill:SetJustifyH("RIGHT")
   page.skill:SetPoint("TOPRIGHT", page, "TOPRIGHT", -(Theme.size.iconButton + Theme.space[3]), -4)
 
-  -- ⚙: the profession's settings (ProfPage.SETTINGS), where the setting tabs used to be
+  -- ⚙ Settings: the profession's settings (ProfPage.SETTINGS), where the setting tabs used to be. A labelled button at
+  -- the end of the tab row (alpha.2 feedback: a bare gear by the window's ✕ was too hidden).
   if #ProfPage.SettingsFor(key) > 0 then
-    page.gear = UI.IconButton:Create(page, { icon = "gear", tooltipKey = "PROFPAGE_SETTINGS_TIP",
+    page.gear = UI.Button:Create(page, { variant = "secondary", icon = "gear", textKey = "PROFPAGE_SETTINGS_BUTTON",
       onClick = function() page:ShowSettings(not page:IsSettingsShown()) end })
-    page.gear:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -2)
+    UI.Tooltip:Attach(page.gear, "PROFPAGE_SETTINGS_TIP", "ANCHOR_TOP")
   end
 
   page.track = page:CreateTexture(nil, "ARTWORK")

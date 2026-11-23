@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.0-alpha.2
+## 1.3.0-alpha.3
 
 A simpler CraftBuddy: the same few tabs on every page, settings out of the way, and a first page that says what to do.
 
@@ -25,6 +25,8 @@ A simpler CraftBuddy: the same few tabs on every page, settings out of the way, 
   e.g. Blacksmithing), later opens go back to the page you left. QoL's General is its own tab (under every tab it
   looked like part of When looting). The welcome window's Turkish lines no longer show boxes in the Classic look in
   English (the game's font cannot draw ğ ş İ).
+- **alpha.3:** a profession's settings open from a **⚙ Settings** button at the end of the tab row, next to the last
+  tab (the bare gear at the top right sat by the window's ✕ and was easy to miss).
 
 **Türkçe**
 
@@ -50,6 +52,8 @@ Daha sade bir CraftBuddy: her sayfada aynı birkaç sekme, ayarlar yolun dışı
   açılıyordu); sonraki açılışlar bıraktığın sayfaya döner. Kolaylıklar'daki Genel kendi sekmesinde (her sekmenin
   altındayken Yağmada'nın parçası gibi duruyordu). Karşılama penceresinin Türkçe satırları Klasik görünümde, İngilizce
   seçiliyken artık kutu göstermiyor (oyunun fontu ğ ş İ çizemiyor).
+- **alpha.3:** mesleğin ayarları sekme satırının sonundaki, son sekmenin yanındaki **⚙ Ayarlar** düğmesiyle açılıyor
+  (sağ üstteki yalın dişli pencerenin ✕'inin yanındaydı, gözden kaçıyordu).
 
 ## 1.2.2
 
