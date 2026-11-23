@@ -1,59 +1,52 @@
 # CraftBuddy
 
-## 1.3.0-alpha.3
+## 1.3.0
 
 A simpler CraftBuddy: the same few tabs on every page, settings out of the way, and a first page that says what to do.
 
-- **Today.** The window opens on a new first page: one step for each of your professions (make this recipe, fish
-  there, gather in that zone, learn the next rank) with one button that does it or takes you there. Below it: what
-  waits in your craft list, your last session and three shortcuts worth knowing. No profession yet? It tells you how
-  to get one.
+- **Today.** Each session the window first opens on a new home page: one step for each of your professions (make this
+  recipe, fish there, gather in that zone, learn the next rank) with one button that does it or takes you there.
+  Below it: what waits in your craft list, your last session and three shortcuts worth knowing. No profession yet? It
+  tells you how to get one. Later opens in the session go back to the page you left.
 - **The same tabs on every profession.** Crafting: **Path** (the steps to 300 and the recipes to learn) · **List**
   (your queue and everything to buy) · **Profit**. Fishing: **Path** · **Fish** · **Sessions**, down from eight tabs.
   Gathering: **Path** · **Sessions**. When a tab holds more than one view, a small switch on top picks it.
-- **Settings behind the gear.** Each profession's settings (one-key fishing, the sound enhancer, glows, the profession
-  window panel …) moved out of the tabs into a panel behind the gear at the page's top right.
+- **⚙ Settings at the end of the tab row.** Each profession's settings (one-key fishing, the sound enhancer, glows,
+  the profession window panel …) moved out of the tabs into a panel the **⚙ Settings** button opens.
 - **Fishing opens on what to do now:** the nearest water where no fish gets away, a Directions button, and what that
   fish cooks into.
 - **Welcome, step 3:** after the language and the look, the welcome window lists what CraftBuddy will do for you, each
   with its switch. It asks nothing; it shows what is on.
 - **Quick menu:** your next step sits right under Open CraftBuddy.
-- **QoL tabs named by when they work:** At vendors · When looting · In quests · When asked · On screen.
+- **QoL tabs named by when they work:** At vendors · When looting · In quests · When asked · On screen · General.
 - **Settings in three tabs:** General (with Profiles) · Features · Advanced.
 - **CraftBuddy says it is CraftBuddy:** the info bar's and the session window's tooltips name it.
-- **alpha.2:** the window opens on Today at the first open of each session (it opened on the last page you had,
-  e.g. Blacksmithing), later opens go back to the page you left. QoL's General is its own tab (under every tab it
-  looked like part of When looting). The welcome window's Turkish lines no longer show boxes in the Classic look in
-  English (the game's font cannot draw ğ ş İ).
-- **alpha.3:** a profession's settings open from a **⚙ Settings** button at the end of the tab row, next to the last
-  tab (the bare gear at the top right sat by the window's ✕ and was easy to miss).
+- **Fixed:** in the Classic look with English chosen, the welcome window's Turkish lines showed boxes (the game's font
+  cannot draw ğ ş İ).
 
 **Türkçe**
 
 Daha sade bir CraftBuddy: her sayfada aynı birkaç sekme, ayarlar yolun dışında ve ne yapacağını söyleyen bir ilk sayfa.
 
-- **Bugün.** Pencere yeni bir ilk sayfayla açılıyor: her mesleğin için tek adım (şu tarifi yap, şurada balık tut, şu
-  bölgede topla, sıradaki rütbeyi öğren) ve onu yapan ya da seni oraya götüren tek bir düğme. Altında: listende bekleyen,
-  son oturumun ve bilmen gereken üç kısayol. Henüz mesleğin yoksa nasıl alacağını söylüyor.
+- **Bugün.** Pencere her oturumda önce yeni bir ana sayfayla açılıyor: her mesleğin için tek adım (şu tarifi yap,
+  şurada balık tut, şu bölgede topla, sıradaki rütbeyi öğren) ve onu yapan ya da seni oraya götüren tek bir düğme.
+  Altında: listende bekleyen, son oturumun ve bilmen gereken üç kısayol. Henüz mesleğin yoksa nasıl alacağını söylüyor.
+  Oturumdaki sonraki açılışlar bıraktığın sayfaya döner.
 - **Her meslekte aynı sekmeler.** Üretim: **Yol** (300'e kadar adımlar ve öğrenilecek tarifler) · **Liste** (kuyruğun ve
   alınacak her şey) · **Kâr**. Balıkçılık: **Yol** · **Balıklar** · **Oturumlar**; sekiz sekmeden üçe. Toplama: **Yol** ·
   **Oturumlar**. Bir sekmede birden fazla görünüm varsa üstteki küçük seçici onu açıyor.
-- **Ayarlar dişlinin arkasında.** Her mesleğin ayarları (tek tuşla balık, ses güçlendirici, ışıltılar, meslek penceresi
-  paneli …) sekmelerden çıkıp sayfanın sağ üstündeki dişliyle açılan bir panele taşındı.
+- **⚙ Ayarlar sekme satırının sonunda.** Her mesleğin ayarları (tek tuşla balık, ses güçlendirici, ışıltılar, meslek
+  penceresi paneli …) sekmelerden çıkıp **⚙ Ayarlar** düğmesinin açtığı bir panele taşındı.
 - **Balıkçılık şimdi ne yapacağınla açılıyor:** hiç balığın kaçmadığı en yakın su, Yol tarifi düğmesi ve o balığın
   Aşçılıkta ne olacağı.
 - **Karşılama, 3. adım:** dil ve görünümden sonra karşılama penceresi CraftBuddy'nin senin için ne yapacağını, her birinin
   anahtarıyla listeliyor. Bir şey sormuyor; açık olanı gösteriyor.
 - **Hızlı menü:** sıradaki adımın "CraftBuddy'yi aç"ın hemen altında.
-- **Kolaylıklar sekmeleri ne zaman çalıştıklarına göre:** Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda.
+- **Kolaylıklar sekmeleri ne zaman çalıştıklarına göre:** Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda · Genel.
 - **Ayarlar üç sekmede:** Genel (Profiller dahil) · Özellikler · Gelişmiş.
 - **CraftBuddy kendini tanıtıyor:** bilgi çubuğunun ve oturum penceresinin tooltip'i onun adını söylüyor.
-- **alpha.2:** pencere her oturumun ilk açılışında Bugün'de açılıyor (son bıraktığın sayfada, örneğin Demircilik'te
-  açılıyordu); sonraki açılışlar bıraktığın sayfaya döner. Kolaylıklar'daki Genel kendi sekmesinde (her sekmenin
-  altındayken Yağmada'nın parçası gibi duruyordu). Karşılama penceresinin Türkçe satırları Klasik görünümde, İngilizce
-  seçiliyken artık kutu göstermiyor (oyunun fontu ğ ş İ çizemiyor).
-- **alpha.3:** mesleğin ayarları sekme satırının sonundaki, son sekmenin yanındaki **⚙ Ayarlar** düğmesiyle açılıyor
-  (sağ üstteki yalın dişli pencerenin ✕'inin yanındaydı, gözden kaçıyordu).
+- **Düzeltme:** Klasik görünümde İngilizce seçiliyken karşılama penceresinin Türkçe satırları kutu gösteriyordu (oyunun
+  fontu ğ ş İ çizemiyor).
 
 ## 1.2.2
 
