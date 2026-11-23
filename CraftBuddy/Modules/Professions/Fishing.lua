@@ -29,7 +29,8 @@
 -- something that is not a fishing pole (user request 2026-11-21: "a weapon on: back without waiting").
 --
 -- Lure reminder: a cast with a fishing pole and no lure on it names the best lure in the bags on the game's warning
--- line at the top of the screen (Logic.LureReminder, Compat.ScreenMessage). Applying it stays the player's click.
+-- line at the top of the screen (Logic.LureReminder, Compat.ScreenMessage), with a small sound (lure.sound, on by
+-- default; user request 2026-11-23: "the lure reminder should make a sound"). Applying it stays the player's click.
 -- Only while one of the three is on does anything listen.
 local ADDON_NAME, ns = ...
 
@@ -411,6 +412,12 @@ end
 local lureLast, lureTold -- the last reminder (GetTime); the empty bags were told
 local lastCast, lureEndTimer -- the last fishing cast (GetTime); the look when the lure's time is up
 Fishing.LURE_END_SOUND = "TELL_MESSAGE" -- a small sound when the lure ran out
+Fishing.LURE_SOUND = "TELL_MESSAGE" -- and when a cast goes out without one
+
+-- The reminder's sound, unless the player turned it off on the card.
+local function lureSound(kit)
+  if db().lure.sound ~= false then Compat.PlaySound(kit) end
+end
 Fishing.LURE_END_RETRY = 5 -- seconds: the pole could not be read (in combat), looked at again
 
 function Fishing:CheckLure()
@@ -431,6 +438,7 @@ function Fishing:CheckLure()
     text = L.LURE_NONE_IN_BAGS
   end
   -- where the game puts its own warnings, at the top of the screen (no toast: user decision 2026-11-13, ADR-078)
+  lureSound(Fishing.LURE_SOUND)
   Compat.ScreenMessage(L:F("LURE_SCREEN", { title = L.LURE_TITLE, text = text }), icon, ns.UI.Theme.color("warning"))
   return say
 end
@@ -464,7 +472,7 @@ function Fishing:CheckLureEnd()
   local best, count = Logic.BestLure(Compat.GetItemCount)
   local _, _, icon = Compat.GetItemDisplay(best or Logic.LURES[#Logic.LURES].item)
   lureLast = GetTime() -- the cast reminder does not say it again at once
-  Compat.PlaySound(Fishing.LURE_END_SOUND)
+  lureSound(Fishing.LURE_END_SOUND)
   Compat.ScreenMessage(L:F("LURE_SCREEN", { title = L.LURE_ENDED, text = lureNote(best, count) }), icon,
     ns.UI.Theme.color("warning"))
   return "ended"

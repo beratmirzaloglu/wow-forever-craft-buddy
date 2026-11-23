@@ -1,16 +1,20 @@
 # CraftBuddy
 
-## 1.3.1-alpha.1
+## 1.3.1-alpha.2
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
   instead of the top of the screen, where it covered the route's pill and card.
+- **The lure reminder makes a sound.** Casting without a lure now plays a small sound with the note, like the lure
+  running out already did. **Play a sound** on the Lure reminder card turns both sounds off.
 
 **Türkçe**
 
 - **Uç düğmesi uçuş haritasında.** Harita rotanın sıradaki uçuşunu bir pinle göstermediğinde çıkan küçük
   "Uçuş: … [Uç]" kartı artık ekranın üstünde değil, uçuş haritasının (oyunun ya da OpenMap gibi başka bir addonun
   haritası) sağ alt köşesinde; üstteyken rotanın kapsülü ve kartıyla üst üste biniyordu.
+- **Yem hatırlatıcısı ses çıkarıyor.** Yemsiz olta atınca not artık küçük bir sesle geliyor; yemin bitmesi zaten
+  böyleydi. Yem hatırlatıcısı kartındaki **Ses çal** ikisinin de sesini kapatır.
 
 ## 1.3.0
 

@@ -642,10 +642,13 @@ describe("Lure reminder", function()
     return t
   end
 
-  it("names the best lure in the bags on a cast without one, then waits a while", function()
+  it("names the best lure in the bags on a cast without one, with a small sound, then waits a while", function()
     local t = screen(start({ mainHand = 6256, bags = { [6529] = 4, [6530] = 1 }, saved = { lure = { enabled = true } } }))
+    t.sounds = {}
+    t.env.SOUNDKIT = { TELL_MESSAGE = 3081 }
+    t.env.PlaySound = function(id) t.sounds[#t.sounds + 1] = id end
     t.cast()
-    expect(t.said).toEqual({ "No lure on your pole: In your bags: Nightcrawlers ×1" })
+    expect({ t.said, t.sounds }).toEqual({ { "No lure on your pole: In your bags: Nightcrawlers ×1" }, { 3081 } })
     t.reel()
     t.ctl.Advance(60)
     t.cast()
@@ -653,7 +656,13 @@ describe("Lure reminder", function()
     t.reel()
     t.ctl.Advance(61)
     t.cast()
-    expect(#t.said).toBe(2)
+    expect({ #t.said, #t.sounds }).toEqual({ 2, 2 })
+    -- the card's "Play a sound" off: the note alone
+    t.set("lure.sound", false)
+    t.reel()
+    t.ctl.Advance(121)
+    t.cast()
+    expect({ #t.said, #t.sounds }).toEqual({ 3, 2 })
   end)
 
   it("says once that the bags have none, and nothing with a lure on, without a pole or switched off", function()

@@ -468,7 +468,10 @@ function Page.Groups()
         { type = "info", labelKey = "WHERE_SOURCE", descKey = "WHERE_SOURCE_DESC" },
       } },
     { id = "lure", titleKey = "LURE_CARD", descKey = "LURE_DESC", icon = "fish", section = FISHING,
-      switch = { get = function() return M.db.lure.enabled == true end, set = write("lure.enabled") }, rows = {} },
+      switch = { get = function() return M.db.lure.enabled == true end, set = write("lure.enabled") }, rows = {
+        { type = "toggle", labelKey = "LURE_SOUND", descKey = "LURE_SOUND_DESC",
+          get = function() return M.db.lure.sound ~= false end, set = write("lure.sound") },
+      } },
     { id = "skinning", titleKey = "SKINNING_CARD", descKey = "SKINNING_DESC", icon = "pelt", section = SESSIONS,
       switch = { get = function() return M.db.skinning.enabled == true end, set = write("skinning.enabled") },
       rows = {

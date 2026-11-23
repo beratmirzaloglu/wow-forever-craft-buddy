@@ -1502,7 +1502,9 @@ ns.Locale:Register("enUS", {
   DEBUG_CVARS_RELEASED = "released, waiting",
   -- Lure reminder
   LURE_CARD = "Lure reminder",
-  LURE_DESC = "When you cast without a lure, a note names the best one in your bags; when your lure runs out while you fish, a small sound and a note. One-key fishing can put it on for you.",
+  LURE_DESC = "When you cast without a lure, a small sound and a note name the best one in your bags; when your lure runs out while you fish, a sound and a note too. One-key fishing can put it on for you.",
+  LURE_SOUND = "Play a sound",
+  LURE_SOUND_DESC = "A small sound with the note, so you hear it while you watch the bobber.",
   LURE_TITLE = "No lure on your pole",
   LURE_ENDED = "Your lure ran out",
   LURE_SCREEN = "{title}: {text}",
