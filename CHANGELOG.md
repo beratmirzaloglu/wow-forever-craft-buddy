@@ -1,5 +1,17 @@
 # CraftBuddy
 
+## 1.3.1-alpha.1
+
+- **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
+  "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
+  instead of the top of the screen, where it covered the route's pill and card.
+
+**Türkçe**
+
+- **Uç düğmesi uçuş haritasında.** Harita rotanın sıradaki uçuşunu bir pinle göstermediğinde çıkan küçük
+  "Uçuş: … [Uç]" kartı artık ekranın üstünde değil, uçuş haritasının (oyunun ya da OpenMap gibi başka bir addonun
+  haritası) sağ alt köşesinde; üstteyken rotanın kapsülü ve kartıyla üst üste biniyordu.
+
 ## 1.3.0
 
 A simpler CraftBuddy: the same few tabs on every page, settings out of the way, and a first page that says what to do.

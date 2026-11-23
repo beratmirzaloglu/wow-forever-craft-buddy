@@ -441,6 +441,9 @@ describe("The route's flight on the flight map", function()
     p1:Hide()
     t.ctl.Advance(0.5)
     expect({ H:GetState().shown, H:GetState().card }).toEqual({ false, true })
+    -- the card sits at the bottom right of the map window that shows the other point's pin (1.3.0 report)
+    local point = H:GetState().cardPoint
+    expect({ H:GetState().cardOn, point[1], point[3] }).toEqual({ view, "BOTTOMRIGHT", "BOTTOMRIGHT" })
     p1:Show()
     t.ctl.Advance(2)
     expect({ H:GetState().shown, H:GetState().on == p1, H:GetState().card }).toEqual({ true, true, false })
@@ -462,6 +465,9 @@ describe("The route's flight on the flight map", function()
     expect(H:GetState().card).toBe(false) -- a moment for the map to lay its points out
     t.ctl.Advance(0.6)
     expect({ H:GetState().card, H:GetState().cardText }).toEqual({ true, "Flight: Beta" })
+    -- no flight map found here: low in the middle of the screen, not over the route's pill at the top (1.3.0 report)
+    local point = H:GetState().cardPoint
+    expect({ H:GetState().cardOn, point[1], point[3], point[5] }).toEqual({ nil, "BOTTOM", "BOTTOM", H.CARD_BOTTOM })
     local fly = H:GetState().cardButton
     fly:GetScript("OnClick")(fly, "LeftButton")
     expect(t.state.took).toBe(2)

@@ -9,8 +9,10 @@
 --
 -- Another addon's flight map (OpenMap Flightmap, user report 2026-11-19: with it nothing glowed): its pins are found
 -- by the node they carry (Compat.GetTaxiNodeRegion → FindTaxiPin). When no pin on the screen shows the point at all,
--- a small card at the top of the screen says where to fly and its button flies there (TakeTaxiNode, the same call
--- the map's own click makes):
+-- a small card at the bottom right of the flight map says where to fly and its button flies there (TakeTaxiNode, the
+-- same call the map's own click makes). The map is the game's (FlightMapFrame, TaxiFrame) or the window holding
+-- another point's pin (another addon's map); without one the card sits low in the middle of the screen. (It was at
+-- the top of the screen, over the route's pill and card: user report, 1.3.0.)
 --
 --   ┌──────────────────────────────────────────┐
 --   │ Flight: Menethil Harbor           [ Fly ] │
@@ -28,7 +30,9 @@ TaxiHighlight.RING = 30
 TaxiHighlight.TRIES = { 0, 0.2, 0.6, 1.2, 2.5 } -- seconds after the map opens: the client lays its points out on show
 TaxiHighlight.STRATA = "FULLSCREEN" -- over the flight map and its pins, whatever their levels (user report 2026-11-13)
 TaxiHighlight.CARD_AFTER = 0.6 -- seconds after the map opens with no pin found before the card shows
-TaxiHighlight.CARD_TOP = 96 -- the card's distance from the top of the screen
+TaxiHighlight.CARD_BOTTOM = 220 -- with no flight map found: the card's distance from the bottom of the screen
+TaxiHighlight.MAP_FRAMES = { "FlightMapFrame", "TaxiFrame" } -- the game's flight maps, in the order they are asked
+TaxiHighlight.MAP_TRIES = 3 -- other points whose pin may tell another addon's map window
 TaxiHighlight.CHECK = 0.5 -- seconds between looks, while the map is open, that the glow's pin still shows the point
 TaxiHighlight.SEARCH_EVERY = 4 -- with no pin found, every 4th look searches again (a walk over the frames)
 local OWNER, MAP_OWNER = "UI.TaxiHighlight", "UI.TaxiHighlight.map"
@@ -127,8 +131,36 @@ local function buildCard()
   card:Hide()
 end
 
+-- The window a region sits in: its last parent under UIParent.
+local function topWindow(region)
+  local f = region
+  for _ = 1, 30 do
+    local ok, parent = pcall(f.GetParent, f)
+    if not ok or not parent or parent == UIParent then return f end
+    f = parent
+  end
+  return f
+end
+
+-- The flight map on the screen: the game's, else the window of another point's pin (another addon's map), else nil.
+function TaxiHighlight.MapFrame(nodes, skipID)
+  for _, name in ipairs(TaxiHighlight.MAP_FRAMES) do
+    local f = _G[name]
+    if type(f) == "table" and type(f.IsVisible) == "function" and f:IsVisible() then return f end
+  end
+  local tries = 0
+  for _, node in ipairs(nodes or {}) do
+    if node.id ~= skipID then
+      local region = Compat.GetTaxiNodeRegion(node.id, node.slot)
+      if region then return topWindow(region) end
+      tries = tries + 1
+      if tries >= TaxiHighlight.MAP_TRIES then break end
+    end
+  end
+end
+
 -- The card for a flight point no pin on the screen shows: where to fly, and a button that flies there.
-local function showCard(name, slot)
+local function showCard(name, slot, nodes, targetID)
   if not card then buildCard() end
   cardSlot = slot
   card.text:SetText(ns.L:F("ROUTE_PILL_FLY", { place = name or "?" }))
@@ -136,7 +168,13 @@ local function showCard(name, slot)
   card:SetSize(pad * 3 + (card.text:GetStringWidth() or 120) + card.fly:GetWidth(),
     math.max(card.fly:GetHeight(), card.text:GetStringHeight() or 14) + pad * 2)
   card:ClearAllPoints()
-  card:SetPoint("TOP", UIParent, "TOP", 0, -TaxiHighlight.CARD_TOP)
+  local map = TaxiHighlight.MapFrame(nodes, targetID)
+  if map then
+    card:SetPoint("BOTTOMRIGHT", map, "BOTTOMRIGHT", -Theme.space[3], Theme.space[3])
+  else
+    card:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, TaxiHighlight.CARD_BOTTOM)
+  end
+  card.map = map
   card:Show()
 end
 
@@ -153,7 +191,7 @@ function TaxiHighlight:Place(withCard)
   local region = Compat.GetTaxiNodeRegion(target.id, slot)
   if not region then
     hide()
-    if withCard and slot and state ~= "unreachable" and state ~= "current" then showCard(name or target.name, slot) end
+    if withCard and slot and state ~= "unreachable" and state ~= "current" then showCard(name or target.name, slot, nodes, target.id) end
     return false
   end
   hideCard()
@@ -229,5 +267,6 @@ end
 -- card (shown, its text, its button).
 function TaxiHighlight:GetState()
   return { shown = frame ~= nil and frame:IsShown(), on = placed, listening = listening,
-    card = card ~= nil and card:IsShown(), cardText = card and card.text:GetText(), cardButton = card and card.fly }
+    card = card ~= nil and card:IsShown(), cardText = card and card.text:GetText(), cardButton = card and card.fly,
+    cardOn = card and card.map, cardPoint = card and { card:GetPoint(1) } }
 end
