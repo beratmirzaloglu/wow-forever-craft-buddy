@@ -560,6 +560,14 @@ local function refresh()
   for i, lang in ipairs({ first, second }) do
     dialog.footers[i]:SetText(text(lang, "WELCOME_FOOTER"))
   end
+  -- The classic theme writes English in the game's font, which cannot draw ğ ş İ (V27): the Turkish lines take a
+  -- Turkish-capable copy (1.3.0-alpha.1 report: boxes in "hoş geldin").
+  local needsCopy = Theme.IsClassic() and ns.Locale:Get() ~= "trTR"
+  for _, pair in ipairs({ { dialog.subtitle, "body" }, { dialog.footers[2], "caption" } }) do
+    local fs, token = pair[1], pair[2]
+    fs:SetFontObject(Theme.font(token))
+    if needsCopy then fs:SetFontObject(Theme.turkishFontFor(fs)) end
+  end
 
   -- Top to bottom: logo, title, subtitle, buttons, the two footer lines.
   local y = pad + Theme.icon.row + Theme.space[3]

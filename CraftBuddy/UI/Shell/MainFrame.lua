@@ -529,7 +529,10 @@ function MainFrame:Open(pageId)
     return false
   end
   hiddenForCombat = false
-  local target = pageId or currentPage or saved().page
+  -- 4.0 (ADR-095): the first open of a session starts on Today, the home page; later opens go back to the page you left
+  local home = UI.Sidebar and UI.Sidebar.TODAY
+  if home and not registered[home] then home = nil end
+  local target = pageId or currentPage or home or saved().page
   if pageId == nil and not pageDef(target) then target = self:DefaultPage() end
   local switching = currentPage == nil or target ~= currentPage
   if not window:IsShown() then

@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.0-alpha.1
+## 1.3.0-alpha.2
 
 A simpler CraftBuddy: the same few tabs on every page, settings out of the way, and a first page that says what to do.
 
@@ -21,6 +21,10 @@ A simpler CraftBuddy: the same few tabs on every page, settings out of the way, 
 - **QoL tabs named by when they work:** At vendors · When looting · In quests · When asked · On screen.
 - **Settings in three tabs:** General (with Profiles) · Features · Advanced.
 - **CraftBuddy says it is CraftBuddy:** the info bar's and the session window's tooltips name it.
+- **alpha.2:** the window opens on Today at the first open of each session (it opened on the last page you had,
+  e.g. Blacksmithing), later opens go back to the page you left. QoL's General is its own tab (under every tab it
+  looked like part of When looting). The welcome window's Turkish lines no longer show boxes in the Classic look in
+  English (the game's font cannot draw ğ ş İ).
 
 **Türkçe**
 
@@ -42,6 +46,10 @@ Daha sade bir CraftBuddy: her sayfada aynı birkaç sekme, ayarlar yolun dışı
 - **Kolaylıklar sekmeleri ne zaman çalıştıklarına göre:** Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda.
 - **Ayarlar üç sekmede:** Genel (Profiller dahil) · Özellikler · Gelişmiş.
 - **CraftBuddy kendini tanıtıyor:** bilgi çubuğunun ve oturum penceresinin tooltip'i onun adını söylüyor.
+- **alpha.2:** pencere her oturumun ilk açılışında Bugün'de açılıyor (son bıraktığın sayfada, örneğin Demircilik'te
+  açılıyordu); sonraki açılışlar bıraktığın sayfaya döner. Kolaylıklar'daki Genel kendi sekmesinde (her sekmenin
+  altındayken Yağmada'nın parçası gibi duruyordu). Karşılama penceresinin Türkçe satırları Klasik görünümde, İngilizce
+  seçiliyken artık kutu göstermiyor (oyunun fontu ğ ş İ çizemiyor).
 
 ## 1.2.2
 

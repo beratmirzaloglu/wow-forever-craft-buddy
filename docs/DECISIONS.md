@@ -1200,7 +1200,9 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - **Şimdi kartı:** Balıkçılık → Yol en yakın temiz suyla açılır (yol tarifi düğmesi, balığın Aşçılıkta ne olacağı). Üretim → Yol zaten şimdiki adımla açılıyordu.
   - **Bugün** (`Modules/Professions/Today.lua`, `NextStep.lua`): pencerenin ilk sayfası, kenar çubuğunun en üstünde. Her mesleğe tek adım ve tek düğme (Listeye ekle, Yol tarifi, Aç); listede bekleyen, son oturum, bilmen gereken üç kısayol. Mesleksiz karakterde nasıl meslek alınacağı. Hızlı menü de ilk adımları "Aç"ın hemen altında gösterir (`QuickMenu:AddEntry({ lead = true })`).
   - **Karşılama 3. adım:** açık gelen özellikler anahtarlarıyla listelenir; bir şey sormaz (ADR-092 korunur).
-  - **Kolaylıklar:** sekmeler kalır (kullanıcı isteği 2026-11-22), adları çalıştıkları ana göre: Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda.
+  - **Kolaylıklar:** sekmeler kalır (kullanıcı isteği 2026-11-22), adları çalıştıkları ana göre: Satıcıda · Yağmada · Görevde · Biri isteyince · Ekranda · Genel (alpha.2: Genel her sekmenin altındayken o sekmenin parçası gibi okunuyordu, kendi sekmesine geçti).
+  - **Açılış (alpha.2):** pencere her oturumun ilk açılışında Bugün'de açılır; oturum içinde bıraktığın sayfaya döner (`MainFrame:Open`). Kayıtlı son sayfa artık sadece Bugün yokken kullanılır.
+  - **Karşılama fontu (alpha.2):** Klasik temada İngilizce seçiliyken oyunun fontu (FRIZQT) ğ ş İ çizemez (V27); karşılamanın Türkçe satırları `Theme.turkishFontFor` kopyasıyla yazılır.
   - **Ayarlar:** 6 sekme → 3: Genel (Profiller dahil) · Özellikler · Gelişmiş (Modüller, Uyumluluk, Veri ve hakkında). Eski sekme kimlikleri yeni sekmelerine gider (`SettingsPage.OLD_TABS`).
   - **İmza:** bilgi çubuğu ve oturum penceresinin tooltip'i "CraftBuddy · <özellik>" der (`Tooltip.Signature`).
 - **Ertelenenler:** haritada bir kerelik ipucu (Bugün'deki kısayollar listesi şimdilik onun yerine), Bugün'de "bu oturumda CraftBuddy şunları yaptı" sayaçları, bilgi çubuğunun çubuğun kendisinden düzenlenmesi, Kolaylıklar'da tek satırlık özellik satırları, kanvastaki diğer ekranların Klasik tema çizimleri.

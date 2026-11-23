@@ -166,7 +166,8 @@ end
 -- Every card in page order.
 function Page.Groups()
   -- the page's tabs (user request 2026-11-22), named by the moment they work in (4.0, ADR-095): at vendors · when
-  -- looting · in quests · when someone asks · on screen; General under each
+  -- looting · in quests · when someone asks · on screen · General (its own tab: under every tab it read as part of
+  -- each, 1.3.0-alpha.1 feedback)
   local VENDOR, QUESTS, SOCIAL, GAME = "CONV_SECTION_VENDOR", "CONV_SECTION_QUESTS", "CONV_SECTION_SOCIAL", "CONV_SECTION_GAME"
   local LOOT = "CONV_SECTION_LOOT"
   return {
@@ -283,7 +284,7 @@ function Page.Groups()
     { id = "bars", titleKey = "CONV_BARS_TITLE", descKey = "CONV_BARS_DESC", icon = "layout", section = GAME,
       switch = { get = function() return M:Settings().bars.enabled == true end, set = write("bars.enabled") },
       rows = barRows() },
-    { id = "general", titleKey = "SETTINGS_GENERAL", everyTab = true, rows = {
+    { id = "general", titleKey = "SETTINGS_GENERAL", section = "SETTINGS_GENERAL", rows = { -- its own tab (alpha.1 feedback)
         { type = "toggle", labelKey = "CONV_QUICK_MENU", descKey = "CONV_QUICK_MENU_DESC",
           get = function() return M:Settings().quickMenu == true end, set = write("quickMenu") },
         { type = "toggle", labelKey = "CONV_SUMMARY", descKey = "CONV_SUMMARY_DESC",

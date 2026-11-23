@@ -206,3 +206,27 @@ describe("WelcomeDialog", function()
     expect(#ctl.errors).toBe(0)
   end)
 end)
+
+describe("WelcomeDialog in the classic theme, in English (1.3.0-alpha.1 report)", function()
+  it("writes the Turkish lines in a font that draws ğ ş İ, the English ones in the game's font", function()
+    local _, ctl, ns = login({ settings = { theme = "classic" }, hints = { languagePrompt = 1 } })
+    local Theme, W = ns.UI.Theme, ns.UI.WelcomeDialog
+    local d = W:GetFrame()
+    local copied = {}
+    local real = Theme.turkishFontFor
+    Theme.turkishFontFor = function(fs) copied[fs] = true; return real(fs) end
+    W:Show(false) -- the first step is drawn again
+    Theme.turkishFontFor = real
+    expect({ Theme.Current(), d.subtitle:GetText() }).toEqual({ "classic", "CraftBuddy'ye hoş geldin" })
+    expect({ copied[d.subtitle] == true, copied[d.footers[2]] == true, copied[d.title] == nil, copied[d.footers[1]] == nil })
+      .toEqual({ true, true, true, true })
+    -- in Turkish the theme's own font draws them: no copy
+    ns.Locale:Set("trTR")
+    copied = {}
+    Theme.turkishFontFor = function(fs) copied[fs] = true; return real(fs) end
+    W:Show(false)
+    Theme.turkishFontFor = real
+    expect(next(copied)).toBeNil()
+    expect(#ctl.errors).toBe(0)
+  end)
+end)

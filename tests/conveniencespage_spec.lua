@@ -63,7 +63,7 @@ describe("Conveniences page", function()
     expect({ page.title:GetText(), page.subtitle:GetText() }).toEqual({ "QoL", "CraftBuddy handles it at vendors, when you loot and when someone asks" })
     expect({ repair.headTitle:GetText(), repair.headDesc:GetText(), junk.headTitle:GetText(), repair.headIcon.icon })
       .toEqual({ "Auto-repair", "Repairs your gear when you open a vendor.", "Auto-sell junk", "hammer" })
-    expect({ general.overline:IsShown(), general.headTitle }).toEqual({ true, nil }) -- under every tab, its own name
+    expect(general.headTitle).toBeNil() -- General: its own tab, no feature header
     expect({ repair.switch:GetChecked(), junk.switch:GetChecked(), general.switch }).toEqual({ false, false, nil })
     expect({ repair.folded, texts(repair), repair.divider:IsShown() }).toEqual({ true, {}, false })
     local source = row(repair, "CONV_REPAIR_SOURCE")
@@ -71,23 +71,25 @@ describe("Conveniences page", function()
     expect(page:GetItemList("never"):IsEnabled()).toBe(false)
   end)
 
-  it("shows one tab of cards at a time, General under each (user request 2026-11-22)", function()
+  it("shows one tab of cards at a time, General its own tab (user request 2026-11-22, alpha.1 feedback)", function()
     local function shown()
       local ids = {}
       for _, card in ipairs(page.cards) do if card:IsShown() then ids[#ids + 1] = card.group.id end end
       return ids
     end
     expect({ page:GetTab(), page.tabsRow:IsShown(), page.chips }).toEqual({ "CONV_SECTION_VENDOR", true, nil })
-    expect(shown()).toEqual({ "repair", "junk", "food", "general" })
+    expect(shown()).toEqual({ "repair", "junk", "food" })
     expect(page:SelectTab("CONV_SECTION_LOOT")).toBe(true) -- 4.0: looting has its own tab
-    expect(shown()).toEqual({ "loot", "bop", "general" })
+    expect(shown()).toEqual({ "loot", "bop" })
     expect(page:SelectTab("CONV_SECTION_QUESTS")).toBe(true)
-    expect(shown()).toEqual({ "questAccept", "questTurnIn", "rewards", "general" })
+    expect(shown()).toEqual({ "questAccept", "questTurnIn", "rewards" })
     expect(page:ScrollToSection("CONV_SECTION_SOCIAL")).toBe(true)
-    expect(shown()).toEqual({ "duel", "invite", "resurrect", "general" })
+    expect(shown()).toEqual({ "duel", "invite", "resurrect" })
     expect(page:ScrollToSection("NOPE")).toBe(false)
     expect(page:Reveal("cursor")).toBe(true) -- the search goes to the card's tab
-    expect({ page:GetTab(), shown() }).toEqual({ "CONV_SECTION_GAME", { "audio", "cursor", "bars", "general" } })
+    expect({ page:GetTab(), shown() }).toEqual({ "CONV_SECTION_GAME", { "audio", "cursor", "bars" } })
+    expect(page:SelectTab("SETTINGS_GENERAL")).toBe(true)
+    expect(shown()).toEqual({ "general" })
     page:SelectTab("CONV_SECTION_VENDOR")
   end)
 
@@ -230,6 +232,8 @@ describe("Conveniences page", function()
   end)
 
   it("tells when safe mode keeps CraftBuddy out of vendors", function()
+    page:SelectTab("SETTINGS_GENERAL")
+    settle()
     local before = { "Switches in the minimap button menu", "Print a summary in chat",
       "Hold Shift to skip" }
     expect(texts(general)).toEqual(before)
@@ -238,6 +242,7 @@ describe("Conveniences page", function()
     before[#before + 1] = "Safe mode is on"
     expect(texts(general)).toEqual(before)
     ns.Integrations:SetSafeMode(false)
+    page:SelectTab("CONV_SECTION_VENDOR")
     settle()
   end)
 
