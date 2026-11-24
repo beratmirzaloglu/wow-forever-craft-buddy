@@ -308,6 +308,17 @@ describe("Missing recipes tab", function()
     redraw()
   end)
 
+  it("asks the upgrade percentages again once a proficiency is learned (user question 2026-11-24: Plate Mail at 40)", function()
+    local Upgrades = ns.Services.Upgrades
+    local forget, forgot = Upgrades.Forget, 0
+    Upgrades.Forget = function(self) forgot = forgot + 1 return forget(self) end
+    ctl.Fire("LEARNED_SPELL_IN_SKILL_LINE", 750, 1)
+    expect(forgot).toBe(1)
+    ctl.Fire("PLAYER_LEVEL_UP", 40)
+    expect(forgot).toBe(2)
+    Upgrades.Forget = forget
+  end)
+
   it("puts the switches under the subtitle when the window is narrow, the tabs under them", function()
     local view = P.Missing:GetView("TAILORING")
     for _, t in ipairs({ view.sortPct, view.hidePct, view.only }) do t:Show(); t:SetWidth(180); t:SetHeight(26) end

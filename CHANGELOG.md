@@ -9,6 +9,9 @@
   running out already did. **Play a sound** on the Lure reminder card turns both sounds off.
 - **Glows moved to QoL.** The Glows card (quest objects, ore veins, herbs, chests) is now under QoL → When looting,
   not in the Mining and Herbalism settings. Your settings and gather key come along.
+- **Upgrade percentages after learning plate.** Learning a new armor or weapon skill (Plate Mail at 40, for
+  example) now updates the upgrade percentages on Missing recipes and the guide's Upgrades tab at once, without a
+  /reload.
 - **More quest objects glow.** A quest object whose name is not in your quest log, like soil you dig for something
   else, did not glow. Now CraftBuddy remembers it once you have looted or used one, and every other one of its kind
   glows while the quest still needs it.
@@ -23,6 +26,8 @@
 - **Işıltılar Kolaylıklar'da.** Işıltılar kartı (görev nesneleri, maden damarları, bitkiler, sandıklar) artık
   Madencilik ve Bitki Toplama ayarlarında değil, Kolaylıklar → Yağmada sekmesinde. Ayarların ve toplama tuşun
   aynen taşındı.
+- **Plate öğrenince yükseltme yüzdeleri.** Yeni bir zırh ya da silah becerisi öğrenmek (ör. 40. seviyede Plate Mail)
+  Eksik tarifler ve rehberin Yükseltmeler sekmesindeki yükseltme yüzdelerini artık /reload gerekmeden hemen günceller.
 - **Daha çok görev nesnesi parlıyor.** Adı görev kaydında geçmeyen görev nesneleri (başka bir şey için kazdığın toprak
   gibi) parlamıyordu. Artık birini yağmaladığında ya da kullandığında CraftBuddy onu hatırlıyor; görev ona ihtiyaç
   duydukça aynı türün geri kalanı parlıyor.

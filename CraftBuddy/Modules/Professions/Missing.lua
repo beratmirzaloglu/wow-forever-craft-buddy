@@ -547,6 +547,11 @@ local function create(parent, key)
   return view
 end
 
+-- The events after which the upgrade percentages are asked again: the gear, the level, and a spell learned (an armor
+-- or weapon proficiency is one: Plate Mail, Mail, a weapon skill). The learned-spell events differ between clients;
+-- one the client lacks is skipped (ns.Events).
+Missing.UPGRADE_EVENTS = { "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB" }
+
 ProfPage:RegisterView("missing", {
   create = create,
   onShow = function(view)
@@ -560,7 +565,15 @@ ProfPage:RegisterView("missing", {
     ns.Bus:Listen("CRAFTBUDDY_SETTINGS_CHANGED", again, owner)
     ns.Events:On("ITEM_DATA_LOAD_RESULT", again, owner)
     ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, again, owner)
-    ns.Events:On("PLAYER_EQUIPMENT_CHANGED", function() ns.Services.Upgrades:Forget(); again() end, owner)
+    -- what the character wears, its level or what it can wear: the upgrade percentages again (user question
+    -- 2026-11-24: a paladin who learned Plate Mail at 40; the cached "nothing" stayed on the plate recipes until a
+    -- /reload). Also on show: it may have been learned while the tab was hidden.
+    local function fresh()
+      ns.Services.Upgrades:Forget()
+      again()
+    end
+    for _, event in ipairs(Missing.UPGRADE_EVENTS) do ns.Events:On(event, fresh, owner) end
+    ns.Services.Upgrades:Forget()
     relayout(view)
   end,
   onHide = function(view)

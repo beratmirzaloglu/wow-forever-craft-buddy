@@ -1648,6 +1648,9 @@ describe("Skill-up guide", function()
     t.ctl.Fire("PLAYER_EQUIPMENT_CHANGED", 15)
     t.ctl.Advance(0.3)
     expect({ t.s.pawnAsked, names(frame.ups) }).toEqual({ 4, { "Linen Cloak", "Brown Linen Vest" } }) -- cheaper first
+    t.ctl.Fire("LEARNED_SPELL_IN_SKILL_LINE", 750, 1) -- a proficiency learned (Plate Mail at 40): asked again
+    t.ctl.Advance(0.3)
+    expect(t.s.pawnAsked).toBe(6)
   end)
 
   it("puts the biggest upgrade first with its percentage, red what the level cannot wear, and hides that on request", function()
