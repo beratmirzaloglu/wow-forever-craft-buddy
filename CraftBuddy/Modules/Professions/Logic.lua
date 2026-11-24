@@ -51,9 +51,9 @@ Logic.KEEP_SECONDS = 60 -- a session without loot is kept from this long on
 Logic.RATE_SECONDS = 60 -- rates per hour show from this long on
 Logic.TOP_ITEMS = 6
 
--- Keys that only modify another one; the key capture waits for the real key.
-Logic.MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true, UNKNOWN = true }
-Logic.MOUSE_BUTTONS = 31 -- the client names mouse buttons BUTTON1 … BUTTON31
+-- The key capture's key strings and mouse buttons (UI/KeyCapture.lua, shared with Conveniences' glows).
+Logic.KeyString = ns.UI.KeyCapture.KeyString
+Logic.MouseKey = ns.UI.KeyCapture.MouseKey
 
 ---------------------------------------------------------------------------
 -- One-key fishing
@@ -101,23 +101,6 @@ end
 function Logic.IsFishingCast(spellID, name, ids, names)
   if spellID ~= nil and ids[spellID] then return true end
   return name ~= nil and names[name] == true
-end
-
--- The binding string of a key with its modifiers, in the client's order ("ALT-CTRL-SHIFT-F"), or nil
--- for a key that only modifies (the capture keeps waiting).
-function Logic.KeyString(key, alt, ctrl, shift)
-  if type(key) ~= "string" or key == "" or Logic.MODIFIER_KEYS[key] then return nil end
-  return (alt and "ALT-" or "") .. (ctrl and "CTRL-" or "") .. (shift and "SHIFT-" or "") .. key
-end
-
--- The binding name of a mouse button the key capture heard ("MiddleButton" → "BUTTON3", "Button4" →
--- "BUTTON4"), or nil for the left and right buttons: they keep turning the camera and picking targets, so
--- a click with them cancels the capture.
-function Logic.MouseKey(button)
-  if button == "MiddleButton" then return "BUTTON3" end
-  local n = type(button) == "string" and tonumber(button:match("^Button(%d+)$"))
-  if n and n >= 3 and n <= Logic.MOUSE_BUTTONS then return "BUTTON" .. n end
-  return nil
 end
 
 ---------------------------------------------------------------------------
@@ -1194,15 +1177,8 @@ end
 -- Skinnable corpse mark (docs/24-FEATURE-PROFESSIONS.md §Deri yüzülebilir ceset, ADR-065)
 ---------------------------------------------------------------------------
 
--- The interact key's soft targeting (SoftTargetInteract): 0 off, 1 gamepad, 2 keyboard and mouse, 3 both.
--- The value the mark holds so the game finds the corpse in front of the player, or nil when the player's
--- own value already does (or the client has no such option).
-function Logic.InteractReach(current)
-  if current == nil then return nil end
-  local n = tonumber(current)
-  if n == 2 or n == 3 then return nil end
-  return "3"
-end
+-- The interact key's soft targeting the mark holds (Services/CVarGuard.lua, shared with Conveniences' glows).
+Logic.InteractReach = ns.Services.CVarGuard.InteractReach
 
 -- The Skinning skill a corpse of a level needs, as the classic server rules it (CMaNGOS Spell::CheckCast):
 -- below 100 skill (level − 10) × 10, from 100 on level × 5; at least 1. nil for an unknown level (a boss, "??").

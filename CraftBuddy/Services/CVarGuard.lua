@@ -42,6 +42,16 @@ local function held()
   return session
 end
 
+-- The interact key's soft targeting (SoftTargetInteract): 0 off, 1 gamepad, 2 keyboard and mouse, 3 both. The value
+-- to hold so the game finds the object or corpse in front of the player, or nil when the player's own value already
+-- does (or the client has no such option). Pure; the skinning mark and the glows hold it.
+function CVarGuard.InteractReach(current)
+  if current == nil then return nil end
+  local n = tonumber(current)
+  if n == 2 or n == 3 then return nil end
+  return "3"
+end
+
 -- The same CVar value: "1" and "1.0" are the same volume.
 function CVarGuard.Same(a, b)
   if a == nil or b == nil then return a == b end

@@ -1,12 +1,17 @@
 # CraftBuddy
 
-## 1.3.1-alpha.2
+## 1.3.1-alpha.3
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
   instead of the top of the screen, where it covered the route's pill and card.
 - **The lure reminder makes a sound.** Casting without a lure now plays a small sound with the note, like the lure
   running out already did. **Play a sound** on the Lure reminder card turns both sounds off.
+- **Glows moved to QoL.** The Glows card (quest objects, ore veins, herbs, chests) is now under QoL → When looting,
+  not in the Mining and Herbalism settings. Your settings and gather key come along.
+- **More quest objects glow.** A quest object whose name is not in your quest log, like soil you dig for something
+  else, did not glow. Now CraftBuddy remembers it once you have looted or used one, and every other one of its kind
+  glows while the quest still needs it.
 
 **Türkçe**
 
@@ -15,6 +20,12 @@
   haritası) sağ alt köşesinde; üstteyken rotanın kapsülü ve kartıyla üst üste biniyordu.
 - **Yem hatırlatıcısı ses çıkarıyor.** Yemsiz olta atınca not artık küçük bir sesle geliyor; yemin bitmesi zaten
   böyleydi. Yem hatırlatıcısı kartındaki **Ses çal** ikisinin de sesini kapatır.
+- **Işıltılar Kolaylıklar'da.** Işıltılar kartı (görev nesneleri, maden damarları, bitkiler, sandıklar) artık
+  Madencilik ve Bitki Toplama ayarlarında değil, Kolaylıklar → Yağmada sekmesinde. Ayarların ve toplama tuşun
+  aynen taşındı.
+- **Daha çok görev nesnesi parlıyor.** Adı görev kaydında geçmeyen görev nesneleri (başka bir şey için kazdığın toprak
+  gibi) parlamıyordu. Artık birini yağmaladığında ya da kullandığında CraftBuddy onu hatırlıyor; görev ona ihtiyaç
+  duydukça aynı türün geri kalanı parlıyor.
 
 ## 1.3.0
 

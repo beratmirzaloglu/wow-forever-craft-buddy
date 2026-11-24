@@ -80,7 +80,7 @@ describe("Conveniences page", function()
     expect({ page:GetTab(), page.tabsRow:IsShown(), page.chips }).toEqual({ "CONV_SECTION_VENDOR", true, nil })
     expect(shown()).toEqual({ "repair", "junk", "food" })
     expect(page:SelectTab("CONV_SECTION_LOOT")).toBe(true) -- 4.0: looting has its own tab
-    expect(shown()).toEqual({ "loot", "bop" })
+    expect(shown()).toEqual({ "loot", "bop", "glows" }) -- the glows came from Mining / Herbalism (2026-11-24)
     expect(page:SelectTab("CONV_SECTION_QUESTS")).toBe(true)
     expect(shown()).toEqual({ "questAccept", "questTurnIn", "rewards" })
     expect(page:ScrollToSection("CONV_SECTION_SOCIAL")).toBe(true)

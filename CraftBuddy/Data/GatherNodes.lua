@@ -1,5 +1,5 @@
 -- Hand-kept: the skill a classic ore vein or herb asks, by the object's English name (the client is English; Forever
--- has no trTR). For the glows (Professions/Glows.lua, user report 2026-11-21): from afar the game shows the "unable"
+-- has no trTR). For the glows (Conveniences/Glows.lua, user report 2026-11-21): from afar the game shows the "unable"
 -- cursor over a node the player can gather once in reach, so a node the skill allows stays bright. A name not listed
 -- (Forever's own nodes) is left to the game's cursor. The classic thresholds (gameobject locks: Mining, Herbalism).
 local _, ns = ...

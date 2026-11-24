@@ -501,12 +501,12 @@ WoW.QUIET = {
     Professions = {
       ["sound.enabled"] = false, ["lure.enabled"] = false, ["guide.enabled"] = false, ["skinning.enabled"] = false,
       ["tracking.enabled"] = false, ["sessions.autoStart"] = false, ["tooltips.enabled"] = false,
-      ["disenchantTip.enabled"] = false, ["altDisenchant.enabled"] = false, ["glows.enabled"] = false,
-      ["glows.ore"] = true, ["glows.herb"] = true, ["glows.chest"] = false,
+      ["disenchantTip.enabled"] = false, ["altDisenchant.enabled"] = false,
     },
     Conveniences = {
       ["repair.enabled"] = false, ["junk.enabled"] = false, ["food.enabled"] = false, ["rewards.enabled"] = false,
       ["bars.enabled"] = false, ["quickMenu"] = false,
+      ["glows.enabled"] = false, ["glows.ore"] = true, ["glows.herb"] = true, ["glows.chest"] = false,
     },
     InfoBar = {
       ["bar.enabled"] = false,

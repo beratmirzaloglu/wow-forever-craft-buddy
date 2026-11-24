@@ -15,7 +15,7 @@
 --   game's soft target icon sits (user request 2026-11-22: "keep the coloured hide on top, lose the nameplate and the
 --   mark under it"). Only Blizzard's unit frame (plate.UnitFrame) and only its alpha, put back when the beacon goes
 --   (and before a fight, by the caller); a nameplate addon's own frames are left alone.
---   scale: the whole beacon this many times (an ore vein's, Professions/Glows.lua); strong: a second, wider halo
+--   scale: the whole beacon this many times (an ore vein's, Conveniences/Glows.lua); strong: a second, wider halo
 --   under the glow and a brighter breath, for a big object the game already brightens
 --                                                          -- false when the unit has no nameplate
 --   ns.UI.NameplateBeacons:Clear("nameplate3")   :ClearAll()   :Get(unit)   :Count()

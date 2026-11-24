@@ -14,7 +14,7 @@ end
 
 -- The features a first install starts with on (Services/Features ids).
 local ON = { "professions.sound", "professions.lure", "professions.guide", "professions.skinning", "professions.tracking",
-  "professions.tooltips", "professions.glows", "conveniences.repair", "conveniences.junk", "conveniences.food",
+  "professions.tooltips", "conveniences.glows", "conveniences.repair", "conveniences.junk", "conveniences.food",
   "conveniences.rewards", "conveniences.bars", "conveniences.buttonBin", "infobar.bar" }
 -- And those it leaves off.
 local OFF = { "professions.autoOpen", "professions.nodes", "professions.minimapRoute", "professions.fishAlerts",
@@ -38,7 +38,7 @@ describe("The first install", function()
   it("sets the other first-install choices", function()
     local P, C = "modules.Professions.", "modules.Conveniences."
     expect({ ns.DB:Get(P .. "oneKey.enabled"), ns.DB:Get(P .. "oneKey.key"), ns.DB:Get(P .. "hud.enabled"),
-      ns.DB:Get(P .. "sessions.autoStart"), ns.DB:Get(P .. "glows.quest"), ns.DB:Get(P .. "glows.chest") })
+      ns.DB:Get(P .. "sessions.autoStart"), ns.DB:Get(C .. "glows.quest"), ns.DB:Get(C .. "glows.chest") })
       .toEqual({ true, nil, true, true, true, true })
     expect({ ns.DB:Get(C .. "repair.source"), ns.DB:Get(C .. "quickMenu"), ns.DB:Get(C .. "bars.action1"),
       ns.DB:Get(C .. "bars.xpbar") }).toEqual({ "guildFirst", true, "shown", "shown" })
@@ -62,17 +62,17 @@ describe("Switches that follow the character's profession", function()
   it("are off for a character without the profession, and on for one with it, until the player sets them", function()
     local _, ctl, ns = boot({ { name = "Mining", rank = 50, max = 75, skillLine = 186 },
       { name = "Enchanting", rank = 30, max = 75, skillLine = 333 } }, { settings = { language = "enUS" } })
-    local M, Features = ns.Modules.Professions.Module, ns.Services.Features
-    expect({ M:Switch("glows.ore", true), M:Switch("glows.herb", true), M:Switch("disenchantTip.enabled"),
+    local M, Features, G = ns.Modules.Professions.Module, ns.Services.Features, ns.Modules.Conveniences.Glows
+    expect({ G.Switch("ore", true), G.Switch("herb", true), M:Switch("disenchantTip.enabled"),
       M:Switch("altDisenchant.enabled"), Features:IsOn("professions.disenchantTip") }).toEqual({ true, false, true, true, true })
-    ns.DB:Set("modules.Professions.glows.ore", false) -- the player's own choice wins
-    ns.DB:Set("modules.Professions.glows.herb", true)
-    expect({ M:Switch("glows.ore", true), M:Switch("glows.herb", true) }).toEqual({ false, true })
+    ns.DB:Set("modules.Conveniences.glows.ore", false) -- the player's own choice wins
+    ns.DB:Set("modules.Conveniences.glows.herb", true)
+    expect({ G.Switch("ore", true), G.Switch("herb", true) }).toEqual({ false, true })
     expect(ctl.errors).toEqual({})
 
     local _, _, ns2 = boot(nil, { settings = { language = "enUS" } })
-    local M2 = ns2.Modules.Professions.Module
-    expect({ M2:Switch("glows.ore", true), M2:Switch("glows.herb", true), M2:Switch("disenchantTip.enabled"),
+    local M2, G2 = ns2.Modules.Professions.Module, ns2.Modules.Conveniences.Glows
+    expect({ G2.Switch("ore", true), G2.Switch("herb", true), M2:Switch("disenchantTip.enabled"),
       ns2.Services.Features:IsOn("professions.altDisenchant") }).toEqual({ false, false, false, false })
   end)
 end)

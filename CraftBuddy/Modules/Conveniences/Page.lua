@@ -163,6 +163,45 @@ local function barRows()
   return rows
 end
 
+local function relayout()
+  if frame then frame:Relayout() end
+end
+
+-- The glows card's rows: the other addons, the kinds, combat and the wide angle, then the gather key.
+local function glowRows()
+  local Glows = Conveniences.Glows
+  local KeyCapture = UI.KeyCapture
+  local function glows() return M:Settings().glows end
+  local function hasKey() local key = glows().key return type(key) == "string" and key ~= "" end
+  return {
+    UI.SettingRows.OtherAddons(function() return Glows:OtherAddons() end, "GLOWS_OTHER", function() M:Write("glows.enabled", false) end),
+    { type = "toggle", labelKey = "GLOWS_QUEST", descKey = "GLOWS_QUEST_DESC", get = function() return glows().quest ~= false end,
+      set = write("glows.quest") },
+    { type = "toggle", labelKey = "GLOWS_ORE", get = function() return Glows.Switch("ore", true) end, set = write("glows.ore") },
+    { type = "toggle", labelKey = "GLOWS_HERB", get = function() return Glows.Switch("herb", true) end, set = write("glows.herb") },
+    { type = "toggle", labelKey = "GLOWS_CHEST", get = function() return glows().chest == true end, set = write("glows.chest") },
+    { type = "toggle", labelKey = "GLOWS_COMBAT", descKey = "GLOWS_COMBAT_DESC",
+      get = function() return glows().combat == true end, set = write("glows.combat") },
+    { type = "toggle", labelKey = "GLOWS_WIDE", descKey = "GLOWS_WIDE_DESC",
+      get = function() return glows().wide ~= false end, set = write("glows.wide") },
+    -- the gather key (Glows.lua)
+    { type = "value", labelKey = "GLOWS_KEY", descKey = "GLOWS_KEY_DESC",
+      value = function()
+        if KeyCapture:IsCapturing() then return L.FISHING_KEY_WAITING end
+        return hasKey() and Compat.GetBindingText(glows().key) or L.FISHING_KEY_NONE
+      end },
+    { type = "button", labelKey = "GLOWS_SET_KEY", descKey = "ENCHANT_SET_KEY_DESC", buttonKey = "FISHING_SET_KEY_BUTTON",
+      onClick = function()
+        KeyCapture:Start(relayout, function(key) return Glows:SetKey(key) end)
+        relayout()
+      end },
+    { type = "button", labelKey = "GLOWS_CLEAR_KEY", buttonKey = "ACTION_REMOVE",
+      onClick = function() Glows:SetKey(nil); relayout() end, visible = hasKey },
+    { type = "info", labelKey = "CONV_SAFE_MODE", descKey = "GLOWS_SAFE_MODE_DESC",
+      visible = function() return ns.Integrations:IsSafeMode() end },
+  }
+end
+
 -- Every card in page order.
 function Page.Groups()
   -- the page's tabs (user request 2026-11-22), named by the moment they work in (4.0, ADR-095): at vendors · when
@@ -214,6 +253,10 @@ function Page.Groups()
     { id = "bop", titleKey = "CONV_BOP_TITLE", descKey = "CONV_BOP_DESC", icon = "lock", section = LOOT,
       switch = { get = function() return M:Settings().bop.enabled == true end, set = write("bop.enabled") },
       rows = {} },
+    -- The glows (Glows.lua): from the Mining and Herbalism pages' settings on 2026-11-24 (user request)
+    { id = "glows", titleKey = "GLOWS_CARD", descKey = "GLOWS_DESC", icon = "glow", section = LOOT,
+      switch = { get = function() return M:Settings().glows.enabled == true end, set = write("glows.enabled") },
+      rows = glowRows() },
     -- Quest automation (Quests.lua, ADR-093)
     { id = "questAccept", titleKey = "CONV_QUEST_ACCEPT_TITLE", descKey = "CONV_QUEST_ACCEPT_DESC", icon = "quest", section = QUESTS,
       switch = { get = function() return M:Settings().questAccept.enabled == true end, set = write("questAccept.enabled") },

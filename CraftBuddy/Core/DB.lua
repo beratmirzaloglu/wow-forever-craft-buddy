@@ -24,7 +24,7 @@ local Util = ns.Util
 local DB = {}
 ns.DB = DB
 
-DB.SCHEMA = 5
+DB.SCHEMA = 6
 DB.CHAR_SCHEMA = 4
 
 DB.DEFAULT_PROFILE = "Default"
@@ -117,6 +117,26 @@ DB.migrations[5] = function(db)
   if type(db.window) == "table" and db.window.page == "Layers" then db.window.page = nil end
 end
 
+-- 1.3.1 (user request 2026-11-24): the glows went from Professions to Conveniences (QoL); their settings go with them,
+-- in the profile in use and in every other one.
+local function moveGlows(modules)
+  if type(modules) ~= "table" then return end
+  local prof = modules.Professions
+  if type(prof) ~= "table" or prof.glows == nil then return end
+  if type(modules.Conveniences) ~= "table" then modules.Conveniences = {} end
+  if modules.Conveniences.glows == nil then modules.Conveniences.glows = prof.glows end
+  prof.glows = nil
+end
+
+DB.migrations[6] = function(db)
+  moveGlows(db.modules)
+  if type(db.profiles) == "table" then
+    for _, profile in pairs(db.profiles) do
+      if type(profile) == "table" then moveGlows(profile.modules) end
+    end
+  end
+end
+
 DB.charMigrations[4] = function(db)
   if type(db.modules) == "table" then db.modules.Layers = nil end
 end
@@ -155,6 +175,7 @@ DB.defaults = {
   characters = {}, -- Services/Characters: every character's professions, recipes and cooldowns
   vendorPrices = {}, -- Services/Prices: [itemID] = { price, seen } read at open vendors (unlimited stock only)
   nodes = {}, -- Modules/Professions/Nodes: [uiMapID] = { { x, y, kind, seen, last } } (node memory, off by default)
+  questObjects = {}, -- Modules/Conveniences/Glows: [objectID] = { item or objective names } (learned quest objects)
   queue = {}, -- Modules/Professions/Queue: { { spell, count, line, name } } crafts waiting, account-wide
 }
 

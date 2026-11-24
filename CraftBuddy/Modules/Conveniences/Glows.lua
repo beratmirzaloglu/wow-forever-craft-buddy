@@ -1,6 +1,8 @@
--- Glows (docs/26 §10.7, C4-3), switch professions.glows, off by default: the ore vein, herb, quest object or chest
--- in front of the player glows (UI.NameplateBeacons), the way the skinnable corpse mark does for corpses. Each kind
--- has its own switch (chests off by default); a node the skill is too low for gets the calm, grey look.
+-- Glows (docs/26 §10.7, C4-3; docs/13 §Işıltılar), switch conveniences.glows: the ore vein, herb, quest object or
+-- chest in front of the player glows (UI.NameplateBeacons), the way the skinnable corpse mark does for corpses. Each
+-- kind has its own switch; a node the skill is too low for gets the calm, grey look. A Conveniences card since
+-- 2026-11-24 (user request: "move the glows from the Mining / Herbalism tab to the general QoL"); it lived in
+-- Professions before (DB migration 6 moves its settings).
 --
 -- How: the game gives the interact target in front of the player ("softinteract") a nameplate while
 -- SoftTargetNameplateInteract is 1 and the interact key's soft targeting is on; CVarGuard holds both while the glows
@@ -15,18 +17,19 @@
 local ADDON_NAME, ns = ...
 
 local Compat, Util, Events = ns.Compat, ns.Util, ns.Events
-local ipairs, pairs, type = ipairs, pairs, type
+local ipairs, pairs, type, tonumber, strsplit = ipairs, pairs, type, tonumber, strsplit
 
-local Professions = ns.Modules.Professions
-local Logic = Professions.Logic
+ns.Modules.Conveniences = ns.Modules.Conveniences or {}
+local Conveniences = ns.Modules.Conveniences
 
 local Glows = {}
-Professions.Glows = Glows
+Conveniences.Glows = Glows
 
 Glows.SOFT = "softinteract"
+-- The CVarGuard owners keep their Professions names: CraftBuddyDB.cvarGuard remembers what they hold across a crash.
 Glows.REACH_OWNER = "Professions.glows"
 Glows.GATE_OWNER = "Professions.glows.plate"
-local OWNER = "Professions.Glows"
+local OWNER = "Conveniences.Glows"
 
 Glows.SCALE = 1.8
 -- An object gets a nameplate only this close (Lueur holds the same option; user report 2026-11-13: the ore in front
@@ -125,6 +128,157 @@ local function questTexts()
   return objectives
 end
 
+---------------------------------------------------------------------------
+-- Learned quest objects (user report 2026-11-24: "some quest objects glow, some do not"; /craftbuddy debug glows over
+-- one that did not: "Loamy Soil", the game's plain interact cursor, its name in no objective). An object whose name is
+-- not the quest item's (a "Pile of Wood" giving "Wood Bundle") or whose cursor is the plain hand cannot be told by
+-- looking at it, and Forever's own objects are in no database. So CraftBuddy learns it from the game, by the object's
+-- ID (the GUID's sixth part, the same for every object of the kind):
+--   * the loot window: an item the game marks a quest item, or one an unfinished objective names, that came from an
+--     object (GetLootSourceInfo) -> that object gives it;
+--   * the quest log: an objective that is not a kill or an item (those come from creatures and loot) moving on while
+--     an object was in front a moment ago -> that object moves it.
+-- Each object keeps the names it was learned with (CraftBuddyDB.questObjects[objectID]); it glows as a quest object
+-- while an unfinished objective still names one of them, so every other object of the kind glows from then on.
+---------------------------------------------------------------------------
+
+Glows.LEARN_SECONDS = 3 -- an objective that moves this long after an object was in front is that object's
+Glows.LEARN_MAX = 400 -- objects remembered (the oldest learned goes first)
+Glows.NAMES_MAX = 4 -- names kept per object
+Glows.NOT_LEARNED = { monster = true, item = true, reputation = true, player = true, money = true, currency = true }
+
+-- The object's ID in a GameObject GUID ("GameObject-0-9069-0-4189375-621767-2637C5359F" -> 621767), or nil. Pure.
+function Glows.ObjectID(guid)
+  if type(guid) ~= "string" then return nil end
+  local kind, _, _, _, _, id = strsplit("-", guid)
+  if kind ~= "GameObject" then return nil end
+  return tonumber(id)
+end
+
+-- An objective's thing without its count ("Wood Bundle: 3/8", "3/8 Wood Bundle" -> "Wood Bundle"). Pure.
+function Glows.ObjectiveThing(text)
+  if type(text) ~= "string" then return nil end
+  local thing = text:gsub("%d+%s*/%s*%d+", ""):gsub("[:%(%)]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+  return thing ~= "" and thing or nil
+end
+
+-- Remembers that an object (its ID) goes with a name (pure but for the table it is given): list = the remembered
+-- objects { [id] = { names…, at = order } }, counter = the next order. true when something new was learned.
+function Glows.Learn(list, id, name, counter)
+  if type(list) ~= "table" or not id or type(name) ~= "string" or name == "" then return false end
+  local entry = list[id]
+  if not entry then
+    local count, oldest, oldestAt = 0, nil, nil
+    for other, e in pairs(list) do
+      count = count + 1
+      local at = type(e) == "table" and tonumber(e.at) or 0
+      if not oldestAt or at < oldestAt then oldest, oldestAt = other, at end
+    end
+    if count >= Glows.LEARN_MAX and oldest then list[oldest] = nil end
+    entry = {}
+    list[id] = entry
+  end
+  entry.at = counter
+  for _, known in ipairs(entry) do
+    if known:lower() == name:lower() then return false end
+  end
+  if #entry >= Glows.NAMES_MAX then table.remove(entry, 1) end
+  entry[#entry + 1] = name
+  return true
+end
+
+-- Whether a learned object goes with an unfinished objective now (pure): entry = its names, texts = the log's.
+function Glows.IsLearnedQuest(entry, texts)
+  if type(entry) ~= "table" then return false end
+  for _, name in ipairs(entry) do
+    if Glows.IsQuestObject(name, texts) then return true end
+  end
+  return false
+end
+
+local function learned()
+  local list = ns.DB:IsReady() and ns.DB:Get("questObjects")
+  return type(list) == "table" and list or nil
+end
+
+local learnCounter = 0
+local function learn(id, name)
+  local list = learned()
+  if not (list and id) then return false end
+  if learnCounter == 0 then
+    for _, e in pairs(list) do
+      local at = type(e) == "table" and tonumber(e.at) or 0
+      if at > learnCounter then learnCounter = at end
+    end
+  end
+  learnCounter = learnCounter + 1
+  return Glows.Learn(list, id, name, learnCounter)
+end
+
+-- Whether the object in front is a quest object: by its name, or by what was learned about its kind.
+function Glows.IsQuestNow(guid, name)
+  local texts = questTexts()
+  if #texts == 0 then return false end
+  if Glows.IsQuestObject(name, texts) then return true end
+  local list, id = learned(), Glows.ObjectID(guid)
+  return list ~= nil and id ~= nil and Glows.IsLearnedQuest(list[id], texts)
+end
+
+-- The loot window: an item from an object that a quest wants.
+local function learnFromLoot()
+  local texts
+  for _, item in ipairs(Compat.GetLootSources()) do
+    for _, guid in ipairs(item.guids) do
+      local id = Glows.ObjectID(guid)
+      if id then
+        texts = texts or Compat.GetQuestObjectiveTexts()
+        if (item.quest or Glows.IsQuestObject(item.name, texts)) and learn(id, item.name) then objectives = nil end
+      end
+    end
+  end
+end
+
+-- The last object in front: its ID, and when it stopped being in front (nil while it still is;
+-- PLAYER_SOFT_INTERACT_CHANGED). A looted or used object often goes away at once.
+local lastObject, lastObjectAt
+local function noteObject()
+  local id = Glows.ObjectID(Compat.GetSoftInteractGUID())
+  if id then
+    lastObject, lastObjectAt = id, nil
+  elseif lastObject and not lastObjectAt then
+    lastObjectAt = GetTime()
+  end
+end
+
+-- The quest log: an objective (not a kill or an item) that moved on just after an object was in front.
+local progress -- key -> what it had at the last look
+local function learnFromLog()
+  local now = {}
+  local fresh = lastObject ~= nil and (lastObjectAt == nil or GetTime() - lastObjectAt <= Glows.LEARN_SECONDS)
+  for _, o in ipairs(Compat.GetQuestObjectives()) do
+    local have = o.have or (o.finished and 1 or 0)
+    now[o.key] = have
+    local before = progress and progress[o.key]
+    if fresh and before and have > before and not Glows.NOT_LEARNED[o.type or ""] then
+      local thing = Glows.ObjectiveThing(o.text)
+      if thing and learn(lastObject, thing) then
+        C_Timer.After(0, function() Util.SafeCallAs("conveniences:glows", Glows.Evaluate, Glows) end)
+      end
+    end
+  end
+  progress = now
+end
+
+-- /craftbuddy debug glows: what was learned about the object in front.
+function Glows:LearnedFor(guid)
+  local list, id = learned(), Glows.ObjectID(guid)
+  local entry = list and id and list[id]
+  if type(entry) ~= "table" or #entry == 0 then return nil end
+  local names = {}
+  for i, name in ipairs(entry) do names[i] = name end
+  return table.concat(names, ns.L.LIST_COMMA)
+end
+
 -- What a cursor over an object says (pure): kind ("ore", "herb", "quest", "chest") and whether the skill is too low.
 function Glows.KindOf(file)
   if type(file) == "number" then
@@ -143,7 +297,21 @@ function Glows.KindOf(file)
   return nil
 end
 
-local function db() return Professions.Module.db.glows end
+local function M() return Conveniences.Module end
+local function db() return M().db.glows end
+
+-- Whether a kind is switched on (glows.ore …): true / false as the player set it; "auto" (veins, herbs) while this
+-- character knows Mining or Herbalism (ADR-092); nil as defaultOn says.
+Glows.AUTO_PROFESSION = { ore = "MINING", herb = "HERBALISM" }
+function Glows.Switch(kind, defaultOn)
+  local v = db()[kind]
+  if v == "auto" then
+    local key = Glows.AUTO_PROFESSION[kind]
+    return key ~= nil and ns.Services.Player:GetProfession(key) ~= nil
+  end
+  if v == nil then return defaultOn == true end
+  return v == true
+end
 
 -- Whether the skill allows a vein or a herb the game's cursor calls "unable" (pure; user report 2026-11-21: grey and
 -- still from afar, bright once close: the game shows the unable cursor until the node is in reach). nodes =
@@ -158,7 +326,7 @@ function Glows.SkillAllows(kind, name, nodes, skillOf)
 end
 
 local function wanted()
-  local m = Professions.Module
+  local m = M()
   return m.enabled and db().enabled == true and not ns.Integrations:IsSafeMode() and #Glows:OtherAddons() == 0
 end
 
@@ -186,7 +354,7 @@ end
 local held -- the wide setting the options were held with
 local function hold()
   if Compat.InCombat() then return end
-  local reach = Logic.InteractReach(Compat.GetCVar("SoftTargetInteract"))
+  local reach = ns.Services.CVarGuard.InteractReach(Compat.GetCVar("SoftTargetInteract"))
   if reach then ns.Services.CVarGuard:Apply(Glows.REACH_OWNER, { SoftTargetInteract = reach }) end
   held = db().wide ~= false
   ns.Services.CVarGuard:Apply(Glows.GATE_OWNER, Glows.Options(held))
@@ -273,7 +441,7 @@ function Glows:GetKeyBinding() return keyBound end
 -- Sets the gather key (nil: none); says what it does.
 function Glows:SetKey(key)
   local before = key and Compat.GetBindingAction(key)
-  ns.DB:Set(Professions.Module.PATH .. "glows.key", key or false)
+  ns.DB:Set(M().PATH .. "glows.key", key or false)
   if key then
     Util.Print(ns.L:F(before and "GLOWS_KEY_SET_KEPT" or "GLOWS_KEY_SET", { key = Compat.GetBindingText(key),
       action = before and (_G["BINDING_NAME_" .. before] or before) or nil }))
@@ -298,10 +466,10 @@ function Glows:Look()
     low, far = false, true
   end
   -- not a vein or herb: a quest object when the quest log asks for it by name
-  if kind ~= "ore" and kind ~= "herb" and Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), questTexts()) then
+  if kind ~= "ore" and kind ~= "herb" and Glows.IsQuestNow(guid, Compat.GetUnitName(Glows.SOFT)) then
     kind = "quest"
   end
-  if not kind or not Professions.Module:Switch("glows." .. kind, true) then return nil end
+  if not kind or not Glows.Switch(kind, true) then return nil end
   if far and Glows.FAR[kind] then return Glows.FAR[kind], kind, true end
   return low and Glows.LOOK.low or Glows.LOOK[kind], kind
 end
@@ -339,20 +507,31 @@ function Glows:Evaluate()
   end
 end
 
-local function evaluate() Util.SafeCallAs("professions:glows", Glows.Evaluate, Glows) end
+local function evaluate() Util.SafeCallAs("conveniences:glows", Glows.Evaluate, Glows) end
 
 function Glows:Refresh()
   if wanted() and not running then
     running = true
     fighting = Compat.InCombat()
-    Events:On("PLAYER_SOFT_INTERACT_CHANGED", evaluate, OWNER)
+    Events:On("PLAYER_SOFT_INTERACT_CHANGED", function()
+      noteObject()
+      evaluate()
+    end, OWNER)
     Events:On("NAME_PLATE_UNIT_ADDED", evaluate, OWNER)
     -- a nameplate going back to the pool gets its icon back first, then the one in front is looked at again
     Events:On("NAME_PLATE_UNIT_REMOVED", function()
       quietIcon(nil)
       C_Timer.After(0, evaluate)
     end, OWNER)
-    Events:On("QUEST_LOG_UPDATE", function() objectives = nil end, OWNER)
+    Events:On("QUEST_LOG_UPDATE", function()
+      objectives = nil
+      if db().quest ~= false then Util.SafeCallAs("conveniences:glows", learnFromLog) end
+    end, OWNER)
+    Events:On("LOOT_OPENED", function()
+      if db().quest ~= false then Util.SafeCallAs("conveniences:glows", learnFromLoot) end
+    end, OWNER)
+    progress = nil
+    lastObject, lastObjectAt = nil, nil
     Events:On("PLAYER_REGEN_DISABLED", function()
       fighting = true
       bindKey(nil)
@@ -370,7 +549,7 @@ function Glows:Refresh()
   elseif not wanted() and running then
     running = false
     Events:OffAll(OWNER)
-    objectives = nil
+    objectives, progress, lastObject, lastObjectAt = nil, nil, nil, nil
     bindKey(nil)
     release()
     ns.UI.NameplateBeacons:Clear(Glows.SOFT)
@@ -416,6 +595,7 @@ ns.Slash:RegisterDebug("glows", function()
     name = Compat.GetUnitName(Glows.SOFT) or L.DEBUG_VALUE_NONE,
     quest = Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), Compat.GetQuestObjectiveTexts()) and L.DEBUG_VALUE_YES
       or L.DEBUG_VALUE_NO,
+    learned = Glows:LearnedFor(guid) or L.DEBUG_VALUE_NONE,
     cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE,
     kind = kind and (kind .. (low and " (low)" or "")) or L.DEBUG_VALUE_NONE,
     plate = (Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES)

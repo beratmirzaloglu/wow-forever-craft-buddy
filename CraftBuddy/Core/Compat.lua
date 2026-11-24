@@ -1787,13 +1787,16 @@ function Compat.SoftInteractState()
   return "ok"
 end
 
--- The texts of the unfinished objectives of the quests in the log ("Gnoll Paw: 3/8"), for the glows to tell a quest
--- object by its name (C_QuestLog; the old GetNumQuestLogEntries / GetQuestLogLeaderBoard where it is missing).
--- Read only.
-function Compat.GetQuestObjectiveTexts()
+-- The objectives of the quests in the log: { { key = "questID:index", text = "Gnoll Paw: 3/8", type = "item" |
+-- "object" | "monster" | "event" | … | nil, have, need, finished } } (C_QuestLog; the old GetNumQuestLogEntries /
+-- GetQuestLogLeaderBoard where it is missing, keyed by the log's index). For the glows to tell a quest object by its
+-- name, and to learn which object moved an objective on. Read only.
+function Compat.GetQuestObjectives()
   local out = {}
-  local function add(text, finished)
-    if type(text) == "string" and text ~= "" and not Compat.IsSecret(text) and finished ~= true then out[#out + 1] = text end
+  local function add(key, text, kind, have, need, finished)
+    if type(text) ~= "string" or text == "" or Compat.IsSecret(text) then return end
+    out[#out + 1] = { key = key, text = text, type = type(kind) == "string" and kind or nil,
+      have = number(have), need = number(need), finished = finished == true }
   end
   local log = C_QuestLog
   if log and log.GetNumQuestLogEntries and log.GetInfo and log.GetQuestObjectives then
@@ -1801,8 +1804,10 @@ function Compat.GetQuestObjectiveTexts()
     for i = 1, (type(n) == "number" and n or 0) do
       local info = try(log.GetInfo, i)
       if type(info) == "table" and not info.isHeader and info.questID then
-        for _, o in ipairs(try(log.GetQuestObjectives, info.questID) or {}) do
-          if type(o) == "table" then add(o.text, o.finished) end
+        for j, o in ipairs(try(log.GetQuestObjectives, info.questID) or {}) do
+          if type(o) == "table" then
+            add(tostring(info.questID) .. ":" .. j, o.text, o.type, o.numFulfilled, o.numRequired, o.finished)
+          end
         end
       end
     end
@@ -1811,14 +1816,50 @@ function Compat.GetQuestObjectiveTexts()
   if type(GetNumQuestLogEntries) == "function" and type(GetQuestLogLeaderBoard) == "function" then
     local n = try(GetNumQuestLogEntries) or 0
     for i = 1, (type(n) == "number" and n or 0) do
-      local okTitle, _, _, _, header = pcall(GetQuestLogTitle, i)
+      local okTitle, title, _, _, header = pcall(GetQuestLogTitle, i)
       if okTitle and not header then
         local count = try(GetNumQuestLeaderBoards, i) or 0
         for j = 1, (type(count) == "number" and count or 0) do
-          local ok, text, _, finished = pcall(GetQuestLogLeaderBoard, j, i)
-          if ok then add(text, finished) end
+          local ok, text, kind, finished = pcall(GetQuestLogLeaderBoard, j, i)
+          if ok then
+            local have, need = type(text) == "string" and not Compat.IsSecret(text) and text:match("(%d+)%s*/%s*(%d+)")
+            add(tostring(title) .. ":" .. j, text, kind, have, need, finished)
+          end
         end
       end
+    end
+  end
+  return out
+end
+
+-- The texts of the unfinished objectives of the quests in the log ("Gnoll Paw: 3/8"). Read only.
+function Compat.GetQuestObjectiveTexts()
+  local out = {}
+  for _, o in ipairs(Compat.GetQuestObjectives()) do
+    if not o.finished then out[#out + 1] = o.text end
+  end
+  return out
+end
+
+-- What the open loot window holds from objects: { { name, quest = true when the game marks it a quest item, guids =
+-- { the GUIDs it came from } } } (GetLootSlotInfo's isQuestItem, GetLootSourceInfo). Read only; the glows learn which
+-- object gives a quest's item from it.
+function Compat.GetLootSources()
+  local out = {}
+  local count = number(try(GetNumLootItems))
+  if not count or type(GetLootSlotInfo) ~= "function" or type(GetLootSourceInfo) ~= "function" then return out end
+  for i = 1, count do
+    local ok, _, name, _, _, _, _, isQuestItem = pcall(GetLootSlotInfo, i)
+    if ok and type(name) == "string" and name ~= "" and not Compat.IsSecret(name) then
+      local guids = {}
+      local sources = { pcall(GetLootSourceInfo, i) }
+      if sources[1] then
+        for k = 2, #sources, 2 do
+          local guid = sources[k]
+          if type(guid) == "string" and not Compat.IsSecret(guid) then guids[#guids + 1] = guid end
+        end
+      end
+      out[#out + 1] = { name = name, quest = isQuestItem == true, guids = guids }
     end
   end
   return out

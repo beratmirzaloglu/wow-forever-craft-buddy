@@ -296,3 +296,39 @@ describe("Compat merchant actions (Conveniences)", function()
     expect({ cleared, Compat.GetBuybackCount(), Compat.IsShiftKeyDown() }).toEqual({ 1, 3, true })
   end)
 end)
+
+describe("Compat quest objectives and loot sources (the glows learn quest objects, 2026-11-24)", function()
+  it("reads the quest log's objectives with their kind and count, and the unfinished texts", function()
+    local Compat = setup({ C_QuestLog = {
+      GetNumQuestLogEntries = function() return 3 end,
+      GetInfo = function(i) return ({ { isHeader = true, title = "Elwynn" }, { questID = 100 }, { questID = 101 } })[i] end,
+      GetQuestObjectives = function(id)
+        if id == 100 then return { { text = "Wood Bundle: 3/8", type = "item", numFulfilled = 3, numRequired = 8, finished = false } } end
+        return { { text = "Kobold slain: 5/5", type = "monster", numFulfilled = 5, numRequired = 5, finished = true } }
+      end,
+    } })
+    local list = Compat.GetQuestObjectives()
+    expect({ #list, list[1].key, list[1].type, list[1].have, list[1].need, list[2].finished })
+      .toEqual({ 2, "100:1", "item", 3, 8, true })
+    expect(Compat.GetQuestObjectiveTexts()).toEqual({ "Wood Bundle: 3/8" })
+  end)
+
+  it("names where each loot slot came from, and whether the game calls it a quest item", function()
+    local Compat = setup({
+      GetNumLootItems = function() return 2 end,
+      GetLootSlotInfo = function(i)
+        if i == 1 then return 134400, "Wood Bundle", 1, nil, 1, false, true end
+        return 134400, "Linen Cloth", 2, nil, 1, false, false
+      end,
+      GetLootSourceInfo = function(i)
+        if i == 1 then return "GameObject-0-1-2-3-621767-AB", 1 end
+        return "Creature-0-1-2-3-299-AB", 1, "Creature-0-1-2-3-299-CD", 1
+      end,
+    })
+    expect(Compat.GetLootSources()).toEqual({
+      { name = "Wood Bundle", quest = true, guids = { "GameObject-0-1-2-3-621767-AB" } },
+      { name = "Linen Cloth", quest = false, guids = { "Creature-0-1-2-3-299-AB", "Creature-0-1-2-3-299-CD" } },
+    })
+    expect(setup().GetLootSources()).toEqual({})
+  end)
+end)

@@ -177,7 +177,21 @@ describe("DB", function()
     ns.DB:Init()
     local bar = saved.modules.InfoBar.elements
     expect({ saved.schema, char.schema, saved.modules.Layers, char.modules.Layers, saved.window.page })
-      .toEqual({ 5, 4, nil, nil, nil })
+      .toEqual({ ns.DB.SCHEMA, 4, nil, nil, nil })
     expect({ bar.shown, bar.order[1], bar.order[4] }).toEqual({ { coords = true, clock = false, bags = false }, "coords", "bags" })
+  end)
+
+  it("moves the glows' settings from Professions to Conveniences, in every profile (schema 6)", function()
+    local glows = { enabled = true, ore = false, herb = "auto", quest = true, chest = false, key = "F" }
+    local raid = { enabled = false }
+    local saved = { schema = 5, modules = { Professions = { glows = glows, guide = { enabled = true } } },
+      profiles = { Raid = { modules = { Professions = { glows = raid }, Conveniences = { repair = { enabled = true } } } },
+        Empty = {} } }
+    local ns = setup(saved, nil)
+    ns.DB:Init()
+    expect({ saved.schema, saved.modules.Professions.glows, saved.modules.Conveniences.glows, saved.modules.Professions.guide.enabled })
+      .toEqual({ 6, nil, glows, true })
+    local other = saved.profiles.Raid.modules
+    expect({ other.Professions.glows, other.Conveniences.glows, other.Conveniences.repair.enabled }).toEqual({ nil, raid, true })
   end)
 end)

@@ -59,7 +59,7 @@
 |---|---|---|---|
 | [~] | C4-1 | Oturumlar bölgeyi kaydeder; Analiz sekmesi (bölge başına saatlik) | — |
 | [~] | C4-2 | Toplama noktası hafızası (varsayılan kapalı), minimap noktaları | — |
-| [~] | C4-3 | Işıltılar: maden, bitki, görev nesnesi, ceset, sandık; Lueur/Sparkles yüklüyse yarışma yok | — |
+| [~] | C4-3 | Işıltılar: maden, bitki, görev nesnesi, ceset, sandık; Lueur/Sparkles yüklüyse yarışma yok. 2026-11-24: Kolaylıklar'a taşındı, görev nesneleri oyundan öğrenilir (ADR-096, V157) | — |
 | [~] | C4-4 | Balık: yakalandı / kaçtı / yeniden at sesli uyarıları, hızlı yeniden atış, Forever Fishing'e ses sahipliği | — |
 
 ## C5 · Karakterler, yol, bilgi çubuğu

@@ -40,8 +40,8 @@ ProfPage.TABS = {
     { id = "where", labelKey = "PROFPAGE_TAB_WHERE", cards = { "where" } },
     SESSION,
   },
-  MINING = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking", "glows" } } },
-  HERBALISM = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking", "glows" } } },
+  MINING = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking" } } },
+  HERBALISM = { SESSION, { id = "tracking", labelKey = "PROFPAGE_TAB_TRACKING", cards = { "tracking" } } },
   SKINNING = { SESSION, { id = "corpses", labelKey = "PROFPAGE_TAB_CORPSES", cards = { "skinning" } } },
 }
 ProfPage.CRAFT_TABS = {
@@ -113,8 +113,8 @@ ProfPage.SETTINGS = {
   craft = { "guide" },
   ENCHANTING = { "guide", "enchantKey" },
   FISHING = { "oneKey", "sound", "lure", "fishAlerts", "outfit" },
-  MINING = { "tracking", "glows" },
-  HERBALISM = { "tracking", "glows" },
+  MINING = { "tracking" }, -- the glows went to Conveniences (2026-11-24)
+  HERBALISM = { "tracking" },
   SKINNING = { "skinning" },
 }
 -- The registered parts that were setting cards (they move behind ⚙).

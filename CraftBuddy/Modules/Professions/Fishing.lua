@@ -637,18 +637,6 @@ end
 -- Choosing the key (the page's "Set key")
 ---------------------------------------------------------------------------
 
-local capture -- the frame that takes one key press
-local CAPTURE_OWNER = "Professions.capture"
-
--- Ends the capture; onDone(key or nil) runs once.
-local function endCapture(key)
-  ns.Events:OffAll(CAPTURE_OWNER)
-  capture:Hide()
-  local onDone = capture.onDone
-  capture.onDone = nil
-  if onDone then Util.SafeCallAs("professions:key", onDone, key) end
-end
-
 local function bindingName(action)
   return _G["BINDING_NAME_" .. action] or action
 end
@@ -686,61 +674,13 @@ function Fishing:ClearKeys()
   return true
 end
 
--- Takes the key the capture heard, with the modifiers held (nil: a modifier alone, keep waiting).
-local function take(key)
-  local full = Logic.KeyString(key, IsAltKeyDown(), IsControlKeyDown(), IsShiftKeyDown())
-  if not full then return end
-  local setter = capture.set or function(k) return Fishing:SetKey(k) end
-  local ok, set = Util.SafeCallAs("professions:key", setter, full)
-  endCapture(ok and set and full or nil)
-end
-
-local function cancelCapture()
-  Util.Print(L.FISHING_KEY_CANCELLED)
-  endCapture(nil)
-end
-
--- Waits for one key or mouse button press (Esc or a left/right click cancels) and binds it; onDone(key or
--- nil) after. The capture covers the screen so a mouse button is heard wherever the pointer is; the wheel
--- passes through (the page still scrolls).
--- set(key) -> true: what to do with the key (the fishing key by default; the enchant key passes its own).
+-- Waits for one key or mouse button press (Esc or a left/right click cancels) and binds it; onDone(key or nil) after
+-- (UI.KeyCapture). set(key) -> true: what to do with the key (the fishing key by default; the skinning and enchant keys
+-- pass their own).
 function Fishing:CaptureKey(onDone, set)
-  if Compat.InCombat() then
-    Util.Print(L.FISHING_KEY_COMBAT)
-    return false
-  end
-  if not capture then
-    capture = CreateFrame("Frame", nil, UIParent)
-    capture:SetFrameStrata("FULLSCREEN_DIALOG")
-    capture:SetAllPoints(UIParent)
-    capture:EnableKeyboard(true)
-    capture:SetPropagateKeyboardInput(false)
-    capture:EnableMouse(true)
-    capture:SetScript("OnKeyDown", function(_, key)
-      if key == "ESCAPE" then
-        cancelCapture()
-        return
-      end
-      take(key)
-    end)
-    capture:SetScript("OnMouseDown", function(_, button)
-      local key = Logic.MouseKey(button)
-      if not key then
-        cancelCapture()
-        return
-      end
-      take(key)
-    end)
-  end
-  capture.onDone = onDone
-  capture.set = set
-  capture:Show()
-  -- The keyboard is taken while capturing: a fight gives it back.
-  ns.Events:On("PLAYER_REGEN_DISABLED", function() endCapture(nil) end, CAPTURE_OWNER)
-  Util.Print(L.FISHING_KEY_PROMPT)
-  return true
+  return ns.UI.KeyCapture:Start(onDone, set or function(k) return Fishing:SetKey(k) end)
 end
 
 function Fishing:IsCapturing()
-  return capture ~= nil and capture:IsShown() == true
+  return ns.UI.KeyCapture:IsCapturing()
 end

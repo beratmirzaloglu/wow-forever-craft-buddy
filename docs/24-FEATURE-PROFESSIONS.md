@@ -257,6 +257,8 @@ Olta atınca (balıkçılık kanalı başlayınca) ana elde olta varsa (`GetInve
 
 ## Işıltılar (`Glows.lua`, C4-3, docs/26 §10.7)
 
+> **Kolaylıklar'a taşındı (2026-11-24, ADR-096):** kod `Modules/Conveniences/Glows.lua`, kart Kolaylıklar → Yağmada, ayarlar `modules.Conveniences.glows`. Güncel özet ve öğrenilen görev nesneleri: [13 §Işıltılar](13-FEATURE-CONVENIENCES.md). Aşağıdaki maddeler geçmiş ve ayrıntı olarak geçerli.
+
 - Öndeki maden, bitki, görev nesnesi ya da sandık (oyunun yumuşak etkileşim hedefi, `softinteract`) parlar: nameplate'inin altında `UI.NameplateBeacons` ışığı. Ne olduğu oyunun onun üstündeki imlecinden okunur.
 - **Forever imleci dosya ID'si olarak verir** (kullanıcı raporu 2026-11-13: madende ışık yoktu, sadece oyunun kendi parlatması): `Glows.CURSOR_FILES` `interface/cursor/*.blp` ID'lerini tanır (mine 131025, gatherherbs 131018, quest/questinteract, pickup/lootall/openhand/picklock, "unable" ve 2x sürümleri; wago.tools dosya listesi). Yol ya da atlas adı gelirse kelimelerinden okunur.
 - Düğüm ışığı cesetinkinin `Glows.SCALE` (1,8) katı ve güçlü: altında iki kat geniş ikinci bir hale, daha parlak nefes (`strong`). Beceri yetmiyorsa gri ve sakin.

@@ -68,6 +68,7 @@ describe("Conveniences module", function()
       duel = { enabled = false }, invite = { enabled = false, from = "both" }, resurrect = { enabled = false },
       questAccept = { enabled = false }, questTurnIn = { enabled = false },
       bop = { enabled = false }, food = { enabled = false }, rewards = { enabled = false, source = "auto" }, quickMenu = false,
+      glows = { enabled = false, ore = true, herb = true, quest = true, chest = false, wide = true, key = false, combat = false },
       summary = true,
     })
     local utility, names = nil, {}

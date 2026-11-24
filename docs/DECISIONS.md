@@ -1207,3 +1207,22 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - **İmza:** bilgi çubuğu ve oturum penceresinin tooltip'i "CraftBuddy · <özellik>" der (`Tooltip.Signature`).
 - **Ertelenenler:** haritada bir kerelik ipucu (Bugün'deki kısayollar listesi şimdilik onun yerine), Bugün'de "bu oturumda CraftBuddy şunları yaptı" sayaçları, bilgi çubuğunun çubuğun kendisinden düzenlenmesi, Kolaylıklar'da tek satırlık özellik satırları, kanvastaki diğer ekranların Klasik tema çizimleri.
 - **Sonuçlar:** ADR-072 aynen: Bugün ve ⚙ paneli pencere içi; görünmezken dinlemezler. Oyun içi kontrol: her meslek sayfasında sekmeler ve ⚙, Bugün'deki düğmeler, karşılama 3. adım, Klasik temada ⚙ paneli ve Bugün.
+
+## ADR-096 · Işıltılar Kolaylıklar'da; görev nesnesi oyundan öğrenilir
+
+- **Durum:** Kabul (2026-11-24, kullanıcı isteği: "bazı görev itemleri parlıyor bazıları parlamıyor" ve "glows özelliğini mining herbalism sekmesinde değil de genel QoL'e taşıyalım").
+- **Bağlam:**
+  - Parlamayan bir görev nesnesinde `/craftbuddy debug glows`: `Loamy Soil`, imleç `Cursor Crosshair_Interact_64` (Forever'ın düz etkileşim imleci, türü söylemez), adı görev kaydındaki hiçbir hedefte geçmiyor. Görev nesnesi sadece adıyla (`Glows.IsQuestObject`) ya da görev imleciyle tanınıyordu; adı görev eşyasından farklı olan nesne (ör. "Pile of Wood" → "Wood Bundle") hiç parlamıyordu.
+  - Nesne QuestieDB'nin Forever verisinde de yok (Forever'ın kendi içeriği); hazır veriyle çözülmüyor.
+  - Işıltılar görev nesnesi ve sandığı da kapsadığı halde kartı sadece Madencilik ve Bitki Toplama sayfalarının ⚙ panelindeydi.
+- **Karar:**
+  - **Taşıma:** `Modules/Professions/Glows.lua` → `Modules/Conveniences/Glows.lua`; kart Kolaylıklar → **Yağmada** sekmesinde, özellik kimliği `conveniences.glows` (Genel bakışta Araçlar). Ayarlar `modules.Conveniences.glows`; DB şeması 6 (`DB.migrations[6]`) eski `modules.Professions.glows`'u kullanılan profilde ve diğer bütün profillerde taşır. Maden ve bitki anahtarlarının `"auto"` değeri (ADR-092) `Glows.Switch` ile aynı kalır. CVarGuard sahip adları (`Professions.glows…`) değişmedi: `CraftBuddyDB.cvarGuard` bir çökmeden sonra onları geri almak için hatırlar.
+  - **Ortak parçalar:** modüller birbirini çağırmadığı için tuş yakalama `UI/KeyCapture.lua`'ya (balık, yüzme, büyü ve toplama tuşları), `InteractReach` `Services/CVarGuard`'a taşındı; `Professions.Logic` aynı fonksiyonlara işaret eder.
+  - **Öğrenilen görev nesneleri:** nesnenin kimliği GUID'in 6. parçası (o türün bütün nesnelerinde aynı). İki kaynak:
+    - Yağma penceresi: bir nesneden gelen (`GetLootSourceInfo`) ve oyunun görev eşyası dediği (`GetLootSlotInfo`'nun `isQuestItem`'ı) ya da bitmemiş bir hedefin adını verdiği eşya → o nesne o eşyayı verir.
+    - Görev kaydı: öldürme ve eşya olmayan bir hedef (`object`, `event`, …), bir nesne öndeyken ya da öndeki nesne gideli en çok `Glows.LEARN_SECONDS` (3 sn) olmuşken ilerlerse → o nesne o hedefi ilerletir.
+  - Öğrenilen `CraftBuddyDB.questObjects[objectID] = { adlar… }` (hesap geneli veri, profile girmez; en çok 400 nesne, nesne başına 4 ad, en eski öğrenilen önce gider). Nesne, bitmemiş bir hedef bu adlardan birini andıkça görev nesnesi olarak parlar; hedef bitince susar. `/craftbuddy debug glows` öğrenileni de yazar.
+- **Sonuçlar:**
+  - Adı farklı bir türün ilk nesnesi yine parlamaz; biri yağmalanınca ya da kullanılınca aynı türün geri kalanı parlar. Kartın `Görev nesneleri` satırı bunu söyler.
+  - Hepsi kapalıyken bir şey dinlenmez (ADR-072): öğrenme sadece ışıltılar ve görev nesneleri açıkken çalışır.
+  - Doğrulama: V157.

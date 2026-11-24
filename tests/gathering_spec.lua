@@ -4,6 +4,7 @@
 local env, ctl, ns = T.WoW.Boot({ globals = { UISpecialFrames = {}, IsFishingLoot = function() return true end } })
 local P = ns.Modules.Professions
 local Logic = P.Logic
+local CG = ns.Modules.Conveniences.Glows -- the glows moved to Conveniences (2026-11-24)
 
 describe("Analysis and node memory", function()
   it("sums gold per hour by place, the best first, from a minute on", function()
@@ -37,7 +38,7 @@ end)
 
 describe("Glows", function()
   it("reads what an object is from the game's cursor over it", function()
-    local K = P.Glows.KindOf
+    local K = CG.KindOf
     expect({ K("Interface\\Cursor\\Mine") }).toEqual({ "ore", false })
     expect({ K("Interface\\Cursor\\UnableGatherHerbs") }).toEqual({ "herb", true })
     expect({ K("questinteract") }).toEqual({ "quest", false })
@@ -57,10 +58,10 @@ describe("Glows", function()
     local plate = env.CreateFrame("Frame", nil, env.UIParent)
     local getPlate = ns.Compat.GetNamePlate
     ns.Compat.GetNamePlate = function() return plate end
-    expect(B:Set("softinteract", P.Glows.LOOK.ore)).toBe(true)
+    expect(B:Set("softinteract", CG.LOOK.ore)).toBe(true)
     local b = B:Get("softinteract")
-    expect({ b:GetScale(), b.halo:IsShown(), b.strong }).toEqual({ P.Glows.SCALE, true, true })
-    B:Set("softinteract", P.Glows.LOOK.low)
+    expect({ b:GetScale(), b.halo:IsShown(), b.strong }).toEqual({ CG.SCALE, true, true })
+    B:Set("softinteract", CG.LOOK.low)
     expect({ b.halo:IsShown(), b.strong }).toEqual({ false, false })
     B:Clear("softinteract")
     ns.Compat.GetNamePlate = getPlate
@@ -85,25 +86,25 @@ describe("Glows", function()
         { command = "graphicsOutlineMode", commandType = 0 }, { command = "nameplateToggle", commandType = 1 },
         { command = "farclip", commandType = 0 } }
     end }
-    expect(ns.Compat.FindCVars(P.Glows.DEBUG_WORDS)).toEqual({ "SoftTargetIconGameObject", "graphicsOutlineMode", "nameplateMaxDistance" })
+    expect(ns.Compat.FindCVars(CG.DEBUG_WORDS)).toEqual({ "SoftTargetIconGameObject", "graphicsOutlineMode", "nameplateMaxDistance" })
     env.C_Console = nil
-    expect(ns.Compat.FindCVars(P.Glows.DEBUG_WORDS)).toEqual({})
+    expect(ns.Compat.FindCVars(CG.DEBUG_WORDS)).toEqual({})
   end)
 
   it("looks all around with Wide angle, only ahead without it", function()
-    local G = P.Glows
+    local G = CG
     expect({ G.Options(true).SoftTargetInteractArc, G.Options(false).SoftTargetInteractArc, G.Options(true).SoftTargetInteractRange })
       .toEqual({ "2", nil, "60" })
-    expect(P.Module.defaults.glows.wide).toBe(true)
+    expect(ns.Modules.Conveniences.Module.defaults.glows.wide).toBe(true)
   end)
 
   it("makes the gather key interact only while a vein it may gather is in front", function()
-    local G, C = P.Glows, ns.Compat
+    local G, C = CG, ns.Compat
     local look, overrides = G.Look, {}
     local set, clear = C.SetOverrideAction, C.ClearOverrideBindings
     C.SetOverrideAction = function(_, key, action) overrides[key] = action return true end
     C.ClearOverrideBindings = function() overrides = {} return true end
-    ns.DB:Set("modules.Professions.glows.enabled", true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
     G.SetKey(G, "F")
     G.Look = function() return G.LOOK.ore, "ore" end
     G:Evaluate()
@@ -118,20 +119,20 @@ describe("Glows", function()
     ctl.Fire("PLAYER_REGEN_ENABLED")
     expect(G:GetKeyBinding()).toBe("F")
     G:SetKey(nil)
-    expect({ G:GetKeyBinding(), ns.DB:Get("modules.Professions.glows.key") }).toEqual({ nil, false })
-    ns.DB:Set("modules.Professions.glows.enabled", false)
+    expect({ G:GetKeyBinding(), ns.DB:Get("modules.Conveniences.glows.key") }).toEqual({ nil, false })
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
     G.Look, C.SetOverrideAction, C.ClearOverrideBindings = look, set, clear
   end)
 
   it("stays through a fight with Show in combat, while the gather key never gathers in one", function()
-    local G, C = P.Glows, ns.Compat
+    local G, C = CG, ns.Compat
     local look, overrides, combat = G.Look, {}, false
     local set, clear, inCombat = C.SetOverrideAction, C.ClearOverrideBindings, C.InCombat
     C.SetOverrideAction = function(_, key, action) overrides[key] = action return true end
     C.ClearOverrideBindings = function() overrides = {} return true end
     C.InCombat = function() return combat end
-    ns.DB:Set("modules.Professions.glows.enabled", true)
-    ns.DB:Set("modules.Professions.glows.combat", true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
+    ns.DB:Set("modules.Conveniences.glows.combat", true)
     G:SetKey("F")
     G.Look = function() return G.LOOK.ore, "ore" end
     G:Evaluate()
@@ -148,34 +149,34 @@ describe("Glows", function()
     ctl.Fire("PLAYER_REGEN_ENABLED")
     expect(G:GetKeyBinding()).toBe("F")
     G:SetKey(nil)
-    ns.DB:Set("modules.Professions.glows.combat", false)
-    ns.DB:Set("modules.Professions.glows.enabled", false)
+    ns.DB:Set("modules.Conveniences.glows.combat", false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
     G.Look, C.SetOverrideAction, C.ClearOverrideBindings, C.InCombat = look, set, clear, inCombat
   end)
 
   it("shows the game's icon only over a kind switched on", function()
-    local G, C, Guard = P.Glows, ns.Compat, ns.Services.CVarGuard
+    local G, C, Guard = CG, ns.Compat, ns.Services.CVarGuard
     local guidOf, cursorOf, apply, release = C.GetSoftInteractGUID, C.UnitCursorTexture, Guard.Apply, Guard.Release
     local guid, cursor, calls = "GameObject-0-1-2-3-1617-ABC", 131018, {} -- a herb in front
     C.GetSoftInteractGUID = function() return guid end
     C.UnitCursorTexture = function() return cursor end
     Guard.Apply = function(self, owner, v) if owner == G.ICON_OWNER then calls[#calls + 1] = "on" end return apply(self, owner, v) end
     Guard.Release = function(self, owner) if owner == G.ICON_OWNER then calls[#calls + 1] = "off" end return release(self, owner) end
-    ns.DB:Set("modules.Professions.glows.enabled", true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
     expect(calls).toEqual({ "on" })
-    ns.DB:Set("modules.Professions.glows.herb", false) -- user report 2026-11-14: herbs off, the flower still showed
+    ns.DB:Set("modules.Conveniences.glows.herb", false) -- user report 2026-11-14: herbs off, the flower still showed
     expect(calls).toEqual({ "on", "off" })
-    ns.DB:Set("modules.Professions.glows.herb", true)
+    ns.DB:Set("modules.Conveniences.glows.herb", true)
     guid = "Creature-0-1-2-3-299-ABC" -- not an object
     G:Evaluate()
     expect(calls).toEqual({ "on", "off", "on", "off" })
-    ns.DB:Set("modules.Professions.glows.enabled", false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
     expect(calls).toEqual({ "on", "off", "on", "off" })
     C.GetSoftInteractGUID, C.UnitCursorTexture, Guard.Apply, Guard.Release = guidOf, cursorOf, apply, release
   end)
 
   it("hides the game's icon above the object while the beacon marks it, and gives it back", function()
-    local G, C = P.Glows, ns.Compat
+    local G, C = CG, ns.Compat
     env.NamePlateDriverFrame = { UpdateSoftTargetIconInternal = function() end } -- Forever's nameplate driver
     local guidOf, cursorOf, getPlate = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate
     local plate = env.CreateFrame("Frame", nil, env.UIParent)
@@ -194,7 +195,7 @@ describe("Glows", function()
       if owner == G.ICON_OWNER then interact[#interact + 1] = v.SoftTargetIconInteract .. "/" .. v.SoftTargetIconGameObject end
       return apply(self, owner, v)
     end
-    ns.DB:Set("modules.Professions.glows.enabled", true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
     -- user request 2026-11-16: the beacon in the middle, not the game's icon above it too
     expect({ ns.UI.NameplateBeacons:Get("softinteract") ~= nil, icon:GetAlpha(), G:IconQuieted() }).toEqual({ true, 0, true })
     -- user request 2026-11-21: the cog stayed; its option goes off, the object keeps its nameplate
@@ -212,13 +213,13 @@ describe("Glows", function()
     shown = plate
     G:Evaluate()
     expect(icon:GetAlpha()).toBe(0)
-    ns.DB:Set("modules.Professions.glows.enabled", false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
     expect({ icon:GetAlpha(), G:IconQuieted() }).toEqual({ 1, false })
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate = guidOf, cursorOf, getPlate
   end)
 
   it("holds the icon option off from the start with Platynator, which reads it only when the nameplate comes", function()
-    local G, C = P.Glows, ns.Compat
+    local G, C = CG, ns.Compat
     local guidOf, cursorOf, getPlate = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate
     C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1617-ABC" end
     C.UnitCursorTexture = function() return 131025 end -- a vein
@@ -231,16 +232,16 @@ describe("Glows", function()
       return apply(self, owner, v)
     end
     ctl.loadedAddons.Platynator = true
-    ns.DB:Set("modules.Professions.glows.enabled", true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
     expect({ G.AddonDrawsIcon(), interact }).toEqual({ true, { "0" } })
-    ns.DB:Set("modules.Professions.glows.enabled", false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
     ctl.loadedAddons.Platynator = nil
     Guard.Apply = apply
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetNamePlate = guidOf, cursorOf, getPlate
   end)
 
   it("keeps a node the skill allows bright under the game's unable cursor (from afar)", function()
-    local G, C, Player = P.Glows, ns.Compat, ns.Services.Player
+    local G, C, Player = CG, ns.Compat, ns.Services.Player
     local nodes = ns.Data.GatherNodes
     local ranks = { [186] = 151 }
     local function skillOf(kind) return ranks[G.SKILL_LINE[kind]] end
@@ -251,7 +252,7 @@ describe("Glows", function()
     C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-1735-ABC" end
     C.UnitCursorTexture = function() return 131052 end -- unablemine
     Player.GetSkillRank = function(_, line) return ranks[line] end
-    ns.DB:Set("modules.Professions.glows.ore", true)
+    ns.DB:Set("modules.Conveniences.glows.ore", true)
     C.GetUnitName = function() return "Iron Deposit" end
     local look, kind, far = G:Look()
     expect({ kind, look.calm, look.token, far, look.strong, look.scale < G.SCALE })
@@ -264,44 +265,115 @@ describe("Glows", function()
     look = G:Look()
     expect({ look.calm, look.token }).toEqual({ true, "skin.low" }) -- the skill is too low indeed: grey
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, Player.GetSkillRank = guidOf, cursorOf, nameOf, rankOf
-    ns.DB:Set("modules.Professions.glows.ore", "auto")
+    ns.DB:Set("modules.Conveniences.glows.ore", "auto")
   end)
 
   it("tells a quest object by its name in the quest log, whatever the cursor", function()
-    local Q = P.Glows.IsQuestObject
+    local Q = CG.IsQuestObject
     local log = { "Gnoll Paw: 3/8", "0/6 Bundle of Wood", "Kill Murlocs: 2/10" }
     expect({ Q("Gnoll Paw", log), Q("Bundle of Wood", log), Q("Dusty Bundle of Wood", log), Q("Copper Vein", log),
       Q("", log), Q(nil, log), Q("Gnoll Paw", {}) }).toEqual({ true, true, true, false, false, false, false })
-    local G, C = P.Glows, ns.Compat
+    local G, C = CG, ns.Compat
     local guidOf, cursorOf, nameOf, texts = C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, C.GetQuestObjectiveTexts
     C.GetSoftInteractGUID = function() return "GameObject-0-1-2-3-3726-ABC" end
     C.UnitCursorTexture = function() return 131027 end -- the hand that picks up: a chest by the cursor
     C.GetUnitName = function() return "Gnoll Paw" end
     C.GetQuestObjectiveTexts = function() return log end
-    ns.DB:Set("modules.Professions.glows.enabled", true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
     expect({ select(2, G:Look()) }).toEqual({ "quest" }) -- user report 2026-11-14: no icon on quest objects
     C.GetUnitName = function() return "Battered Chest" end
     expect(G:Look()).toBeNil() -- a chest, and chests are off
-    ns.DB:Set("modules.Professions.glows.enabled", false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
     C.GetSoftInteractGUID, C.UnitCursorTexture, C.GetUnitName, C.GetQuestObjectiveTexts = guidOf, cursorOf, nameOf, texts
   end)
 
+  it("learns a quest object's kind from its loot and from the quest log (user report 2026-11-24)", function()
+    local G, C = CG, ns.Compat
+    -- pure parts
+    expect({ G.ObjectID("GameObject-0-9069-0-4189375-621767-2637C5359F"), G.ObjectID("Creature-0-1-2-3-299-AB"), G.ObjectID(nil) })
+      .toEqual({ 621767, nil, nil })
+    expect({ G.ObjectiveThing("Wood Bundle: 3/8"), G.ObjectiveThing("0/5 Soil sampled"), G.ObjectiveThing("2/2") })
+      .toEqual({ "Wood Bundle", "Soil sampled", nil })
+    local list = {}
+    expect({ G.Learn(list, 7, "Wood Bundle", 1), G.Learn(list, 7, "wood bundle", 2), G.Learn(list, 7, "Bark", 3) })
+      .toEqual({ true, false, true })
+    expect({ list[7][1], list[7][2], list[7].at }).toEqual({ "Wood Bundle", "Bark", 3 })
+    expect({ G.IsLearnedQuest(list[7], { "Wood Bundle: 1/8" }), G.IsLearnedQuest(list[7], { "Gnoll Paw: 1/8" }) })
+      .toEqual({ true, false })
+    local max = G.LEARN_MAX
+    G.LEARN_MAX = 2
+    G.Learn(list, 8, "A", 4)
+    G.Learn(list, 9, "B", 5) -- full: the oldest learned (7) goes
+    expect({ list[7], list[8] ~= nil, list[9] ~= nil }).toEqual({ nil, true, true })
+    G.LEARN_MAX = max
+
+    -- in game: the plain interact cursor, a name no objective has
+    local saved = {}
+    for _, k in ipairs({ "GetSoftInteractGUID", "UnitCursorTexture", "GetUnitName", "GetQuestObjectives", "GetLootSources" }) do
+      saved[k] = C[k]
+    end
+    local objectives = { { key = "100:1", text = "Wood Bundle: 3/8", type = "item", have = 3, need = 8 },
+      { key = "101:1", text = "Soil sampled: 0/5", type = "object", have = 0, need = 5 },
+      { key = "102:1", text = "Kobold slain: 0/5", type = "monster", have = 0, need = 5 } }
+    local guid = "GameObject-0-9069-0-4189375-621767-2637C5359F"
+    C.GetQuestObjectives = function() return objectives end
+    C.GetSoftInteractGUID = function() return guid end
+    C.UnitCursorTexture = function() return "Crosshair_Interact_64" end
+    C.GetUnitName = function() return "Pile of Wood" end
+    ns.DB:Set("questObjects", {})
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
+    expect(G:Look()).toBeNil() -- not known yet
+    -- looting one: "Wood Bundle" came from object 621767
+    C.GetLootSources = function() return { { name = "Wood Bundle", quest = true, guids = { guid } },
+      { name = "Linen Cloth", quest = false, guids = { "Creature-0-1-2-3-299-AB" } } } end
+    ctl.Fire("LOOT_OPENED")
+    expect(ns.DB:Get("questObjects")[621767][1]).toBe("Wood Bundle")
+    ctl.Fire("QUEST_LOG_UPDATE")
+    expect({ select(2, G:Look()) }).toEqual({ "quest" }) -- every other pile now glows
+    expect(G:LearnedFor(guid)).toBe("Wood Bundle")
+    objectives[1].finished = true -- the quest has its eight: the piles go quiet
+    ctl.Fire("QUEST_LOG_UPDATE")
+    expect(G:Look()).toBeNil()
+
+    -- using one: "Soil sampled" moved on while Loamy Soil (object 4711) was in front
+    guid = "GameObject-0-9069-0-4189375-4711-ABCDEF"
+    C.GetUnitName = function() return "Loamy Soil" end
+    ctl.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+    objectives[2].have, objectives[2].text = 1, "Soil sampled: 1/5"
+    objectives[3].have, objectives[3].text = 1, "Kobold slain: 1/5" -- a kill near it teaches nothing
+    ctl.Fire("QUEST_LOG_UPDATE")
+    expect(ns.DB:Get("questObjects")[4711]).toEqual({ "Soil sampled", at = ns.DB:Get("questObjects")[4711].at })
+    expect({ select(2, G:Look()) }).toEqual({ "quest" })
+    -- long after it left, an objective moving on is not its
+    guid = nil
+    ctl.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+    ctl.Advance(5) -- LEARN_SECONDS is 3
+    objectives[4] = { key = "103:1", text = "Seeds planted: 0/3", type = "event", have = 0, need = 3 }
+    ctl.Fire("QUEST_LOG_UPDATE")
+    objectives[4].have = 1
+    ctl.Fire("QUEST_LOG_UPDATE")
+    expect(#ns.DB:Get("questObjects")[4711]).toBe(1)
+
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
+    for k, f in pairs(saved) do C[k] = f end
+  end)
+
   it("gathers veins, herbs and chests with the gather key, never a quest object", function()
-    local G = P.Glows
-    ns.DB:Set("modules.Professions.glows.key", "F")
+    local G = CG
+    ns.DB:Set("modules.Conveniences.glows.key", "F")
     -- user decision 2026-11-14: a fight or a skill may be needed around a quest object
     expect({ G.KeyFor("ore"), G.KeyFor("herb"), G.KeyFor("chest"), G.KeyFor("quest"), G.KeyFor(nil) })
       .toEqual({ "F", "F", "F", nil, nil })
-    ns.DB:Set("modules.Professions.glows.key", false)
+    ns.DB:Set("modules.Conveniences.glows.key", false)
     expect(G.KeyFor("ore")).toBeNil()
   end)
 
   it("runs only while switched on", function()
-    expect(P.Glows:IsRunning()).toBe(false)
-    ns.DB:Set("modules.Professions.glows.enabled", true)
-    expect(P.Glows:IsRunning()).toBe(true)
-    ns.DB:Set("modules.Professions.glows.enabled", false)
-    expect(P.Glows:IsRunning()).toBe(false)
+    expect(CG:IsRunning()).toBe(false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
+    expect(CG:IsRunning()).toBe(true)
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
+    expect(CG:IsRunning()).toBe(false)
   end)
 end)
 

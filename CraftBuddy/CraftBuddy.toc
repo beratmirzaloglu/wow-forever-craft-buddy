@@ -109,6 +109,7 @@ UI\Nav\MapClick.lua
 UI\Nav\FlightTimes.lua
 UI\Nav\TaxiHighlight.lua
 UI\Nameplates\Beacons.lua
+UI\KeyCapture.lua
 UI\Integrations\QuickMenu.lua
 UI\Integrations\Launcher.lua
 UI\Integrations\DataBroker.lua
@@ -126,6 +127,7 @@ Modules\Conveniences\Cursor.lua
 Modules\Conveniences\Bars.lua
 Modules\Conveniences\Food.lua
 Modules\Conveniences\Rewards.lua
+Modules\Conveniences\Glows.lua
 Modules\Conveniences\Page.lua
 Modules\Professions\Logic.lua
 Modules\Professions\Module.lua
@@ -146,7 +148,6 @@ Modules\Professions\Disenchant.lua
 Modules\Professions\AltDisenchant.lua
 Modules\Professions\Tooltips.lua
 Modules\Professions\Nodes.lua
-Modules\Professions\Glows.lua
 Modules\Professions\FishAlerts.lua
 Modules\Professions\Outfit.lua
 Modules\Professions\Analysis.lua

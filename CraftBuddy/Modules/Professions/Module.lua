@@ -45,15 +45,14 @@ local M = ns.ModuleManager:Register("Professions", {
       -- "vendor"; autoStop: a weapon in the main hand ends a fishing session (P36, user request)
     fishLevel = { lure = "auto" }, -- the Level up tab's lure: "auto" (the strongest in the bags) | 0 | 25 | 50 | 75 | 100
     hud = { enabled = true, scale = 1.0 },
-    tooltips = { enabled = true },
+    tooltips = { enabled = true }, -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     disenchantTip = { enabled = "auto" }, -- the disenchant value line on gear tooltips (Tooltips.lua); auto: Enchanting
-    nodes = { enabled = false },
+    nodes = { enabled = false }, -- node memory (Nodes.lua, C4-2): off by default (user decision)
     minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
     altDisenchant = { enabled = "auto" }, -- Alt + click in the bags disenchants (AltDisenchant.lua); auto: Enchanting
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     missing = { kind = "all", onlyNow = false, hidePercent = false, sortUpgrade = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
-    glows = { enabled = true, ore = "auto", herb = "auto", quest = true, chest = true, wide = true, key = false, combat = false }, -- auto: Mining, Herbalism; -- Glows.lua (C4-3) -- node memory (Nodes.lua, C4-2): off by default (user decision) -- guide needs and who knows a recipe on item tooltips (Tooltips.lua, C3-6)
     craft = { mode = "cheapest", auctionSale = false, profitScope = "known" }, -- the guide's costs (C3-1): "cheapest" | "recommended" (Data/Guides first, ADR-086) | "gather";
       -- auctionSale: count auction sales of the products (docs/26 §12.3: off, only the vendor's price is sure)
     hudPlace = { point = "CENTER", relPoint = "CENTER", x = -320, y = 160, locked = false }, -- UI.Movable
@@ -65,10 +64,10 @@ Professions.Module = M
 M.PATH = "modules.Professions."
 
 -- Switches whose default follows the character's profession (ADR-092): "auto" is on while this character knows it.
-M.AUTO_PROFESSION = { ["glows.ore"] = "MINING", ["glows.herb"] = "HERBALISM", ["disenchantTip.enabled"] = "ENCHANTING",
-  ["altDisenchant.enabled"] = "ENCHANTING" }
+-- (The glows' ore and herb switches moved to Conveniences with the glows: Conveniences/Glows.lua, Glows.Switch.)
+M.AUTO_PROFESSION = { ["disenchantTip.enabled"] = "ENCHANTING", ["altDisenchant.enabled"] = "ENCHANTING" }
 
--- Whether a switch under the module's settings is on (path "glows.ore"): true / false as the player set it; "auto"
+-- Whether a switch under the module's settings is on (path "disenchantTip.enabled"): true / false as the player set it; "auto"
 -- while this character knows the profession M.AUTO_PROFESSION names; nil as defaultOn says.
 function M:Switch(path, defaultOn)
   local v = self.db
@@ -172,7 +171,6 @@ local function refreshAll()
   Professions.Tracking:Refresh()
   Professions.Tooltips:Refresh()
   Professions.Nodes:Refresh()
-  Professions.Glows:Refresh()
   Professions.FishAlerts:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
@@ -202,8 +200,6 @@ function M:OnEnable()
     get = function() return M:Switch("disenchantTip.enabled") end }, M.PATH .. "disenchantTip.enabled")
   Features:RegisterPath({ id = "professions.nodes", owner = self.name, order = 7, section = "gathering", labelKey = "NODES_CARD",
     descKey = "NODES_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "nodes.enabled")
-  Features:RegisterPath({ id = "professions.glows", owner = self.name, order = 8, section = "gathering", labelKey = "GLOWS_CARD",
-    descKey = "GLOWS_DESC", icon = "glow", page = "Prof:HERBALISM" }, M.PATH .. "glows.enabled")
   Features:RegisterPath({ id = "professions.fishAlerts", owner = self.name, order = 3, section = "gathering", labelKey = "FISH_ALERTS_CARD",
     descKey = "FISH_ALERTS_DESC", icon = "bell", page = "Prof:FISHING" }, M.PATH .. "fishAlerts.enabled")
   Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
@@ -229,7 +225,6 @@ function M:OnDisable()
   Professions.Tracking:Stop()
   Professions.Tooltips:Refresh()
   Professions.Nodes:Refresh()
-  Professions.Glows:Refresh()
   Professions.FishAlerts:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()

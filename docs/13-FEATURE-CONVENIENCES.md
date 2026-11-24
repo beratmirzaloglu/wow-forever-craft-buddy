@@ -247,6 +247,19 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - Shift basılıyken hiçbir şey yapılmaz. İkisi de varsayılan kapalı; kapalıyken ve güvenli modda olay dinlenmez. Sohbet özeti Genel kartındaki `Sohbete özet yaz`'a bağlı. AutoTurnIn, QuickQuest, Leatrix Plus yüklüyse kartta uyarı ve kapatma düğmesi.
 - `Yağma` bölümü `Yağma ve görevler` oldu (bölüm kısayolları en çok 5).
 
+## Işıltılar (`Glows.lua`, ADR-096, kullanıcı isteği 2026-11-24)
+
+Önündeki görev nesnesi, maden damarı, bitki ya da sandık parlar. 1.3.1'e kadar Madencilik ve Bitki Toplama sayfalarının ⚙ panelindeydi; ayrıntılı geçmiş [24 §Işıltılar](24-FEATURE-PROFESSIONS.md).
+
+- **Kart:** Yağmada sekmesi, `conveniences.glows`. Satırlar: Görev nesneleri · Maden damarları · Bitkiler (ikisi `"auto"`: karakter Madencilik / Bitki Toplama biliyorsa açık, `Glows.Switch`) · Sandıklar · Savaşta da göster · Geniş açı · Toplama tuşu (`UI.KeyCapture`). Lueur, Sparkles ya da Forever Loot Sparkles yüklüyse sarı bant.
+- **Ayarlar:** `modules.Conveniences.glows`; eski `modules.Professions.glows` DB şeması 6'da taşınır (bütün profiller).
+- **Görev nesnesi nasıl tanınır:**
+  1. Oyunun imleci görev imleciyse.
+  2. Adı görev kaydındaki bitmemiş bir hedefte geçiyorsa (`Glows.IsQuestObject`).
+  3. **Öğrenilmişse** (kullanıcı raporu 2026-11-24: "bazı görev itemleri parlıyor bazıları parlamıyor"; parlamayan `Loamy Soil`, imleci `Crosshair_Interact_64`, adı hiçbir hedefte yok). Nesnenin kimliği GUID'in 6. parçasıdır. Bir nesneden yağmalanan eşya görev eşyasıysa (`isQuestItem`) ya da bir hedef onu anıyorsa o nesne o eşyayla öğrenilir. Öldürme ve eşya olmayan bir hedef, öndeki nesne gideli en çok 3 saniye olmuşken ilerlerse o nesne o hedefle öğrenilir (`Glows.Learn`, `CraftBuddyDB.questObjects`). Öğrenilen nesne, bitmemiş bir hedef onu andıkça parlar.
+- `/craftbuddy debug glows` öndeki nesne için `learned …` satırını da yazar.
+- Test: `tests/gathering_spec.lua` (Glows), `tests/compat_spec.lua`, `tests/db_spec.lua` (şema 6).
+
 ## Ses cihazı (`Audio.lua`, kullanıcı isteği 2026-11-13)
 
 - Oyun, çıkışı "System Default" olsa bile açıldığı ses cihazında kalır. Anahtar (`audio.enabled`, varsayılan kapalı, Oyun bölümü): cihazlar değişince oyunun ses sistemi yeniden başlatılır (`Sound_GameSystem_RestartSoundSystem`), böylece bilgisayarın varsayılan cihazına geçer. Leatrix Plus ve AudioDeviceSync aynı işi yapar; yüklüyse kartta sarı bant.

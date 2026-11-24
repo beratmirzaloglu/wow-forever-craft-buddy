@@ -50,6 +50,9 @@ local M = ns.ModuleManager:Register("Conveniences", {
       action5 = "shown", action6 = "shown", action7 = "shown", action8 = "shown", stance = "shown", pet = "shown", bags = "shown", micro = "shown", xpbar = "shown",
       tracker = "shown", zoom = "shown", clock = "shown", calendar = "shown" },
     food = { enabled = true }, -- Food.lua (P22-5): the best food and drink glow in the merchant window
+    -- Glows.lua (C4-3, from Professions on 2026-11-24): the vein, herb, quest object or chest in front glows; ore and
+    -- herb "auto": while the character knows Mining / Herbalism (Glows.Switch); key: the gather key
+    glows = { enabled = true, ore = "auto", herb = "auto", quest = true, chest = true, wide = true, key = false, combat = false },
     rewards = { enabled = true, source = "auto" }, -- Rewards.lua: mark the best quest reward; source: "auto" | an
       -- upgrade source's id (Services/Upgrades)
     quickMenu = true, -- the switches in the minimap button's right-click menu (P22-4)
@@ -381,7 +384,8 @@ end
 M.FEATURES = {
   { "repair", "CONV_REPAIR_TITLE", "CONV_REPAIR_DESC", "hammer" }, { "junk", "CONV_JUNK_TITLE", "CONV_JUNK_DESC", "bag" },
   { "food", "CONV_FOOD_TITLE", "CONV_FOOD_DESC", "food" }, { "loot", "CONV_LOOT_TITLE", "CONV_LOOT_DESC", "bolt" },
-  { "bop", "CONV_BOP_TITLE", "CONV_BOP_DESC", "lock" }, { "duel", "CONV_DUEL_TITLE", "CONV_DUEL_DESC", "sword" },
+  { "bop", "CONV_BOP_TITLE", "CONV_BOP_DESC", "lock" }, { "glows", "GLOWS_CARD", "GLOWS_DESC", "glow" },
+  { "duel", "CONV_DUEL_TITLE", "CONV_DUEL_DESC", "sword" },
   { "rewards", "CONV_REWARDS_TITLE", "CONV_REWARDS_DESC", "quest" },
   { "questAccept", "CONV_QUEST_ACCEPT_TITLE", "CONV_QUEST_ACCEPT_DESC", "quest" },
   { "questTurnIn", "CONV_QUEST_TURNIN_TITLE", "CONV_QUEST_TURNIN_DESC", "check" },
@@ -415,6 +419,7 @@ function M:OnEnable()
   Conveniences.Bars:Refresh()
   Conveniences.Food:Refresh()
   Conveniences.Rewards:Refresh()
+  Conveniences.Glows:Refresh()
   self:AddSwitches()
   self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
     if type(path) ~= "string" or path:find(M.PATH, 1, true) ~= 1 then return end
@@ -428,6 +433,7 @@ function M:OnEnable()
     if key:match("^bars") then Conveniences.Bars:Refresh() end
     if key:match("^food") then Conveniences.Food:Refresh() end
     if key:match("^rewards") then Conveniences.Rewards:Refresh() end
+    if key:match("^glows") then Conveniences.Glows:Refresh() end
   end)
   self:Listen("CRAFTBUDDY_SAFE_MODE_CHANGED", function()
     Conveniences.Social:Refresh()
@@ -437,6 +443,7 @@ function M:OnEnable()
     Conveniences.Bars:Refresh()
     Conveniences.Food:Refresh()
     Conveniences.Rewards:Refresh()
+    Conveniences.Glows:Refresh()
   end)
 end
 
@@ -479,6 +486,7 @@ function M:OnDisable()
   Conveniences.Cursor:Stop()
   Conveniences.Bars:Stop()
   Conveniences.Food:Stop()
+  Conveniences.Glows:Refresh() -- the module is off: the glows stop
   ns.UI.QuickMenu:RemoveSwitches(self.name)
   local v = visit
   visit = nil
