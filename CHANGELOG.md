@@ -14,7 +14,7 @@
   /reload.
 - **More quest objects glow.** A quest object whose name is not in your quest log, like soil you dig for something
   else, did not glow. Now CraftBuddy remembers it once you have looted or used one, and every other one of its kind
-  glows while the quest still needs it.
+  glows while the quest still needs it. Where the game's own tooltip of the object names the quest, it glows at once.
 
 **Türkçe**
 
@@ -30,7 +30,7 @@
   Eksik tarifler ve rehberin Yükseltmeler sekmesindeki yükseltme yüzdelerini artık /reload gerekmeden hemen günceller.
 - **Daha çok görev nesnesi parlıyor.** Adı görev kaydında geçmeyen görev nesneleri (başka bir şey için kazdığın toprak
   gibi) parlamıyordu. Artık birini yağmaladığında ya da kullandığında CraftBuddy onu hatırlıyor; görev ona ihtiyaç
-  duydukça aynı türün geri kalanı parlıyor.
+  duydukça aynı türün geri kalanı parlıyor. Oyunun kendi tooltip'i nesnenin görevini söylüyorsa hemen parlıyor.
 
 ## 1.3.0
 

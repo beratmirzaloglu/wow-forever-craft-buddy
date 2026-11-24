@@ -256,7 +256,8 @@ Dört yeni kart, her biri başlıktaki anahtarla, **varsayılan kapalı** (ADR-0
 - **Görev nesnesi nasıl tanınır:**
   1. Oyunun imleci görev imleciyse.
   2. Adı görev kaydındaki bitmemiş bir hedefte geçiyorsa (`Glows.IsQuestObject`).
-  3. **Öğrenilmişse** (kullanıcı raporu 2026-11-24: "bazı görev itemleri parlıyor bazıları parlamıyor"; parlamayan `Loamy Soil`, imleci `Crosshair_Interact_64`, adı hiçbir hedefte yok). Nesnenin kimliği GUID'in 6. parçasıdır. Bir nesneden yağmalanan eşya görev eşyasıysa (`isQuestItem`) ya da bir hedef onu anıyorsa o nesne o eşyayla öğrenilir. Öldürme ve eşya olmayan bir hedef, öndeki nesne gideli en çok 3 saniye olmuşken ilerlerse o nesne o hedefle öğrenilir (`Glows.Learn`, `CraftBuddyDB.questObjects`). Öğrenilen nesne, bitmemiş bir hedef onu andıkça parlar.
+  3. **Oyunun kendi tooltip'i görev satırı taşıyorsa** (ADR-096 eki, V158): öndeki nesnenin tooltip'i `C_TooltipInfo.GetUnit("softinteract")` ile okunur; bitmemiş bir hedefi anan `QuestObjective` satırı (ya da sadece `QuestTitle`) varsa hemen parlar. Fare bir nesnenin üstüne gelince açılan tooltip'te görev satırı varsa o tür adıyla öğrenilir.
+  4. **Öğrenilmişse** (kullanıcı raporu 2026-11-24: "bazı görev itemleri parlıyor bazıları parlamıyor"; parlamayan `Loamy Soil`, imleci `Crosshair_Interact_64`, adı hiçbir hedefte yok). Nesnenin kimliği GUID'in 6. parçasıdır. Bir nesneden yağmalanan eşya görev eşyasıysa (`isQuestItem`) ya da bir hedef onu anıyorsa o nesne o eşyayla öğrenilir. Öldürme ve eşya olmayan bir hedef, öndeki nesne gideli en çok 3 saniye olmuşken ilerlerse o nesne o hedefle öğrenilir (`Glows.Learn`, `CraftBuddyDB.questObjects`). Öğrenilen nesne, bitmemiş bir hedef onu andıkça parlar.
 - `/craftbuddy debug glows` öndeki nesne için `learned …` satırını da yazar.
 - Test: `tests/gathering_spec.lua` (Glows), `tests/compat_spec.lua`, `tests/db_spec.lua` (şema 6).
 

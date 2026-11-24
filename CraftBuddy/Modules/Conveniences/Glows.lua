@@ -215,14 +215,66 @@ local function learn(id, name)
   return Glows.Learn(list, id, name, learnCounter)
 end
 
--- Whether the object in front is a quest object: by its name, or by what was learned about its kind.
+-- The key an object is remembered under by its name (the game's tooltip names it, no ID): "name:stolen tools".
+function Glows.NameKey(name)
+  return type(name) == "string" and name ~= "" and ("name:" .. name:lower()) or nil
+end
+
+-- Whether the game's own tooltip lines say the object goes with an unfinished objective (pure): title and objectives
+-- as Compat.QuestLinesOf gives them, texts = the log's unfinished objectives. A title with no objective row counts.
+function Glows.TooltipSaysQuest(title, objectives, texts)
+  if #(objectives or {}) == 0 then return title ~= nil end
+  for _, line in ipairs(objectives) do
+    local thing = Glows.ObjectiveThing(line)
+    if thing and Glows.IsQuestObject(thing, texts) then return true end
+  end
+  return false
+end
+
+-- Remembers an object's objective rows under its ID and its name. true when something new was learned.
+local function learnLines(id, name, objectives)
+  local any = false
+  for _, line in ipairs(objectives or {}) do
+    local thing = Glows.ObjectiveThing(line)
+    if thing then
+      if id and learn(id, thing) then any = true end
+      local key = Glows.NameKey(name)
+      if key and learn(key, thing) then any = true end
+    end
+  end
+  return any
+end
+
+-- Whether the object in front is a quest object (user report 2026-11-24, "Stolen Tools" for "Saw Blade" did not glow):
+--   1. the game's own tooltip of it has quest rows (Forever's object tooltips do: Questie shows them; V158);
+--   2. its name is in an unfinished objective;
+--   3. its kind was learned (by ID from loot or the quest log, or by name from a tooltip the mouse opened).
 function Glows.IsQuestNow(guid, name)
   local texts = questTexts()
   if #texts == 0 then return false end
+  local id = Glows.ObjectID(guid)
+  local title, objectives = Compat.SoftInteractQuestLines()
+  if title or #objectives > 0 then
+    learnLines(id, name, objectives)
+    if Glows.TooltipSaysQuest(title, objectives, texts) then return true end
+  end
   if Glows.IsQuestObject(name, texts) then return true end
-  local list, id = learned(), Glows.ObjectID(guid)
-  return list ~= nil and id ~= nil and Glows.IsLearnedQuest(list[id], texts)
+  local list = learned()
+  if not list then return false end
+  if id and Glows.IsLearnedQuest(list[id], texts) then return true end
+  local key = Glows.NameKey(name)
+  return key ~= nil and Glows.IsLearnedQuest(list[key], texts)
 end
+
+-- The mouse over a world object: the game's tooltip names its quest rows; its kind is remembered by name, and the
+-- object in front looked at again when it is that one.
+local function onObjectTooltip(name, _, objectives)
+  if not running or Conveniences.Module.db.glows.quest == false then return end
+  if learnLines(nil, name, objectives) and Compat.GetUnitName(Glows.SOFT) == name then
+    C_Timer.After(0, function() Util.SafeCallAs("conveniences:glows", Glows.Evaluate, Glows) end)
+  end
+end
+local tooltipHooked = false
 
 -- The loot window: an item from an object that a quest wants.
 local function learnFromLoot()
@@ -269,14 +321,31 @@ local function learnFromLog()
   progress = now
 end
 
--- /craftbuddy debug glows: what was learned about the object in front.
-function Glows:LearnedFor(guid)
-  local list, id = learned(), Glows.ObjectID(guid)
-  local entry = list and id and list[id]
-  if type(entry) ~= "table" or #entry == 0 then return nil end
-  local names = {}
-  for i, name in ipairs(entry) do names[i] = name end
-  return table.concat(names, ns.L.LIST_COMMA)
+-- /craftbuddy debug glows: what was learned about the object in front, by its ID and by its name.
+function Glows:LearnedFor(guid, name)
+  local list = learned()
+  if not list then return nil end
+  local names, seen = {}, {}
+  for _, key in ipairs({ Glows.ObjectID(guid) or false, Glows.NameKey(name or Compat.GetUnitName(Glows.SOFT)) or false }) do
+    local entry = key and list[key]
+    for _, n in ipairs(type(entry) == "table" and entry or {}) do
+      if not seen[n] then names[#names + 1], seen[n] = n, true end
+    end
+  end
+  return #names > 0 and table.concat(names, ns.L.LIST_COMMA) or nil
+end
+
+-- /craftbuddy debug glows: the game's own tooltip of the object in front, its quest rows ("Stolen Saws: 1/8 Saw
+-- Blade"), "yes" with none, "no" without a tooltip.
+function Glows.TooltipText()
+  local L = ns.L
+  local info = C_TooltipInfo
+  if not (info and type(info.GetUnit) == "function") then return L.DEBUG_VALUE_NO end
+  local ok, data = pcall(info.GetUnit, Glows.SOFT)
+  if not ok or type(data) ~= "table" then return L.DEBUG_VALUE_NO end
+  local title, objectives = Compat.QuestLinesOf(data)
+  if not title and #objectives == 0 then return L.DEBUG_VALUE_YES end
+  return (title or "?") .. ": " .. table.concat(objectives, ns.L.LIST_COMMA)
 end
 
 -- What a cursor over an object says (pure): kind ("ore", "herb", "quest", "chest") and whether the skill is too low.
@@ -513,6 +582,10 @@ function Glows:Refresh()
   if wanted() and not running then
     running = true
     fighting = Compat.InCombat()
+    -- the tooltip hook cannot be taken off: installed the first time the glows run, quiet while they are off
+    if not tooltipHooked then
+      tooltipHooked = Compat.AddObjectTooltipCall(function(...) Util.SafeCallAs("conveniences:glows", onObjectTooltip, ...) end)
+    end
     Events:On("PLAYER_SOFT_INTERACT_CHANGED", function()
       noteObject()
       evaluate()
@@ -596,6 +669,7 @@ ns.Slash:RegisterDebug("glows", function()
     quest = Glows.IsQuestObject(Compat.GetUnitName(Glows.SOFT), Compat.GetQuestObjectiveTexts()) and L.DEBUG_VALUE_YES
       or L.DEBUG_VALUE_NO,
     learned = Glows:LearnedFor(guid) or L.DEBUG_VALUE_NONE,
+    tip = Glows.TooltipText(),
     cursor = cursor and tostring(cursor) or L.DEBUG_VALUE_NONE,
     kind = kind and (kind .. (low and " (low)" or "")) or L.DEBUG_VALUE_NONE,
     plate = (Compat.GetNamePlate(Glows.SOFT) and L.DEBUG_VALUE_YES)

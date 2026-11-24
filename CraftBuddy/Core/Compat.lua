@@ -2372,6 +2372,56 @@ function Compat.AddItemTooltipCall(fn)
   end))
 end
 
+-- The quest lines of a tooltip's data (Forever's object tooltips carry them: a QuestTitle row, then QuestObjective rows;
+-- Questie's Modules/Tooltips/Forever.lua reads the same rows): title (the first quest's), { objective texts }. nil, {}
+-- when there are none or they are secret. Pure but for Enum.
+function Compat.QuestLinesOf(data)
+  local objectives = {}
+  local types = Enum and Enum.TooltipDataLineType
+  if not types or type(data) ~= "table" or Compat.IsSecret(data) or type(data.lines) ~= "table" then return nil, objectives end
+  local title
+  for _, line in ipairs(data.lines) do
+    if type(line) == "table" and not Compat.IsSecret(line.type) then
+      local text = line.leftText
+      if type(text) == "string" and text ~= "" and not Compat.IsSecret(text) then
+        if line.type == types.QuestTitle then
+          title = title or text
+        elseif line.type == types.QuestObjective then
+          objectives[#objectives + 1] = text
+        end
+      end
+    end
+  end
+  return title, objectives
+end
+
+-- The game's own tooltip of the object in front (C_TooltipInfo.GetUnit("softinteract")), read for its quest lines:
+-- title, { objective texts } (V158: whether a GameObject soft target gives its tooltip this way is not verified).
+function Compat.SoftInteractQuestLines()
+  local info = C_TooltipInfo
+  if not (info and type(info.GetUnit) == "function") then return nil, {} end
+  local ok, data = pcall(info.GetUnit, "softinteract")
+  if not ok then return nil, {} end
+  return Compat.QuestLinesOf(data)
+end
+
+-- Calls fn(name, title, objectives) after the client fills an object's tooltip (the player's mouse over a world
+-- object) that has quest lines (TooltipDataProcessor, Enum.TooltipDataType.Object). Cannot be undone: the caller
+-- installs it once, the first time its feature turns on, and returns early while off.
+function Compat.AddObjectTooltipCall(fn)
+  if not (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType
+    and Enum.TooltipDataType.Object) then
+    return false
+  end
+  return (pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Object, function(_, data)
+    local title, objectives = Compat.QuestLinesOf(data)
+    if not title and #objectives == 0 then return end
+    local first = data.lines[1]
+    local name = type(first) == "table" and first.leftText
+    if type(name) == "string" and name ~= "" and not Compat.IsSecret(name) then fn(name, title, objectives) end
+  end))
+end
+
 -- Says a text aloud with the client's text to speech (C_VoiceChat.SpeakText, the first voice), on this computer
 -- only. true when the client took it; false when there is no such voice or call (then the caller plays a sound).
 function Compat.SpeakText(text)

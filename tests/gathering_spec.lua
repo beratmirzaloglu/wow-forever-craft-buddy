@@ -358,6 +358,76 @@ describe("Glows", function()
     for k, f in pairs(saved) do C[k] = f end
   end)
 
+  it("reads the game's own tooltip of the object in front, and learns a kind from the mouse's tooltip (Stolen Tools)", function()
+    local G, C = CG, ns.Compat
+    local saved = {}
+    for _, k in ipairs({ "GetSoftInteractGUID", "UnitCursorTexture", "GetUnitName", "GetQuestObjectives" }) do saved[k] = C[k] end
+    local oldEnum, oldProc, oldInfo = env.Enum, env.TooltipDataProcessor, env.C_TooltipInfo
+    env.Enum = { TooltipDataLineType = { QuestObjective = 8, QuestTitle = 17 }, TooltipDataType = { Item = 0, Object = 33 } }
+    local hooks = {}
+    env.TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) hooks[kind] = fn end }
+    local softTip -- what C_TooltipInfo.GetUnit("softinteract") gives
+    env.C_TooltipInfo = { GetUnit = function(unit) return unit == "softinteract" and softTip or nil end }
+    local function tip(name, title, objective)
+      local lines = { { leftText = name, type = 2 } }
+      if title then lines[#lines + 1] = { leftText = title, type = 17 } end
+      if objective then lines[#lines + 1] = { leftText = objective, type = 8 } end
+      return { lines = lines }
+    end
+    -- pure
+    expect({ C.QuestLinesOf(tip("Stolen Tools", "Stolen Saws", "1/8 Saw Blade")) }).toEqual({ "Stolen Saws", { "1/8 Saw Blade" } })
+    expect({ C.QuestLinesOf(tip("Crate")) }).toEqual({ nil, {} })
+    expect({ G.TooltipSaysQuest("Stolen Saws", { "1/8 Saw Blade" }, { "Saw Blade: 1/8" }),
+      G.TooltipSaysQuest("Stolen Saws", { "8/8 Saw Blade" }, { "Gnoll Paw: 1/8" }), G.TooltipSaysQuest("Stolen Saws", {}, {}),
+      G.TooltipSaysQuest(nil, {}, {}) }).toEqual({ true, false, true, false })
+
+    local objectives = { { key = "200:1", text = "Saw Blade: 1/8", type = "item", have = 1, need = 8 } }
+    local guid = "GameObject-0-47322-0-9925218-624265-78C1D903D1"
+    C.GetQuestObjectives = function() return objectives end
+    C.GetSoftInteractGUID = function() return guid end
+    C.UnitCursorTexture = function() return "Crosshair_Interact_64" end
+    C.GetUnitName = function() return "Stolen Tools" end
+    ns.DB:Set("questObjects", {})
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
+    ns.DB:Set("modules.Conveniences.glows.enabled", true)
+    expect(type(hooks[33])).toBe("function") -- the object tooltip hook, installed once the glows run
+    expect(G:Look()).toBeNil() -- no tooltip, no name match, nothing learned
+    -- 1. the game's tooltip of the object in front has the quest rows
+    softTip = tip("Stolen Tools", "Stolen Saws", "1/8 Saw Blade")
+    expect({ select(2, G:Look()) }).toEqual({ "quest" })
+    expect(G:LearnedFor(guid)).toBe("Saw Blade") -- and its kind is remembered
+    -- 2. without it: the mouse over one opened its tooltip
+    softTip = nil
+    ns.DB:Set("questObjects", {})
+    expect(G:Look()).toBeNil()
+    hooks[33](env.GameTooltip, tip("Stolen Tools", "Stolen Saws", "1/8 Saw Blade"))
+    expect({ select(2, G:Look()) }).toEqual({ "quest" }) -- every Stolen Tools, by name
+    hooks[33](env.GameTooltip, tip("Crate")) -- no quest rows: nothing
+    objectives[1].finished = true
+    ctl.Fire("QUEST_LOG_UPDATE")
+    expect(G:Look()).toBeNil() -- eight blades: quiet again
+    expect(ctl.errors).toEqual({})
+
+    ns.DB:Set("modules.Conveniences.glows.enabled", false)
+    for k, f in pairs(saved) do C[k] = f end
+    env.Enum, env.TooltipDataProcessor, env.C_TooltipInfo = oldEnum, oldProc, oldInfo
+  end)
+
+  it("says in /craftbuddy debug glows what was learned and what the game's tooltip says", function()
+    local C = ns.Compat
+    local guidOf, nameOf = C.GetSoftInteractGUID, C.GetUnitName
+    C.GetSoftInteractGUID = function() return "GameObject-0-47322-0-9925218-624265-78C1D903D1" end
+    C.GetUnitName = function() return "Stolen Tools" end
+    ns.DB:Set("questObjects", { [624265] = { "Saw Blade", at = 1 } })
+    local before = #ctl.chat
+    env.SlashCmdList.CRAFTBUDDY("debug glows")
+    local said = table.concat(ctl.chat, "\n", before + 1)
+    expect(said).toContain("learned Saw Blade")
+    expect(said).toContain("game tooltip no")
+    expect(ctl.errors).toEqual({})
+    C.GetSoftInteractGUID, C.GetUnitName = guidOf, nameOf
+  end)
+
   it("gathers veins, herbs and chests with the gather key, never a quest object", function()
     local G = CG
     ns.DB:Set("modules.Conveniences.glows.key", "F")
