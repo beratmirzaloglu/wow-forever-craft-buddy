@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.3
+## 1.3.1-alpha.4
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -15,6 +15,13 @@
 - **More quest objects glow.** A quest object whose name is not in your quest log, like soil you dig for something
   else, did not glow. Now CraftBuddy remembers it once you have looted or used one, and every other one of its kind
   glows while the quest still needs it. Where the game's own tooltip of the object names the quest, it glows at once.
+- **No more "blocked" message at the bank.** Opening the bank could show "CraftBuddy has been blocked from an action
+  only available to the Blizzard UI". It came from clicking a row of the skill-up guide: when the game did not pick
+  the recipe itself, CraftBuddy picked it in the profession window's list, and that left the window marked as an
+  addon's. CraftBuddy now only asks the game.
+- **Recipes you have not learned point at a trainer.** Clicking an upgrade or a route step you have not learned yet
+  did nothing (the profession window does not list it). Now the arrow points at the nearest trainer of your side who
+  teaches it, and the tooltip names them.
 
 **Türkçe**
 
@@ -31,6 +38,13 @@
 - **Daha çok görev nesnesi parlıyor.** Adı görev kaydında geçmeyen görev nesneleri (başka bir şey için kazdığın toprak
   gibi) parlamıyordu. Artık birini yağmaladığında ya da kullandığında CraftBuddy onu hatırlıyor; görev ona ihtiyaç
   duydukça aynı türün geri kalanı parlıyor. Oyunun kendi tooltip'i nesnenin görevini söylüyorsa hemen parlıyor.
+- **Bankada "engellendi" uyarısı yok.** Bankayı açınca "CraftBuddy has been blocked from an action only available to
+  the Blizzard UI" çıkabiliyordu. Sebebi beceri rehberinde bir satıra tıklamaktı: oyun tarifi kendisi seçmediğinde
+  CraftBuddy onu meslek penceresinin listesinde seçiyordu ve pencere bir addonunki sayılıyordu. CraftBuddy artık
+  sadece oyundan istiyor.
+- **Öğrenmediğin tarifler eğitmeni gösteriyor.** Henüz öğrenmediğin bir yükseltmeye ya da yol adımına tıklamak hiçbir
+  şey yapmıyordu (meslek penceresi onu listelemiyor). Artık ok, o tarifi öğreten kendi tarafının en yakın eğitmenini
+  gösteriyor; tooltip de adını söylüyor.
 
 ## 1.3.0
 

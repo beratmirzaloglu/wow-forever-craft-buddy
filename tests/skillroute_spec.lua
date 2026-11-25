@@ -204,8 +204,8 @@ describe("Skill-up guide: the route", function()
     local t = boot()
     local frame = t.Guide:GetFrame()
     click(frame.rows[1]) -- the cheapest skill-up: Linen Bandage
-    click(frame.steps[2]) -- a route step: Heavy Linen Bandage, from a trainer
-    expect(t.s.opened).toEqual({ 3275, 3276 })
+    click(frame.steps[1]) -- a route step known: Linen Bandage
+    expect(t.s.opened).toEqual({ 3275, 3275 })
     click(frame.rows[1], "LeftButton", true) -- dragged the guide: nothing opens
     click(frame.rows[1], "RightButton")
     expect(#t.s.opened).toBe(2)
@@ -219,16 +219,32 @@ describe("Skill-up guide: the route", function()
     expect(lines[#lines][1]).toBe("Click: show it in the profession window")
   end)
 
-  it("picks the recipe in the window's list when the client's request did not", function()
+  it("never picks in the window's list itself: only the client's request (user report 2026-11-25, bank blocked)", function()
     local t = boot({ window = true })
     click(t.Guide:GetFrame().rows[1])
+    t.ctl.Advance(1)
+    expect(t.s.opened).toEqual({ 3275 })
     expect(t.s.picked).toBeNil()
-    t.ctl.Advance(0.3)
-    expect(t.s.picked).toBe(3275)
-    t.s.picked, t.s.selected = nil, 3275
-    click(t.Guide:GetFrame().rows[1]) -- picked this time: the list is left alone
-    t.ctl.Advance(0.3)
-    expect(t.s.picked).toBeNil()
+  end)
+
+  it("points a recipe not learned yet at its nearest trainer, not at the profession window (user report 2026-11-25)", function()
+    local t = boot()
+    local step = t.Guide:GetFrame().steps[2] -- Heavy Linen Bandage, from a trainer, not known
+    expect(step.step.known).toBe(false)
+    local trainer = t.Guide.TrainerOf(step.step.recipe)
+    expect(trainer ~= nil and trainer.name ~= nil).toBe(true)
+    expect(t.Guide.ClickOf(step.step.recipe, false)).toBe("trainer")
+    local lines = t.Guide.StepLines(step.step)
+    expect(lines[#lines][1]).toContain("show the way to the trainer (" .. trainer.name)
+    local set
+    t.ns.Services.Waypoints.Set = function(_, spawn, title) set = { spawn = spawn, title = title } end
+    click(step)
+    expect(#t.s.opened).toBe(0) -- the window is not asked
+    expect(set ~= nil and set.title or "").toContain(trainer.name)
+    expect(set.spawn.m).toBe(trainer.m)
+    -- a recipe no trainer teaches, not known: no click, no line
+    expect(t.Guide.ClickOf({ spell = 1, source = "item" }, false)).toBeNil()
+    expect(t.Guide.OpenLine({ spell = 1, source = "item" }, false)).toBeNil()
   end)
 
   it("asks for the client's own recipe ID: the data's, else the window's one of that name or product", function()

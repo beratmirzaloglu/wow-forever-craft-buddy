@@ -1599,6 +1599,7 @@ ns.Locale:Register("enUS", {
   GUIDE_STEP_PROFESSION = "Comes with the profession",
   GUIDE_STEP_REAGENT = "{count} × {name}",
   GUIDE_TIP_OPEN = "Click: show it in the profession window",
+  GUIDE_TIP_WAY = "Click: show the way to the trainer ({name}, {zone})",
   -- Skill-up guide: tabs and upgrades (P35)
   GUIDE_FILTER_ALL = "All",
   GUIDE_FILTER_ALL_TIP = "Every colour, cheapest point first.",

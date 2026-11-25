@@ -144,26 +144,67 @@ function Guide.ClientRecipeID(recipe, recipes)
   return recipe.spell
 end
 
-Guide.SELECT_CHECK = 0.3 -- seconds: then a recipe the client's request did not pick is picked in the list
-
--- Shows a recipe in the profession window's list (P37): the client's own request first (OpenRecipe); when the
--- window has not picked it a moment later, its recipe list is asked to (Compat.SelectRecipe).
+-- Shows a recipe in the profession window's list (P37): only the client's own request (OpenRecipe). The window's
+-- list is never asked directly: calling RecipeList:SelectRecipe from CraftBuddy's code tainted the window, and the
+-- bank opening (which closes it) was then blocked (user report 2026-11-25: "CraftBuddy has been blocked from an
+-- action only available to the Blizzard UI").
 function Guide.Open(recipe)
-  local id = Guide.ClientRecipeID(recipe, live)
-  local asked = Compat.OpenRecipe(id)
-  C_Timer.After(Guide.SELECT_CHECK, function()
-    if Compat.GetSelectedRecipe() ~= id then Util.SafeCallAs("professions:guide", Compat.SelectRecipe, id) end
-  end)
-  return asked
+  return Compat.OpenRecipe(Guide.ClientRecipeID(recipe, live))
 end
 
--- The tooltip's last line when a click shows the recipe in the profession window, or nil.
-function Guide.OpenLine(recipe)
-  if not (recipe and type(recipe.spell) == "number" and Compat.CanOpenRecipe()) then return nil end
-  return { L.GUIDE_TIP_OPEN, "text.muted" }
+-- The nearest trainer of the character's side who teaches a recipe (its data's trainers), as a place, or nil: not a
+-- trainer recipe, or none CraftBuddy knows where.
+function Guide.TrainerOf(recipe)
+  local CV = Professions.CraftViews
+  if not (CV and recipe and recipe.source == "trainer" and type(recipe.trainers) == "table") then return nil end
+  local _, best = CV.RankPlaces({ trainers = recipe.trainers })
+  return best and best.m and best.x and best or nil
 end
 
--- A click (not the end of a drag) shows the row's recipe; the row lights up while it can.
+-- What a click on a row's recipe does: "open" (a known recipe: shown in the profession window), "trainer" (one not
+-- learned yet that a trainer teaches: the way to the nearest; user report 2026-11-25, an upgrade's click did
+-- nothing, the window does not list a recipe not learned), or nil. known: the character knows it.
+function Guide.ClickOf(recipe, known)
+  if not (recipe and type(recipe.spell) == "number") then return nil end
+  if known then return Compat.CanOpenRecipe() and "open" or nil end
+  return Guide.TrainerOf(recipe) and "trainer" or nil
+end
+
+-- The tooltip's last line: what a click does, or nil.
+function Guide.OpenLine(recipe, known)
+  local click = Guide.ClickOf(recipe, known)
+  if click == "open" then return { L.GUIDE_TIP_OPEN, "text.muted" } end
+  if click == "trainer" then
+    local p = Guide.TrainerOf(recipe)
+    return { L:F("GUIDE_TIP_WAY", { name = p.name or "?", zone = p.dungeon or Compat.GetMapName(p.m) or "?" }), "text.muted" }
+  end
+  return nil
+end
+
+-- Whether a row's recipe is known: the cheapest skill-ups are the window's own recipes; a route step and an upgrade
+-- say.
+local function knownOf(row)
+  if row.entry then return true end
+  local c = row.step or row.up
+  return c ~= nil and c.known == true
+end
+
+-- Points the way to the nearest trainer who teaches a recipe; false without one.
+function Guide.ToTrainer(recipe)
+  local p = Guide.TrainerOf(recipe)
+  if not p then return false end
+  ns.Services.Waypoints:Set({ m = p.m, x = p.x / 100, y = p.y / 100 },
+    L:F("MISSING_WAYPOINT", { recipe = recipe.name or recipeName(recipe), place = p.name or "?" }))
+  return true
+end
+
+-- What a click on a row does now (Guide.ClickOf), and its recipe.
+local function clickOf(row)
+  local recipe = recipeOf(row)
+  return recipe and Guide.ClickOf(recipe, knownOf(row)), recipe
+end
+
+-- A click (not the end of a drag) shows the row's recipe, or the way to its trainer; the row lights up while it can.
 local function clickable(row)
   row.hover = Widgets.RoundedTexture(row, "BACKGROUND", "control", 0)
   row.hover:ClearAllPoints()
@@ -171,15 +212,19 @@ local function clickable(row)
   row.hover:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", Theme.space[1], 0)
   Widgets.PaintOrHide(row.hover, nil)
   row:HookScript("OnEnter", function()
-    Widgets.PaintOrHide(row.hover, (recipeOf(row) and Compat.CanOpenRecipe()) and "bg.hover" or nil)
+    Widgets.PaintOrHide(row.hover, clickOf(row) and "bg.hover" or nil)
   end)
   row:HookScript("OnLeave", function() Widgets.PaintOrHide(row.hover, nil) end)
   row:HookScript("OnDragStart", function() row.dragged = true end)
   row:SetScript("OnMouseDown", function() row.dragged = false end)
   row:SetScript("OnMouseUp", function(_, button)
     if button ~= "LeftButton" or row.dragged then return end
-    local recipe = recipeOf(row)
-    if recipe then Util.SafeCallAs("professions:guide", Guide.Open, recipe) end
+    local click, recipe = clickOf(row)
+    if click == "open" then
+      Util.SafeCallAs("professions:guide", Guide.Open, recipe)
+    elseif click == "trainer" then
+      Util.SafeCallAs("professions:guide", Guide.ToTrainer, recipe)
+    end
   end)
 end
 
@@ -214,7 +259,7 @@ function Guide.EntryLines(e)
   if e.unknown then lines[#lines + 1] = { L.GUIDE_TIP_UNKNOWN, "warning" } end
   if e.estimated then lines[#lines + 1] = { L.GUIDE_TIP_ESTIMATE, "warning" } end
   lines[#lines + 1] = { L:P("GUIDE_TIP_CAN_MAKE", e.canMake), e.canMake > 0 and "success" or "text.muted" }
-  lines[#lines + 1] = Guide.OpenLine(e.recipe)
+  lines[#lines + 1] = Guide.OpenLine(e.recipe, true)
   return lines
 end
 
@@ -270,7 +315,7 @@ function Guide.StepLines(step)
     lines[#lines + 1] = { L:F("GUIDE_STEP_REAGENT", { count = reagent.count * step.crafts, name = itemName(reagent.itemID) }),
       "text.primary" }
   end
-  local open = Guide.OpenLine(r)
+  local open = Guide.OpenLine(r, step.known)
   if open then
     lines[#lines + 1] = { spacer = true }
     lines[#lines + 1] = open
@@ -314,7 +359,7 @@ function Guide.UpgradeLines(c)
       lines[#lines + 1] = { L:F("GUIDE_STEP_REAGENT", { count = reagent.count, name = itemName(reagent.itemID) }), "text.primary" }
     end
   end
-  local open = Guide.OpenLine(r)
+  local open = Guide.OpenLine(r, c.known)
   if open then
     lines[#lines + 1] = { spacer = true }
     lines[#lines + 1] = open

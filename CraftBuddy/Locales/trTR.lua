@@ -1600,6 +1600,7 @@ ns.Locale:Register("trTR", {
   GUIDE_STEP_PROFESSION = "Meslekle birlikte gelir",
   GUIDE_STEP_REAGENT = "{count} × {name}",
   GUIDE_TIP_OPEN = "Tıkla: meslek penceresinde göster",
+  GUIDE_TIP_WAY = "Tıkla: eğitmene yolu göster ({name}, {zone})",
   -- Beceri rehberi: sekmeler ve yükseltmeler (P35)
   GUIDE_FILTER_ALL = "Tümü",
   GUIDE_FILTER_ALL_TIP = "Bütün renkler, en ucuz puan önce.",

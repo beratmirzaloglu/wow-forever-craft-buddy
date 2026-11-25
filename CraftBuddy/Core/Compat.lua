@@ -2066,18 +2066,6 @@ function Compat.OpenRecipe(recipeID)
   return (pcall(C_TradeSkillUI.OpenRecipe, recipeID))
 end
 
--- Picks a recipe in the profession window's list (Forever's ProfessionsFrame: RecipeList:SelectRecipe(info, scroll)),
--- when the client's request (OpenRecipe) did not. Only a call of the list's own method; nothing is replaced. false
--- when the window, the method or the recipe is not there.
-function Compat.SelectRecipe(recipeID)
-  local list = resolve("ProfessionsFrame.CraftingPage.RecipeList")
-  local ui = C_TradeSkillUI
-  if type(list) ~= "table" or type(list.SelectRecipe) ~= "function" or not (ui and ui.GetRecipeInfo) then return false end
-  local info = try(ui.GetRecipeInfo, recipeID)
-  if type(info) ~= "table" then return false end
-  return (pcall(list.SelectRecipe, list, info, true))
-end
-
 -- The skill line of the open profession window (171, 197, ...), or nil while the client does not say yet. Cheap: no
 -- recipe is read (the auto-open of the CraftBuddy window asks on every list update).
 function Compat.GetTradeSkillLine()
