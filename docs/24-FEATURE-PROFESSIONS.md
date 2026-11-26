@@ -191,6 +191,11 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - **Bir basış = bir enchant.** "Eski enchantın yerine geçsin mi?" sorusunu cevaplayan `ReplaceEnchant` korumalı: sadece oyuncunun kendi basışı cevaplayabilir. Basış soruyu açmadan geçer: makronun ikinci satırı `/click StaticPopup<n>Button1`.
 - Her basıştan hemen önce (`PreClick`, savaş dışında) o basışın makrosu kurulur (`Guide.EnchantPress`, saf): soru açıksa sadece onu cevaplar; hedef yuvası boşsa (`Compat.EnchantTargetEmpty`: `SchematicForm` işleminin `GetEnchantAllocation`'ı, doğrulanmadı) boş makro ve sohbete "önce eşyayı hedef yuvasına koy"; meslek penceresinin Enchant düğmesi hazırsa `/run …CreateButton:Click()` + `/click`; değilse boş makro ve sohbete neden.
 
+## Alt + tık ile disenchant (`AltDisenchant.lua`, docs/26 §10.5 #1)
+
+- Anahtar `modules.Professions.altDisenchant.enabled`, varsayılan `auto` (Enchanting bilen karakterde açık). **Sadece Enchanting sayfasının ⚙ Ayarlar panelinde** (`altDisenchant` kartı, başlıktaki anahtar; kullanıcı isteği 2026-11-26: Ayarlar → Özellikler'de aranıp bulunamadı, "sadece orada olsun"). Özellikler listesinde ve ilk kurulumun özet listesinde yok (`listed = false`); kayıtlı kaldığı için arama onu bulur ve "Her şeyi kapat" onu da kapatır.
+- Test: `tests/enchantsettings_spec.lua`.
+
 ## Meslek penceresiyle aç (`AutoOpen.lua`, kullanıcı isteği)
 
 - Anahtar `modules.Professions.autoOpen.enabled`, **varsayılan kapalı**; Ayarlar → Özellikler → Üretim (`professions.autoOpen`).

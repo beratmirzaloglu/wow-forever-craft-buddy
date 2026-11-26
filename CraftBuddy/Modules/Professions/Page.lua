@@ -607,6 +607,15 @@ function Page.Groups()
           onClick = function() Professions.Guide:SetEnchantKey(nil); relayout() end,
           visible = function() return Professions.Guide.EnchantKey() ~= nil end },
       } },
+    -- Alt + click to disenchant in the bags (AltDisenchant.lua; user request 2026-11-26: only here, not under
+    -- Settings → Features). Its default follows Enchanting ("auto"); the switch writes true or false.
+    { id = "altDisenchant", titleKey = "ALTDE_CARD", descKey = "ALTDE_DESC", icon = "spark", section = "PROF_SECTION_SKILL",
+      visible = function()
+        local ProfPage = Professions.ProfPage
+        return ProfPage ~= nil and ProfPage:GetShown() == "ENCHANTING"
+      end,
+      switch = { get = function() return M:Switch("altDisenchant.enabled") end, set = write("altDisenchant.enabled") },
+      rows = {} },
     { id = "guide", titleKey = "GUIDE_CARD", descKey = "GUIDE_DESC", icon = "flask", section = "PROF_SECTION_SKILL",
       switch = { get = on("guide", "enabled"), set = write("guide.enabled") },
       rows = {

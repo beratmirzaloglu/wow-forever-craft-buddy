@@ -445,7 +445,7 @@ local function layoutFeatures()
   if not dialog.featIds then
     dialog.featIds = {}
     for _, def in ipairs(ns.Services.Features:List()) do
-      if ns.Services.Features:IsOn(def.id) then dialog.featIds[#dialog.featIds + 1] = def end
+      if def.listed ~= false and ns.Services.Features:IsOn(def.id) then dialog.featIds[#dialog.featIds + 1] = def end
     end
   end
   ns.UI.Text.Set(dialog.featSubtitle, #dialog.featIds > 0 and "FEATURES_STEP_SUBTITLE" or "FEATURES_STEP_EMPTY")

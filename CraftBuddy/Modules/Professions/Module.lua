@@ -203,7 +203,7 @@ function M:OnEnable()
   Features:RegisterPath({ id = "professions.fishAlerts", owner = self.name, order = 3, section = "gathering", labelKey = "FISH_ALERTS_CARD",
     descKey = "FISH_ALERTS_DESC", icon = "bell", page = "Prof:FISHING" }, M.PATH .. "fishAlerts.enabled")
   Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
-    descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING",
+    descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING", listed = false, -- its switch: the Enchanting page only
     get = function() return M:Switch("altDisenchant.enabled") end }, M.PATH .. "altDisenchant.enabled")
   Features:RegisterPath({ id = "professions.minimapRoute", owner = self.name, order = 7.5, section = "gathering", labelKey = "TRAIL_CARD",
     descKey = "TRAIL_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "minimapRoute.enabled")

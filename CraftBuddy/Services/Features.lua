@@ -7,7 +7,8 @@
 --     labelKey = "CONV_REPAIR_TITLE", descKey = "CONV_REPAIR_DESC", icon = "hammer",
 --     page = "Conveniences",                 -- where the feature is set up
 --     get = fn() -> bool, set = fn(bool),
---   })
+--     listed = false,                        -- optional: not a switch in Settings → Features or the welcome's
+--   })                                       --   list (its own page has it); "Turn everything off" still reaches it
 --   Features:List() (in the sidebar's order, then order) · Get(id) · IsOn(id) · Set(id, on) · Count()
 --   Features:Apply(ids)                      -- switches these on (a preset); unknown ids are skipped
 --   Features:UnregisterOwner(owner)         -- ModuleManager, when a module is switched off

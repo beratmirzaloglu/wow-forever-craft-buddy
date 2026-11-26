@@ -184,8 +184,9 @@ ProfPage:RegisterView("disenchant", {
   onHide = function() ns.Events:OffAll(OWNER) end,
 })
 
--- Enchanting: the crafting tabs, its settings (the Enchant button's key, Page.lua) and Disenchant.
+-- Enchanting: the crafting tabs, its settings (the Enchant button's key and Alt + click to disenchant, Page.lua) and
+-- Disenchant.
 ProfPage.EXTRA.ENCHANTING = {
-  { id = "settings", labelKey = "PROFPAGE_TAB_SETTINGS", cards = { "enchantKey" } },
+  { id = "settings", labelKey = "PROFPAGE_TAB_SETTINGS", cards = { "enchantKey", "altDisenchant" } },
   { id = "disenchant", labelKey = "PROFPAGE_TAB_DISENCHANT", view = "disenchant" },
 }

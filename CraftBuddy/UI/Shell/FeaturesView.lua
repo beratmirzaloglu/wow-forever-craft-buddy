@@ -178,7 +178,10 @@ function Methods:Relayout()
   if width <= 0 then width = 560 end
   self.child:SetWidth(width)
   local F = Features()
-  local list = F:List()
+  local list = {}
+  for _, f in ipairs(F:List()) do
+    if f.listed ~= false then list[#list + 1] = f end -- a switch kept on its own page (Alt + click disenchant)
+  end
   local on, total = F:Count()
   local y = layoutBand(self, on, total) + Theme.space[6]
   local by = Pure.BySection(list)
