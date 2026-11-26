@@ -238,6 +238,43 @@ function CraftViews.Compute(key)
   return data
 end
 
+-- What the character's known recipes make, for "make it yourself" (Logic.MakeCover, Logic.CheapestEach): item ->
+-- { { spell, made, reagents, line } }. Every profession it has but Mining (its smelting is SmeltCover's: the ore in
+-- the bags) and the gathering ones; only recipes the profession window showed as known.
+local GATHERING_LINES = { [186] = true, [182] = true, [393] = true, [356] = true }
+function CraftViews.Makeable()
+  local out = {}
+  for _, p in ipairs(ns.Services.Player:GetProfessions()) do
+    local prof = ns.Data.ProfessionByKey[p.key]
+    local line = prof and prof.skillLine
+    local set = line and not GATHERING_LINES[line] and ns.Services.Characters:KnownSet(line)
+    if set then
+      for _, r in ipairs(M():RecipesFor(line)) do
+        if r.item and set[r.spell] and #(r.reagents or {}) > 0 then
+          out[r.item] = out[r.item] or {}
+          table.insert(out[r.item], { spell = r.spell, made = r.made or 1, reagents = r.reagents, line = line })
+        end
+      end
+    end
+  end
+  return out
+end
+
+-- A reagent's price that counts making it from a known recipe when that is cheaper (Logic.CheapestEach), kept per call.
+local function withMaking(priceOf, makes)
+  if next(makes) == nil then return priceOf end
+  local seen = {}
+  return function(id)
+    local v = seen[id]
+    if v == nil then
+      v = makes[id] and Logic.CheapestEach(id, makes, priceOf) or priceOf(id)
+      seen[id] = v or false
+    end
+    return v or nil
+  end
+end
+CraftViews.WithMaking = withMaking
+
 function CraftViews.ComputeNow(key)
   local line = lineOf(key)
   local entry = ns.Services.Player:GetProfession(key)
@@ -245,7 +282,8 @@ function CraftViews.ComputeNow(key)
   local recipes = M():RecipesFor(line)
   local set = ns.Services.Characters:KnownSet(line)
   local estimates = {}
-  local priceOf = costFn(db().mode, estimates)
+  -- a reagent the character makes itself for less counts at that price (user report 2026-11-26: Bolts of Linen Cloth)
+  local priceOf = withMaking(costFn(db().mode, estimates), CraftViews.Makeable())
   local auctionSale = db().auctionSale == true
   local path = Logic.FullPath({ recipes = recipes, from = rank, max = max, to = Logic.SKILL_TOP, priceOf = priceOf,
     known = function(r) return set ~= nil and set[r.spell] == true end,
@@ -895,7 +933,7 @@ function CraftViews.SendToAuctionator(name, list)
   local api = auctionatorList()
   if not api or ns.Integrations:GetState("auctionator") ~= "active" then return false end
   local terms = {}
-  for _, e in ipairs(list) do
+  for _, e in ipairs(CraftViews.AuctionNeeds(list)) do
     if e.missing > 0 then
       local item = itemName(e.itemID)
       if item then
@@ -935,6 +973,29 @@ local function coverBySmelting(list)
   return Logic.SmeltCover(list, CraftViews.Smeltable(), Compat.GetItemCountAll)
 end
 
+-- A list's reagents that a known recipe makes for less than they cost to buy (Logic.MakeCover), then the bars the ore
+-- covers. have(itemID) -> count (bags, bank, alts; the queue adds what its crafts make).
+local function cover(list, have)
+  local Prices = ns.Services.Prices
+  local mode = db().mode
+  Logic.MakeCover(list, CraftViews.Makeable(), function(id) return (Prices:Cost(id, mode)) end, have)
+  return coverBySmelting(list)
+end
+CraftViews.Cover = cover
+
+-- What of a list to look for at the auction house: what is missing and not cheaper at a vendor (user report
+-- 2026-11-26: Coarse Thread went to Auctionator; a vendor sells it for 10 copper). -> entries
+function CraftViews.AuctionNeeds(list)
+  local Prices, mode, out = ns.Services.Prices, db().mode, {}
+  for _, e in ipairs(list or {}) do
+    if e.missing > 0 then
+      local _, source = Prices:Cost(e.itemID, mode)
+      if source ~= "vendor" and source ~= "gather" then out[#out + 1] = e end
+    end
+  end
+  return out
+end
+
 -- What a list of reagents costs to buy: the missing ones at the cheapest price, and how many are missing.
 local function missingCost(list, priceOf)
   local cost, missing = 0, 0
@@ -964,6 +1025,17 @@ local function reagentRows(view, list, y)
     local caption = L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where
     local alts = Chars:AltCount(e.itemID)
     if alts > 0 then caption = caption .. L.LIST_SEPARATOR .. L:F("SHOP_ALTS", { n = alts }) end
+    if e.make then
+      -- made from a known recipe for less than it costs to buy (Logic.MakeCover)
+      local text = L:F("SHOP_MAKE", { n = e.make.casts * e.make.made })
+      if e.make.save and e.make.save > 0 then text = text .. L.LIST_SEPARATOR .. L:F("SHOP_MAKE_SAVE", { save = coin(e.make.save) }) end
+      caption = caption .. L.LIST_SEPARATOR .. Theme.wrap("accent", text)
+    end
+    if e.from and #e.from > 0 then
+      local names = {}
+      for i, id in ipairs(e.from) do names[i] = itemName(id) or ("#" .. id) end
+      caption = caption .. L.LIST_SEPARATOR .. L:F("SHOP_FOR", { list = table.concat(names, L.LIST_COMMA) })
+    end
     if (e.smelt or 0) > 0 then
       -- the smelts, not the bars (Smelt Bronze makes 2), and the smelts they need first (user request 2026-11-17)
       local text = (e.made or 1) > 1 and L:F("SHOP_SMELT_MAKES", { casts = e.casts, made = e.made, n = e.smelt })
@@ -979,6 +1051,9 @@ local function reagentRows(view, list, y)
     if e.missing > 0 then
       row.value:SetText(L:F("SHOP_MISSING", { n = e.missing }))
       Widgets.TextColor(row.value, "warning")
+    elseif e.make then
+      row.value:SetText(L:F("SHOP_MAKE_SHORT", { n = e.make.casts * e.make.made }))
+      Widgets.TextColor(row.value, "accent")
     else
       local done = Theme.iconMarkup("check", "success") -- ✓ is not in the game font
       row.value:SetText(done)
@@ -994,7 +1069,8 @@ local function shoppingRelayout(view)
   view.area.child:SetWidth(width - Theme.space[2])
   local c = CraftViews.Compute(view.key)
   local Chars = ns.Services.Characters
-  local list = coverBySmelting(Logic.ShoppingList(c.path.reagents, function(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end))
+  local function have(id) return Compat.GetItemCountAll(id) + (Chars:AltCount(id)) end
+  local list = cover(Logic.ShoppingList(c.path.reagents, have), have)
   view.list = list
   rowPool(view)
   local cost, missing = missingCost(list, c.priceOf)
@@ -1004,7 +1080,7 @@ local function shoppingRelayout(view)
   view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + 6))
   view.send:ClearAllPoints()
   view.send:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
-  view.send:SetShown(auctionatorList() ~= nil and missing > 0)
+  view.send:SetShown(auctionatorList() ~= nil and #CraftViews.AuctionNeeds(list) > 0)
   view.summary:SetPoint("RIGHT", view.area.child, "RIGHT", -(view.send:IsShown() and view.send:GetWidth() + Theme.space[3] or 0), 0)
   y = y + Theme.size.control + Theme.space[3]
   y = showNote(view, view.note, y, "SHOP_COUNTED")
@@ -1352,11 +1428,19 @@ local function queueRelayout(view)
     y = placeRow(view, row, y)
   end
   -- every reagent the queue needs: what the bags and the bank hold, what is missing, what that costs
-  local list = coverBySmelting(Logic.ShoppingList(Logic.QueueReagents(plain, function(spell) return bySpell[spell] end),
-    Compat.GetItemCountAll))
+  -- what the queued crafts make counts as had (a queued Bolt of Linen Cloth covers the gloves' bolt)
+  local produced = {}
+  for _, e in ipairs(plain) do
+    local recipe = bySpell[e.spell]
+    if recipe and recipe.item then
+      produced[recipe.item] = (produced[recipe.item] or 0) + (tonumber(e.count) or 0) * (recipe.made or 1)
+    end
+  end
+  local function have(id) return Compat.GetItemCountAll(id) + (produced[id] or 0) end
+  local list = cover(Logic.ShoppingList(Logic.QueueReagents(plain, function(spell) return bySpell[spell] end), have), have)
   view.list = list
   view.reagents:SetShown(#list > 0)
-  view.send:SetShown(#list > 0 and auctionatorList() ~= nil and list[1].missing > 0)
+  view.send:SetShown(#list > 0 and auctionatorList() ~= nil and #CraftViews.AuctionNeeds(list) > 0)
   if #list > 0 then
     local estimates = {}
     local cost, missing = missingCost(list, costFn(db().mode, estimates))
@@ -1382,12 +1466,37 @@ local function queueRelayout(view)
       view.smelt:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
       y = y + Theme.size.control + Theme.space[2]
     end
+    -- one click queues the crafts the list makes itself, ahead of what needs them (Logic.MakeCover)
+    local makes = list.makes or {}
+    view.make:SetShown(#makes > 0)
+    if view.make:IsShown() then
+      view.makes = makes
+      view.make:SetTextKey("QUEUE_MAKE", { n = #makes })
+      view.make:ClearAllPoints()
+      view.make:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+      y = y + Theme.size.control + Theme.space[2]
+    end
     y = reagentRows(view, list, y)
   else
     view.smelt:Hide()
+    view.make:Hide()
   end
   hideRest(view)
   view.area:SetContentHeight(y + Theme.space[4])
+end
+
+-- Queues the crafts a list makes itself (list.makes, the deepest first), each at the top of its profession's queue so
+-- it is crafted before what needs it; a craft already queued gets the casts added, not a second row.
+function CraftViews.QueueMakes(makes)
+  for i = #makes, 1, -1 do
+    local m = makes[i]
+    local name = itemName(m.itemID)
+    local before = Queue:Count(m.line)
+    local e = Queue:Add(m.spell, m.casts, m.line, name)
+    if e then e.item = m.itemID end
+    local after = Queue:Count(m.line)
+    if after > before then Queue:Move(m.line, after, 1) end -- a new row: to the top
+  end
 end
 
 local function createQueue(parent, key)
@@ -1422,6 +1531,10 @@ local function createQueue(parent, key)
       end
     end
     Widgets.Flash(view.smelt, 0.4)
+  end })
+  view.make = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "QUEUE_MAKE", onClick = function()
+    CraftViews.QueueMakes(view.makes or {})
+    Widgets.Flash(view.make, 0.4)
   end })
   view.send = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "SHOP_SEND", onClick = function()
     local name = L:F("QUEUE_LIST_NAME", { profession = L:Term("PROF_" .. view.key) })

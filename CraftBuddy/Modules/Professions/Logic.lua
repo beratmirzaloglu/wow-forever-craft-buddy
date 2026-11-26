@@ -1104,6 +1104,116 @@ function Logic.ShoppingList(reagents, have)
   return list
 end
 
+-- What the character can make itself for less than it costs to buy (user report 2026-11-26: the queue had 90 Bolts
+-- of Linen Cloth bought at the auction house; two Linen Cloth make one for less). list: Logic.ShoppingList entries;
+-- makes: item -> { { spell, made, reagents = { { itemID, count } }, line } } (known recipes, CraftViews.Makeable);
+-- priceOf(itemID) -> copper | nil (the cheapest way to buy); have(itemID) -> count.
+-- An entry still missing whose item a recipe makes for less a piece (reagents at priceOf / made) than priceOf, or
+-- that cannot be bought at all, gets make = { spell, line, casts, made, each, buy, save } and missing 0; the
+-- reagents of those casts join the list (an entry already there needs more; a new one has from = { itemID }) and are
+-- looked at the same way, MAKE_DEPTH steps down. list.makes: every make, the deepest first (made first).
+Logic.MAKE_DEPTH = 2
+Logic.COOLDOWN_SPELLS = { -- once a day or so: not a way to make dozens (Mooncloth, the transmutes, Refined Salt)
+  [18560] = true, [17187] = true, [11479] = true, [11480] = true, [17559] = true, [17560] = true, [17561] = true,
+  [17562] = true, [17563] = true, [17564] = true, [17565] = true, [17566] = true, [19566] = true,
+}
+
+function Logic.MakeCover(list, makes, priceOf, have)
+  local byItem = {}
+  for _, e in ipairs(list) do byItem[e.itemID] = e end
+  local function count(id) return tonumber(have(id)) or 0 end
+  -- the cheapest recipe for one piece, or nil when a reagent has no price
+  local function best(id)
+    local pick, pickEach
+    for _, r in ipairs(makes[id] or {}) do
+      if not Logic.COOLDOWN_SPELLS[r.spell] then
+        local total = 0
+        for _, g in ipairs(r.reagents or {}) do
+          local p = g.itemID ~= id and priceOf(g.itemID) or nil
+          if not p then total = nil break end
+          total = total + p * g.count
+        end
+        if total and #(r.reagents or {}) > 0 then
+          local each = total / (r.made or 1)
+          if not pickEach or each < pickEach then pick, pickEach = r, each end
+        end
+      end
+    end
+    return pick, pickEach
+  end
+  local made, order = {}, {}
+  local function need(id, n, from, depth)
+    local e = byItem[id]
+    if e then
+      e.need = e.need + n
+    else
+      e = { itemID = id, need = n, from = {} }
+      byItem[id], list[#list + 1] = e, e
+    end
+    if from then
+      e.from = e.from or {}
+      e.from[#e.from + 1] = from
+    end
+    local h = count(id)
+    e.have = math_min(h, e.need)
+    e.missing = math_max(0, e.need - h - (e.make and e.make.casts * e.make.made or 0))
+    e.depth = math_max(e.depth or 0, depth)
+  end
+  local function consider(e, depth)
+    if e.missing <= 0 or made[e.itemID] or depth >= Logic.MAKE_DEPTH then return end
+    local r, each = best(e.itemID)
+    if not r then return end
+    local buy = priceOf(e.itemID)
+    if buy and each >= buy then return end
+    made[e.itemID] = true
+    local per = r.made or 1
+    local casts = math.ceil(e.missing / per)
+    e.make = { spell = r.spell, line = r.line, casts = casts, made = per, each = math_floor(each + 0.5), buy = buy,
+      save = buy and math_floor((buy - each) * e.missing + 0.5) or nil }
+    e.missing = 0
+    order[#order + 1] = { itemID = e.itemID, spell = r.spell, line = r.line, casts = casts, depth = depth }
+    for _, g in ipairs(r.reagents) do
+      need(g.itemID, g.count * casts, e.itemID, depth + 1)
+      consider(byItem[g.itemID], depth + 1)
+    end
+  end
+  local start = {}
+  for i, e in ipairs(list) do start[i] = e end
+  for _, e in ipairs(start) do consider(e, 0) end
+  table_sort(list, function(a, b)
+    if (a.missing > 0) ~= (b.missing > 0) then return a.missing > 0 end
+    if a.need ~= b.need then return a.need > b.need end
+    return a.itemID < b.itemID
+  end)
+  table_sort(order, function(x, y)
+    if x.depth ~= y.depth then return x.depth > y.depth end
+    return x.itemID < y.itemID
+  end)
+  list.makes = order
+  return list
+end
+
+-- What one piece of an item costs at the cheapest (pure): bought (priceOf) or made by one of makes' recipes from
+-- bought reagents (one step down), whichever is less. For the guide's route and costs.
+function Logic.CheapestEach(id, makes, priceOf)
+  local buy = priceOf(id)
+  for _, r in ipairs(makes and makes[id] or {}) do
+    if not Logic.COOLDOWN_SPELLS[r.spell] and #(r.reagents or {}) > 0 then
+      local total = 0
+      for _, g in ipairs(r.reagents) do
+        local p = g.itemID ~= id and priceOf(g.itemID) or nil
+        if not p then total = nil break end
+        total = total + p * g.count
+      end
+      if total then
+        local each = total / (r.made or 1)
+        if not buy or each < buy then buy = each end
+      end
+    end
+  end
+  return buy
+end
+
 -- What the character can smelt itself (user request 2026-11-16: 10 Copper Ore in the bags did not count against the
 -- 50 Copper Bars the queue needs). list: Logic.ShoppingList entries; smelt: item -> { made, reagents = { { itemID,
 -- count } } } of the recipes the character can use (Mining's, known); have(itemID) -> count in the bags and bank.
