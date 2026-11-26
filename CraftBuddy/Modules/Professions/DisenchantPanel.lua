@@ -39,6 +39,8 @@ local rows = {}
 local watching, open, pending, dismissed = false, false, false, false
 local hooked = {}
 local list = {}
+local retries = 0
+local schedule -- below
 local place -- below
 
 local function M() return Professions.Module end
@@ -110,11 +112,14 @@ end
 
 local function rowTip(row)
   local n, quality = Compat.GetItemDisplay(row.itemID)
-  return {
+  local lines = {
     { n or ("#" .. tostring(row.itemID)), quality and ("quality." .. quality) or "text.primary" },
     { row.value:GetText() or "", "text.secondary" },
-    { L.DEPANEL_TIP, "text.muted" },
   }
+  local warn = row.item and Professions.Disenchant.UpgradeTip(row.item)
+  if warn then lines[#lines + 1] = warn end
+  lines[#lines + 1] = { warn and L.DEPANEL_TIP_SHIFT or L.DEPANEL_TIP, "text.muted" }
+  return lines
 end
 
 -- A row: CraftBuddy's frame in the panel (icon, name, value, hover) and an invisible secure button over it that
@@ -193,6 +198,13 @@ function DePanel:Update()
   if not frame then build() end
   local D = Professions.Disenchant
   list = D.List(Compat.GetBagItems(), function(id) return (Compat.GetItemClass(id)) end, D.Ignored())
+  local _, pending = D.MarkUpgrades(list, D.UpgradeOf) -- upgrades last, Shift + click only
+  if pending > 0 and retries < D.RETRIES then
+    retries = retries + 1
+    C_Timer.After(D.RETRY, function() if open then schedule() end end)
+  elseif pending == 0 then
+    retries = 0
+  end
   local space = Theme.space
   frame.count:SetText(#list > 0 and tostring(#list) or "")
   local y = space[3] + Widgets.TextHeight(frame.title) + space[2]
@@ -207,9 +219,11 @@ function DePanel:Update()
     local n, quality, icon = Compat.GetItemDisplay(item.itemID)
     if not n then Compat.RequestItem(item.itemID) end
     row.itemID, row.at = item.itemID, { bag = item.bag, slot = item.slot }
-    D.Arm(row.secure, item)
+    D.Arm(row.secure, item, true)
     row.icon:SetIcon(icon)
-    row.name:SetText(n or ("#" .. item.itemID))
+    row.item = item
+    local up = D.UpgradeText(item)
+    row.name:SetText((n or ("#" .. item.itemID)) .. (up ~= "" and ("  " .. up) or ""))
     Widgets.TextColor(row.name, quality and ("quality." .. quality) or "text.primary")
     local text, token = worth(item)
     row.value:SetText(text)
@@ -239,7 +253,7 @@ function DePanel:Update()
   frame:SetHeight(y + space[3])
 end
 
-local function schedule()
+function schedule()
   if pending then return end
   pending = true
   C_Timer.After(DePanel.DELAY, function()

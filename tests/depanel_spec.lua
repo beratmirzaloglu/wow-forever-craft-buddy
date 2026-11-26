@@ -48,8 +48,8 @@ describe("Disenchant list beside the profession window", function()
     expect({ #rows, rows[1]:IsShown(), rows[1].name:GetText() }).toEqual({ 10, true, "Item 101" })
     -- a click: Disenchant on that bag slot (type spell with a target, not a macro: user report 2026-11-26)
     local secure = rows[3].secure
-    expect({ secure:GetAttribute("type"), secure:GetAttribute("spell"), secure:GetAttribute("target-bag"),
-      secure:GetAttribute("target-slot"), secure:GetAttribute("macrotext") }).toEqual({ "spell", "Disenchant", 0, 3, nil })
+    expect({ secure:GetAttribute("type1"), secure:GetAttribute("type"), secure:GetAttribute("spell"), secure:GetAttribute("target-bag"),
+      secure:GetAttribute("target-slot"), secure:GetAttribute("macrotext") }).toEqual({ "spell", nil, "Disenchant", 0, 3, nil })
     expect(frame.note:GetText()).toBe("2 more on the Enchanting page's Disenchant tab")
     -- the secure button is placed over its row, never anchored to it (or the panel could not hide in combat)
     expect({ secure.target, secure:GetNumPoints() }).toEqual({ rows[3], 0 })
@@ -160,5 +160,51 @@ describe("Secure buttons are placed, never anchored (user report 2026-11-26)", f
     expect(P.Guide:GetFrame()).toBeNil()
     expect(P.Guide.TabsOut(window, ctl.CreateFrame("Frame"))).toBe(0) -- the guide's frame is nil: no error
     window.GetRight = nil
+  end)
+end)
+
+describe("Upgrades on the disenchant lists (user request 2026-11-26)", function()
+  local U = ns.Services.Upgrades
+  local saved = { Resolve = U.Resolve, Amount = U.Amount, Ask = U.Ask, Name = U.Name }
+  local answers = {}
+
+  it("marks Pawn's upgrades, puts them last, and lets only Shift + click disenchant them", function()
+    U.Resolve = function() return "pawn" end
+    U.Name = function() return "Pawn" end
+    U.Amount = function(_, _, link) return answers[link] and answers[link].pct or 0 end
+    U.Ask = function(_, _, link) if answers[link] then return answers[link].up end return false end
+    for i, item in ipairs(BAG) do item.link = "link" .. i end
+    answers.link1 = { up = true, pct = 12 }
+    answers.link2 = { up = nil, pct = nil } -- Pawn has not answered yet
+    ns.DB:Set("modules.Professions.deWindow.enabled", true)
+    ctl.Advance(1)
+    openWindow()
+    local list = D:GetList()
+    expect({ list[1].itemID, list[1].up, list[#list - 1].itemID, list[#list].itemID }).toEqual({ 103, false, 101, 102 })
+    expect({ list[#list - 1].up, list[#list - 1].pct, list[#list].up }).toEqual({ true, 12, nil })
+    -- a plain item: a click; an upgrade (or no answer yet) is only shown when it fits, so check the arming itself
+    local rows = D:GetRows()
+    expect({ rows[1].secure:GetAttribute("type1"), rows[1].secure:GetAttribute("shift-type1") }).toEqual({ "spell", nil })
+    local probe = ctl.CreateFrame("Button")
+    P.Disenchant.Arm(probe, list[#list - 1], true)
+    expect({ probe:GetAttribute("type1"), probe:GetAttribute("shift-type1"), probe:GetAttribute("target-bag") }).toEqual({ nil, "spell", 0 })
+    P.Disenchant.Arm(probe, list[#list], true)
+    expect(probe:GetAttribute("shift-type1")).toBe("spell")
+    -- the words: green "upgrade +12%" after the name, and the tooltip says Shift
+    expect(P.Disenchant.UpgradeText(list[#list - 1])).toContain("upgrade +12%")
+    expect(P.Disenchant.UpgradeTip(list[#list - 1])[1]).toBe("Pawn calls it an upgrade: only Shift + click disenchants it.")
+    expect(P.Disenchant.NextSafe(list).itemID).toBe(103) -- the tab's big button never takes an upgrade
+    for k, v in pairs(saved) do U[k] = v end
+    for _, item in ipairs(BAG) do item.link = nil end
+    window:Hide()
+    ctl.Advance(1)
+    ns.DB:Set("modules.Professions.deWindow.enabled", false)
+    ctl.Advance(1)
+  end)
+
+  it("marks nothing when there is no upgrade source", function()
+    local list = { { itemID = 1, bag = 0, slot = 1 } }
+    P.Disenchant.MarkUpgrades(list, P.Disenchant.UpgradeOf)
+    expect({ list[1].up, P.Disenchant.NextSafe(list).itemID }).toEqual({ false, 1 })
   end)
 end)

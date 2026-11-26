@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.9
+## 1.3.1-alpha.10
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -45,6 +45,9 @@
   (right-click still keeps it out of the list), and the button at the top no longer looks dim.
 - **The disenchant panel sits under the guide.** It opened on top of the skill-up guide the first time; it now moves
   under it as soon as the guide shows.
+- **Upgrades are safe from disenchanting.** On the Disenchant tab and panel, an item Pawn (or ForeverGear) calls an
+  upgrade shows "upgrade +12%" in green and sits at the bottom; only Shift + click disenchants it, and the
+  "Disenchant next" button skips it.
 
 **Türkçe**
 
@@ -90,6 +93,9 @@
   disenchant ediliyor (sağ tık yine listeden çıkarır); üstteki düğme de artık soluk görünmüyor.
 - **Disenchant paneli rehberin altında.** İlk açılışta beceri rehberinin üstüne açılıyordu; artık rehber görünür
   görünmez onun altına geçiyor.
+- **Yükseltmeler disenchant'tan korunuyor.** Disenchant sekmesinde ve panelde Pawn'ın (ya da ForeverGear'ın) yükseltme
+  saydığı eşyanın yanında yeşil "yükseltme +%12" yazıyor ve listenin sonunda duruyor; sadece Shift + tık disenchant
+  ediyor, "sıradakini disenchant et" düğmesi onu atlıyor.
 
 ## 1.3.0
 

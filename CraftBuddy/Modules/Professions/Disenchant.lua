@@ -76,9 +76,72 @@ function Disenchant.Value(itemID, quality)
 end
 
 -- Arms a secure button to disenchant a bag item (nil: nothing); outside combat only.
+-- An upgrade (or one the upgrade source has not answered for yet) is disenchanted with Shift + click only.
 function Disenchant.Arm(button, item, leftOnly)
+  local guarded = item ~= nil and item.up ~= false
   return Compat.SetSpellOnBagItem(button, Compat.GetSpellName(Disenchant.SPELL) or "Disenchant", item and item.bag,
-    item and item.slot, leftOnly)
+    item and item.slot, leftOnly, leftOnly and guarded)
+end
+
+-- Whether the upgrade source (Pawn or ForeverGear, Services/Upgrades; the guide's choice) calls a bag item better than
+-- what is worn (user request 2026-11-26: Pawn's word did not show on the Disenchant list): the bag item's own link
+-- (its random suffix counts). -> true | false | nil (the source has not answered yet), the percentage when Pawn says.
+-- false when there is no source.
+function Disenchant.UpgradeOf(item)
+  local U = ns.Services.Upgrades
+  if ns.Integrations:IsSafeMode() then return false end
+  local source = U:Resolve(Professions.Module.db.guide.upgrades or "auto")
+  local link = item.link or Compat.GetItemLink(item.itemID)
+  if not (source and link) then return false end
+  local pct = source == "pawn" and U:Amount("pawn", link) or nil
+  if pct and pct > 0 then return true, pct end
+  return U:Ask(source, link), nil
+end
+
+-- Marks a list's upgrades (item.up = true | false | nil, item.pct) and puts them last, the rest in bag order (pure
+-- but for upgradeOf: item -> up, pct). -> list, how many have no answer yet.
+function Disenchant.MarkUpgrades(list, upgradeOf)
+  local pending = 0
+  for i, item in ipairs(list) do
+    item.up, item.pct = upgradeOf(item)
+    item.order = i
+    if item.up == nil then pending = pending + 1 end
+  end
+  table.sort(list, function(a, b)
+    local ga, gb = a.up ~= false, b.up ~= false
+    if ga ~= gb then return gb end
+    return a.order < b.order
+  end)
+  return list, pending
+end
+
+-- The first item a click may take without a second thought: not an upgrade, not waiting for an answer.
+function Disenchant.NextSafe(list)
+  for _, item in ipairs(list) do
+    if item.up == false then return item end
+  end
+  return nil
+end
+
+-- " · upgrade +12%" after a name (green), "" for none.
+function Disenchant.UpgradeText(item)
+  if item.up == true then
+    local pct = ns.Services.Upgrades.PercentLabel(item.pct)
+    return Theme.wrap("gear.up", pct and L:F("DE_UPGRADE_PCT", { pct = pct }) or L.DE_UPGRADE)
+  elseif item.up == nil then
+    return Theme.wrap("text.muted", L.DE_UPGRADE_CHECKING)
+  end
+  return ""
+end
+
+-- The tooltip line of an upgrade or a waiting answer, or nil.
+function Disenchant.UpgradeTip(item)
+  local U = ns.Services.Upgrades
+  local source = U:Resolve(Professions.Module.db.guide.upgrades or "auto")
+  local name = source and U:Name(source) or "?"
+  if item.up == true then return { L:F("DE_TIP_UPGRADE", { source = name }), "warning", wrap = true } end
+  if item.up == nil then return { L:F("DE_TIP_CHECKING", { source = name }), "warning", wrap = true } end
+  return nil
 end
 
 -- The same as a macro's words (for /craftbuddy debug and older tests).
@@ -110,11 +173,14 @@ end
 
 local function tipLines(row)
   local n, quality = Compat.GetItemDisplay(row.itemID)
-  return {
+  local lines = {
     { n or ("#" .. row.itemID), quality and ("quality." .. quality) or "text.primary" },
     { row.value:GetText() or "", "text.secondary" },
-    { row.ignored and L.DE_TIP_RESTORE or L.DE_TIP_IGNORE, "text.muted" },
   }
+  local warn = row.item and not row.ignored and Disenchant.UpgradeTip(row.item)
+  if warn then lines[#lines + 1] = warn end
+  lines[#lines + 1] = { row.ignored and L.DE_TIP_RESTORE or (warn and L.DE_TIP_IGNORE_SHIFT or L.DE_TIP_IGNORE), "text.muted" }
+  return lines
 end
 
 -- The tooltip of a row (or the secure button over it).
@@ -151,6 +217,7 @@ local function secureFor(view, row)
   return b
 end
 Disenchant.ROW_NAME = "CraftBuddyDisenchantTabRow"
+Disenchant.RETRY, Disenchant.RETRIES = 1, 5 -- seconds, times: the upgrade source asked again
 
 local function newRow(view)
   local row = CreateFrame("Button", nil, view.area.child)
@@ -189,9 +256,10 @@ local function bindRow(view, i, item, isIgnored, y)
   view.rows[i] = row
   local n, quality, icon = Compat.GetItemDisplay(item.itemID)
   if not n then Compat.RequestItem(item.itemID) end
-  row.itemID, row.ignored, row.at = item.itemID, isIgnored, { bag = item.bag, slot = item.slot }
+  row.itemID, row.ignored, row.at, row.item = item.itemID, isIgnored, { bag = item.bag, slot = item.slot }, item
   row.icon:SetIcon(icon)
-  row.name:SetText(n or ("#" .. item.itemID))
+  local up = isIgnored and "" or Disenchant.UpgradeText(item)
+  row.name:SetText((n or ("#" .. item.itemID)) .. (up ~= "" and ("  " .. up) or ""))
   Widgets.TextColor(row.name, isIgnored and "text.muted" or (quality and ("quality." .. quality) or "text.primary"))
   local text, token = worth(item.itemID, quality)
   row.value:SetText(text)
@@ -215,13 +283,22 @@ local function bindRow(view, i, item, isIgnored, y)
 end
 Disenchant.IGNORED_ALPHA = 0.7
 
-local function relayout(view)
+local relayout -- below
+function relayout(view)
   local width = view:GetWidth() or 0
   if width <= 0 then width = 560 end
   view.area.child:SetWidth(width - Theme.space[2])
   local list = Disenchant.List(Compat.GetBagItems(), function(id) return (Compat.GetItemClass(id)) end, ignored())
+  local _, pending = Disenchant.MarkUpgrades(list, Disenchant.UpgradeOf)
   view.list = list
-  local nextItem = list[1]
+  local nextItem = Disenchant.NextSafe(list) -- the button never takes an upgrade
+  -- the upgrade source has not answered for some yet (Pawn's time budget): ask again a few times
+  if pending > 0 and (view.upRetries or 0) < Disenchant.RETRIES then
+    view.upRetries = (view.upRetries or 0) + 1
+    C_Timer.After(Disenchant.RETRY, function() if view:IsVisible() then Util.SafeCallAs("professions:disenchant", relayout, view) end end)
+  elseif pending == 0 then
+    view.upRetries = 0
+  end
   local y = 0
   -- the button: CraftBuddy's own, with the secure button over it (set outside combat only)
   local name = nextItem and (Compat.GetItemDisplay(nextItem.itemID)) or nil
