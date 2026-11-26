@@ -138,6 +138,17 @@ Tek doğruluk kaynağı bu tablodur. Yeni bir terim eklenince önce buraya, sonr
 | `SPEC_AFFLICTION` / `SPEC_DEMONOLOGY` / `SPEC_DESTRUCTION` | Lanet / Şeytanbilim / Yıkım | Affliction / Demonology / Destruction |
 | `SPEC_BALANCE` / `SPEC_FERAL` | Denge / Vahşi Dövüş | Balance / Feral Combat |
 
+### 4.3c Meslek uzmanlıkları (`PSPEC_*`)
+
+`L:Term` ile (`SPEC_*` yetenek ağaçlarıdır).
+
+| Anahtar | Türkçe | English |
+|---|---|---|
+| `PSPEC_ARMORSMITH` / `PSPEC_WEAPONSMITH` | Zırh Demircisi / Silah Demircisi | Armorsmith / Weaponsmith |
+| `PSPEC_HAMMERSMITH` / `PSPEC_AXESMITH` / `PSPEC_SWORDSMITH` | Çekiç Ustası / Balta Ustası / Kılıç Ustası | Master Hammersmith / Master Axesmith / Master Swordsmith |
+| `PSPEC_DRAGONSCALE` / `PSPEC_ELEMENTAL` / `PSPEC_TRIBAL` | Ejderha Pulu / Elemental / Kabile Deri İşçiliği | Dragonscale / Elemental / Tribal Leatherworking |
+| `PSPEC_GNOMISH` / `PSPEC_GOBLIN` | Gnom Mühendisliği / Goblin Mühendisliği | Gnomish Engineering / Goblin Engineering |
+
 ### 4.4 Arayüz terimleri
 
 | Anahtar | Türkçe | English |

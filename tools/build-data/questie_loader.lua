@@ -403,7 +403,7 @@ function Loader.Source(opts)
   end
   -- Items and quests, read on first use (build-recipe-sources.lua): where an item comes from, who gives a quest.
   --   db.Item(id) -> { id, name, npcDrops, objectDrops, questRewards, vendors }
-  --   db.Quest(id) -> { id, name, npcStarts, objectStarts, requiredLevel }
+  --   db.Quest(id) -> { id, name, npcStarts, objectStarts, requiredLevel, requiredRaces (0 | nil: every race) }
   local IK, items, QK, quests
   function db.Item(id)
     if not items then IK, items = readTraced("Item") end
@@ -418,7 +418,7 @@ function Loader.Source(opts)
     if not row then return nil end
     local started = row[QK.startedBy] or {}
     return { id = id, name = row[QK.name], npcStarts = started[1], objectStarts = started[2],
-      requiredLevel = row[QK.requiredLevel] }
+      requiredLevel = row[QK.requiredLevel], requiredRaces = row[QK.requiredRaces] }
   end
   function db.Dungeons() return zones.dungeons end
   return db

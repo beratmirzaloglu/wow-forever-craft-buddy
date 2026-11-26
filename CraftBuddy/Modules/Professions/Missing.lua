@@ -1,6 +1,8 @@
 -- Missing recipes (docs/24 §Eksik tarifler, user request 2026-11-13): a tab on every crafting profession's page with
 -- the recipes the character can still learn, where to get them and a GPS button to go there; first, what opens the
--- profession's next rank when a trainer alone does not (the Expert books, the Artisan quests).
+-- profession's next rank when a trainer alone does not (the Expert books, the Artisan quests), then the
+-- specializations a quest opens (Armorsmith or Weaponsmith, Gnomish or Goblin Engineering, Dragonscale, Elemental or
+-- Tribal Leatherworking; user request 2026-11-24), one row per choice at the nearest giver of its quest.
 --
 --   What you can still learn, and where      [ ] Hide upgrade %   [ ] Only what I can learn now
 --   All 42   Trainer 18   Vendor 9   Drop 12   Quest 3
@@ -110,6 +112,10 @@ local function recipeLook(e)
     local _, _, i = Compat.GetItemDisplay(r.product)
     if i then icon = i else Compat.RequestItem(r.product) end
   end
+  if e.spec then -- a specialization's quest: "Armorsmith (specialization): The Art of the Armorsmith"
+    return L:F("MISSING_SPEC_TITLE", { spec = Professions.CraftViews.SpecName(e.spec.option.key), quest = r.name or "?" }),
+      Missing.QUEST_ICON
+  end
   if e.rank and e.rank.t then -- a rank only some trainers teach
     return L:F("MISSING_RANK_TRAINER", { rank = L[ProfPage.RankKey(e.rank.max) or "RANK_EXPERT"], max = e.rank.max }),
       Missing.TRAINER_ICON
@@ -125,11 +131,15 @@ end
 
 -- The place a row's button goes to: the nearest trainer on this continent for a trainer recipe, else the first
 -- place with a spot (a world drop has none).
+-- A specialization's quest goes to the nearest of its first quest's givers (the one it leads to only when none is
+-- placed: later).
 function Missing.Target(e, pos)
-  local best, bestDist
+  local best, bestDist, later
   for _, p in ipairs(e.places) do
-    if p.m and p.x then
-      if p.kind ~= "trainer" then return p end
+    if p.m and p.x and p.later then
+      later = later or p
+    elseif p.m and p.x then
+      if p.kind ~= "trainer" and not e.spec then return p end
       local c, wx, wy = ns.Services.Geo:ToWorld(p.m, p.x / 100, p.y / 100)
       if c and pos and pos.continentID == c and pos.wx then
         local d = (wx - pos.wx) ^ 2 + (wy - pos.wy) ^ 2
@@ -139,7 +149,7 @@ function Missing.Target(e, pos)
       end
     end
   end
-  return best
+  return best or later
 end
 
 local function zoneName(p)
@@ -168,6 +178,16 @@ end
 local function tipLines(e)
   local lines = { { (recipeLook(e)), "text.primary" } }
   lines[#lines + 1] = { skillText(e), e.now and "success" or "text.secondary" }
+  if e.spec then
+    local names = {}
+    for i, o in ipairs(e.spec.group.options) do names[i] = Professions.CraftViews.SpecName(o.key) end
+    if #names > 1 then
+      lines[#lines + 1] = { L:F("MISSING_SPEC_ONE", { list = table.concat(names, L.LIST_OR) }), "warning", wrap = true }
+    end
+    if (e.spec.group.level or 0) > 0 then
+      lines[#lines + 1] = { L:F("MISSING_RANK_LEVEL", { level = e.spec.group.level }), "text.secondary" }
+    end
+  end
   if e.rank and e.rank.t then
     lines[#lines + 1] = { L.MISSING_RANK_TRAINER_ONLY, "warning", wrap = true }
     if (e.rank.level or 0) > 0 then lines[#lines + 1] = { L:F("MISSING_RANK_LEVEL", { level = e.rank.level }), "text.secondary" } end
@@ -177,7 +197,9 @@ local function tipLines(e)
       lines[#lines + 1] = { L:F("MISSING_MORE", { n = #e.places - 8 }), "text.muted" }
       break
     end
-    lines[#lines + 1] = { Missing.SourceLine(e, p), "text.secondary" }
+    local line = Missing.SourceLine(e, p)
+    if p.later then line = L:F("MISSING_SPEC_THEN", { text = line }) end
+    lines[#lines + 1] = { line, "text.secondary" }
   end
   if e.world then lines[#lines + 1] = { L:F("MISSING_WORLD_DROP", { n = e.world }), "text.secondary" } end
   lines[#lines + 1] = { L.MISSING_TIP_GO, "text.muted" }
@@ -211,16 +233,17 @@ function Missing:Entries(key)
   end
   local entries = Logic.MissingRecipes({ rows = M():RecipesFor(prof.skillLine), known = known, rank = entry.rank,
     max = entry.max, line = prof.skillLine, faction = ns.Services.Player:GetFactionCode(), sources = self:Sources(),
-    seen = seen, knownName = knownNames(known) })
+    seen = seen, knownName = knownNames(known), specs = Professions.CraftViews.OpenSpecs(prof.skillLine),
+    level = ns.Services.Player:GetLevel() })
   local made
   for _, e in ipairs(entries) do
-    if not e.rank and not e.recipe.spell and e.recipe.name then
+    if not (e.rank or e.spec) and not e.recipe.spell and e.recipe.name then
       made = made or madeItems(prof.skillLine)
       e.recipe.product = made[Missing.BareName(e.recipe.name)]
     end
   end
   for _, e in ipairs(entries) do
-    if not e.rank then -- a rank shows under All only
+    if not (e.rank or e.spec) then -- a rank or a specialization shows under All only
       local product = Missing.ProductOf(e)
       local info = product and Compat.GetItemEquipInfo(product)
       e.slot = Logic.SlotKind(info and info.equipLoc, e.recipe.spell and Compat.GetSpellName(e.recipe.spell) or e.recipe.name)
@@ -320,9 +343,11 @@ end
 -- the biggest upgrade, then the rest in the order they came (user request 2026-11-15: "Sort by upgrade", off by default).
 function Missing.SortByUpgrade(list, pct)
   local keyed = {}
-  for i, e in ipairs(list) do keyed[i] = { e = e, i = i, p = (not e.rank) and pct(e) or nil } end
+  for i, e in ipairs(list) do keyed[i] = { e = e, i = i, p = not (e.rank or e.spec) and pct(e) or nil } end
   table.sort(keyed, function(a, b)
-    if (a.e.rank ~= nil) ~= (b.e.rank ~= nil) then return a.e.rank ~= nil end
+    local ta, tb = (a.e.rank or a.e.spec) ~= nil, (b.e.rank or b.e.spec) ~= nil
+    if ta ~= tb then return ta end
+    if ta then return a.i < b.i end
     if (a.p ~= nil) ~= (b.p ~= nil) then return a.p ~= nil end
     if a.p and b.p and a.p ~= b.p then return a.p > b.p end
     return a.i < b.i
@@ -338,7 +363,7 @@ local function bindRow(row, e, key)
   row.icon:SetIcon(icon)
   local pct = percentsOn(key) and Missing.PercentText(ns.Services.Upgrades:ItemPercent(Missing.ProductOf(e))) or ""
   row.title:SetText(pct ~= "" and name and (name .. " " .. pct) or name)
-  Widgets.TextColor(row.title, e.rank and "accent" or (e.now and "text.primary" or "text.secondary"))
+  Widgets.TextColor(row.title, (e.rank or e.spec) and "accent" or (e.now and "text.primary" or "text.secondary"))
   local target = Missing.Target(e, ns.Services.Position:Get())
   row.caption:SetText(Missing.SourceLine(e, target))
   row.skill:SetText(skillText(e))

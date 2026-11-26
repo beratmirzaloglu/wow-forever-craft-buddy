@@ -52,6 +52,7 @@
 | [~] | C3-6 | Malzeme ve tarif tooltip'leri (rehberde kaç gerekli, kim biliyor; yeşil–mor ekipmanda ortalama disenchant değeri, kullanıcı isteği 2026-11-13; değer satırının kendi anahtarı `professions.disenchantTip`, varsayılan kapalı, Enchanting'i olmayan karakterde de, kullanıcı isteği 2026-11-14); barın ihtiyacı eritildiği cevherde de: "900 tane daha Copper Bar gerekli · bundan 900 tane erit", Madencilik'in eritme tarifleriyle iki adıma kadar (`Tooltips.AddSmelting`, kullanıcı isteği 2026-11-14) | C2-1, C3-2 |
 | [x] | C3-7 | Enchant düğmesi (güvenli makro düğmesi, kendi tuşu; toplu enchant mümkün değil, 2026-11-13) | — |
 | [~] | C3-8 | Disenchant penceresi (sıradakini boz, boz/sat önerisi) | C2-2 |
+| [~] | C3-9 | Görevle açılan uzmanlıklar rehberde ve Eksik tarifler'de: Zırh / Silah Demircisi, Çekiç / Balta / Kılıç Ustası, Gnom / Goblin Mühendisliği, Ejderha Pulu / Elemental / Kabile Deri İşçiliği; seçenek başına görev veren ve yol (kullanıcı isteği 2026-11-24; oyunda denenecek, V159) | C3-1 |
 
 ## C4 · Toplama ve balık
 

@@ -21,7 +21,7 @@ CraftBuddy 3.0'dan beri **NPC veritabanı taşımaz** (ADR-060): eğitmen, satı
 | `Data/Quests/Generated.lua` | üretilen | Nameplate görev işareti | `15-FEATURE-QUESTS.md` §Veri |
 | `Data/Fishing/Generated.lua` | üretilen | Nerede balık tutulur | `24-FEATURE-PROFESSIONS.md` §Nerede tutulur |
 | `Data/Recipes/Generated.lua` | üretilen | Meslek yol planı | `24-FEATURE-PROFESSIONS.md` §Yol planı |
-| `Data/Recipes/Sources.lua` | üretilen | Eksik tarifler (satıcı, düşüş, görev, eğitmen) ve meslek eşyaları (`profItems`) | `24-FEATURE-PROFESSIONS.md` §Eksik tarifler |
+| `Data/Recipes/Sources.lua` | üretilen | Eksik tarifler (satıcı, düşüş, görev, eğitmen), görevle açılan uzmanlıklar (`specs`: elle seçenekler, görev ve verenleri QuestieDB'den) ve meslek eşyaları (`profItems`) | `24-FEATURE-PROFESSIONS.md` §Eksik tarifler |
 | `Data/NoDisenchant.lua` | üretilen | Disenchant (bozulamayan yeşil-mor eşyalar: büyücülük asaları, PvP ödülleri) | `24-FEATURE-PROFESSIONS.md` §Enchant düğmesi, Disenchant sekmesi |
 | `Data/Travel/Generated.lua`, `Data/Travel/Paths.lua` | üretilen | Yol tarifi | `22-FEATURE-ROUTES.md` §Veri |
 

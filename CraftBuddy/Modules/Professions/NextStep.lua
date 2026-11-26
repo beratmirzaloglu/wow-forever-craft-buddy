@@ -2,7 +2,8 @@
 -- one button that does it or takes you there.
 --
 --   NextStep.For("TAILORING") -> { key, kind, title, detail, action = { textKey, run = fn } } | nil
---     kind: "make" (the guide's step: a recipe × crafts), "learn" (a rank at a trainer, a book or a quest),
+--     kind: "make" (the guide's step: a recipe × crafts), "learn" (a rank at a trainer, a book or a quest), "spec"
+--           (a specialization's quest: Armorsmith or Weaponsmith),
 --           "open" (open the profession window once so CraftBuddy knows the recipes), "fish" (the nearest clean
 --           water), "gather" (the zones of the gathering guide's step), "done" (300)
 --   NextStep.All() -> the character's professions' steps, in the sidebar's order
@@ -54,6 +55,10 @@ local function craftStep(key)
   if step.kind == "learn" then
     return { key = key, kind = "learn", title = CV.LearnText(step) or L.PROFPAGE_AT_CAP,
       detail = CV.AtCapText(data.line, data.max) or "", action = openPage(key) }
+  end
+  if step.kind == "spec" then -- a specialization's quest: the page has a button for each choice
+    local title, caption = CV.SpecText(step)
+    return { key = key, kind = "spec", title = title, detail = caption, action = openPage(key) }
   end
   local recipe = step.recipe
   local name = recipe.item and Compat.GetItemDisplay(recipe.item) or Compat.GetSpellName(recipe.spell)

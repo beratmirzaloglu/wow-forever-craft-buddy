@@ -133,6 +133,83 @@ function CraftViews.LearnText(step)
   return L:F("GUIDE_LEARN_TITLE", { rank = rank }), L:F("GUIDE_LEARN_CAPTION", { at = step.at }), L.GUIDE_LEARN_HINT
 end
 
+-- The specializations the character can still take on a profession line (Data/Recipes/Sources specs, Logic.OpenSpecs):
+-- the spell known or the last quest finished takes a group away.
+function CraftViews.OpenSpecs(line)
+  local src = Professions.Missing and Professions.Missing:Sources()
+  local groups = src and src.specs and src.specs[line]
+  if not groups then return {} end
+  local Player = ns.Services.Player
+  return Logic.OpenSpecs(groups, function(spell) return Player:KnowsSpell(spell) end, Compat.IsQuestDone)
+end
+
+-- A specialization's name (a game term: "Armorsmith").
+function CraftViews.SpecName(key)
+  return L:Term("PSPEC_" .. key)
+end
+
+-- The option of any line that a spell belongs to (Master Swordsmith asks for Weaponsmith first), or nil.
+local function specOfSpell(spell)
+  local src = Professions.Missing and Professions.Missing:Sources()
+  for _, groups in pairs(src and src.specs or {}) do
+    for _, g in ipairs(groups) do
+      for _, o in ipairs(g.options) do
+        if o.spell == spell then return o end
+      end
+    end
+  end
+  return nil
+end
+
+-- Each choice of a specialization step: { option, name, places, best (the nearest giver of its first quest),
+-- later (the giver of the quest it leads to, Engineering's pledge) }.
+function CraftViews.SpecChoices(group)
+  local src = Professions.Missing and Professions.Missing:Sources()
+  local out = {}
+  if not src then return out end
+  local faction = ns.Services.Player:GetFactionCode()
+  for _, o in ipairs(group.options) do
+    local places = Logic.SpecPlaces(src, o, faction)
+    local later
+    for _, p in ipairs(places) do if p.later then later = later or p end end
+    out[#out + 1] = { option = o, name = CraftViews.SpecName(o.key), places = places,
+      best = Professions.Missing.Target({ places = places, spec = true }, ns.Services.Position:Get()), later = later }
+  end
+  return out
+end
+
+-- The specialization step's title, caption, hint and choices: "Specialize: Armorsmith or Weaponsmith".
+function CraftViews.SpecText(step)
+  local g = step.group
+  local choices = CraftViews.SpecChoices(g)
+  local names = {}
+  for i, c in ipairs(choices) do names[i] = c.name end
+  local title = L:F("GUIDE_SPEC_TITLE", { list = table.concat(names, L.LIST_OR) })
+  local caption = L:F("GUIDE_SPEC_CAPTION", { at = step.at })
+  if (g.level or 0) > 0 then
+    local level = L:F("GUIDE_LEARN_LEVEL", { level = g.level })
+    local now = ns.Services.Player:GetLevel()
+    if now and now < g.level then level = Theme.wrap("warning", level) end
+    caption = caption .. L.LIST_SEPARATOR .. level
+  end
+  local lines = {}
+  local first = specOfSpell(g.after)
+  if first then lines[#lines + 1] = L:F("GUIDE_SPEC_ONLY", { spec = CraftViews.SpecName(first.key) }) end
+  lines[#lines + 1] = #choices > 1 and L.GUIDE_SPEC_HINT or L.GUIDE_SPEC_HINT_ONE
+  for _, c in ipairs(choices) do
+    local p = c.best
+    if p then
+      local line = L:F("GUIDE_SPEC_ITEM", { spec = c.name, quest = p.title or "?", name = p.name, zone = zoneOf(p) })
+      if c.later then
+        line = line .. L.LIST_SEPARATOR .. L:F("GUIDE_SPEC_ITEM_AFTER", { quest = c.later.title or "?", name = c.later.name,
+          zone = zoneOf(c.later) })
+      end
+      lines[#lines + 1] = line
+    end
+  end
+  return title, caption, table.concat(lines, "\n"), choices
+end
+
 -- Compute's answer is kept until what it depends on changes (the profession, its skill, the mode, how sales count,
 -- the recipes known, item data or the characters arriving: Invalidate) or CACHE_SECONDS pass (auction prices move
 -- without telling). A relayout for a new size reuses it (user report 2026-11-17: frame rate fell while resizing).
@@ -150,8 +227,10 @@ end
 -- Everything the Guide and Shopping tabs show for a profession.
 function CraftViews.Compute(key)
   local entry = ns.Services.Player:GetProfession(key)
+  local specs = {}
+  for i, g in ipairs(CraftViews.OpenSpecs(lineOf(key))) do specs[i] = g.need end
   local stamp = table.concat({ generation, tostring(entry and entry.rank), tostring(entry and entry.max), db().mode or "",
-    tostring(db().auctionSale), knownCount(ns.Services.Characters:KnownSet(lineOf(key))) }, ":")
+    tostring(db().auctionSale), knownCount(ns.Services.Characters:KnownSet(lineOf(key))), table.concat(specs, ",") }, ":")
   local hit = cache[key]
   if hit and hit.stamp == stamp and GetTime() - hit.at < CraftViews.CACHE_SECONDS then return hit.data end
   local data = CraftViews.ComputeNow(key)
@@ -173,7 +252,8 @@ function CraftViews.ComputeNow(key)
     sellOf = function(id) return (ns.Services.Prices:Sale(id, auctionSale)) end,
     -- the hand-picked recipes lead only when asked for (ADR-086): "Cheapest" is the cheapest way
     prefer = db().mode == "recommended" and Logic.GuidePrefer(ns.Data.Guides.Crafting[key]) or nil,
-    rankOf = function(cap) return CraftViews.RankOf(line, cap) end })
+    rankOf = function(cap) return CraftViews.RankOf(line, cap) end,
+    specs = CraftViews.OpenSpecs(line) })
   local estimated = 0
   for _ in pairs(estimates) do estimated = estimated + 1 end
   return { key = key, line = line, rank = rank, max = max, learned = entry ~= nil, path = path, noData = #recipes == 0,
@@ -499,14 +579,74 @@ local function buildHero(view)
     local p, title = hero.wayPlace, hero.wayTitle
     if p then ns.Services.Waypoints:Set({ m = p.m, x = p.x / 100, y = p.y / 100 }, title) end
   end })
+  hero.ways = {} -- a specialization step: one "Go" per choice (specWays)
   return hero
+end
+
+-- The specialization step's buttons: one per choice that has a quest giver, each setting the waypoint to it.
+local function specWays(hero, choices)
+  local shown = 0
+  for _, c in ipairs(choices) do
+    if c.best then
+      shown = shown + 1
+      local b = hero.ways[shown]
+      if not b then
+        b = UI.Button:Create(hero, { variant = shown == 1 and "primary" or "secondary", icon = "target", textKey = "GUIDE_SPEC_WAY",
+          onClick = function(self)
+            local p = self.place
+            if p then ns.Services.Waypoints:Set({ m = p.m, x = p.x / 100, y = p.y / 100 }, self.wayTitle) end
+          end })
+        hero.ways[shown] = b
+      end
+      b.place = c.best
+      b.wayTitle = L:F("GUIDE_SPEC_WAYPOINT", { spec = c.name, quest = c.best.title or "?" })
+      b:SetTextKey("GUIDE_SPEC_WAY", { spec = c.name })
+      b:Show()
+    end
+  end
+  for i = shown + 1, #hero.ways do hero.ways[i]:Hide() end
+  return shown
+end
+
+-- Lays the specialization buttons out from y (under the hint), wrapping at the card's width; returns the height used.
+local function layoutWays(hero, n, y, width)
+  local space = Theme.space
+  local x, rows = space[4], 1
+  for i = 1, n do
+    local b = hero.ways[i]
+    local w = b:GetWidth()
+    if x > space[4] and x + w > width - space[4] then x, rows = space[4], rows + 1 end
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", hero, "TOPLEFT", x, -(y + space[3] + (rows - 1) * (Theme.size.control + space[2])))
+    x = x + w + space[2]
+  end
+  return n > 0 and (space[3] + rows * Theme.size.control + (rows - 1) * space[2]) or 0
 end
 
 local function layoutHero(view, hero, step, index, total, y)
   hero.step = step
   local width = view.area.child:GetWidth()
   UI.Text.SetUpper(hero.overline, "GUIDE_NOW", { n = index, total = total })
-  if step.kind == "learn" then
+  local ways = 0
+  if step.kind == "spec" then
+    hero.icon:SetIcon(nil)
+    hero.icon.glyph:SetTexture(Theme.texture("star"))
+    hero.icon.glyph:SetSize(Theme.icon.category, Theme.icon.category)
+    Widgets.Paint(hero.icon.glyph, "accent")
+    hero.icon.glyph:Show()
+    local title, caption, hint, choices = CraftViews.SpecText(step)
+    hero.title:SetText(title)
+    Widgets.TextColor(hero.title, "accent")
+    hero.caption:SetText(caption)
+    hero.cost:SetText("")
+    hero.costLabel:SetText("")
+    hero.reagents:SetText(hint)
+    hero.queue:Hide()
+    hero.craft:Hide()
+    hero.way:Hide()
+    hero.tip, hero.tipItem = nil, nil
+    ways = specWays(hero, choices)
+  elseif step.kind == "learn" then
     hero.icon:SetIcon(nil)
     hero.icon.glyph:SetTexture(Theme.texture("star"))
     hero.icon.glyph:SetSize(Theme.icon.category, Theme.icon.category)
@@ -568,12 +708,17 @@ local function layoutHero(view, hero, step, index, total, y)
     hero.tipItem = step.recipe.item
     hero.way:Hide()
   end
+  if step.kind ~= "spec" then
+    for _, b in ipairs(hero.ways) do b:Hide() end
+  end
   hero.reagents:SetWidth(math_max(60, width - 2 * Theme.space[4]))
   local h = Theme.space[4] + Widgets.TextHeight(hero.overline) + Theme.space[2] + Theme.icon.card + Theme.space[3]
     + Widgets.TextHeight(hero.reagents)
   local button = (hero.craft:IsShown() and hero.craft) or (hero.queue:IsShown() and hero.queue)
     or (hero.way:IsShown() and hero.way) or nil
-  if button then
+  if ways > 0 then
+    h = h + layoutWays(hero, ways, h, width)
+  elseif button then
     button:ClearAllPoints()
     button:SetPoint("TOPLEFT", hero, "TOPLEFT", Theme.space[4], -(h + Theme.space[3]))
     h = h + Theme.space[3] + Theme.size.control
@@ -651,12 +796,18 @@ local function guideRelayout(view)
     for i = 2, math_min(steps, CraftViews.TIMELINE + 1) do
       local s = path.steps[i]
       local row = nextRow(view)
-      if s.kind == "learn" then
+      if s.kind == "learn" or s.kind == "spec" then
         row.icon.glyph:SetTexture(Theme.texture("star"))
         row.icon.glyph:SetSize(Theme.icon.inline, Theme.icon.inline)
         Widgets.Paint(row.icon.glyph, "accent")
         row.icon.glyph:Show()
-        local title, caption = CraftViews.LearnText(s)
+        local title, caption, hint
+        if s.kind == "spec" then
+          title, caption, hint = CraftViews.SpecText(s)
+          row.tip = function() return { { title, "accent" }, { hint, "text.secondary", wrap = true } } end
+        else
+          title, caption = CraftViews.LearnText(s)
+        end
         row.title:SetText(title)
         Widgets.TextColor(row.title, "accent")
         row.caption:SetText(caption)

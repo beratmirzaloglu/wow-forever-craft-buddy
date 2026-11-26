@@ -13,6 +13,8 @@
 -- (FOREVER_ITEMS: by name in the client's ItemSparse; the bonus is read from the item's tooltip in game).
 -- ranks: what opens a secondary profession's next rank beyond the trainer (user request 2026-11-13: "Cooking at 150,
 -- I must buy a 1g book from an NPC"): the Expert books sold by vendors and the Artisan quests (hand-kept, RANKS).
+-- specs: the specializations a quest opens (user request 2026-11-24: "Armorsmith opens with a quest in Blacksmithing:
+-- send me there"): hand-kept choices (SPECS), their quests and givers from QuestieDB, split by the races they allow.
 
 local here = (arg and arg[0] or "tools/build-data/build-recipe-sources.lua"):match("^(.*[/\\])") or "./"
 local root = here .. "../../"
@@ -125,6 +127,36 @@ local RANKS = {
   [185] = { { max = 225, need = 125, item = 16072 }, { max = 300, need = 225, q = { 6610 } } }, -- Expert Cookbook, Clamlette Surprise
   [129] = { { max = 225, need = 125, item = 16084 }, { max = 300, need = 225, q = { 6622, 6624 } } }, -- Under Wraps, Triage
   [356] = { { max = 225, need = 125, item = 16083 }, { max = 300, need = 225, q = { 6607 } } }, -- The Bass and You, Nat Pagle
+}
+-- line -> { { need = skill, after = spell known first | nil, options = { { key, spell, q = { quests }, after = { quests } } } } }
+-- One group's options exclude each other (the game lets a character take one). q: the quests that open it, from
+-- several givers; after: the quest the first one leads to (Engineering: The Pledge of Secrecy at a master). The
+-- character level is the highest any of the quests asks. Spell IDs: Forever's SpellName (wowf 1.60.1.70753).
+local SPECS = {
+  [164] = {
+    { need = 200, options = {
+      { key = "ARMORSMITH", spell = 9788, q = { 5283, 5301 } }, -- The Art of the Armorsmith
+      { key = "WEAPONSMITH", spell = 9787, q = { 5284, 5302 } }, -- The Way of the Weaponsmith
+    } },
+    { need = 250, after = 9787, options = { -- Everlook, Winterspring: only a Weaponsmith
+      { key = "HAMMERSMITH", spell = 17040, q = { 5305 } }, -- Sweet Serenity
+      { key = "AXESMITH", spell = 17041, q = { 5306 } }, -- Snakestone of the Shadow Huntress
+      { key = "SWORDSMITH", spell = 17039, q = { 5307 } }, -- Corruption
+    } },
+  },
+  [165] = {
+    { need = 225, options = {
+      { key = "DRAGONSCALE", spell = 10656, q = { 5141, 5145 } },
+      { key = "ELEMENTAL", spell = 10658, q = { 5144, 5146 } },
+      { key = "TRIBAL", spell = 10660, q = { 5143, 5148 } },
+    } },
+  },
+  [202] = {
+    { need = 200, options = {
+      { key = "GNOMISH", spell = 20219, q = { 3630, 3632, 3634, 3635, 3637 }, after = { 3640, 3642 } },
+      { key = "GOBLIN", spell = 20222, q = { 3526, 3629, 3633, 4181 }, after = { 3638 } },
+    } },
+  },
 }
 -- Forever's own profession gear (wowf 1.60.1.70753 ItemSparse, by name; their skill spells, "Mining 02".."Mining 04",
 -- "Master Forager", have no item in the client tables): line -> { item }. Shown only when the game's tooltip names
@@ -248,6 +280,39 @@ for line, steps in pairs(RANKS) do
   end
 end
 
+-- The races a quest allows, as a faction: "A", "H" or "AH" (requiredRaces: a race mask, 0 or nil for all; the
+-- Human bit stands for the Alliance, the Orc bit for the Horde).
+local function questSide(q)
+  local races = tonumber(q.requiredRaces) or 0
+  if races == 0 then return "AH" end
+  local a, h = races % 2 == 1, math.floor(races / 2) % 2 == 1
+  return (a and h) and "AH" or (a and "A") or (h and "H") or "AH"
+end
+local specs = {}
+for line, groups in pairs(SPECS) do
+  specs[line] = {}
+  for _, g in ipairs(groups) do
+    local e = { need = g.need, after = g.after, level = 0, options = {} }
+    for _, o in ipairs(g.options) do
+      local opt = { key = o.key, spell = o.spell }
+      for _, field in ipairs({ "q", "after" }) do
+        if o[field] then
+          local list = {}
+          for _, id in ipairs(o[field]) do
+            local q = assert(db.Quest(id), "no quest " .. id .. " for the specialization " .. o.key)
+            assert(useQuest(id), "no giver for quest " .. id .. " (" .. o.key .. ")")
+            list[#list + 1] = { id, questSide(q) }
+            e.level = math.max(e.level, tonumber(q.requiredLevel) or 0)
+          end
+          opt[field] = list
+        end
+      end
+      e.options[#e.options + 1] = opt
+    end
+    specs[line][#specs[line] + 1] = e
+  end
+end
+
 -- Write --------------------------------------------------------------------------------------------------------
 local function str(s) return string.format("%q", s or ""):gsub("\\\n", "\\n") end
 local function list(t) return "{" .. table.concat(t, ",") .. "}" end
@@ -267,6 +332,8 @@ w("-- items[recipe item] = { v = vendors, d = droppers, w = world drop (how many
 w("-- npcs[id] = { name, uiMapID, x, y, faction (\"A\" | \"H\" | \"AH\" | nil: hostile), dungeon }")
 w("-- objects[id] = { name, uiMapID, x, y, dungeon } · quests[id] = { name, giver npc } · trainers[skill line] = { npc }")
 w("-- ranks[skill line] = { { max = the rank's cap, need = skill to learn it, item = book, name | q = quests } }")
+w("-- specs[skill line] = { { need = skill, level, after = spell | nil, options = { { key, spell, q = { { quest, side } },")
+w("--   after = { { quest, side } } | nil } } } } (side: the races the quest allows, \"A\" | \"H\" | \"AH\")")
 w("-- profItems[skill line] = { { item (an enchantment's spell), bonus (0: read in game), kind (\"equip\" | \"use\" |")
 w("--   \"enchant\"), InventoryType, required level, quality, enchantment's name, Forever's own (no source) } }")
 w("local _, ns = ...")
@@ -324,6 +391,26 @@ for _, line in ipairs(sortedKeys(ranks)) do
       e.item and ("item=%d,name=%s"):format(e.item, str(e.name)) or ("q=" .. list(e.q)))
   end
   w(("[%d]={%s},"):format(line, table.concat(parts, ",")))
+end
+w("},")
+w("specs = {")
+local function sideList(list)
+  local parts = {}
+  for _, q in ipairs(list) do parts[#parts + 1] = ("{%d,%s}"):format(q[1], str(q[2])) end
+  return "{" .. table.concat(parts, ",") .. "}"
+end
+for _, line in ipairs(sortedKeys(specs)) do
+  local groups = {}
+  for _, g in ipairs(specs[line]) do
+    local opts = {}
+    for _, o in ipairs(g.options) do
+      opts[#opts + 1] = ("{key=%s,spell=%d,q=%s%s}"):format(str(o.key), o.spell, sideList(o.q),
+        o.after and (",after=" .. sideList(o.after)) or "")
+    end
+    groups[#groups + 1] = ("{need=%d,level=%d,%soptions={%s}}"):format(g.need, g.level,
+      g.after and ("after=%d,"):format(g.after) or "", table.concat(opts, ","))
+  end
+  w(("[%d]={%s},"):format(line, table.concat(groups, ",")))
 end
 w("},")
 w("trainers = {")

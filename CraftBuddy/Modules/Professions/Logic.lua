@@ -966,9 +966,11 @@ end
 -- wherever the skill meets a rank's cap the character has not trained past.
 --   opts = { recipes, from, max (the cap now), to, priceOf, known, sellOf(itemID) -> copper | nil,
 --            prefer(skill) -> { [itemID or spell] = true } | nil (Data/Guides/Crafting: the recommended recipes),
---            rankOf(cap) -> sources.ranks entry for the rank up to cap | nil (Cooking, First Aid: a book, then a quest) }
+--            rankOf(cap) -> sources.ranks entry for the rank up to cap | nil (Cooking, First Aid: a book, then a quest),
+--            specs = Logic.OpenSpecs(...) | nil (the specializations still open: a step where the skill reaches one) }
 --   -> { steps = { { kind = "make", from, to, recipe, crafts, cost, learnCost, known, sell, net }
---                | { kind = "learn", at, rankKey, book = name | nil, item = itemID | nil, quest = true | nil } },
+--                | { kind = "learn", at, rankKey, book = name | nil, item = itemID | nil, quest = true | nil }
+--                | { kind = "spec", at, group = sources.specs entry } },
 --        cost, sell, net, crafts, reagents, gap }
 -- sell: what the products bring back for sure (sellOf × made × crafts); net = cost − sell.
 function Logic.FullPath(opts)
@@ -977,6 +979,13 @@ function Logic.FullPath(opts)
   local path = { steps = {}, cost = 0, sell = 0, net = 0, crafts = 0, reagents = {}, from = skill, to = to }
   local sellOf = opts.sellOf or function() return nil end
   local paid = {} -- a trainer recipe bought under one rank is not bought again under the next
+  -- the specializations ahead, by skill (one passed already is not a step: Missing recipes keeps it)
+  local specs = {}
+  for _, g in ipairs(opts.specs or {}) do
+    if g.need >= skill and g.need < to then specs[#specs + 1] = g end
+  end
+  table_sort(specs, function(a, b) return a.need < b.need end)
+  local nextSpec = 1
   while skill < to do
     if skill >= max then
       local key = Logic.RANK_KEYS[max]
@@ -994,7 +1003,13 @@ function Logic.FullPath(opts)
       end
       path.steps[#path.steps + 1] = step
     end
+    -- a specialization opens here (after the rank, when both come at one cap: Leatherworking at 225)
+    while specs[nextSpec] and specs[nextSpec].need <= skill do
+      path.steps[#path.steps + 1] = { kind = "spec", at = specs[nextSpec].need, group = specs[nextSpec] }
+      nextSpec = nextSpec + 1
+    end
     local segTo = math_min(max, to)
+    if specs[nextSpec] and specs[nextSpec].need < segTo then segTo = specs[nextSpec].need end
     local plan = Logic.RoutePlan({ recipes = opts.recipes, from = skill, to = segTo, priceOf = opts.priceOf, known = opts.known,
       prefer = opts.prefer, paid = paid })
     for _, s in ipairs(plan.steps) do
@@ -1016,6 +1031,57 @@ function Logic.FullPath(opts)
   end
   path.net = path.cost - path.sell
   return path
+end
+
+---------------------------------------------------------------------------
+-- Specializations (user request 2026-11-24: "Armorsmith opens with a quest in Blacksmithing: send me there")
+---------------------------------------------------------------------------
+
+-- The specialization groups a character can still take (pure): none of the group's options is known (the spell, or a
+-- finished last quest of it), and the spell the group asks first is known (Master Swordsmith: Weaponsmith).
+--   groups = sources.specs[line]; knows(spell) -> bool; done(questID) -> bool | nil
+function Logic.OpenSpecs(groups, knows, done)
+  local function has(o)
+    if knows(o.spell) then return true end
+    for _, q in ipairs(done and (o.after or o.q) or {}) do
+      if done(q[1]) then return true end
+    end
+    return false
+  end
+  local out = {}
+  for _, g in ipairs(groups or {}) do
+    local taken = false
+    for _, o in ipairs(g.options) do
+      if has(o) then taken = true end
+    end
+    if not taken and (g.after == nil or knows(g.after)) then out[#out + 1] = g end
+  end
+  return out
+end
+
+-- Whether a quest's races ("A" | "H" | "AH") let a faction take it.
+local function questFor(side, faction)
+  return faction == nil or side == nil or side:find(faction, 1, true) ~= nil
+end
+
+-- Where a specialization's quests are got, for a faction (pure): the givers of its first quest (any of them; the
+-- page goes to the nearest) and, after them, the givers of the quest it leads to (later = true: Engineering's pledge
+-- at a master). place = { kind = "quest", name, m, x, y, npc, quest, title, later }
+function Logic.SpecPlaces(src, option, faction)
+  local P = Logic.Places(src, faction)
+  local quests = src.quests or {}
+  local places, seen = {}, {}
+  for _, field in ipairs({ "q", "after" }) do
+    for _, q in ipairs(option[field] or {}) do
+      local info = quests[q[1]]
+      if info and questFor(q[2], faction) and P.friendly(info[2]) and not seen[info[2] .. ":" .. field] then
+        seen[info[2] .. ":" .. field] = true
+        local p = P.npc("quest", info[2], { quest = q[1], title = info[1], later = field == "after" or nil })
+        if p then places[#places + 1] = p end
+      end
+    end
+  end
+  return places
 end
 
 -- The index of the step the skill is on now (the first make step, or the learn step at the cap), or nil.
@@ -1411,7 +1477,9 @@ end
 -- The recipes of a profession the character does not know yet, each with where to get it (pure).
 --   o = { rows = M:RecipesFor(line) (decoded), known = { [spell] = true } | nil, rank, max (the rank's cap),
 --         faction = "A" | "H", sources = ns.Data.LoadRecipeSources(),
---         seen = { [recipe item] = { n, m, x, y, price, costs, line, name } }, knownName(name) -> true }
+--         seen = { [recipe item] = { n, m, x, y, price, costs, line, name } }, knownName(name) -> true,
+--         specs = Logic.OpenSpecs(...) | nil, level = character level | nil }
+-- The specializations still open come after the ranks: entry.spec = { group, option }, kind "quest", its quest givers.
 -- Also: the books, quests or the few trainers that open the profession's ranks still ahead (sources.ranks, each one whose cap max is
 -- below; entry.rank = the step, first in the list, the next one first), and recipes a vendor was seen selling that CraftBuddy's data does not have (Forever's
 -- own, entry.recipe = { item, name }; left out when knownName says the character knows it).
@@ -1499,6 +1567,15 @@ function Logic.MissingRecipes(o)
       entries[#entries + 1] = e -- every rank still ahead: Expert's book and Artisan's quest (user report 2026-11-14)
     end
   end
+  -- the specializations still open (o.specs: Logic.OpenSpecs), one row per choice
+  for _, g in ipairs(o.specs or {}) do
+    for _, opt in ipairs(g.options) do
+      local e = { spec = { group = g, option = opt }, recipe = {}, kinds = {}, places = {}, skill = g.need }
+      for _, p in ipairs(Logic.SpecPlaces(src, opt, o.faction)) do place(e, p) end
+      e.recipe.name = e.places[1] and e.places[1].title or nil
+      entries[#entries + 1] = e
+    end
+  end
   -- what vendors were seen selling that the data has not; a rank's book is not a recipe (user report 2026-11-21:
   -- Expert Fishing - The Bass and You, seen at Old Man Heming, stayed after it was read): the ranks above show it
   -- while it is still ahead
@@ -1543,11 +1620,13 @@ function Logic.MissingRecipes(o)
     end
     if e.kind then
       e.now = e.skill == nil or (o.rank or 0) >= e.skill -- a skill CraftBuddy does not know: shown as learnable
+      if e.spec and o.level and o.level < (e.spec.group.level or 0) then e.now = false end
       out[#out + 1] = e
     end
   end
   table.sort(out, function(a, b)
     if (a.rank ~= nil) ~= (b.rank ~= nil) then return a.rank ~= nil end
+    if (a.spec ~= nil) ~= (b.spec ~= nil) then return a.spec ~= nil end -- the ranks, the specializations, the recipes
     if a.now ~= b.now then return a.now end
     if (a.skill or 0) ~= (b.skill or 0) then return (a.skill or 0) < (b.skill or 0) end
     if (a.recipe.spell or 0) ~= (b.recipe.spell or 0) then return (a.recipe.spell or 0) < (b.recipe.spell or 0) end

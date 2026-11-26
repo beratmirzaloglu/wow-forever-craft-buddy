@@ -130,6 +130,14 @@ function Compat.IsSpellKnown(spellID)
   return false
 end
 
+-- Whether the character has finished a quest (V159: a specialization's quest; Mainline's
+-- C_QuestLog.IsQuestFlaggedCompleted, else the old global).
+function Compat.IsQuestDone(questID)
+  if C_QuestLog and try(C_QuestLog.IsQuestFlaggedCompleted, questID) then return true end
+  if try(IsQuestFlaggedCompleted, questID) then return true end
+  return false
+end
+
 function Compat.GetSpellName(spellID)
   if C_Spell then
     local name = try(C_Spell.GetSpellName, spellID)
