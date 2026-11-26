@@ -660,4 +660,33 @@ describe("Alt + click to disenchant: its tooltip line", function()
     ns.DB:Set("modules.Professions.altDisenchant.enabled", false)
     C.AddItemTooltipCall, C.BagSlotOf, C.GetBagSlot, C.IsAltKeyDown, D.Value, Player.GetProfession, C.GetItemClass = unpack(saved)
   end)
+
+  it("puts a Disenchant button over the bag slot while Alt is held (user report 2026-11-26: Alt + click did nothing)", function()
+    local C, D, Player = ns.Compat, P.Disenchant, ns.Services.Player
+    local saved = { C.AddItemTooltipCall, C.BagSlotOf, C.GetBagSlot, C.IsAltKeyDown, D.Value, Player.GetProfession, C.GetItemClass }
+    local hook = P.AltDisenchant.OnTooltip
+    C.AddItemTooltipCall = function() return true end
+    C.BagSlotOf = function() return 2, 7 end
+    C.GetBagSlot = function() return { itemID = 1, quality = 2, bag = 2, slot = 7 } end
+    C.GetItemClass = function() return 4 end
+    local alt = true
+    C.IsAltKeyDown = function() return alt end
+    D.Value = function() return 1850 end
+    Player.GetProfession = function(_, key) return key == "ENCHANTING" and { rank = 100 } or nil end
+    ns.DB:Set("modules.Professions.altDisenchant.enabled", true)
+    local slot = ctl.CreateFrame("Button")
+    slot:Show()
+    local tip = { GetOwner = function() return slot end, AddLine = function() end }
+    hook(tip, 1)
+    local b = P.AltDisenchant:GetButton()
+    expect({ b:IsShown(), b.target == slot, b.strata, b:GetNumPoints() == 0 or select(2, b:GetPoint(1)) ~= slot })
+      .toEqual({ true, true, "TOOLTIP", true }) -- placed over the slot, never anchored to it
+    expect({ b:GetAttribute("type"), b:GetAttribute("spell"), b:GetAttribute("target-bag"), b:GetAttribute("target-slot") })
+      .toEqual({ "spell", "Disenchant", 2, 7 })
+    alt = false
+    ctl.Fire("MODIFIER_STATE_CHANGED", "LALT", 0)
+    expect(b:IsShown()).toBe(false)
+    ns.DB:Set("modules.Professions.altDisenchant.enabled", false)
+    C.AddItemTooltipCall, C.BagSlotOf, C.GetBagSlot, C.IsAltKeyDown, D.Value, Player.GetProfession, C.GetItemClass = unpack(saved)
+  end)
 end)

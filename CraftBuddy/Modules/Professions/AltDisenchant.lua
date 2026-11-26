@@ -38,6 +38,7 @@ end
 local function build()
   button = ns.UI.Button:CreateSecureOver(AltDisenchant.NAME)
   if not button then return nil end
+  button.strata = "TOOLTIP" -- over the bag slot whatever bag frame (or addon) draws it (user report 2026-11-26)
   button.rim = Widgets.RoundedTexture(button, "OVERLAY", "control", 0)
   Widgets.Paint(button.rim, "accent", 0.35)
   button:SetScript("OnLeave", hide)
@@ -91,3 +92,4 @@ function AltDisenchant:Refresh()
 end
 
 function AltDisenchant:GetButton() return button end
+AltDisenchant.OnTooltip = onTooltip -- test access

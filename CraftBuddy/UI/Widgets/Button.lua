@@ -309,9 +309,21 @@ function Button:CreateSecureOver(name)
   local b = ns.Compat.CreateMacroButton(name, UIParent)
   if not b then return nil end
   adopt(b, nil)
+  -- over its region now (not a frame later: until placed it has no place to take a click), on the region's window's
+  -- strata, or self.strata when set (Alt + click over a bag slot: TOOLTIP, over any bag addon's buttons)
+  local function follow(self, region)
+    local strata, level = Button.MacroLayer(region)
+    strata = self.strata or strata
+    if self:GetFrameStrata() ~= strata then self:SetFrameStrata(strata) end
+    if self:GetFrameLevel() ~= level then self:SetFrameLevel(level) end
+    Button.PlaceOver(self, region)
+  end
   b.SetTarget = function(self, region)
     self.target = region
-    if not ns.Compat.InCombat() then self:SetShown(region ~= nil and region:IsVisible() and self.wanted ~= false) end
+    if ns.Compat.InCombat() then return end
+    local show = region ~= nil and region:IsVisible() and self.wanted ~= false
+    if show then follow(self, region) end
+    self:SetShown(show)
   end
   b:HookScript("OnUpdate", function(self)
     if ns.Compat.InCombat() then return end
@@ -320,10 +332,7 @@ function Button:CreateSecureOver(name)
       self:Hide()
       return
     end
-    local strata, level = Button.MacroLayer(region)
-    if self:GetFrameStrata() ~= strata then self:SetFrameStrata(strata) end
-    if self:GetFrameLevel() ~= level then self:SetFrameLevel(level) end
-    Button.PlaceOver(self, region)
+    follow(self, region)
     -- in a scrolled list: a row scrolled out of sight takes no click (the button stays, to come back with it)
     local inside = self.clip == nil or Button.Inside(region, self.clip)
     if self:IsMouseEnabled() ~= inside then self:EnableMouse(inside) end
