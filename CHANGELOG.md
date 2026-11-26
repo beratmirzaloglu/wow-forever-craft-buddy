@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.5
+## 1.3.1-alpha.6
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -28,6 +28,10 @@
   the cheaper way too.
 - **Send to Auctionator sends only auction items.** Reagents a vendor sells for less, like Coarse Thread, and what
   you make yourself are left out of the shopping list.
+- **Fixed: the Disenchant button.** On the Enchanting page's Disenchant tab the button sat under the window: it
+  looked dim and a click did nothing. It now stays on top (the Reload now and Enchant buttons too).
+- **Kept-out items come back.** Items you right-click out of the Disenchant list are now listed under the rest;
+  right-click one to put it back. Hovering an item shows its tooltip, with Pawn's upgrade lines.
 
 **Türkçe**
 
@@ -56,6 +60,10 @@
   maliyetleri de ucuz yolu sayıyor.
 - **Auctionator'a sadece müzayede malzemeleri gidiyor.** Satıcının daha ucuza sattığı malzemeler (Coarse Thread gibi)
   ve kendin yapacakların alışveriş listesine girmiyor.
+- **Düzeltme: Disenchant düğmesi.** Enchanting sayfasının Disenchant sekmesindeki düğme pencerenin altında kalıyordu:
+  soluk görünüyor, tıklayınca bir şey olmuyordu. Artık hep üstte (Şimdi yeniden yükle ve Enchant düğmeleri de).
+- **Listeden çıkarılanlar geri geliyor.** Disenchant listesinden sağ tıkla çıkardığın eşyalar artık altta listeleniyor;
+  birine sağ tıklayınca geri dönüyor. Eşyanın üstüne gelince tooltip'i Pawn'ın yükseltme satırlarıyla görünüyor.
 
 ## 1.3.0
 
