@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.4
+## 1.3.1-alpha.5
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -22,6 +22,12 @@
   have taken one, the step goes away.
 - **Alt + click disenchant is on the Enchanting page.** Its switch moved from Settings → Features to the Enchanting
   page's Settings. The search still finds it.
+- **Make it yourself.** The Queue and Shopping lists no longer ask you to buy a reagent your own recipe makes for
+  less, like Bolts of Linen Cloth from Linen Cloth. They say "make 93 yourself" with what it saves and list the cloth
+  instead. On the Queue tab, **Queue what you make yourself** puts those crafts at the top. The guide's costs count
+  the cheaper way too.
+- **Send to Auctionator sends only auction items.** Reagents a vendor sells for less, like Coarse Thread, and what
+  you make yourself are left out of the shopping list.
 
 **Türkçe**
 
@@ -44,6 +50,12 @@
   Bugün sayfası aynı adımı gösteriyor, Eksik tarifler her seçeneği listeliyor. Birini alınca adım kayboluyor.
 - **Alt + tık ile disenchant Enchanting sayfasında.** Anahtarı Ayarlar → Özellikler'den Enchanting sayfasının
   Ayarlar'ına taşındı. Arama onu hâlâ buluyor.
+- **Kendin yap.** Kuyruk ve Alışveriş listeleri, kendi tarifinin daha ucuza yaptığı bir malzemeyi (Linen Cloth'tan
+  Bolt of Linen Cloth gibi) artık satın almanı istemiyor. "93 tanesini kendin yap" diyor, ne kazandıracağını yazıyor ve
+  yerine kumaşı listeliyor. Kuyruk sekmesindeki **Kendin yapacaklarını kuyruğa ekle** bunları en üste koyuyor. Rehberin
+  maliyetleri de ucuz yolu sayıyor.
+- **Auctionator'a sadece müzayede malzemeleri gidiyor.** Satıcının daha ucuza sattığı malzemeler (Coarse Thread gibi)
+  ve kendin yapacakların alışveriş listesine girmiyor.
 
 ## 1.3.0
 
