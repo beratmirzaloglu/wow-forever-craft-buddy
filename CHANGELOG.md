@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.6
+## 1.3.1-alpha.7
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -32,6 +32,9 @@
   looked dim and a click did nothing. It now stays on top (the Reload now and Enchant buttons too).
 - **Kept-out items come back.** Items you right-click out of the Disenchant list are now listed under the rest;
   right-click one to put it back. Hovering an item shows its tooltip, with Pawn's upgrade lines.
+- **Disenchant beside the profession window.** With Enchanting open in the game's Professions window, a list on its
+  right shows what your bags can disenchant; click an item to disenchant it. Turn it off on the Enchanting page's
+  Settings.
 
 **Türkçe**
 
@@ -64,6 +67,9 @@
   soluk görünüyor, tıklayınca bir şey olmuyordu. Artık hep üstte (Şimdi yeniden yükle ve Enchant düğmeleri de).
 - **Listeden çıkarılanlar geri geliyor.** Disenchant listesinden sağ tıkla çıkardığın eşyalar artık altta listeleniyor;
   birine sağ tıklayınca geri dönüyor. Eşyanın üstüne gelince tooltip'i Pawn'ın yükseltme satırlarıyla görünüyor.
+- **Meslek penceresinin yanında disenchant.** Oyunun Meslekler penceresinde Enchanting açıkken sağında çantandaki
+  disenchant edilebilen eşyaların listesi çıkıyor; birine tıklayınca disenchant ediliyor. Enchanting sayfasının
+  Ayarlar'ından kapatılabilir.
 
 ## 1.3.0
 

@@ -199,6 +199,14 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - **Tooltip:** satırın üstüne gelince CraftBuddy'nin satırı (değer, sağ tık ne yapar) ve altında oyunun o çanta yuvasındaki eşyanın tooltip'i (`Tooltip:ShowItemUnder(..., { bag, slot })`, `SetBagItem`: rastgele ekiyle); Pawn ve ForeverGear'ın yükseltme satırları onunla gelir, Shift giyileni yanında gösterir.
 - Test: `tests/enchantsettings_spec.lua`.
 
+## Meslek penceresinin yanında disenchant listesi (`DisenchantPanel.lua`, kullanıcı isteği 2026-11-26)
+
+- Anahtar `modules.Professions.deWindow.enabled`, varsayılan `auto` (Enchanting bilen karakterde açık); sadece Enchanting sayfasının ⚙ Ayarlar'ında (`deWindow` kartı; Özellikler listesinde yok, `listed = false`).
+- Oyunun meslek penceresinde Enchanting açıkken (`Compat.GetTradeSkillLine() == 333`) sağında `CraftBuddy · Disenchant` paneli: çantadaki yeşil–mor silah ve zırhlar (`Disenchant.List`, sekmede listeden çıkarılanlar hariç), değerleriyle, en çok 10 satır (fazlası `n tane daha … Disenchant sekmesinde`). Beceri rehberi görünüyorsa onun altında, değilse pencerenin sağ kenarı ve sekmelerinin ötesinde.
+- Her satır güvenli makro düğmesi (`/cast Disenchant`, `/use <çanta> <yuva>`; sol tık, sağ tık bir şey yapmaz): bir tık o eşyayı bozar. Satırlar UIParent'ta, panelin katmanının üstünde (`Button.MacroLayer`); savaş dışında kurulur, gösterilir, gizlenir; savaş başlarken (`PLAYER_REGEN_DISABLED`) kaldırılır, bitince geri gelir. Üstüne gelince CraftBuddy'nin satırı ve çanta yuvasındaki eşyanın oyun tooltip'i (Pawn satırlarıyla).
+- Anahtar kapalıyken hiçbir şey dinlenmez; açıkken sadece meslek penceresinin açılıp kapanması (ve pencerenin `OnShow` / `OnHide` kancası, V135), panel görünürken çantalar ve meslek değişimi. × pencere bir dahaki açılışına kadar gizler.
+- Test: `tests/depanel_spec.lua`.
+
 ## Alt + tık ile disenchant (`AltDisenchant.lua`, docs/26 §10.5 #1)
 
 - Anahtar `modules.Professions.altDisenchant.enabled`, varsayılan `auto` (Enchanting bilen karakterde açık). **Sadece Enchanting sayfasının ⚙ Ayarlar panelinde** (`altDisenchant` kartı, başlıktaki anahtar; kullanıcı isteği 2026-11-26: Ayarlar → Özellikler'de aranıp bulunamadı, "sadece orada olsun"). Özellikler listesinde ve ilk kurulumun özet listesinde yok (`listed = false`); kayıtlı kaldığı için arama onu bulur ve "Her şeyi kapat" onu da kapatır.

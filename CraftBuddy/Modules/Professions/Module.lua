@@ -50,6 +50,7 @@ local M = ns.ModuleManager:Register("Professions", {
     nodes = { enabled = false }, -- node memory (Nodes.lua, C4-2): off by default (user decision)
     minimapRoute = { enabled = false }, -- remembered nodes and a loop through them on the minimap (UI/Pins/MinimapTrail.lua)
     altDisenchant = { enabled = "auto" }, -- Alt + click in the bags disenchants (AltDisenchant.lua); auto: Enchanting
+    deWindow = { enabled = "auto" }, -- the disenchant list beside the profession window (DisenchantPanel.lua); auto: Enchanting
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     missing = { kind = "all", onlyNow = false, hidePercent = false, sortUpgrade = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
@@ -65,7 +66,8 @@ M.PATH = "modules.Professions."
 
 -- Switches whose default follows the character's profession (ADR-092): "auto" is on while this character knows it.
 -- (The glows' ore and herb switches moved to Conveniences with the glows: Conveniences/Glows.lua, Glows.Switch.)
-M.AUTO_PROFESSION = { ["disenchantTip.enabled"] = "ENCHANTING", ["altDisenchant.enabled"] = "ENCHANTING" }
+M.AUTO_PROFESSION = { ["disenchantTip.enabled"] = "ENCHANTING", ["altDisenchant.enabled"] = "ENCHANTING",
+  ["deWindow.enabled"] = "ENCHANTING" }
 
 -- Whether a switch under the module's settings is on (path "disenchantTip.enabled"): true / false as the player set it; "auto"
 -- while this character knows the profession M.AUTO_PROFESSION names; nil as defaultOn says.
@@ -174,6 +176,7 @@ local function refreshAll()
   Professions.FishAlerts:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
+  Professions.DePanel:Refresh()
   Professions.RecipeVendors:Refresh()
   Professions.Items:Refresh()
   if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
@@ -205,6 +208,9 @@ function M:OnEnable()
   Features:RegisterPath({ id = "professions.altDisenchant", owner = self.name, order = 11, section = "crafting", labelKey = "ALTDE_CARD",
     descKey = "ALTDE_DESC", icon = "spark", page = "Prof:ENCHANTING", listed = false, -- its switch: the Enchanting page only
     get = function() return M:Switch("altDisenchant.enabled") end }, M.PATH .. "altDisenchant.enabled")
+  Features:RegisterPath({ id = "professions.deWindow", owner = self.name, order = 11.5, section = "crafting", labelKey = "DEPANEL_CARD",
+    descKey = "DEPANEL_DESC", icon = "spark", page = "Prof:ENCHANTING", listed = false, -- its switch: the Enchanting page only
+    get = function() return M:Switch("deWindow.enabled") end }, M.PATH .. "deWindow.enabled")
   Features:RegisterPath({ id = "professions.minimapRoute", owner = self.name, order = 7.5, section = "gathering", labelKey = "TRAIL_CARD",
     descKey = "TRAIL_DESC", icon = "map", page = "Prof:MINING" }, M.PATH .. "minimapRoute.enabled")
   self:Listen("CRAFTBUDDY_SETTINGS_CHANGED", function(path)
@@ -228,6 +234,7 @@ function M:OnDisable()
   Professions.FishAlerts:Refresh()
   Professions.Outfit:Refresh()
   Professions.AltDisenchant:Refresh()
+  Professions.DePanel:Refresh()
   Professions.RecipeVendors:Refresh()
   if ns.UI.MinimapTrail then ns.UI.MinimapTrail:Refresh() end
 end

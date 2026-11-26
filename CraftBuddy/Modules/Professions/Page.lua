@@ -616,6 +616,14 @@ function Page.Groups()
       end,
       switch = { get = function() return M:Switch("altDisenchant.enabled") end, set = write("altDisenchant.enabled") },
       rows = {} },
+    -- The disenchant list beside the game's profession window (DisenchantPanel.lua; user request 2026-11-26).
+    { id = "deWindow", titleKey = "DEPANEL_CARD", descKey = "DEPANEL_DESC", icon = "spark", section = "PROF_SECTION_SKILL",
+      visible = function()
+        local ProfPage = Professions.ProfPage
+        return ProfPage ~= nil and ProfPage:GetShown() == "ENCHANTING"
+      end,
+      switch = { get = function() return M:Switch("deWindow.enabled") end, set = write("deWindow.enabled") },
+      rows = {} },
     { id = "guide", titleKey = "GUIDE_CARD", descKey = "GUIDE_DESC", icon = "flask", section = "PROF_SECTION_SKILL",
       switch = { get = on("guide", "enabled"), set = write("guide.enabled") },
       rows = {

@@ -146,6 +146,7 @@ Modules\Professions\QueueButton.lua
 Modules\Professions\CraftViews.lua
 Modules\Professions\Disenchant.lua
 Modules\Professions\AltDisenchant.lua
+Modules\Professions\DisenchantPanel.lua
 Modules\Professions\Tooltips.lua
 Modules\Professions\Nodes.lua
 Modules\Professions\FishAlerts.lua

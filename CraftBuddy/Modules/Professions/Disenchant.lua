@@ -29,6 +29,8 @@ local function ignored()
   db.disenchantIgnore = type(db.disenchantIgnore) == "table" and db.disenchantIgnore or {}
   return db.disenchantIgnore
 end
+-- The items kept out of the list ({ [itemID] = true }; also the panel beside the profession window's).
+Disenchant.Ignored = ignored
 
 -- The items to disenchant, in bag order (pure): items = Compat.GetBagSlot tables; classOf(itemID) -> classID;
 -- skip = { [itemID] = true }.

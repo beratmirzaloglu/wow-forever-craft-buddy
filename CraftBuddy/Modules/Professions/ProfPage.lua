@@ -111,7 +111,7 @@ ProfPage.GATHER = { MINING = true, HERBALISM = true, SKINNING = true, LOCKPICKIN
 -- The setting cards behind ⚙, by profession (craft: every crafting profession). These parts are left out of the tabs.
 ProfPage.SETTINGS = {
   craft = { "guide" },
-  ENCHANTING = { "guide", "enchantKey", "altDisenchant" },
+  ENCHANTING = { "guide", "enchantKey", "altDisenchant", "deWindow" },
   FISHING = { "oneKey", "sound", "lure", "fishAlerts", "outfit" },
   MINING = { "tracking" }, -- the glows went to Conveniences (2026-11-24)
   HERBALISM = { "tracking" },
