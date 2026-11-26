@@ -177,6 +177,21 @@ end
 -- The button's parent is UIParent, never `owner` (a frame with a secure child turns protected and could no longer
 -- hide in combat): it sits over `owner`, on its strata, and shows and hides with it; a change that comes in combat
 -- waits for the combat's end.
+-- Where a secure macro button sits (it hangs on UIParent, not in its owner): the strata of the window its owner is in
+-- (the owner's farthest ancestor under UIParent) and a level over everything in that window: at least MACRO_OVER over
+-- the window, and 10 over the owner (user report 2026-11-26: the Disenchant button showed dim through the window and
+-- a click reached the window, not the button).
+Button.MACRO_OVER = 100
+function Button.MacroLayer(owner)
+  local top, f = owner, owner
+  while f and f ~= UIParent do
+    top = f
+    f = f:GetParent()
+  end
+  local level = math_max((owner:GetFrameLevel() or 1) + 10, (top:GetFrameLevel() or 1) + Button.MACRO_OVER)
+  return top:GetFrameStrata(), level
+end
+
 local pendingMacro = {}
 local function syncMacro(b)
   if ns.Compat.InCombat() then
@@ -188,8 +203,9 @@ local function syncMacro(b)
     end, "UI.Button.macro")
     return
   end
-  b:SetFrameStrata(b.owner:GetFrameStrata())
-  b:SetFrameLevel((b.owner:GetFrameLevel() or 1) + 10) -- stays over the owner when the owner was raised
+  local strata, level = Button.MacroLayer(b.owner)
+  b:SetFrameStrata(strata)
+  b:SetFrameLevel(level) -- stays over the owner when the owner was raised
   b:SetShown(b.owner:IsVisible() and b.wanted ~= false)
 end
 
@@ -201,7 +217,7 @@ local function followOwner(b)
     b:Hide()
     return
   end
-  local strata, level = b.owner:GetFrameStrata(), (b.owner:GetFrameLevel() or 1) + 10
+  local strata, level = Button.MacroLayer(b.owner)
   if b:GetFrameStrata() ~= strata then b:SetFrameStrata(strata) end
   if b:GetFrameLevel() ~= level then b:SetFrameLevel(level) end
 end

@@ -191,6 +191,14 @@ Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sar
 - **Bir basış = bir enchant.** "Eski enchantın yerine geçsin mi?" sorusunu cevaplayan `ReplaceEnchant` korumalı: sadece oyuncunun kendi basışı cevaplayabilir. Basış soruyu açmadan geçer: makronun ikinci satırı `/click StaticPopup<n>Button1`.
 - Her basıştan hemen önce (`PreClick`, savaş dışında) o basışın makrosu kurulur (`Guide.EnchantPress`, saf): soru açıksa sadece onu cevaplar; hedef yuvası boşsa (`Compat.EnchantTargetEmpty`: `SchematicForm` işleminin `GetEnchantAllocation`'ı, doğrulanmadı) boş makro ve sohbete "önce eşyayı hedef yuvasına koy"; meslek penceresinin Enchant düğmesi hazırsa `/run …CreateButton:Click()` + `/click`; değilse boş makro ve sohbete neden.
 
+## Disenchant sekmesi (`Disenchant.lua`, docs/26 §10.5)
+
+- Enchanting sayfasında: çantadaki yeşil, mavi ve mor silah ve zırhlar, her biri disenchant ya da satış değeriyle; üstte `<eşya> disenchant et` güvenli makro düğmesi (bir tık bir eşya).
+- **Düğme pencerenin üstünde (kullanıcı raporu 2026-11-26: soluk görünüyordu, tık işe yaramıyordu):** güvenli düğme UIParent'a bağlı; katmanı artık sayfaya göre değil, içinde durduğu pencereye göre: pencerenin katmanı (strata) ve pencerenin en az 100 seviye üstü (`Button.MacroLayer`; Ayarlar'daki yeniden yükle ve rehberin enchant düğmesi de aynı).
+- **Sağ tık listeden çıkarır; çıkarılanlar altta (kullanıcı isteği 2026-11-26):** `Listeden çıkarılanlar · n` başlığının altında soluk satırlar (sadece çantada olanlar, eşya başına bir); sağ tık listeye geri koyar.
+- **Tooltip:** satırın üstüne gelince CraftBuddy'nin satırı (değer, sağ tık ne yapar) ve altında oyunun o çanta yuvasındaki eşyanın tooltip'i (`Tooltip:ShowItemUnder(..., { bag, slot })`, `SetBagItem`: rastgele ekiyle); Pawn ve ForeverGear'ın yükseltme satırları onunla gelir, Shift giyileni yanında gösterir.
+- Test: `tests/enchantsettings_spec.lua`.
+
 ## Alt + tık ile disenchant (`AltDisenchant.lua`, docs/26 §10.5 #1)
 
 - Anahtar `modules.Professions.altDisenchant.enabled`, varsayılan `auto` (Enchanting bilen karakterde açık). **Sadece Enchanting sayfasının ⚙ Ayarlar panelinde** (`altDisenchant` kartı, başlıktaki anahtar; kullanıcı isteği 2026-11-26: Ayarlar → Özellikler'de aranıp bulunamadı, "sadece orada olsun"). Özellikler listesinde ve ilk kurulumun özet listesinde yok (`listed = false`); kayıtlı kaldığı için arama onu bulur ve "Her şeyi kapat" onu da kapatır.

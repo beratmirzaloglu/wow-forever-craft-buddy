@@ -158,7 +158,8 @@ local ITEM_NAME = "CraftBuddyItemTooltip"
 local itemTip
 -- compareID: what Shift compares with the worn items, when that is not the item shown (a recipe item: what it makes;
 -- user report 2026-11-16: Shift did nothing on a vendor's plans).
-function Tooltip:ShowItemUnder(itemID, compareID)
+-- at = { bag, slot }: the item in that bag slot itself (its random suffix, its durability), else by its ID.
+function Tooltip:ShowItemUnder(itemID, compareID, at)
   if not (frame and frame:IsShown() and itemID) then return nil end
   if not itemTip then
     itemTip = CreateFrame("GameTooltip", ITEM_NAME, UIParent, "GameTooltipTemplate")
@@ -176,7 +177,11 @@ function Tooltip:ShowItemUnder(itemID, compareID)
   itemTip:SetOwner(frame, "ANCHOR_NONE")
   itemTip:ClearAllPoints()
   itemTip:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -Theme.space[1])
-  local ok = type(itemTip.SetItemByID) == "function" and pcall(itemTip.SetItemByID, itemTip, itemID)
+  local ok = false
+  if at and type(itemTip.SetBagItem) == "function" then
+    ok = pcall(itemTip.SetBagItem, itemTip, at.bag, at.slot) and (itemTip:NumLines() or 0) > 0
+  end
+  if not ok then ok = type(itemTip.SetItemByID) == "function" and pcall(itemTip.SetItemByID, itemTip, itemID) end
   if not ok or (itemTip:NumLines() or 0) == 0 then
     itemTip:Hide()
     return nil

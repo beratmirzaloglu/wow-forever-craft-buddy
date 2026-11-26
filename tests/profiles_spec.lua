@@ -118,7 +118,10 @@ describe("Settings → Profiles", function()
     expect(own:IsShown()).toBe(true)
     own.owner:SetFrameLevel(40) -- the window was raised
     fire(own, "OnUpdate", 0)
-    expect({ own:IsShown(), own:GetFrameLevel() }).toEqual({ true, 50 })
+    local window = own.owner
+    while window:GetParent() and window:GetParent() ~= env.UIParent do window = window:GetParent() end
+    expect({ own:IsShown(), own:GetFrameLevel() >= 50, own:GetFrameLevel() >= window:GetFrameLevel() + 100,
+      own:GetFrameStrata() == window:GetFrameStrata() }).toEqual({ true, true, true, true })
   end)
 
   it("deletes a profile from its list, and its characters go back to Default", function()
