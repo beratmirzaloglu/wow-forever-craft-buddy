@@ -1,7 +1,7 @@
 -- Alt + click to disenchant in the bags (docs/26 §10.5 #1, Molinari's way without its snippets), switch
 -- professions.altDisenchant, off by default, for a character who knows Enchanting. While Alt is held over a green,
--- blue or purple weapon or armor in a bag (outside combat), a secure macro button with a gold rim sits over that bag
--- slot: a click casts Disenchant on it. The tooltip adds "Alt + click: disenchant · ≈ value". Letting Alt go or
+-- blue or purple weapon or armor in a bag (outside combat), a secure button with a gold rim sits over that bag slot
+-- (placed over it, not anchored to it: Button:CreateSecureOver): a click casts Disenchant on it (Disenchant.Arm). The tooltip adds "Alt + click: disenchant · ≈ value". Letting Alt go or
 -- leaving the slot puts the button away. The tooltip hook (TooltipDataProcessor) is installed the first time the
 -- switch is on and returns at once while off; MODIFIER_STATE_CHANGED is heard only while the button is out.
 local ADDON_NAME, ns = ...
@@ -29,16 +29,15 @@ end
 
 local function hide()
   if button and not Compat.InCombat() then
-    button:ClearAllPoints()
+    button.target = nil
     button:Hide()
   end
   ns.Events:OffAll(OWNER)
 end
 
 local function build()
-  button = Compat.CreateMacroButton(AltDisenchant.NAME, UIParent)
+  button = ns.UI.Button:CreateSecureOver(AltDisenchant.NAME)
   if not button then return nil end
-  button:SetFrameStrata("TOOLTIP")
   button.rim = Widgets.RoundedTexture(button, "OVERLAY", "control", 0)
   Widgets.Paint(button.rim, "accent", 0.35)
   button:SetScript("OnLeave", hide)
@@ -77,9 +76,8 @@ local function onTooltip(tooltip, itemID)
   ns.UI.Tooltip.AddForeignLine(tooltip, L:F(value and "ALTDE_TIP_VALUE" or "ALTDE_TIP", { value = value and Compat.CoinText(value) or "" }), r, g, b)
   if not Compat.IsAltKeyDown() then return end
   if not button and not build() then return end
-  Compat.SetMacroText(button, Professions.Disenchant.Macro(item, Compat.GetSpellName(Professions.Disenchant.SPELL) or "Disenchant"))
-  button:ClearAllPoints()
-  button:SetAllPoints(owner)
+  Professions.Disenchant.Arm(button, item)
+  button:SetTarget(owner) -- placed over the bag slot, not anchored to it (a bag that turned protected could not close in combat)
   button:Show()
   ns.Events:On("MODIFIER_STATE_CHANGED", function() if not Compat.IsAltKeyDown() then hide() end end, OWNER)
   ns.Events:On("PLAYER_REGEN_DISABLED", hide, OWNER)

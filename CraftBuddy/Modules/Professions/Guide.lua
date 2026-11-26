@@ -420,9 +420,10 @@ local function follow()
   end)
 end
 
--- How far the window's side tabs reach past its right edge, in the guide's scale (Forever's ProfessionsFrame
--- hangs its profession tabs there).
-function Guide.TabsOut(window)
+-- How far the window's side tabs reach past its right edge, in the scale of `own` (the guide's frame when not given;
+-- Forever's ProfessionsFrame hangs its profession tabs there).
+function Guide.TabsOut(window, own)
+  own = own or frame
   local right = type(window.GetRight) == "function" and window:GetRight()
   if type(right) ~= "number" then return 0 end
   local tabs = { window.ProfessionsOverviewTab }
@@ -432,7 +433,8 @@ function Guide.TabsOut(window)
     local r = shows(tab) and type(tab.GetRight) == "function" and tab:GetRight()
     if type(r) == "number" and r - right > out then out = r - right end
   end
-  local mine, theirs = frame.GetEffectiveScale and frame:GetEffectiveScale(), window.GetEffectiveScale and window:GetEffectiveScale()
+  local mine = own and own.GetEffectiveScale and own:GetEffectiveScale()
+  local theirs = window.GetEffectiveScale and window:GetEffectiveScale()
   if type(mine) == "number" and type(theirs) == "number" and mine > 0 then out = out * theirs / mine end
   return out
 end

@@ -1,8 +1,8 @@
 -- Disenchant (docs/26 §10.5, C3-8): a tab on the Enchanting page. It lists the green, blue and purple weapons and
 -- armor in the bags that can be disenchanted (not locked, not on the ignore list) with what a vendor pays for each,
--- and one large button: "Disenchant <the next one>". The button is a secure macro button (snippet-less, 01 "Secure
--- snippet"): /cast Disenchant + /use bag slot, one item per click; it is set again after each change of the bags,
--- outside combat only. Right-click a row: ignore that item (modules.Professions.disenchantIgnore). The ignored items
+-- and one large button: "Disenchant <the next one>". The button is a secure action button (snippet-less, 01 "Secure
+-- snippet"): type spell, Disenchant, with target-bag / target-slot (Disenchant.Arm), one item per click; it is set
+-- again after each change of the bags, outside combat only. Right-click a row: ignore that item (modules.Professions.disenchantIgnore). The ignored items
 -- in the bags are listed under the others, dimmed; right-click one to put it back (user request 2026-11-26). A row's
 -- hover shows the game's tooltip of that very bag item under CraftBuddy's (Pawn's or ForeverGear's upgrade lines
 -- with it).
@@ -72,6 +72,13 @@ function Disenchant.Value(itemID, quality)
   return Professions.Logic.DisenchantValue(yield, function(id) return (ns.Services.Prices:Cost(id, "cheapest")) end)
 end
 
+-- Arms a secure button to disenchant a bag item (nil: nothing); outside combat only.
+function Disenchant.Arm(button, item)
+  return Compat.SetSpellOnBagItem(button, Compat.GetSpellName(Disenchant.SPELL) or "Disenchant", item and item.bag,
+    item and item.slot)
+end
+
+-- The same as a macro's words (for /craftbuddy debug and older tests).
 function Disenchant.Macro(item, spellName)
   if not item then return "" end
   return "/cast " .. spellName .. "\n/use " .. item.bag .. " " .. item.slot
@@ -174,7 +181,7 @@ local function relayout(view)
   end
   local name = nextItem and (Compat.GetItemDisplay(nextItem.itemID)) or nil
   if view.button and not Compat.InCombat() then
-    Compat.SetMacroText(view.button, Disenchant.Macro(nextItem, Compat.GetSpellName(Disenchant.SPELL) or "Disenchant"))
+    Disenchant.Arm(view.button, nextItem)
     view.button:SetTextKey(nextItem and "DE_BUTTON" or "DE_BUTTON_NONE", { name = name or "?" })
     view.button:ClearAllPoints()
     view.button:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)

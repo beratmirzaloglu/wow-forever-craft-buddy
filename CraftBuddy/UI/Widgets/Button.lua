@@ -192,15 +192,34 @@ function Button.MacroLayer(owner)
   return top:GetFrameStrata(), level
 end
 
+-- A secure button is never anchored to another frame (user report 2026-11-26: in combat the skill-up guide would not
+-- close and the game said "Interface action failed because of an AddOn"): a frame that a protected frame is anchored
+-- to, directly or through others, turns protected too, and in combat it can no longer hide or move. It is placed on
+-- UIParent over its slot's place on the screen, at the slot's scale, again every frame while it shows (outside
+-- combat), and put away when combat starts (PLAYER_REGEN_DISABLED comes while that is still allowed).
+-- Places b over region (its rectangle on the screen); keepSize: b keeps its own size. false when region has no place.
+function Button.PlaceOver(b, region, keepSize)
+  local l, t = region:GetLeft(), region:GetTop()
+  local rs, ps = region:GetEffectiveScale(), UIParent:GetEffectiveScale()
+  if type(l) ~= "number" or type(t) ~= "number" or type(rs) ~= "number" or type(ps) ~= "number" or ps <= 0 then
+    return false
+  end
+  local scale = rs / ps
+  if math.abs((b:GetScale() or 1) - scale) > 0.001 then b:SetScale(scale) end
+  b.rawClearAllPoints(b)
+  b.rawSetPoint(b, "TOPLEFT", UIParent, "BOTTOMLEFT", l, t) -- b's units are the region's now
+  if not keepSize then
+    local w, h = region:GetWidth(), region:GetHeight()
+    if type(w) == "number" and type(h) == "number" then b:SetSize(w, h) end
+  end
+  return true
+end
+
+local secure = {} -- every secure button made here: put away when combat starts
 local pendingMacro = {}
 local function syncMacro(b)
   if ns.Compat.InCombat() then
     pendingMacro[b] = true
-    ns.Events:On("PLAYER_REGEN_ENABLED", function()
-      for button in pairs(pendingMacro) do button:SetShown(button.owner:IsVisible() and button.wanted ~= false) end
-      pendingMacro = {}
-      ns.Events:OffAll("UI.Button.macro")
-    end, "UI.Button.macro")
     return
   end
   local strata, level = Button.MacroLayer(b.owner)
@@ -209,8 +228,43 @@ local function syncMacro(b)
   b:SetShown(b.owner:IsVisible() and b.wanted ~= false)
 end
 
+-- Combat starts: every secure button goes away while that is still allowed; it ends: each comes back if wanted.
+local function watchCombat()
+  if Button.combatWatched then return end
+  Button.combatWatched = true
+  ns.Events:On("PLAYER_REGEN_DISABLED", function()
+    for b in pairs(secure) do
+      if b:IsShown() then
+        pendingMacro[b] = true
+        b:Hide()
+      end
+    end
+  end, "UI.Button.secure")
+  ns.Events:On("PLAYER_REGEN_ENABLED", function()
+    for b in pairs(pendingMacro) do
+      if b.owner then syncMacro(b) elseif b.target then b:SetShown(b.target:IsVisible() and b.wanted ~= false) end
+    end
+    pendingMacro = {}
+  end, "UI.Button.secure")
+end
+
+-- A secure button made by CraftBuddy: its own SetPoint, ClearAllPoints and SetAllPoints place its slot (an insecure
+-- frame of owner's, when it has one); the button follows the slot (PlaceOver).
+local function adopt(b, owner)
+  b.rawSetPoint, b.rawClearAllPoints = b.SetPoint, b.ClearAllPoints
+  if owner then
+    b.slot = CreateFrame("Frame", nil, owner)
+    b.SetPoint = function(self, ...) self.slot:SetPoint(...) end
+    b.ClearAllPoints = function(self) self.slot:ClearAllPoints() end
+    b.SetAllPoints = function(self, ...) self.slot:SetAllPoints(...) end
+  end
+  secure[b] = true
+  watchCombat()
+end
+
 -- While it shows, the button follows its owner's strata and level (user report 2026-11-22: the reload button did not
--- show: made before its page sat in the window, it kept a lower strata, and a raised window covers it too).
+-- show: made before its page sat in the window, it kept a lower strata, and a raised window covers it too) and its
+-- slot's place.
 local function followOwner(b)
   if ns.Compat.InCombat() then return end
   if not b.owner:IsVisible() then -- its page or card went away without an OnHide reaching the owner
@@ -220,6 +274,8 @@ local function followOwner(b)
   local strata, level = Button.MacroLayer(b.owner)
   if b:GetFrameStrata() ~= strata then b:SetFrameStrata(strata) end
   if b:GetFrameLevel() ~= level then b:SetFrameLevel(level) end
+  b.slot:SetSize(b:GetWidth(), b:GetHeight())
+  Button.PlaceOver(b, b.slot, true)
 end
 
 -- While the owner shows, the button shows when wanted (user report 2026-11-22, again: the reload button stayed away:
@@ -233,10 +289,38 @@ local function ownerShows(b)
   end
 end
 
+-- An invisible secure button over a region of CraftBuddy's (a row it draws itself): it follows the region's place,
+-- strata and level while the region shows and hides with it (outside combat). nil in combat.
+--   local b = Button:CreateSecureOver("CraftBuddyDisenchantRow1"); b:SetTarget(row)
+function Button:CreateSecureOver(name)
+  local b = ns.Compat.CreateMacroButton(name, UIParent)
+  if not b then return nil end
+  adopt(b, nil)
+  b.SetTarget = function(self, region)
+    self.target = region
+    if not ns.Compat.InCombat() then self:SetShown(region ~= nil and region:IsVisible() and self.wanted ~= false) end
+  end
+  b:HookScript("OnUpdate", function(self)
+    if ns.Compat.InCombat() then return end
+    local region = self.target
+    if not (region and region:IsVisible()) then
+      self:Hide()
+      return
+    end
+    local strata, level = Button.MacroLayer(region)
+    if self:GetFrameStrata() ~= strata then self:SetFrameStrata(strata) end
+    if self:GetFrameLevel() ~= level then self:SetFrameLevel(level) end
+    Button.PlaceOver(self, region)
+  end)
+  b:Hide()
+  return b
+end
+
 function Button:CreateMacro(owner, opts)
   local b = ns.Compat.CreateMacroButton(opts.name, UIParent)
   if not b then return nil end
   b.owner = owner
+  adopt(b, owner)
   b:SetFrameStrata(owner:GetFrameStrata())
   b:SetFrameLevel((owner:GetFrameLevel() or 1) + 10)
   owner:HookScript("OnShow", function() syncMacro(b) end)

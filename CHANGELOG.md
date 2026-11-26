@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.7
+## 1.3.1-alpha.8
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -35,6 +35,12 @@
 - **Disenchant beside the profession window.** With Enchanting open in the game's Professions window, a list on its
   right shows what your bags can disenchant; click an item to disenchant it. Turn it off on the Enchanting page's
   Settings.
+- **Fixed: disenchanting from CraftBuddy.** A click on the Disenchant tab's button did not disenchant, and the panel
+  beside the profession window did not open (an error the first time). The buttons now cast Disenchant on the item's
+  bag slot directly, and the panel opens.
+- **Fixed: windows that would not close in combat.** CraftBuddy's click-to-cast buttons were attached to its windows,
+  so in combat the skill-up guide could not close and the game said "Interface action failed because of an AddOn".
+  The buttons now sit over their place without being attached, and go away while you fight.
 
 **Türkçe**
 
@@ -70,6 +76,12 @@
 - **Meslek penceresinin yanında disenchant.** Oyunun Meslekler penceresinde Enchanting açıkken sağında çantandaki
   disenchant edilebilen eşyaların listesi çıkıyor; birine tıklayınca disenchant ediliyor. Enchanting sayfasının
   Ayarlar'ından kapatılabilir.
+- **Düzeltme: CraftBuddy'den disenchant.** Disenchant sekmesindeki düğmeye tıklayınca disenchant olmuyordu, meslek
+  penceresinin yanındaki panel de açılmıyordu (ilk açılışta hata). Düğmeler artık Disenchant'ı doğrudan eşyanın çanta
+  yuvasına atıyor, panel açılıyor.
+- **Düzeltme: savaşta kapanmayan pencereler.** CraftBuddy'nin tıkla-kullan düğmeleri pencerelerine iliştirilmişti; savaşta
+  beceri rehberi kapanmıyor, oyun "Interface action failed because of an AddOn" diyordu. Düğmeler artık iliştirilmeden
+  yerlerinin üstünde duruyor ve savaşta kalkıyor.
 
 ## 1.3.0
 

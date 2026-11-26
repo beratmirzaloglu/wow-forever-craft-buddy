@@ -11,8 +11,10 @@
 --
 -- The list is Disenchant.List (green to purple weapons and armor, the tab's kept-out items left out). Nothing listens
 -- while the switch is off; while it is on only the profession window's opening and closing are heard, and the bags
--- only while it shows on Enchanting. The secure rows hang on UIParent (a window they were in could not close in
--- combat): they are set, shown and hidden outside combat only, and put away when combat starts.
+-- only while it shows on Enchanting. Each row is CraftBuddy's own frame in the panel with an invisible secure button
+-- over it (Button:CreateSecureOver: on UIParent, placed over the row, never anchored to it: a frame a protected one
+-- hangs on cannot close in combat, user report 2026-11-26); they are set outside combat only and go away when combat
+-- starts.
 local ADDON_NAME, ns = ...
 
 local Theme, Util, Widgets, Compat = ns.UI.Theme, ns.Util, ns.UI.Widgets, ns.Compat
@@ -68,8 +70,7 @@ end
 ---------------------------------------------------------------------------
 
 local function hideRows()
-  if Compat.InCombat() then return end
-  for _, row in ipairs(rows) do row:Hide() end
+  for _, row in ipairs(rows) do row:Hide() end -- the secure buttons over them follow (outside combat)
 end
 
 local function hide()
@@ -110,11 +111,13 @@ local function rowTip(row)
   }
 end
 
--- A secure macro button dressed as a row; nil in combat.
+-- A row: CraftBuddy's frame in the panel (icon, name, value, hover) and an invisible secure button over it that
+-- disenchants its bag slot; nil in combat (the secure button cannot be made then).
 local function newRow(i)
-  local row = Compat.CreateMacroButton(DePanel.ROW_NAME .. i, UIParent)
-  if not row then return nil end
-  pcall(row.RegisterForClicks, row, "LeftButtonUp", "LeftButtonDown") -- a right-click casts nothing
+  local secure = UI.Button:CreateSecureOver(DePanel.ROW_NAME .. i)
+  if not secure then return nil end
+  pcall(secure.RegisterForClicks, secure, "LeftButtonUp", "LeftButtonDown") -- a right-click casts nothing
+  local row = CreateFrame("Frame", nil, frame)
   row:SetHeight(DePanel.ROW)
   row.bg = Widgets.RoundedTexture(row, "BACKGROUND", "control", 0)
   Widgets.PaintOrHide(row.bg, nil)
@@ -125,15 +128,16 @@ local function newRow(i)
   row.name = fontString(row, "body", "text.primary")
   row.name:SetPoint("LEFT", row.icon, "RIGHT", Theme.space[2], 0)
   row.name:SetPoint("RIGHT", row.value, "LEFT", -Theme.space[2], 0)
-  row:HookScript("OnEnter", function(self)
-    Widgets.PaintOrHide(self.bg, "bg.hover")
-    if self.itemID then
-      UI.Tooltip:Show(self, "ANCHOR_RIGHT", rowTip(self))
-      UI.Tooltip:ShowItemUnder(self.itemID, nil, self.at)
+  row.secure, secure.row = secure, row
+  secure:HookScript("OnEnter", function(self)
+    Widgets.PaintOrHide(row.bg, "bg.hover")
+    if row.itemID then
+      UI.Tooltip:Show(self, "ANCHOR_RIGHT", rowTip(row))
+      UI.Tooltip:ShowItemUnder(row.itemID, nil, row.at)
     end
   end)
-  row:HookScript("OnLeave", function(self)
-    Widgets.PaintOrHide(self.bg, nil)
+  secure:HookScript("OnLeave", function(self)
+    Widgets.PaintOrHide(row.bg, nil)
     if UI.Tooltip:IsOwnedBy(self) then UI.Tooltip:Hide() end
   end)
   row:Hide()
@@ -158,7 +162,7 @@ local function place()
   if shows(guide) then
     frame:SetPoint("TOPLEFT", guide, "BOTTOMLEFT", 0, -Theme.space[2])
   elseif shows(window) then
-    frame:SetPoint("TOPLEFT", window, "TOPRIGHT", Professions.Guide.TabsOut(window) + Theme.space[2], 0)
+    frame:SetPoint("TOPLEFT", window, "TOPRIGHT", Professions.Guide.TabsOut(window, frame) + Theme.space[2], 0)
   else
     local p = Professions.Guide.DEFAULT_PLACE
     frame:SetPoint(p.point, UIParent, p.relPoint, p.x, p.y)
@@ -186,11 +190,9 @@ function DePanel:Update()
   frame.count:SetText(#list > 0 and tostring(#list) or "")
   local y = space[3] + Widgets.TextHeight(frame.title) + space[2]
   local width = Theme.size.guideWidth - 2 * space[2]
-  local spell = Compat.GetSpellName(D.SPELL) or "Disenchant"
   local shown = math.min(#list, DePanel.MAX)
   frame:Show()
   place()
-  local strata, level = UI.Button.MacroLayer(frame)
   for i = 1, shown do
     local item = list[i]
     local row = rows[i] or newRow(i)
@@ -198,19 +200,18 @@ function DePanel:Update()
     local n, quality, icon = Compat.GetItemDisplay(item.itemID)
     if not n then Compat.RequestItem(item.itemID) end
     row.itemID, row.at = item.itemID, { bag = item.bag, slot = item.slot }
-    Compat.SetMacroText(row, D.Macro(item, spell))
+    D.Arm(row.secure, item)
     row.icon:SetIcon(icon)
     row.name:SetText(n or ("#" .. item.itemID))
     Widgets.TextColor(row.name, quality and ("quality." .. quality) or "text.primary")
     local text, token = worth(item)
     row.value:SetText(text)
     Widgets.TextColor(row.value, token)
-    row:SetFrameStrata(strata)
-    row:SetFrameLevel(level)
     row:SetWidth(width)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", frame, "TOPLEFT", space[2], -y)
     row:Show()
+    row.secure:SetTarget(row)
     y = y + DePanel.ROW + 2
   end
   for i = shown + 1, #rows do rows[i]:Hide() end

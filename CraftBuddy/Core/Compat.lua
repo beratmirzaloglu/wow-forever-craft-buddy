@@ -1761,6 +1761,19 @@ function Compat.CreateMacroButton(name, parent)
   return button
 end
 
+-- Makes a secure button cast a spell on a bag item (Disenchant; user report 2026-11-26: the macro text did nothing):
+-- type = spell, and the client's own button targets target-bag / target-slot once the spell asks for an item (the same
+-- way the lure button's target-slot works, V134). bag nil: the button does nothing. false in combat.
+function Compat.SetSpellOnBagItem(button, spell, bag, slot)
+  if Compat.InCombat() or not button then return false end
+  local ok = pcall(button.SetAttribute, button, "type", bag and "spell" or nil)
+  pcall(button.SetAttribute, button, "spell", bag and spell or nil)
+  pcall(button.SetAttribute, button, "target-bag", bag)
+  pcall(button.SetAttribute, button, "target-slot", bag and slot or nil)
+  pcall(button.SetAttribute, button, "macrotext", nil)
+  return ok
+end
+
 -- Sets a macro button's text; false in combat (attributes of a secure button are locked then).
 function Compat.SetMacroText(button, text)
   if Compat.InCombat() or not button then return false end

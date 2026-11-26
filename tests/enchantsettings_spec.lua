@@ -77,6 +77,9 @@ describe("Disenchant tab", function()
     -- the secure button sits over the whole window, in its strata (user report 2026-11-26: under it, a click did nothing)
     local window = view
     while window:GetParent() and window:GetParent() ~= env.UIParent do window = window:GetParent() end
+    -- it casts Disenchant on the next item's bag slot (type spell with a target, user report 2026-11-26)
+    expect({ view.button:GetAttribute("type"), view.button:GetAttribute("target-bag"), view.button:GetAttribute("target-slot") })
+      .toEqual({ "spell", 0, 3 })
     expect({ view.button:GetFrameStrata() == window:GetFrameStrata(),
       view.button:GetFrameLevel() >= window:GetFrameLevel() + 100 }).toEqual({ true, true })
     -- right-click: kept out, listed under the rest, dimmed
