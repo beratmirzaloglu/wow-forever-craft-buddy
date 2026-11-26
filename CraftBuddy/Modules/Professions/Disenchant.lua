@@ -1,8 +1,11 @@
 -- Disenchant (docs/26 §10.5, C3-8): a tab on the Enchanting page. It lists the green, blue and purple weapons and
 -- armor in the bags that can be disenchanted (not locked, not on the ignore list) with what a vendor pays for each,
--- and one large button: "Disenchant <the next one>". The button is a secure action button (snippet-less, 01 "Secure
--- snippet"): type spell, Disenchant, with target-bag / target-slot (Disenchant.Arm), one item per click; it is set
--- again after each change of the bags, outside combat only. Right-click a row: ignore that item (modules.Professions.disenchantIgnore). The ignored items
+-- and one large button: "Disenchant <the next one>"; a left click on a row disenchants that item (user request
+-- 2026-11-26). The button and the rows are CraftBuddy's own frames with an invisible secure action button over each
+-- (Button:CreateSecureOver, snippet-less: type spell, Disenchant, target-bag / target-slot, Disenchant.Arm), placed
+-- over them, never anchored, and taking no click while scrolled out of sight; they are set after each change of the
+-- bags, outside combat only. (The button drawn by the secure button itself showed dim under the window in game,
+-- 2026-11-26.) Right-click a row: ignore that item (modules.Professions.disenchantIgnore). The ignored items
 -- in the bags are listed under the others, dimmed; right-click one to put it back (user request 2026-11-26). A row's
 -- hover shows the game's tooltip of that very bag item under CraftBuddy's (Pawn's or ForeverGear's upgrade lines
 -- with it).
@@ -73,9 +76,9 @@ function Disenchant.Value(itemID, quality)
 end
 
 -- Arms a secure button to disenchant a bag item (nil: nothing); outside combat only.
-function Disenchant.Arm(button, item)
+function Disenchant.Arm(button, item, leftOnly)
   return Compat.SetSpellOnBagItem(button, Compat.GetSpellName(Disenchant.SPELL) or "Disenchant", item and item.bag,
-    item and item.slot)
+    item and item.slot, leftOnly)
 end
 
 -- The same as a macro's words (for /craftbuddy debug and older tests).
@@ -113,6 +116,41 @@ local function tipLines(row)
     { row.ignored and L.DE_TIP_RESTORE or L.DE_TIP_IGNORE, "text.muted" },
   }
 end
+
+-- The tooltip of a row (or the secure button over it).
+local function showTip(owner, row)
+  UI.Tooltip:Show(owner, "ANCHOR_RIGHT", tipLines(row))
+  UI.Tooltip:ShowItemUnder(row.itemID, nil, row.at)
+end
+
+local secureCount = 0
+-- The invisible secure button over a row: a left click disenchants its item, a right click keeps it out of the list.
+-- nil in combat.
+local function secureFor(view, row)
+  if row.secure then return row.secure end
+  if Compat.InCombat() then return nil end
+  secureCount = secureCount + 1
+  local b = UI.Button:CreateSecureOver(Disenchant.ROW_NAME .. secureCount)
+  if not b then return nil end
+  b.clip = view.area
+  b:HookScript("OnEnter", function(self)
+    Widgets.PaintOrHide(row.bg, "bg.hover")
+    if row.itemID then showTip(self, row) end
+  end)
+  b:HookScript("OnLeave", function(self)
+    Widgets.PaintOrHide(row.bg, nil)
+    if UI.Tooltip:IsOwnedBy(self) then UI.Tooltip:Hide() end
+  end)
+  b:HookScript("PostClick", function(_, mouseButton, down)
+    if mouseButton == "RightButton" and not down and row.itemID then
+      ignored()[row.itemID] = true
+      view:Relayout()
+    end
+  end)
+  row.secure = b
+  return b
+end
+Disenchant.ROW_NAME = "CraftBuddyDisenchantTabRow"
 
 local function newRow(view)
   local row = CreateFrame("Button", nil, view.area.child)
@@ -163,6 +201,16 @@ local function bindRow(view, i, item, isIgnored, y)
   row:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   row:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
   row:Show()
+  -- a kept-out item is only put back (its own right-click); the others get the secure button over them
+  local b = isIgnored and row.secure or secureFor(view, row)
+  if b and not Compat.InCombat() then
+    if isIgnored then
+      b:SetTarget(nil)
+    else
+      Disenchant.Arm(b, item, true)
+      b:SetTarget(row)
+    end
+  end
   return y + ROW + 2
 end
 Disenchant.IGNORED_ALPHA = 0.7
@@ -175,17 +223,25 @@ local function relayout(view)
   view.list = list
   local nextItem = list[1]
   local y = 0
-  -- the button: set outside combat only
-  if not view.button and not Compat.InCombat() then
-    view.button = UI.Button:CreateMacro(view, { name = Disenchant.BUTTON, textKey = "DE_BUTTON_NONE", variant = "primary" })
-  end
+  -- the button: CraftBuddy's own, with the secure button over it (set outside combat only)
   local name = nextItem and (Compat.GetItemDisplay(nextItem.itemID)) or nil
+  view.go:SetTextKey(nextItem and "DE_BUTTON" or "DE_BUTTON_NONE", { name = name or "?" })
+  view.go:SetEnabled(nextItem ~= nil)
+  view.go:ClearAllPoints()
+  view.go:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+  if not view.button and not Compat.InCombat() then
+    view.button = UI.Button:CreateSecureOver(Disenchant.BUTTON)
+    if view.button then
+      view.button.clip = view.area
+      view.button:HookScript("OnEnter", function() view.go:SetState("hover") end)
+      view.button:HookScript("OnLeave", function() view.go:SetState("normal") end)
+      view.button:HookScript("OnMouseDown", function() view.go:SetState("pressed") end)
+      view.button:HookScript("OnMouseUp", function() view.go:SetState("hover") end)
+    end
+  end
   if view.button and not Compat.InCombat() then
     Disenchant.Arm(view.button, nextItem)
-    view.button:SetTextKey(nextItem and "DE_BUTTON" or "DE_BUTTON_NONE", { name = name or "?" })
-    view.button:ClearAllPoints()
-    view.button:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
-    view.button:SetWanted(nextItem ~= nil)
+    view.button:SetTarget(nextItem and view.go or nil)
   end
   view.summary:ClearAllPoints()
   view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + Theme.size.control + Theme.space[2]))
@@ -231,6 +287,7 @@ local function create(parent)
   view.summary = fontString(view.area.child, "body", "text.secondary")
   view.hint = fontString(view.area.child, "caption", "text.muted")
   UI.Text.Set(view.hint, "DE_HINT")
+  view.go = UI.Button:Create(view.area.child, { variant = "primary", textKey = "DE_BUTTON_NONE" }) -- the secure button over it acts
   view.ignoredTitle = fontString(view.area.child, "overline", "text.muted")
   view.ignoredHint = fontString(view.area.child, "caption", "text.muted")
   UI.Text.Set(view.ignoredHint, "DE_IGNORED_HINT")

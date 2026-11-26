@@ -80,16 +80,26 @@ describe("Disenchant tab", function()
     -- it casts Disenchant on the next item's bag slot (type spell with a target, user report 2026-11-26)
     expect({ view.button:GetAttribute("type"), view.button:GetAttribute("target-bag"), view.button:GetAttribute("target-slot") })
       .toEqual({ "spell", 0, 3 })
+    -- drawn by CraftBuddy's own button (the secure one drawn itself showed dim in game), the secure one over it
+    expect({ view.button.target == view.go, view.go.label:GetText(), view.button:GetNumPoints() })
+      .toEqual({ true, "Disenchant Item 11", 0 })
+    view.button:GetScript("OnUpdate")(view.button, 0)
     expect({ view.button:GetFrameStrata() == window:GetFrameStrata(),
       view.button:GetFrameLevel() >= window:GetFrameLevel() + 100 }).toEqual({ true, true })
-    -- right-click: kept out, listed under the rest, dimmed
+    -- a row: a left click disenchants it (user request 2026-11-26), a right click keeps it out
     local row = view.rows[1]
-    row:GetScript("OnClick")(row, "RightButton")
+    local secure = row.secure
+    expect({ secure.target == row, secure:GetAttribute("type1"), secure:GetAttribute("type"), secure:GetAttribute("target-bag"),
+      secure:GetAttribute("target-slot"), secure.clip == view.area }).toEqual({ true, "spell", nil, 0, 3, true })
+    expect(view.rows[2].secure:GetAttribute("target-slot")).toBe(5)
+    -- right-click: kept out, listed under the rest, dimmed
+    secure:GetScript("PostClick")(secure, "RightButton", false)
     expect({ #view.list, view.list[1].itemID, #view.ignoredList, view.ignoredList[1].itemID, view.ignoredTitle:IsShown() })
       .toEqual({ 1, 12, 1, 11, true })
     expect(view.ignoredTitle:GetText()).toBe("KEPT OUT · 1")
     local kept = view.rows[2]
-    expect({ kept.ignored, kept:IsShown(), kept:GetAlpha() < 1 }).toEqual({ true, true, true })
+    expect({ kept.ignored, kept:IsShown(), kept:GetAlpha() < 1, kept.secure == nil or kept.secure.target == nil })
+      .toEqual({ true, true, true, true }) -- a kept-out row has no secure button over it: its own right-click puts it back
     -- the hover: the game's tooltip of that bag slot under CraftBuddy's
     local shown
     local real = ns.UI.Tooltip.ShowItemUnder

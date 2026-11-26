@@ -62,6 +62,21 @@ describe("Disenchant list beside the profession window", function()
     expect(shown).toEqual({ 102, 0, 2 })
   end)
 
+  it("moves under the skill-up guide when the guide shows after it (user report 2026-11-26: they lay on each other)", function()
+    local frame = D:GetFrame()
+    expect(select(2, frame:GetPoint(1)) == window).toBe(true) -- beside the window: no guide yet
+    local guide = ctl.CreateFrame("Frame")
+    local getFrame = P.Guide.GetFrame
+    P.Guide.GetFrame = function() return guide end
+    guide:Show()
+    frame:GetScript("OnUpdate")(frame, 0)
+    expect({ frame:GetPoint(1) }).toEqual({ "TOPLEFT", guide, "BOTTOMLEFT", 0, -8 })
+    guide:Hide()
+    frame:GetScript("OnUpdate")(frame, 0)
+    expect(select(2, frame:GetPoint(1)) == window).toBe(true)
+    P.Guide.GetFrame = getFrame
+  end)
+
   it("leaves out the tab's kept-out items, and follows the bags", function()
     P.Disenchant.Ignored()[101] = true
     table.remove(BAG, 12)

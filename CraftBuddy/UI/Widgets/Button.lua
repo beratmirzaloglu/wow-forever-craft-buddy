@@ -289,9 +289,22 @@ local function ownerShows(b)
   end
 end
 
+-- Whether a region lies inside another on the screen (both shown; a pixel of slack). Pure but for the regions.
+function Button.Inside(region, clip)
+  local rt, rb = region:GetTop(), region:GetBottom()
+  local ct, cb = clip:GetTop(), clip:GetBottom()
+  local rs, cs = region:GetEffectiveScale(), clip:GetEffectiveScale()
+  if type(rt) ~= "number" or type(rb) ~= "number" or type(ct) ~= "number" or type(cb) ~= "number"
+    or type(rs) ~= "number" or type(cs) ~= "number" then
+    return true
+  end
+  return rt * rs <= ct * cs + 1 and rb * rs >= cb * cs - 1
+end
+
 -- An invisible secure button over a region of CraftBuddy's (a row it draws itself): it follows the region's place,
 -- strata and level while the region shows and hides with it (outside combat). nil in combat.
 --   local b = Button:CreateSecureOver("CraftBuddyDisenchantRow1"); b:SetTarget(row)
+--   b.clip = scrollArea -- optional: a row outside it takes no click
 function Button:CreateSecureOver(name)
   local b = ns.Compat.CreateMacroButton(name, UIParent)
   if not b then return nil end
@@ -311,6 +324,9 @@ function Button:CreateSecureOver(name)
     if self:GetFrameStrata() ~= strata then self:SetFrameStrata(strata) end
     if self:GetFrameLevel() ~= level then self:SetFrameLevel(level) end
     Button.PlaceOver(self, region)
+    -- in a scrolled list: a row scrolled out of sight takes no click (the button stays, to come back with it)
+    local inside = self.clip == nil or Button.Inside(region, self.clip)
+    if self:IsMouseEnabled() ~= inside then self:EnableMouse(inside) end
   end)
   b:Hide()
   return b

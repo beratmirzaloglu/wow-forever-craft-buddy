@@ -39,6 +39,7 @@ local rows = {}
 local watching, open, pending, dismissed = false, false, false, false
 local hooked = {}
 local list = {}
+local place -- below
 
 local function M() return Professions.Module end
 
@@ -100,6 +101,11 @@ local function build()
   frame.note = fontString(frame, "caption", "text.muted")
   frame.note:SetWordWrap(true)
   frame:HookScript("OnHide", hideRows)
+  -- the skill-up guide shows a moment after the panel the first time (user report 2026-11-26: they lay on each other):
+  -- when it comes or goes, the panel moves under it or back beside the window
+  frame:SetScript("OnUpdate", function()
+    if frame.underGuide ~= shows(Professions.Guide:GetFrame()) then place() end
+  end)
 end
 
 local function rowTip(row)
@@ -155,11 +161,12 @@ local function worth(item)
 end
 
 -- Where it goes: under the skill-up guide when that shows, else past the profession window's right edge and tabs.
-local function place()
+function place()
   frame:ClearAllPoints()
   local guide = Professions.Guide:GetFrame()
   local window = windowNow()
-  if shows(guide) then
+  frame.underGuide = shows(guide)
+  if frame.underGuide then
     frame:SetPoint("TOPLEFT", guide, "BOTTOMLEFT", 0, -Theme.space[2])
   elseif shows(window) then
     frame:SetPoint("TOPLEFT", window, "TOPRIGHT", Professions.Guide.TabsOut(window, frame) + Theme.space[2], 0)
@@ -262,8 +269,7 @@ local function opened()
   schedule()
 end
 
--- The panel follows the profession window (it does not always send TRADE_SKILL_SHOW / CLOSE, V135), and moves when
--- the skill-up guide shows or hides above it.
+-- The panel follows the profession window (it does not always send TRADE_SKILL_SHOW / CLOSE, V135).
 local function follow()
   local window = windowNow()
   if window and not hooked[window] then
@@ -272,13 +278,6 @@ local function follow()
       window:HookScript("OnShow", function() if watching then dismissed = false; Util.SafeCallAs("professions:depanel", opened) end end)
       window:HookScript("OnHide", function() if open then Util.SafeCallAs("professions:depanel", close) end end)
     end
-  end
-  local guide = Professions.Guide:GetFrame()
-  if guide and not hooked[guide] then
-    hooked[guide] = true
-    local function again() if open and frame and frame:IsShown() then place() end end
-    guide:HookScript("OnShow", again)
-    guide:HookScript("OnHide", again)
   end
 end
 
