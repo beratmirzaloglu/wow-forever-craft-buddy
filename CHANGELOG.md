@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.3
+## 1.3.1-alpha.4
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -15,6 +15,13 @@
 - **More quest objects glow.** A quest object whose name is not in your quest log, like soil you dig for something
   else, did not glow. Now CraftBuddy remembers it once you have looted or used one, and every other one of its kind
   glows while the quest still needs it. Where the game's own tooltip of the object names the quest, it glows at once.
+- **Specializations in the guide.** Armorsmith and Weaponsmith (Blacksmithing 200), the master smiths (250),
+  Gnomish and Goblin Engineering (200) and Dragonscale, Elemental and Tribal Leatherworking (225) open with a quest.
+  When your skill gets there, the guide shows a step that names each choice's quest and who gives it, with a button
+  for each that points the arrow there. Today shows the same step, and Missing recipes lists each choice. Once you
+  have taken one, the step goes away.
+- **Alt + click disenchant is on the Enchanting page.** Its switch moved from Settings → Features to the Enchanting
+  page's Settings. The search still finds it.
 
 **Türkçe**
 
@@ -31,6 +38,12 @@
 - **Daha çok görev nesnesi parlıyor.** Adı görev kaydında geçmeyen görev nesneleri (başka bir şey için kazdığın toprak
   gibi) parlamıyordu. Artık birini yağmaladığında ya da kullandığında CraftBuddy onu hatırlıyor; görev ona ihtiyaç
   duydukça aynı türün geri kalanı parlıyor. Oyunun kendi tooltip'i nesnenin görevini söylüyorsa hemen parlıyor.
+- **Rehberde uzmanlıklar.** Zırh ve Silah Demirciliği (Demircilik 200), usta demirciler (250), Gnom ve Goblin
+  Mühendisliği (200), Ejderha Pulu, Elemental ve Kabile Deri İşçiliği (225) bir görevle açılır. Becerin oraya
+  gelince rehberde bir adım çıkıyor: her seçeneğin görevi ve görevi veren, her biri için oku oraya çeviren bir düğme.
+  Bugün sayfası aynı adımı gösteriyor, Eksik tarifler her seçeneği listeliyor. Birini alınca adım kayboluyor.
+- **Alt + tık ile disenchant Enchanting sayfasında.** Anahtarı Ayarlar → Özellikler'den Enchanting sayfasının
+  Ayarlar'ına taşındı. Arama onu hâlâ buluyor.
 
 ## 1.3.0
 
