@@ -368,7 +368,7 @@ function Methods:Open(anchor, opts)
     anchor:HookScript("OnHide", onAnchorHide)
   end
   self:Show()
-  self:Raise()
+  self:Raise() -- also over the secure buttons that sit one strata above CraftBuddy's window (Button.MacroLayer)
   ns.Events:On("GLOBAL_MOUSE_DOWN", onGlobalMouseDown, OWNER)
   takeKeyboard(self, true)
   animate(self)

@@ -140,6 +140,15 @@ describe("Secure buttons are placed, never anchored (user report 2026-11-26)", f
     expect(B.PlaceOver(b, ctl.CreateFrame("Frame"))).toBe(false) -- no place on the screen yet
   end)
 
+  it("puts a button over a window that raises itself one strata up (user report 2026-11-27: the tab took no click)", function()
+    local win = ctl.CreateFrame("Frame", nil, env.UIParent)
+    win.GetFrameStrata = function() return "HIGH" end
+    local inner = ctl.CreateFrame("Frame", nil, ctl.CreateFrame("Frame", nil, win))
+    expect({ B.MacroLayer(inner) }).toEqual({ "HIGH", 101 }) -- a plain window: its strata, over its levels
+    win.IsToplevel = function() return true end
+    expect({ B.MacroLayer(inner) }).toEqual({ "DIALOG", 1 }) -- CraftBuddy's window raises itself when clicked
+  end)
+
   it("anchors a macro button's slot, not the button, and puts the buttons away when combat starts", function()
     local owner = ctl.CreateFrame("Frame", nil, env.UIParent)
     owner:Show()

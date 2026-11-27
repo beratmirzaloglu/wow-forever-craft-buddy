@@ -181,15 +181,24 @@ end
 -- (the owner's farthest ancestor under UIParent) and a level over everything in that window: at least MACRO_OVER over
 -- the window, and 10 over the owner (user report 2026-11-26: the Disenchant button showed dim through the window and
 -- a click reached the window, not the button).
+-- A window that raises itself when clicked (SetToplevel: CraftBuddy's main window) climbs over every frame of its
+-- strata on each click, a secure button placed over it too (user report 2026-11-27: the Disenchant tab's button and
+-- rows took no click while the panel beside the profession window and Alt + click did): a button over such a window
+-- sits one strata up, at its lowest level (CraftBuddy's flyouts there raise themselves over it when they open).
 Button.MACRO_OVER = 100
+Button.STRATA_UP = { BACKGROUND = "LOW", LOW = "MEDIUM", MEDIUM = "HIGH", HIGH = "DIALOG" }
+Button.UP_LEVEL = 1
 function Button.MacroLayer(owner)
   local top, f = owner, owner
   while f and f ~= UIParent do
     top = f
     f = f:GetParent()
   end
+  local strata = top:GetFrameStrata()
+  local up = top.IsToplevel and top:IsToplevel() == true and Button.STRATA_UP[strata]
+  if up then return up, Button.UP_LEVEL end
   local level = math_max((owner:GetFrameLevel() or 1) + 10, (top:GetFrameLevel() or 1) + Button.MACRO_OVER)
-  return top:GetFrameStrata(), level
+  return strata, level
 end
 
 -- A secure button is never anchored to another frame (user report 2026-11-26: in combat the skill-up guide would not

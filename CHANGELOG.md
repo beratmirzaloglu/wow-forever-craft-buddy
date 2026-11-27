@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.11
+## 1.3.1-alpha.12
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -50,6 +50,9 @@
   "Disenchant next" button skips it.
 - **Fixed: Alt + click to disenchant in the bags.** The button that appears over the item while Alt is held sat
   under the bag's own buttons; it now sits on top again, right away.
+- **Fixed: disenchanting from the Disenchant tab.** The tab's button and its items took no click: CraftBuddy's window
+  rises over everything on its layer when clicked, the click-to-cast buttons too. They now sit one layer up (the
+  Reload now button in Settings too).
 
 **Türkçe**
 
@@ -100,6 +103,9 @@
   ediyor, "sıradakini disenchant et" düğmesi onu atlıyor.
 - **Düzeltme: çantada Alt + tık ile disenchant.** Alt basılıyken eşyanın üstüne gelen düğme çantanın kendi
   düğmelerinin altında kalıyordu; artık yine en üstte ve hemen yerinde.
+- **Düzeltme: Disenchant sekmesinden disenchant.** Sekmenin düğmesi ve eşyaları tık almıyordu: CraftBuddy penceresi
+  tıklanınca kendi katmanındaki her şeyin, tıkla-kullan düğmelerinin de üstüne çıkıyordu. Düğmeler artık bir üst
+  katmanda (Ayarlar'daki Şimdi yeniden yükle düğmesi de).
 
 ## 1.3.0
 
