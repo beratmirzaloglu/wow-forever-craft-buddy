@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.13
+## 1.3.1
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
