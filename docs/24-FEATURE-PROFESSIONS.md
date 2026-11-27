@@ -160,6 +160,8 @@ Beceri rehberinin altında, becerinden rütbenin sınırına kadar bütün yol:
 
 ## Sekmeler ve yükseltmeler (`Guide.lua`, `Services/Upgrades.lua`, P35, ADR-068)
 
+- **Pawn ölçeği (kullanıcı isteği 2026-11-27):** Yükseltmeler sekmesinde, kaynak Pawn ve Pawn'da ölçek varken `Sadece seviyemin yettikleri`nin altında Eksik tarifler'deki gibi açılır liste (en iyisi ya da bir ölçek). Ayar aynı (`settings.upgrades.pawnScale`, `Upgrades:SetPawnScale`); Pawn'ın cevabı ve yüzdesi ona uyar, rehber seçimde yeniden sorar.
+
 Kullanıcı isteği (2026-11-11): "üst tarafa filtre gibi sekmeler; yeşil, sarı, kırmızı; tıklayınca sadece o renkteki en ucuz beceriler. Bir de yükseltmeleri ok işaretiyle gösterelim: Pawn, ForeverGear yüklüyse oradaki yükseltmeler; hangi addonun kullanılacağı ayarlardan seçilsin."
 
 ```

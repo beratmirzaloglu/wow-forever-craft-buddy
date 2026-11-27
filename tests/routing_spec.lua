@@ -292,6 +292,18 @@ describe("Routing on the shipped travel data", function()
     expect({ #r.legs, r.walk }).toEqual({ 1, true })
   end)
 
+  it("walks from Southshore to Dalaran by the Hillsbrad Fields road, not by the Tarren Mill one (user report 2026-11-27)", function()
+    local w = Routing:Walker()
+    local from, dalaran = onMap(1424, 51, 40), onMap(1416, 18.84, 78.49) -- north of Southshore; Archmage Ansirem
+    from.z, dalaran.z = 1424, w:ZoneFor(dalaran.m, dalaran.c, dalaran.wx, dalaran.wy)
+    local via = w:Via(from, dalaran)
+    expect(#via).toBe(1)
+    local g = w.gates[via[1]]
+    expect({ g.m, g.x, g.y }).toEqual({ 1424, 0.31, 0.245 }) -- west, toward Dalaran; Tarren Mill's road is at 57, 20
+    local straight = math.sqrt((from.wx - dalaran.wx) ^ 2 + (from.wy - dalaran.wy) ^ 2)
+    expect(w:Yards(from, dalaran) < straight * 1.25).toBe(true) -- no long way round
+  end)
+
   it("never walks on or off Teldrassil", function()
     local w = Routing:Walker()
     local auberdine, darnassus = onMap(1439, 36.4, 45.6), onMap(1438, 40, 50)

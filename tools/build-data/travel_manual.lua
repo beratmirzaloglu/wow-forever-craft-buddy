@@ -78,6 +78,9 @@ return {
       { "Arathi Highlands", "Hillsbrad Foothills", "Arathi Highlands", 19.5, 29.5, "Thoradin's Wall" },
       { "Hillsbrad Foothills", "Silverpine Forest", "Hillsbrad Foothills", 13.0, 46.0 },
       { "Hillsbrad Foothills", "Alterac Mountains", "Hillsbrad Foothills", 57.0, 20.0 },
+      -- the road from Hillsbrad Fields north to Dalaran (user report 2026-11-27: the way to Dalaran went first to the
+      -- Tarren Mill road above; QuestieDB's Dalaran Citizens and Wizards walk it, Hillsbrad 30.8 26.9 and 32.1 21.9)
+      { "Hillsbrad Foothills", "Alterac Mountains", "Hillsbrad Foothills", 31.0, 24.5 },
       { "Hillsbrad Foothills", "The Hinterlands", "The Hinterlands", 9.0, 61.0 },
       { "Silverpine Forest", "Tirisfal Glades", "Tirisfal Glades", 55.0, 75.0 },
       { "Tirisfal Glades", "Western Plaguelands", "Tirisfal Glades", 84.5, 69.0, "The Bulwark" },

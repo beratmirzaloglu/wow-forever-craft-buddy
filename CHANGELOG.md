@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.1-alpha.12
+## 1.3.1-alpha.13
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
   "Flight: … [Fly]" card now sits at the flight map's bottom right (the game's map or another addon's, like OpenMap)
@@ -53,6 +53,10 @@
 - **Fixed: disenchanting from the Disenchant tab.** The tab's button and its items took no click: CraftBuddy's window
   rises over everything on its layer when clicked, the click-to-cast buttons too. They now sit one layer up (the
   Reload now button in Settings too).
+- **Pick Pawn's scale on the guide.** The skill-up guide's Upgrades tab has the same Pawn scale dropdown as Missing
+  recipes; both use one setting.
+- **Fixed: the way to Dalaran.** Walking from Southshore to Dalaran went first to the Tarren Mill road. It now takes
+  the road north from Hillsbrad Fields.
 
 **Türkçe**
 
@@ -106,6 +110,10 @@
 - **Düzeltme: Disenchant sekmesinden disenchant.** Sekmenin düğmesi ve eşyaları tık almıyordu: CraftBuddy penceresi
   tıklanınca kendi katmanındaki her şeyin, tıkla-kullan düğmelerinin de üstüne çıkıyordu. Düğmeler artık bir üst
   katmanda (Ayarlar'daki Şimdi yeniden yükle düğmesi de).
+- **Rehberde Pawn ölçeği.** Beceri rehberinin Yükseltmeler sekmesinde Eksik tarifler'deki Pawn ölçeği seçicisi var;
+  ikisi aynı ayarı kullanıyor.
+- **Düzeltme: Dalaran yolu.** Southshore'dan Dalaran'a yürüme önce Tarren Mill yoluna götürüyordu. Artık Hillsbrad
+  Fields'tan kuzeye çıkan yolu kullanıyor.
 
 ## 1.3.0
 
