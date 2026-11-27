@@ -1683,6 +1683,28 @@ describe("Skill-up guide", function()
     expect(frame.onlyLevel:IsShown()).toBe(false)
   end)
 
+  it("picks Pawn's scale on the Upgrades tab, the same setting as Missing recipes' (user request 2026-11-27)", function()
+    local pawn = { [2568] = true }
+    local t = start({ saved = { guide = { enabled = true, filter = "upgrades" } }, pawn = pawn })
+    tailor(t)
+    t.env.PawnGetAllScalesEx = function()
+      return { { Name = "Pally Ret", LocalizedName = "Pally Ret", IsVisible = true },
+        { Name = "Pally Tank", LocalizedName = "Pally Tank", IsVisible = true } }
+    end
+    t.ctl.Fire("TRADE_SKILL_SHOW")
+    t.ctl.Advance(0.3)
+    local frame = t.P.Guide:GetFrame()
+    expect({ frame.scale:IsShown(), #frame.scale.options }).toEqual({ true, 3 }) -- best, then each scale Pawn shows
+    local asked = t.s.pawnAsked
+    t.ns.Services.Upgrades:SetPawnScale("Pally Tank") -- what the dropdown's choice does
+    t.ctl.Advance(0.3)
+    expect({ t.ns.DB:Get("settings.upgrades.pawnScale"), frame.scale:IsShown(), t.s.pawnAsked > asked }).toEqual({ "Pally Tank", true, true })
+    t.env.PawnGetAllScalesEx = nil -- no scales to pick (or not Pawn): no dropdown
+    t.ns.Services.Upgrades:Changed()
+    t.ctl.Advance(0.3)
+    expect(frame.scale:IsShown()).toBe(false)
+  end)
+
   it("asks again for what Pawn cannot tell yet, and says when there is no upgrade source", function()
     local pawn = { [2570] = false }
     local t = start({ saved = { guide = { enabled = true, filter = "upgrades" } }, pawn = pawn })

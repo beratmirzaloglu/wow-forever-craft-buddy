@@ -387,6 +387,12 @@ local function build()
       if open then Util.SafeCallAs("professions:guide", Guide.Update, Guide) end
     end })
   frame.onlyLevel:Hide()
+  -- Pawn's scale, the same setting as Missing recipes' (Services/Upgrades:PawnScale; user request 2026-11-27)
+  frame.scale = UI.Dropdown:Create(frame, { options = { { value = ns.Services.Upgrades.PAWN_BEST, textKey = "UPGRADE_PAWN_BEST" } },
+    get = function() return ns.Services.Upgrades:PawnScale() end,
+    set = function(v) ns.Services.Upgrades:SetPawnScale(v) end })
+  UI.Tooltip:Attach(frame.scale, "UPGRADE_PAWN_SCALE_TIP", "ANCHOR_TOP")
+  frame.scale:Hide()
   frame.upTitle = fontString(frame, "overline", "text.muted")
   frame.upNote = fontString(frame, "caption", "text.muted")
   frame.upNote:SetWordWrap(true)
@@ -525,11 +531,31 @@ function Guide.PaintUpgrades(y, filter)
   frame.upTitle:SetShown(shown and upSource ~= nil)
   frame.upNote:Hide()
   frame.onlyLevel:SetShown(shown and upSource ~= nil)
+  -- with Pawn and its scales: which one counts (several can be on in Pawn)
+  local scales = (shown and upSource == "pawn") and ns.Services.Upgrades:PawnScales() or {}
+  frame.scale:SetShown(#scales > 0)
   if shown and upSource then
     frame.onlyLevel:Refresh()
     frame.onlyLevel:ClearAllPoints()
     frame.onlyLevel:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
     y = y + frame.onlyLevel:GetHeight() + space[2]
+    if #scales > 0 then
+      local options, names = { { value = ns.Services.Upgrades.PAWN_BEST, textKey = "UPGRADE_PAWN_BEST" } }, {}
+      for _, sc in ipairs(scales) do
+        options[#options + 1] = { value = sc.name, text = sc.label }
+        names[#names + 1] = sc.name
+      end
+      local signature = table.concat(names, "\1")
+      if signature ~= frame.scaleSignature then
+        frame.scaleSignature = signature
+        frame.scale:SetOptions(options)
+      end
+      frame.scale:Refresh()
+      frame.scale:ClearAllPoints()
+      frame.scale:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+      frame.scale:SetPoint("RIGHT", frame, "RIGHT", -space[3], 0)
+      y = y + frame.scale:GetHeight() + space[2]
+    end
     frame.upTitle:SetText(Util.Upper(L:F("GUIDE_UPGRADES_TITLE", { source = sourceName() })))
     put(frame.upTitle, y)
     y = y + Widgets.TextHeight(frame.upTitle) + space[1]

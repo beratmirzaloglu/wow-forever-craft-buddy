@@ -74,6 +74,7 @@ function Upgrades:Name(id)
 end
 
 -- Whether an item (its chat link) is an upgrade now by a source: true, false or nil (not known yet, no source).
+-- Pawn's answer follows the scale picked (Upgrades:PawnScale; its check reads Pawn's item data first).
 function Upgrades:Ask(id, link)
   local def = id and sources[id]
   if not def or type(link) ~= "string" or Compat.IsSecret(link) then return nil end
