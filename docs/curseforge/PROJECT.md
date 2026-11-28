@@ -246,7 +246,6 @@ bash /tmp/release.sh -d -z -t . -r .release
 | 6 | `glows.png` | Dünyada parlayan bir nesne, pencereler kapalı (`scene`: görüntü bütün). | See every node you can gather | Toplayabileceğin her şeyi gör |
 | 7 | `fishing.png` | **Balıkçılık → Yol** (en yakın temiz su). | Fishing, made easy | Balıkçılık artık kolay |
 | 8 | `directions.png` | Rotanın kapsülü ve adımları. Görüntü küçük; arkada `fishing.png`'nin sahnesi. | Step-by-step directions | Adım adım yol tarifi |
-| 9 | `enchanting.png` | Disenchant listesi (henüz yok; görüntü gelince 9. olur, sonrakiler kayar). | Disenchant or sell? | Boz mu, sat mı? |
-| 10 | `welcome.png` | Karşılama penceresi (`/craftbuddy debug welcome`). Arkada `fishing.png`'nin sahnesi. | Ready in two steps | İki adımda hazır |
+| 9 | `welcome.png` | Karşılama penceresi (`/craftbuddy debug welcome`). Arkada `fishing.png`'nin sahnesi. | Ready in two steps | İki adımda hazır |
 
 Numara, görüntüsü olan kareler arasındaki sıradır: eksik görüntü boşluk bırakmaz.
