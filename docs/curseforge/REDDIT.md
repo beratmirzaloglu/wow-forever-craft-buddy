@@ -15,7 +15,7 @@ Hafta içi, ABD sabahı: Türkiye saatiyle **16:00–18:00**. İlk 1–2 saat yo
 
 ## Biçim
 
-**Resim galerisi postu** (4–5 resim) + metin gövdesi. Gövde eklenemiyorsa metni ilk yorum olarak yaz. Resimler galeriden, sırayla: `01-today`, `02-path`, `06-glows`, `07-fishing`, `08-directions` (İngilizce set). Resimler yoksa metin postu, CurseForge linkiyle.
+**Resim galerisi postu** (4–5 resim) + metin gövdesi. Gövde eklenemiyorsa metni ilk yorum olarak yaz. Resimler galeriden, sırayla: `01-today`, `02-path`, `04-list`, `06-glows`, `07-fishing` (İngilizce set; CurseForge'da öne çıkarılan beş resimle aynı). Resimler yoksa metin postu, CurseForge linkiyle.
 
 ## Başlık (biri seçilir)
 
