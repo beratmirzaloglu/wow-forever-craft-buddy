@@ -1,60 +1,12 @@
 [
-  {
-    "name": "today", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Your next step, one click away", "Each session opens on Today: one step for every profession and a button that does it."],
-    "tr": ["Sıradaki adımın tek tık uzakta", "Her oturum Bugün ile açılır: her mesleğe tek adım ve onu yapan bir düğme."]
-  },
-  {
-    "name": "path", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Every profession to 300", "The step you are on, how many to make, the real cost, and every trainer on the way."],
-    "tr": ["Her meslek 300'e", "Bulunduğun adım, kaç tane yapacağın, gerçek maliyet ve yoldaki her eğitmen."]
-  },
-  {
-    "name": "craft", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Right beside the profession window", "The guide sits next to the game's window. Queue a step, then one click crafts the next."],
-    "tr": ["Meslek penceresinin hemen yanında", "Rehber oyunun penceresinin yanında durur. Adımı kuyruğa ekle, tek tık sıradakini yapar."]
-  },
-  {
-    "name": "list", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Know what to buy", "Every reagent the whole way needs, against your bags, bank and alts. One click to Auctionator."],
-    "tr": ["Ne alacağını bil", "Bütün yolun malzemesi; çantan, bankan ve diğer karakterlerinle. Auctionator'a tek tık."]
-  },
-  {
-    "name": "profit", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["What sells for the most", "Your recipes by profit, each reagent from its cheapest source: vendor, auction or your own craft."],
-    "tr": ["En çok ne kazandırır", "Tariflerin kâra göre; her malzeme en ucuz kaynağından: satıcı, müzayede ya da kendi yapımın."]
-  },
-  {
-    "name": "glows", "layout": "scene",
-    "en": ["See every node you can gather", "Ore, herbs, chests and quest objects glow. Dim from afar, bright in reach."],
-    "tr": ["Toplayabileceğin her şeyi gör", "Maden, bitki, sandık ve görev nesneleri parlar. Uzaktan soluk, erişince parlak."]
-  },
-  {
-    "name": "fishing", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Fishing, made easy", "Where to level at your skill, one-key fishing with the lure, a louder bobber."],
-    "tr": ["Balıkçılık artık kolay", "Becerine göre nerede kasılır, yemle tek tuşla balık, yüksek şamandıra sesi."]
-  },
-  {
-    "name": "directions", "layout": "scene",
-    "en": ["Step-by-step directions", "Shift + right-click the map: on foot, by flight, boat or zeppelin, the fastest way."],
-    "tr": ["Adım adım yol tarifi", "Haritada Shift + sağ tık: yürüyerek, uçuşla, gemiyle ya da zeplinle, en hızlı yoldan."]
-  },
-  {
-    "name": "enchanting", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Disenchant or sell?", "CraftBuddy tells you, keeps your upgrades safe, and disenchants with one click."],
-    "tr": ["Boz mu, sat mı?", "CraftBuddy söyler, yükseltmelerini korur ve tek tıkla disenchant eder."]
-  },
-  {
-    "name": "welcome", "layout": "side",
-    "cuts": [{ "box": [0, 0, 1, 1] }],
-    "en": ["Ready in two steps", "Pick English or Turkish and the game's own look. Every feature has its switch."],
-    "tr": ["İki adımda hazır", "Türkçe ya da İngilizce ve oyunun kendi görünümünü seç. Her özelliğin kendi anahtarı var."]
-  }
+  {"name": "today", "layout": "side", "cuts": [{"box": [432, 85, 920, 460]}], "en": ["Your next step, one click away", "Each session opens on Today: one step for every profession and a button that does it."], "tr": ["Sıradaki adımın tek tık uzakta", "Her oturum Bugün ile açılır: her mesleğe tek adım ve onu yapan bir düğme."]},
+  {"name": "path", "layout": "side", "cuts": [{"box": [325, 45, 930, 600]}], "en": ["Every profession to 300", "The step you are on, how many to make, the real cost, and every trainer on the way."], "tr": ["Her meslek 300'e", "Bulunduğun adım, kaç tane yapacağın, gerçek maliyet ve yoldaki her eğitmen."]},
+  {"name": "craft", "layout": "side", "cuts": [{"box": [410, 44, 848, 727]}], "en": ["Right beside the profession window", "The guide sits next to the game's window. Queue a step, then one click crafts the next."], "tr": ["Meslek penceresinin hemen yanında", "Rehber oyunun penceresinin yanında durur. Adımı kuyruğa ekle, tek tık sıradakini yapar."]},
+  {"name": "list", "layout": "side", "cuts": [{"box": [318, 40, 935, 710]}], "en": ["Know what to buy", "Every reagent the whole way needs, against your bags, bank and alts. One click to Auctionator."], "tr": ["Ne alacağını bil", "Bütün yolun malzemesi; çantan, bankan ve diğer karakterlerinle. Auctionator'a tek tık."]},
+  {"name": "profit", "layout": "side", "cuts": [{"box": [318, 30, 935, 590]}], "en": ["What sells for the most", "Your recipes by profit, each reagent from its cheapest source: vendor, auction or your own craft."], "tr": ["En çok ne kazandırır", "Tariflerin kâra göre; her malzeme en ucuz kaynağından: satıcı, müzayede ya da kendi yapımın."]},
+  {"name": "glows", "layout": "scene", "en": ["See every node you can gather", "Ore, herbs, chests and quest objects glow. Dim from afar, bright in reach."], "tr": ["Toplayabileceğin her şeyi gör", "Maden, bitki, sandık ve görev nesneleri parlar. Uzaktan soluk, erişince parlak."], "view": [380, 0, 711, 400]},
+  {"name": "fishing", "layout": "side", "cuts": [{"box": [1185, 155, 805, 705]}], "en": ["Fishing, made easy", "Where to level at your skill, one-key fishing with the lure, a louder bobber."], "tr": ["Balıkçılık artık kolay", "Becerine göre nerede kasılır, yemle tek tuşla balık, yüksek şamandıra sesi."]},
+  {"name": "directions", "layout": "side", "en": ["Step-by-step directions", "Shift + right-click the map: on foot, by flight, boat or zeppelin, the fastest way."], "tr": ["Adım adım yol tarifi", "Haritada Shift + sağ tık: yürüyerek, uçuşla, gemiyle ya da zeplinle, en hızlı yoldan."], "cuts": [{"box": [100, 17, 384, 220]}], "bg": "fishing", "view": [0, 0, 900, 506], "maxZoom": 2.6},
+  {"name": "enchanting", "layout": "side", "cuts": [{"box": [0, 0, 1, 1]}], "en": ["Disenchant or sell?", "CraftBuddy tells you, keeps your upgrades safe, and disenchants with one click."], "tr": ["Boz mu, sat mı?", "CraftBuddy söyler, yükseltmelerini korur ve tek tıkla disenchant eder."]},
+  {"name": "welcome", "layout": "side", "cuts": [{"box": [72, 28, 430, 270]}], "en": ["Ready in two steps", "Pick English or Turkish and the game's own look. Every feature has its switch."], "tr": ["İki adımda hazır", "Türkçe ya da İngilizce ve oyunun kendi görünümünü seç. Her özelliğin kendi anahtarı var."], "bg": "fishing", "view": [0, 0, 900, 506], "maxZoom": 2.6}
 ]

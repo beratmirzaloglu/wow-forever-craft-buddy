@@ -224,7 +224,7 @@ bash /tmp/release.sh -d -z -t . -r .release
 
 ## Galeri
 
-> 2026-11-28'den beri galeri **oyundan alınan ekran görüntüleridir**: kullanıcı tam ekran görüntü alır, `tools/gallery/frame.js` keser, büyütür ve başlığını yazar. Eski mockup resimleri (`tools/gallery/shoot.js`, ADR-034) Nestie dönemindendir; CraftBuddy'nin galerisinde kullanılmaz.
+> 2026-11-28'den beri galeri **oyundan alınan ekran görüntüleridir**: kullanıcı ekran görüntüsü alır (tam ekran daha iyi), `tools/gallery/frame.js` keser, büyütür ve başlığını yazar. Eski mockup resimleri (`tools/gallery/shoot.js`, ADR-034) Nestie dönemindendir; CraftBuddy'nin galerisinde kullanılmaz.
 
 - **Ham görüntüler** `docs/curseforge/screens/<ad>.png` (ya da `.jpg`), çözünürlük fark etmez. **Çıktı** `docs/curseforge/gallery/<en|tr>/<nn>-<ad>.jpg`, 1920 × 1080, 2 MB'ın altında (JPEG kalitesi 92'den gerektiği kadar düşer). İkisi de paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
 - **Üretim:** `node tools/gallery/frame.js` (hepsi), `--only <ad>`, `--lang en|tr` (Playwright + Chromium). Görüntüsü olmayan kare atlanır ve listelenir.
@@ -238,13 +238,15 @@ bash /tmp/release.sh -d -z -t . -r .release
 
 | # | Dosya | Ne çekilir | Başlık (EN) | Başlık (TR) |
 |---|---|---|---|---|
-| 1 | `today.png` | `/craftbuddy` ile pencere **Bugün** sayfasında; 2–3 mesleği olan karakter (adımlar dolu görünsün). Arkada güzel bir yer (Stormwind, Elwynn, Orgrimmar). | Your next step, one click away | Sıradaki adımın tek tık uzakta |
-| 2 | `path.png` | Bir üretim mesleği (ör. Tailoring 120–180) → **Yol** sekmesi: büyük "şimdi" kartı, sonraki adımlar, eğitmen adımı. | Every profession to 300 | Her meslek 300'e |
-| 3 | `craft.png` | Oyunun meslek penceresi açık, yanında CraftBuddy'nin rehber paneli; kuyrukta birkaç satır. | Right beside the profession window | Meslek penceresinin hemen yanında |
-| 4 | `list.png` | Aynı meslek → **Liste** sekmesi, "300'e kadar her şey" görünümü: çanta / banka / diğer karakter sayıları, mümkünse "make n yourself" satırı. | Know what to buy | Ne alacağını bil |
-| 5 | `profit.png` | Aynı meslek → **Kâr** sekmesi, tarama sonrası (fiyatlar dolu). | What sells for the most | En çok ne kazandırır |
-| 6 | `glows.png` | Dünyada, pencereler kapalı: önünde parlayan bir maden ya da bitki (yakında parlak, uzakta soluk bir ikincisi varsa daha iyi). Üçüncü şahıs, kamera biraz yukarıda. | See every node you can gather | Toplayabileceğin her şeyi gör |
-| 7 | `fishing.png` | Su kenarında, şamandıra suda; CraftBuddy **Balıkçılık → Yol** açık (en yakın temiz su kartı). | Fishing, made easy | Balıkçılık artık kolay |
-| 8 | `directions.png` | Dünya haritası açık, uzak bir yere Shift + sağ tık: rota çizgisi ve adımlar (uçuş + yürüme ya da gemi) görünsün. | Step-by-step directions | Adım adım yol tarifi |
-| 9 | `enchanting.png` | Enchanting → **Kâr** → Disenchant görünümü ya da meslek penceresinin yanındaki disenchant listesi; listede bir "upgrade +%" satırı varsa çok iyi. | Disenchant or sell? | Boz mu, sat mı? |
-| 10 | `welcome.png` | Karşılama penceresi (`/craftbuddy debug welcome`), görünüm adımında ya da açılan özellikler listesinde. | Ready in two steps | İki adımda hazır |
+| 1 | `today.png` | Pencere **Bugün** sayfasında; 2–3 mesleği olan karakter. | Your next step, one click away | Sıradaki adımın tek tık uzakta |
+| 2 | `path.png` | Bir üretim mesleği → **Yol**: "şimdi" kartı ve sonraki adımlar. | Every profession to 300 | Her meslek 300'e |
+| 3 | `craft.png` | Oyunun meslek penceresi ve yanında CraftBuddy paneli. | Right beside the profession window | Meslek penceresinin hemen yanında |
+| 4 | `list.png` | **Liste** → Listem: kuyruk, eksikler, "make n yourself". | Know what to buy | Ne alacağını bil |
+| 5 | `profit.png` | **Kâr** sekmesi, tarama sonrası. | What sells for the most | En çok ne kazandırır |
+| 6 | `glows.png` | Dünyada parlayan bir nesne, pencereler kapalı (`scene`: görüntü bütün). | See every node you can gather | Toplayabileceğin her şeyi gör |
+| 7 | `fishing.png` | **Balıkçılık → Yol** (en yakın temiz su). | Fishing, made easy | Balıkçılık artık kolay |
+| 8 | `directions.png` | Rotanın kapsülü ve adımları. Görüntü küçük; arkada `fishing.png`'nin sahnesi. | Step-by-step directions | Adım adım yol tarifi |
+| 9 | `enchanting.png` | Disenchant listesi (henüz yok; görüntü gelince 9. olur, sonrakiler kayar). | Disenchant or sell? | Boz mu, sat mı? |
+| 10 | `welcome.png` | Karşılama penceresi (`/craftbuddy debug welcome`). Arkada `fishing.png`'nin sahnesi. | Ready in two steps | İki adımda hazır |
+
+Numara, görüntüsü olan kareler arasındaki sıradır: eksik görüntü boşluk bırakmaz.

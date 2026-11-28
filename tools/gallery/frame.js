@@ -15,6 +15,8 @@
 //   layout   "side": text on the left, the cut-outs on the right (for windows)
 //            "scene": the screenshot sharp and whole (cropped by `view`), text in the bottom left (for the world)
 //   view     [x, y, w, h] of the screenshot shown in "scene" and behind "side" (default: all of it)
+//   bg       another screenshot to show behind (its `view`), when this one has too little of the game
+//   maxZoom  how far the cuts may grow (default 2), for small screenshots
 //   cuts     [{ box: [x, y, w, h], at: [x, y, w, h]? }]: parts of the screenshot, in its own pixels. Without `at`
 //            the cuts sit side by side in the free area, as large as fits (at most 2x). `at` places a cut in the
 //            output's pixels instead.
@@ -53,7 +55,7 @@ const CSS = `
       linear-gradient(0deg, rgba(8,9,12,0.92) 0%, rgba(8,9,12,0.65) 24%, rgba(8,9,12,0) 46%),
       linear-gradient(90deg, rgba(8,9,12,0.55) 0%, rgba(8,9,12,0) 45%); }
   .copy { position: absolute; display: flex; flex-direction: column; }
-  .side .copy { left: 88px; top: 0; bottom: 0; width: 560px; justify-content: center; }
+  .side .copy { left: 80px; top: 0; bottom: 0; width: 500px; justify-content: center; }
   .scene .copy { left: 88px; bottom: 80px; width: 1180px; }
   .brand { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 600; letter-spacing: 0.2px; }
   .brand img { width: 46px; height: 46px; border-radius: 10px; }
@@ -63,6 +65,7 @@ const CSS = `
     color: ${ACCENT}; background: rgba(242,180,92,0.14); border: 1px solid rgba(242,180,92,0.45); }
   .title { font-size: 76px; font-weight: 600; line-height: 1.06; margin-top: 26px; letter-spacing: -1px;
     text-shadow: 0 3px 18px rgba(0,0,0,0.6); }
+  .side .title { font-size: 70px; }
   .scene .title { font-size: 84px; }
   .line { font-size: 31px; line-height: 1.38; margin-top: 22px; color: rgba(244,239,230,0.86); text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
   .cut { position: absolute; border-radius: 14px; background-repeat: no-repeat;
@@ -101,12 +104,12 @@ function imageSize(file) {
 }
 
 // The free area the cuts go into, in output pixels.
-const AREA = { side: [700, 70, W - 700 - 70, H - 140], scene: [W - 900, 70, 830, 620] };
+const AREA = { side: [620, 60, W - 620 - 60, H - 120], scene: [W - 900, 70, 830, 620] };
 const GAP = 36;
 const MAX_ZOOM = 2;
 
 // Lays the cuts without `at` out in a row (or a column, if that is larger) inside the area.
-function place(cuts, area) {
+function place(cuts, area, maxZoom = MAX_ZOOM) {
   const free = cuts.filter((c) => !c.at);
   if (!free.length) return;
   const [ax, ay, aw, ah] = area;
@@ -115,8 +118,8 @@ function place(cuts, area) {
     const sumH = free.reduce((s, c) => s + c.box[3], 0), maxH = Math.max(...free.map((c) => c.box[3]));
     const gaps = GAP * (free.length - 1);
     return dir === "row"
-      ? Math.min((aw - gaps) / sumW, ah / maxH, MAX_ZOOM)
-      : Math.min(aw / maxW, (ah - gaps) / sumH, MAX_ZOOM);
+      ? Math.min((aw - gaps) / sumW, ah / maxH, maxZoom)
+      : Math.min(aw / maxW, (ah - gaps) / sumH, maxZoom);
   };
   const dir = fit("row") >= fit("column") ? "row" : "column";
   const z = fit(dir);
@@ -129,13 +132,15 @@ function place(cuts, area) {
   }
 }
 
-function html(shot, lang, file) {
+function html(shot, lang, file, bgFile) {
   const [sw, sh] = imageSize(file);
   const src = dataUri(file);
+  const [bw, bh] = bgFile ? imageSize(bgFile) : [sw, sh];
+  const bgSrc = bgFile ? dataUri(bgFile) : src;
   const layout = shot.layout || "side";
-  const view = shot.view || [0, 0, sw, sh];
+  const view = shot.view || [0, 0, bw, bh];
   const cuts = (shot.cuts || []).map((c) => ({ box: c.box, at: c.at && c.at.slice() }));
-  place(cuts, shot.area || AREA[layout]);
+  place(cuts, shot.area || AREA[layout], shot.maxZoom);
   const [title, line] = shot[lang];
   const badge = shot.badge && shot.badge[lang];
   const faces = [[400, "Inter-Regular"], [500, "Inter-Medium"], [600, "Inter-SemiBold"]]
@@ -144,7 +149,7 @@ function html(shot, lang, file) {
 
   // The background shows `view` scaled to cover the frame.
   const bz = Math.max(W / view[2], H / view[3]);
-  const bg = `background-image:url(${src});background-size:${sw * bz}px ${sh * bz}px;` +
+  const bg = `background-image:url(${bgSrc});background-size:${bw * bz}px ${bh * bz}px;` +
     `background-position:${-view[0] * bz + (W - view[2] * bz) / 2}px ${-view[1] * bz + (H - view[3] * bz) / 2}px;`;
   const bgBox = layout === "scene" ? bg : bg.replace(/background-position:([-\d.]+)px ([-\d.]+)px/, (m, x, y) =>
     `background-position:${+x + 40}px ${+y + 40}px`); // .side .bg sits 40px outside the frame for the blur
@@ -179,15 +184,18 @@ async function main() {
     if (onlyLang && lang !== onlyLang) continue;
     const dir = path.join(outRoot, lang);
     fs.mkdirSync(dir, { recursive: true });
+    // Images are numbered among the shots that have a screenshot, so a missing one leaves no gap.
+    const has = SHOTS.map((shot) => !!findScreen((lang === "tr" && shot.srcTr) || shot.src || shot.name));
     for (let i = 0; i < SHOTS.length; i++) {
       const shot = SHOTS[i];
       if (only && shot.name !== only) continue;
       const name = (lang === "tr" && shot.srcTr) || shot.src || shot.name;
       const file = findScreen(name);
       if (!file) { console.warn(`skip ${shot.name}: no docs/curseforge/screens/${name}.png`); missing++; continue; }
-      await page.setContent(html(shot, lang, file), { waitUntil: "load" });
+      const bgFile = shot.bg ? findScreen(shot.bg) : null;
+      await page.setContent(html(shot, lang, file, bgFile), { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
-      const out = path.join(dir, `${String(i + 1).padStart(2, "0")}-${shot.name}.jpg`);
+      const out = path.join(dir, `${String(has.slice(0, i + 1).filter(Boolean).length).padStart(2, "0")}-${shot.name}.jpg`);
       for (const quality of [92, 86, 80, 72]) {
         await page.screenshot({ path: out, type: "jpeg", quality });
         if (fs.statSync(out).size <= LIMIT) break;
