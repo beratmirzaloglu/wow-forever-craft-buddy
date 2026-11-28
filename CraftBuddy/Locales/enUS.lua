@@ -379,6 +379,7 @@ ns.Locale:Register("enUS", {
   SHOP_MAKE = "make {n} yourself: cheaper than buying",
   SHOP_MAKE_SAVE = "saves ≈ {save}",
   SHOP_MAKE_SHORT = "make {n}",
+  SHOP_MAKE_CLICK = "Click: queue it, at the top of the queue.",
   SHOP_FOR = "for {list}",
   QUEUE_MAKE = "Queue what you make yourself ({n})",
   QUEUE_SMELTING = "Queue the smelting ({n})",

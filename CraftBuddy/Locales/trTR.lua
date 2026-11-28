@@ -380,6 +380,7 @@ ns.Locale:Register("trTR", {
   SHOP_MAKE = "{n} tanesini kendin yap: satın almaktan ucuz",
   SHOP_MAKE_SAVE = "≈ {save} kazanç",
   SHOP_MAKE_SHORT = "{n} yap",
+  SHOP_MAKE_CLICK = "Tıkla: kuyruğa, en başa ekle.",
   SHOP_FOR = "şunun için: {list}",
   QUEUE_MAKE = "Kendin yapacaklarını kuyruğa ekle ({n})",
   QUEUE_SMELTING = "Eritmeleri kuyruğa ekle ({n})",

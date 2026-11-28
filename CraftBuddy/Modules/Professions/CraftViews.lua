@@ -1020,6 +1020,17 @@ local function reagentRows(view, list, y)
     Widgets.TextColor(row.title, quality and ("quality." .. quality) or "text.primary")
     row.tip = function() return nameTip(itemName(e.itemID) or ("#" .. e.itemID), quality) end
     row.tipItem = e.itemID
+    if e.make then
+      -- a click queues that craft at the top (user report 2026-11-28: "make 6" only said so, nothing was queued)
+      local make = { itemID = e.itemID, spell = e.make.spell, line = e.make.line, casts = e.make.casts }
+      row.onClick = function()
+        CraftViews.QueueMakes({ make })
+        Widgets.Flash(row, 0.3)
+      end
+      row.tip = function()
+        return nameTip(itemName(e.itemID) or ("#" .. e.itemID), quality, { L.SHOP_MAKE_CLICK, "text.secondary", true })
+      end
+    end
     local _, source = Prices:Cost(e.itemID, db().mode)
     local where = source and L["SHOP_SOURCE_" .. source:upper()] or L.SHOP_SOURCE_UNKNOWN
     local caption = L:F("SHOP_HAVE", { have = e.have, need = e.need }) .. L.LIST_SEPARATOR .. where

@@ -126,4 +126,26 @@ describe("Queue tab: make it yourself", function()
     P.Queue:Clear(197)
     Chars.KnownSet = knownSet
   end)
+
+  it("queues one make from its own row (user report 2026-11-28: \"make 6\" only said so)", function()
+    Chars.KnownSet = function(_, line) if line == 197 then return { [2963] = true, [3755] = true } end end
+    P.Queue:Add(3755, 31, 197, "Linen Bag")
+    local page = P.ProfPage:GetPage("TAILORING")
+    page:SelectTab("list")
+    ctl.Advance(1)
+    local q = page:GetTabFrame("queue")
+    local row
+    for _, r in ipairs(q.rows) do
+      if r:IsShown() and r.tipItem == 2996 then row = r end
+    end
+    expect(row and row.onClick ~= nil).toBe(true)
+    local tip = row.tip(row)
+    expect(tip[#tip][1]).toBe("Click: queue it, at the top of the queue.")
+    row:GetScript("OnClick")(row, "LeftButton")
+    ctl.Advance(1)
+    local rows = P.Queue:List(197)
+    expect({ #rows, rows[1].entry.spell, rows[1].entry.count }).toEqual({ 2, 2963, 93 })
+    P.Queue:Clear(197)
+    Chars.KnownSet = knownSet
+  end)
 end)
