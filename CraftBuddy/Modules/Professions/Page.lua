@@ -606,6 +606,8 @@ function Page.Groups()
         { type = "button", labelKey = "ENCHANT_CLEAR_KEY", descKey = "ENCHANT_CLEAR_KEY_DESC", buttonKey = "ACTION_REMOVE",
           onClick = function() Professions.Guide:SetEnchantKey(nil); relayout() end,
           visible = function() return Professions.Guide.EnchantKey() ~= nil end },
+        { type = "toggle", labelKey = "ENCHANT_QUIET", descKey = "ENCHANT_QUIET_DESC",
+          get = on("guide", "enchantQuiet"), set = write("guide.enchantQuiet") },
       } },
     -- Alt + click to disenchant in the bags (AltDisenchant.lua; user request 2026-11-26: only here, not under
     -- Settings → Features). Its default follows Enchanting ("auto"); the switch writes true or false.

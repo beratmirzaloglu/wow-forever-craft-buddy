@@ -702,6 +702,26 @@ function Guide:SetEnchantKey(key)
   return true
 end
 
+-- A press hushes the game's sound effects for a moment (user report 2026-11-28: every press went "tak tak tak": the
+-- profession window's Create button and the "replace the enchant?" question coming and going, each with its click).
+-- CVarGuard holds Sound_EnableSFX at 0 and gives it back QUIET_FOR seconds after the last press.
+Guide.QUIET_OWNER = "Professions.enchantQuiet"
+Guide.QUIET_FOR = 0.6
+local quietUntil
+local function hush()
+  local guard = ns.Services.CVarGuard
+  quietUntil = Compat.GetTime() + Guide.QUIET_FOR
+  if guard:IsHeld(Guide.QUIET_OWNER) then return end
+  guard:Apply(Guide.QUIET_OWNER, { Sound_EnableSFX = "0" })
+  local function later()
+    local left = (quietUntil or 0) - Compat.GetTime()
+    if left > 0.01 then C_Timer.After(left, later) return end
+    quietUntil = nil
+    guard:Release(Guide.QUIET_OWNER)
+  end
+  C_Timer.After(Guide.QUIET_FOR, later)
+end
+
 -- Right before a press (out of combat): the macro for this press, and a word in the chat when it can do nothing.
 local lastWord, lastWordAt
 local function beforePress(button)
@@ -709,6 +729,7 @@ local function beforePress(button)
   local macro, why = Guide.EnchantPress(Compat.FindPopup("REPLACE_ENCHANT"), Compat.GetCreateButtonState(),
     Compat.FreePopup(), Compat.EnchantTargetEmpty())
   Compat.SetMacroText(button, macro)
+  if macro ~= "" and M().db.guide.enchantQuiet ~= false then hush() end
   if why then
     local now = Compat.GetTime()
     if why ~= lastWord or not lastWordAt or now - lastWordAt > 1 then Util.Print(L[why]) end -- once per press

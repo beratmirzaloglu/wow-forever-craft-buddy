@@ -351,6 +351,7 @@ Oyuncunun ayarını geçici olarak değiştiren her şey buradan geçer: Meslekl
 
 - `CVarGuard:Apply(owner, { name = value })`: istemcide olan her CVar için ilk değeri saklar (sahibi ne olursa olsun ilk saklanan kazanır), yeni değeri yazar. `CVarGuard:Release(owner)`: o sahibin CVar'larını saklanan değere döndürür.
 - **Birden çok sahip (P31):** iki sahip aynı CVar'ı tutarsa ayar ikisi de bırakınca geri döner; biri bırakınca hâlâ tutanın değeri yazılır (tek tuşla balık ve deri yüzme işareti ikisi de `SoftTargetInteract`'ı tutar).
+- **Sessiz enchant (2026-11-28, kullanıcı raporu "her basışta tak tak tak"):** Enchant düğmesi basarken (`PreClick`, makro boş değilse) `Professions.enchantQuiet` sahibi `Sound_EnableSFX`'i `0` tutar; son basıştan `Guide.QUIET_FOR` (0,6 sn) sonra bırakır. Meslek penceresinin Create düğmesi ve "eskisinin yerine geçsin mi?" sorusunun açılıp kapanması ses çıkarmaz. Enchanting ayarlarında **Sessiz basış** (`guide.enchantQuiet`, varsayılan açık) kapatır.
 - **Kalıcı:** saklanan değerler `CraftBuddyDB.cvarGuard`'da. Oyun çökerse ya da CraftBuddy dönmeden kapanırsa, bir sonraki girişte değer hâlâ CraftBuddy'nin yazdığıysa eskisi geri yazılır.
 - **Oyuncu kazanır:** tutulan bir CVar'ı oyuncu (veya başka bir addon) değiştirirse (`CVAR_UPDATE`, değer CraftBuddy'ninki değil) CraftBuddy o CVar'ı bırakır, geri yazmaz.
 - **Savaş:** istemci bir yazmayı reddederse ve savaştaysa iş `PLAYER_REGEN_ENABLED`'a bekler.

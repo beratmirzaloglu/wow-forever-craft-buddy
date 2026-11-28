@@ -264,6 +264,33 @@ describe("Skill-up guide: the route", function()
     expect(frame.enchant ~= nil).toBe(true) -- the press button sits above it
   end)
 
+  it("hushes the game's sound effects for a moment while the Enchant button presses (user report 2026-11-28)", function()
+    local t = boot({ line = 333, lineName = "Enchanting" })
+    local Compat, cvars = t.ns.Compat, { Sound_EnableSFX = "1" }
+    t.env.C_CVar = { GetCVar = function(n) return cvars[n] end,
+      SetCVar = function(n, v) cvars[n] = tostring(v); t.ctl.Fire("CVAR_UPDATE", n, tostring(v)); return true end }
+    local saved = { Compat.GetCreateButtonState, Compat.EnchantTargetEmpty, Compat.FindPopup, Compat.FreePopup }
+    Compat.GetCreateButtonState = function() return "ready" end
+    Compat.EnchantTargetEmpty = function() return false end
+    Compat.FindPopup = function() return nil end
+    Compat.FreePopup = function() return 1 end
+    local b = t.Guide:GetFrame().enchant
+    b:GetScript("PreClick")(b, "LeftButton", false)
+    expect(cvars.Sound_EnableSFX).toBe("0")
+    t.ctl.Advance(0.3)
+    b:GetScript("PreClick")(b, "LeftButton", false) -- a second press keeps it quiet a moment longer
+    t.ctl.Advance(0.4)
+    expect(cvars.Sound_EnableSFX).toBe("0")
+    t.ctl.Advance(0.5)
+    expect(cvars.Sound_EnableSFX).toBe("1")
+    -- switched off: a press leaves the sound alone
+    t.ns.DB:Set(t.ns.Modules.Professions.Module.PATH .. "guide.enchantQuiet", false)
+    b:GetScript("PreClick")(b, "LeftButton", false)
+    expect(cvars.Sound_EnableSFX).toBe("1")
+    Compat.GetCreateButtonState, Compat.EnchantTargetEmpty, Compat.FindPopup, Compat.FreePopup =
+      saved[1], saved[2], saved[3], saved[4]
+  end)
+
   it("speaks Turkish", function()
     local t = boot()
     t.env.SlashCmdList.CRAFTBUDDY("lang tr")

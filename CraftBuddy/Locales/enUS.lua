@@ -433,6 +433,8 @@ ns.Locale:Register("enUS", {
   ENCHANT_KEY_SET_KEPT = "{key} now enchants while the Enchanting window is open; the rest of the time it stays {action}.",
   ENCHANT_KEY_CLEARED = "The Enchant button has no key now.",
   ENCHANT_HINT = "Each press enchants the item in the profession window's target slot once with the recipe picked there, and says yes to replacing its old enchant. The game allows that only on your own press, so it is one enchant per press. Its key is set on the Enchanting page.",
+  ENCHANT_QUIET = "Quiet presses",
+  ENCHANT_QUIET_DESC = "The game's sound effects hush for a moment while the Enchant button presses for you, so its clicks and the \"replace the enchant?\" question make no sound. Your sound settings come back right after.",
   ENCHANT_NO_PAGE = "Open the profession window's crafting page and pick the enchant first.",
   ENCHANT_NOT_READY = "The profession window's Enchant button is not ready: put the item to enchant in its target slot, and check the reagents.",
   ENCHANT_BUTTON = "Enchant",

@@ -434,6 +434,8 @@ ns.Locale:Register("trTR", {
   ENCHANT_KEY_SET_KEPT = "{key} artık Enchanting penceresi açıkken enchantlar; geri kalan zamanda {action} olarak kalır.",
   ENCHANT_KEY_CLEARED = "Enchantla düğmesinin artık tuşu yok.",
   ENCHANT_HINT = "Her basış, meslek penceresinde seçili tarifle hedef yuvasındaki eşyayı bir kez enchantlar ve eski enchantın yerine geçsin mi sorusuna evet der. Oyun buna sadece senin basışında izin veriyor, bu yüzden her basış bir enchant. Tuşu Enchanting sayfasından seçilir.",
+  ENCHANT_QUIET = "Sessiz basış",
+  ENCHANT_QUIET_DESC = "Enchant düğmesi senin yerine basarken oyunun efekt sesleri bir anlığına kısılır; tıklamaları ve \"eskisinin yerine geçsin mi?\" sorusu ses çıkarmaz. Ses ayarların hemen ardından geri gelir.",
   ENCHANT_NO_PAGE = "Önce meslek penceresinin üretim sayfasını aç ve enchantı seç.",
   ENCHANT_NOT_READY = "Meslek penceresinin Enchant düğmesi hazır değil: enchantlanacak eşyayı hedef yuvasına koy ve malzemelere bak.",
   ENCHANT_BUTTON = "Enchantla",

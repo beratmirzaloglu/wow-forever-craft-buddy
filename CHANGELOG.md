@@ -8,6 +8,9 @@
   panel. The profession window need not be open. Click a known recipe to queue one.
 - **"Make 6" queues with a click.** On the List tab, a reagent you make yourself for less now goes into the queue,
   at the top, when you click its row. **Queue what you make yourself** still queues all of them.
+- **Quiet Enchant presses.** Each press of the Enchant button went "tak tak tak": the profession window's Create button
+  and the "replace the enchant?" question coming and going. The game's sound effects now hush for a moment while the
+  button presses, and come back right after. **Quiet presses** on the Enchanting page's Settings turns it off.
 - **Fixed: the Enchant hint ran past the panel.** Beside the profession window, the text under Do → Enchant went past
   the panel's bottom and over the disenchant list. The panel now makes room for all of it.
 
@@ -19,6 +22,9 @@
   Pawn ölçeğiyle. Meslek penceresinin açık olması gerekmez. Bildiğin bir tarife tıkla, kuyruğa bir tane eklensin.
 - **"6 yap" tıkla kuyruğa.** Liste sekmesinde kendin daha ucuza yaptığın bir malzemenin satırına tıklayınca artık
   kuyruğa, en başa ekleniyor. **Kendin yapacaklarını kuyruğa ekle** yine hepsini ekler.
+- **Sessiz Enchant basışı.** Enchant düğmesine her basış "tak tak tak" diyordu: meslek penceresinin Create düğmesi ve
+  "eskisinin yerine geçsin mi?" sorusunun açılıp kapanması. Düğme basarken oyunun efekt sesleri bir anlığına kısılıyor,
+  hemen ardından geri geliyor. Enchanting sayfasının Ayarlar'ındaki **Sessiz basış** kapatır.
 - **Düzeltme: Enchant açıklaması panelden taşıyordu.** Meslek penceresinin yanındaki panelde Yap → Enchant altındaki
   yazı panelin altından taşıp disenchant listesinin üstüne biniyordu. Panel artık yazının tamamına yer açıyor.
 

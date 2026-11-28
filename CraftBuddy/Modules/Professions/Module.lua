@@ -32,9 +32,10 @@ local M = ns.ModuleManager:Register("Professions", {
       -- adopted: an older CraftBuddy's CRAFTBUDDY_FISHING key was looked for once
     sound = { enabled = true, volume = 100, quiet = true, background = true }, -- only while fishing, then back (ADR-041)
     lure = { enabled = true, sound = true }, -- a reminder on the cast when the pole has no lure; sound: with a small sound
-    guide = { enabled = true, route = true, queueButton = true, filter = "all", upgrades = "auto", onlyLevel = false, enchantKey = nil }, -- the cheapest skill-ups beside
+    guide = { enabled = true, route = true, queueButton = true, filter = "all", upgrades = "auto", onlyLevel = false, enchantKey = nil, enchantQuiet = true }, -- the cheapest skill-ups beside
       -- the profession window; route: the whole way to the cap (P21-4b); filter: the tab shown (Logic.GUIDE_FILTERS,
       -- P35); upgrades: whose word the Upgrades tab takes ("auto" | an upgrade source's id, Services/Upgrades)
+      -- enchantQuiet: the game's sound effects hush for a moment while the Enchant button presses for you
     autoOpen = { enabled = false }, -- the CraftBuddy window opens and closes with the profession window (AutoOpen.lua)
     guidePlace = { locked = false }, -- UI.Movable; no x and y: beside the profession window
     skinning = { enabled = true, low = true, key = false }, -- a skinnable corpse glows (P31); low: a grey mark when the skill is too low;
