@@ -9,7 +9,7 @@
 | Proje ID | `1801338` (TOC'ta `X-Curse-Project-ID`). Yönetim: `https://authors.curseforge.com/#/projects/1801338`. (`1762075` **Nestie'nin** projesidir; CraftBuddy oraya yüklenmez) |
 | Oyun | World of Warcraft |
 | Proje adı | `CraftBuddy` |
-| Özet (summary) | `Your profession companion for WoW Forever: a guide to 300 for every profession, shopping list, profit, craft queue, gathering and fishing helpers, step-by-step directions, in one clean window.` |
+| Özet (summary) | `Every profession to 300 in WoW Forever: a step-by-step guide, shopping list, profit, craft queue, gathering glows, one-key fishing and directions, in one window that looks like the game.` |
 | Ana kategori | Professions |
 | Ek kategoriler | Auction & Economy, Map & Minimap, Bags & Inventory, Miscellaneous |
 | Lisans | GNU General Public License version 3 (GPLv3) |
@@ -27,33 +27,52 @@ Aşağıdaki iki bölüm (İngilizce üstte, Türkçe altta) açıklama alanına
 
 # CraftBuddy
 
-**Your profession companion for World of Warcraft: Forever.** Every profession from 1 to 300 in one clean window: what to make next, what to buy, what sells, where to gather and fish, and how to get there.
+**Every profession to 300 in World of Warcraft: Forever, without a browser tab.** CraftBuddy tells you what to craft next, what to buy, what sells, where to gather and fish, and how to get there, in one clean window that looks like part of the game.
 
-> **Alpha.** CraftBuddy is new (it grew out of Nestie). Every feature starts **off**: with everything off CraftBuddy does nothing at all, as if it were not installed. Turn on what you want in Settings → Features, or pick what you do at the first start.
+- **Ready the moment you log in.** Pick a language and a look (**Classic**, the game's own frames, or **Modern**) and you are done. The welcome window shows what CraftBuddy turned on for you, each with its switch.
+- **Light by design.** Every feature can be turned off. With everything off, CraftBuddy does nothing at all: no events, no hooks, no frames, as if it were not installed.
+- **Plays nice.** Works with the plain Blizzard UI and with Questie, TomTom, Auctionator, Pawn, ElvUI and more. Where another addon already does a job, CraftBuddy says so and steps aside.
 
-## Your professions
+## Today: your next step, one click away
 
-The sidebar lists your professions with their skill; a profession at its rank's cap turns yellow. Each one has its own page:
+Each session opens on **Today**: one step for each of your professions (craft this recipe, fish at that water, gather in that zone, learn the next rank) and one button that does it or takes you there. No profession yet? It tells you how to get one.
 
-- **Guide to 300:** the whole way from your skill now: the step you are on as a big card (recipe × how many, the skill range, your reagents, the cost after selling the products back to a vendor), the next steps, and a trainer step at every rank's cap. It prefers recipes an experienced crafter would pick and tells you when another is much cheaper right now. "Cheapest" or "I gather" for the reagents.
-- **Shopping:** every reagent the whole way needs, against your bags, your bank and your other characters'. **Send to Auctionator** makes a shopping list there.
-- **Profit:** your recipes (or the ones a trainer teaches you now) by profit, from the cheapest source of each reagent: vendor, auction house or your own craft.
-- **Queue:** queue a step or a recipe; at the profession window one click crafts the next row.
-- **Enchanting:** an **Enchant and confirm** button that also answers "replace the enchant?", a **Disenchant** tab with "disenchant or sell?", and **Alt + click** to disenchant in your bags.
-- **Gathering (Mining, Herbalism, Skinning):** where to gather at your skill, with a waypoint to each zone; sessions and gold per hour by place; glows on the ore, herb or quest object in front of you; a glow on corpses you can skin; node memory with a **route on the minimap**.
-- **Fishing:** one-key fishing with the lure, a louder bobber, **where to level** at your skill, where each fish is caught, catch alerts (sound or voice), a fishing outfit that goes on and off with your session.
-- **Lockpicking** and **Camping** pages, a **Characters** page with every character's professions and cooldowns, and tooltips that tell what your guides still need and who knows a recipe.
+## Crafting: Path · List · Profit
 
-## Also
+Blacksmithing, Leatherworking, Tailoring, Engineering, Alchemy, Enchanting, Cooking, First Aid: every crafting profession gets the same three tabs.
 
-- **Directions:** Shift + right-click on the world map, or type a town in "Search or go", for a step-by-step route on foot, by flight, boat or zeppelin, with CraftBuddy's direction pill (or TomTom's arrow).
-- **Conveniences:** auto repair, sell junk, fast loot, the best food at vendors.
-- **Info Bar:** your main profession, the next cooldown, gold, durability, latency, FPS, clock and more.
-- **Minimap:** one button that holds your addons' minimap buttons (optional).
+- **Path to 300.** The step you are on as a big card: recipe × how many, the skill range, your reagents and the real cost after you sell the products back to a vendor. Then the next steps, and a trainer step at every rank's cap. It picks the recipes an experienced crafter would and tells you when another is much cheaper right now. Craft the step from the guide with one click.
+- **Specializations.** At Armorsmith, Weaponsmith, Gnomish or Goblin Engineering, Dragonscale, Elemental or Tribal Leatherworking, the guide names each choice's quest and who gives it, with a button that points the arrow there.
+- **Recipes to learn.** What you are missing and where to learn or buy it (trainers and recipe vendors, Forever's own too), with Pawn's upgrade percentage on the gear you could make.
+- **List.** Your craft queue (drag to reorder; at the profession window one click crafts the next row) and every reagent the whole way needs, counted against your bags, your bank and your other characters. When making a reagent yourself is cheaper, it says "make 93 yourself" and what that saves. **Send to Auctionator** builds a shopping list of just the auction house items.
+- **Profit.** Your recipes, or what a trainer teaches you now, ranked by profit, each reagent from its cheapest source: vendor, auction house or your own craft.
+- **Enchanting.** An **Enchant and confirm** button that also answers "replace the enchant?", a **Disenchant** tab that asks "disenchant or sell?" and keeps Pawn upgrades safe, a disenchant list beside the profession window, and **Alt + click** to disenchant in your bags.
+
+## Gathering: Mining, Herbalism, Skinning
+
+- **Where to gather** at your skill, with directions to each zone.
+- **Glows** on the ore, herb, chest or quest object in front of you: small and dim from afar, bright once your skill and range allow.
+- **Skinnable corpses** wear the game's own hide icon, and a skinning key skins the one in front of you.
+- **Sessions** with gold per hour by place, a tracking reminder, and node memory with a route on the minimap.
+
+## Fishing: Path · Fish · Sessions
+
+- Opens on **what to do now**: the nearest water where no fish gets away, a Directions button, and what that fish cooks into.
+- **One-key fishing** that puts the lure on too, a **louder bobber** splash, and a lure reminder.
+- Where each fish is caught, catch alerts (sound or voice), and a fishing outfit that goes on and off with your session.
+
+## Also in the box
+
+- **Directions.** Shift + right-click the world map, or type a town into "Search or go": a step-by-step route on foot, by flight, boat or zeppelin, with CraftBuddy's direction pill (or TomTom's arrow) and flight times.
+- **QoL.** Auto-repair (guild funds first), sell junk, the best food at vendors, the best quest reward, fast loot, auto-accept and turn in quests, game bars hidden or shown on mouseover.
+- **Info Bar.** Your main profession, the next cooldown, gold, durability, bag space, latency, FPS, clock, XP and more.
+- **Characters.** Every character's professions and cooldowns; tooltips say what your guides still need and which of your characters knows a recipe.
+- **Minimap.** One button that holds your addons' minimap buttons.
+- Profiles, a search that finds every setting, and a layout mode that moves everything at once.
 
 ## Languages
 
-Fully localized in **English** and **Turkish**. Pick a language at first login, then what you do (gathering, crafting, fishing, everyday help). Switch any time without a reload (`/craftbuddy lang`).
+Fully localized in **English** and **Turkish**. Pick a language at first login and switch any time without a reload (`/craftbuddy lang`).
 
 ## Commands
 
@@ -91,33 +110,52 @@ In game: **Support** at the bottom of the sidebar (you can hide it in Settings �
 
 # CraftBuddy (Türkçe)
 
-**World of Warcraft: Forever için meslek arkadaşın.** Her meslek 1'den 300'e tek ve sade bir pencerede: sırada ne yapacağın, ne alacağın, ne satıldığı, nerede toplayıp balık tutacağın ve oraya nasıl gideceğin.
+**World of Warcraft: Forever'da her meslek 300'e, tarayıcı sekmesi açmadan.** CraftBuddy sırada ne yapacağını, ne alacağını, neyin satıldığını, nerede toplayıp balık tutacağını ve oraya nasıl gideceğini söyler; hepsi oyunun parçası gibi duran tek ve sade bir pencerede.
 
-> **Alfa.** CraftBuddy yeni (Nestie'den doğdu). Her özellik **kapalı** başlar: hepsi kapalıyken CraftBuddy hiçbir şey yapmaz, yüklü değilmiş gibidir. İstediklerini Ayarlar → Özellikler'den aç ya da ilk açılışta neyle uğraştığını seç.
+- **Girer girmez hazır.** Bir dil ve bir görünüm seç (**Klasik**, oyunun kendi çerçeveleri, ya da **Modern**), o kadar. Karşılama penceresi CraftBuddy'nin senin için neyi açtığını, her birini anahtarıyla gösterir.
+- **Bilerek hafif.** Her özellik kapatılabilir. Hepsi kapalıyken CraftBuddy hiçbir şey yapmaz: olay yok, kanca yok, pencere yok; yüklü değilmiş gibidir.
+- **İyi komşu.** Düz Blizzard arayüzüyle, Questie, TomTom, Auctionator, Pawn, ElvUI ve daha fazlasıyla çalışır. Başka bir addon bir işi zaten yapıyorsa CraftBuddy bunu söyler ve kenara çekilir.
 
-## Mesleklerin
+## Bugün: sıradaki adımın tek tık uzakta
 
-Kenar çubuğunda meslekler becerileriyle durur; rütbe sınırındaki meslek sarıya döner. Her birinin kendi sayfası var:
+Her oturum **Bugün** sayfasıyla açılır: her mesleğin için tek adım (şu tarifi yap, şu suda balık tut, şu bölgede topla, sıradaki rütbeyi öğren) ve onu yapan ya da seni oraya götüren tek düğme. Henüz mesleğin yok mu? Nasıl alacağını söyler.
 
-- **300'e rehber:** bulunduğun beceriden bütün yol: üzerinde olduğun adım büyük kartta (tarif × kaç tane, beceri aralığı, malzemelerin, ürünleri satıcıya satınca kalan maliyet), sonraki adımlar ve her rütbe sınırında eğitmen adımı. Deneyimli bir zanaatkârın seçeceği tarifleri tercih eder, başka biri şu an çok daha ucuzsa söyler. Malzeme için "En ucuz" ya da "Kendim toplarım".
-- **Alışveriş:** bütün yolun malzemesi; çantan, bankan ve diğer karakterlerininkiyle karşılaştırılır. **Auctionator'a gönder** orada alışveriş listesi kurar.
-- **Kâr:** tariflerin (ya da eğitmenin şu an öğretebilecekleri) kâra göre; her malzeme en ucuz kaynağından: satıcı, müzayede ya da kendi yapımın.
-- **Kuyruk:** bir adımı ya da tarifi kuyruğa ekle; meslek penceresinde tek tık sıradaki satırı yapar.
-- **Enchanting:** "eskisinin yerine geçsin mi?" sorusunu da geçen **Enchant bas ve onayla** düğmesi, "boz mu sat mı?" diyen **Disenchant** sekmesi ve çantada **Alt + tık** ile bozma.
-- **Toplama (Madencilik, Bitki, Deri):** becerine göre nerede toplanır, her bölgeye yol işaretiyle; oturumlar ve yer başına saatlik kazanç; önündeki maden, bitki ya da görev nesnesinde ışıltı; deri yüzülebilir cesette ışıltı; **minimapte rota** çizen toplama noktası hafızası.
-- **Balıkçılık:** yemi de takan tek tuşla balık, yüksek şamandıra sesi, becerine göre **nerede kasılır**, hangi balık nerede, yakalama uyarıları (ses ya da konuşma), oturumla giyilip çıkarılan balık takımı.
-- **Kilit Açma** ve **Kamp** sayfaları, her karakterin meslek ve bekleme sürelerini gösteren **Karakterler** sayfası, rehberlerinin daha neye ihtiyacı olduğunu ve bir tarifi kimin bildiğini söyleyen tooltip'ler.
+## Üretim: Yol · Liste · Kâr
+
+Blacksmithing, Leatherworking, Tailoring, Engineering, Alchemy, Enchanting, Cooking, First Aid: her üretim mesleğinde aynı üç sekme.
+
+- **300'e yol.** Üzerinde olduğun adım büyük bir kartta: tarif × kaç tane, beceri aralığı, malzemelerin ve ürünleri satıcıya geri satınca kalan gerçek maliyet. Sonra sıradaki adımlar ve her rütbe sınırında eğitmen adımı. Deneyimli bir zanaatkârın seçeceği tarifleri seçer, başka biri şu an çok daha ucuzsa söyler. Adımı rehberden tek tıkla üret.
+- **Uzmanlıklar.** Zırh ya da Silah Demirciliği, Gnom ya da Goblin Mühendisliği, Ejderha Pulu, Elemental ya da Kabile Deri İşçiliği: rehber her seçeneğin görevini ve görevi vereni söyler, oku oraya çeviren bir düğmeyle.
+- **Öğrenilecek tarifler.** Eksik olanlar ve nereden öğrenilip alınacakları (eğitmenler ve tarif satıcıları, Forever'ın kendi satıcıları da), yapabileceğin ekipmanda Pawn'ın yükseltme yüzdesiyle.
+- **Liste.** Üretim kuyruğun (sürükleyip sırala; meslek penceresinde tek tık sıradaki satırı yapar) ve bütün yolun malzemesi; çantan, bankan ve diğer karakterlerininkiyle karşılaştırılır. Bir malzemeyi kendin yapmak daha ucuzsa "93 tanesini kendin yap" der ve ne kazandıracağını yazar. **Auctionator'a gönder** sadece müzayede eşyalarıyla bir alışveriş listesi kurar.
+- **Kâr.** Tariflerin (ya da eğitmenin şu an öğretebilecekleri) kâra göre; her malzeme en ucuz kaynağından: satıcı, müzayede ya da kendi yapımın.
+- **Enchanting.** "Eskisinin yerine geçsin mi?" sorusunu da geçen **Enchant bas ve onayla** düğmesi, "boz mu sat mı?" diyen ve Pawn yükseltmelerini koruyan **Disenchant** sekmesi, meslek penceresinin yanında disenchant listesi ve çantada **Alt + tık** ile bozma.
+
+## Toplama: Madencilik, Bitki Toplama, Deri Yüzme
+
+- Becerine göre **nerede toplanır**, her bölgeye yol tarifiyle.
+- Önündeki maden, bitki, sandık ya da görev nesnesinde **ışıltı**: uzaktan küçük ve soluk, becerin ve mesafen yetince parlak.
+- **Deri yüzülebilir cesetlerin** üstünde oyunun kendi post simgesi; deri yüzme tuşu önündekini yüzer.
+- Yer başına saatlik kazançla **oturumlar**, takip hatırlatıcısı ve minimapte rota çizen toplama noktası hafızası.
+
+## Balıkçılık: Yol · Balık · Oturumlar
+
+- **Şimdi ne yapacağınla** açılır: hiç balığın kaçmadığı en yakın su, Yol tarifi düğmesi ve o balığın Aşçılıkta ne olacağı.
+- Yemi de takan **tek tuşla balık**, **yüksek şamandıra sesi** ve yem hatırlatıcısı.
+- Hangi balık nerede tutulur, yakalama uyarıları (ses ya da konuşma) ve oturumla giyilip çıkarılan balık takımı.
 
 ## Ayrıca
 
-- **Yol tarifi:** dünya haritasında Shift + sağ tık ya da "Ara veya git"e bir şehir adı: yürüyerek, uçuşla, gemiyle ya da zeplinle adım adım rota; CraftBuddy'nin yön okuyla (ya da TomTom'un okuyla).
-- **Kolaylıklar:** otomatik tamir, çöp satışı, hızlı yağma, satıcıda en iyi yiyecek.
-- **Bilgi çubuğu:** ana mesleğin, sıradaki bekleme süresi, altın, dayanıklılık, ping, FPS, saat ve daha fazlası.
-- **Minimap:** addonlarının minimap butonlarını tek butonda toplar (isteğe bağlı).
+- **Yol tarifi.** Dünya haritasında Shift + sağ tık ya da "Ara veya git"e bir şehir adı: yürüyerek, uçuşla, gemiyle ya da zeplinle adım adım rota; CraftBuddy'nin yön okuyla (ya da TomTom'un okuyla) ve uçuş süreleriyle.
+- **Kolaylıklar.** Otomatik tamir (önce lonca parası), çöp satışı, satıcıda en iyi yiyecek, en iyi görev ödülü, hızlı yağma, görevleri otomatik kabul ve teslim, oyun çubuklarını gizle ya da fare üstünde göster.
+- **Bilgi çubuğu.** Ana mesleğin, sıradaki bekleme süresi, altın, dayanıklılık, çantada boş yer, ping, FPS, saat, XP ve daha fazlası.
+- **Karakterler.** Her karakterin meslekleri ve bekleme süreleri; tooltip'ler rehberlerinin daha neye ihtiyacı olduğunu ve bir tarifi hangi karakterinin bildiğini söyler.
+- **Minimap.** Addonlarının minimap butonlarını tek butonda toplar.
+- Profiller, her ayarı bulan arama ve her şeyi birden taşıyan yerleşim modu.
 
 ## Diller
 
-Baştan sona **Türkçe** ve **İngilizce**. Dili ilk girişte seç, sonra neyle uğraştığını (toplama, zanaat, balıkçılık, günlük yardım). İstediğin zaman `/reload` olmadan değiştir (`/craftbuddy lang`). Türkçe arayüzde oyun terimleri Türkçe veya orijinal (İngilizce) gösterilebilir.
+Baştan sona **Türkçe** ve **İngilizce**. Dili ilk girişte seç, istediğin zaman `/reload` olmadan değiştir (`/craftbuddy lang`). Türkçe arayüzde oyun terimleri Türkçe veya orijinal (İngilizce) gösterilebilir.
 
 ## Komutlar
 
@@ -186,25 +224,27 @@ bash /tmp/release.sh -d -z -t . -r .release
 
 ## Galeri
 
-> Oyun 4 Kasım'da çıkana kadar galeri, mockup'tan üretilen **tasarım önizlemeleridir** (her resmin sol alt köşesinde "Design preview" / "Tasarım önizlemesi"). Çıkışta oyundan alınan ekran görüntüleriyle değiştirilir (ADR-034).
+> 2026-11-28'den beri galeri **oyundan alınan ekran görüntüleridir**: kullanıcı tam ekran görüntü alır, `tools/gallery/frame.js` keser, büyütür ve başlığını yazar. Eski mockup resimleri (`tools/gallery/shoot.js`, ADR-034) Nestie dönemindendir; CraftBuddy'nin galerisinde kullanılmaz.
 
-- Resimler `docs/curseforge/gallery/en/` ve `tr/` altında, 1920 × 1080, iki dilde aynı sıra ve adla 10'ar resim (2026-11-05, 3.0 ile: kaldırılan özelliklerin resimleri çıktı). Paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
-- Yeni sette eski resimler yerine geçer: CurseForge'da önce eski resimleri sil, sonra bu 10'u sırayla yükle (ilk resim proje sayfasının vitrinidir: `01-overview.png`).
-- CurseForge resim başına en fazla **2 MB** alır. `shoot.js` 2 MB'ı aşan resmi `tools/gallery/shrink.py` ile küçültür (önce kayıpsız sıkıştırma, yetmezse 256 renk; Python 3 ve Pillow gerekir); küçültemezse hata verir.
-- Üretim: `node tools/gallery/shoot.js` (hepsi) veya `--only <ad>` (Playwright + Chromium). Her resim `docs/ui-mockup.html`'in bir bölümünün parçalarını kopyalar; görünüm mockup'la aynı kalır. Kenar çubuğundaki sürüm `CHANGELOG.md`'nin en üstteki sürümüdür.
-- Yükleme elle: CurseForge yazar paneli → proje → **Images** → yükle; her resme başlık ve tek satır açıklama girilir (aşağıdaki tablo). Önce İngilizce set; Türkçe arayüzü göstermek için Türkçe setten birkaç resim eklenebilir.
+- **Ham görüntüler** `docs/curseforge/screens/<ad>.png` (ya da `.jpg`), çözünürlük fark etmez. **Çıktı** `docs/curseforge/gallery/<en|tr>/<nn>-<ad>.jpg`, 1920 × 1080, 2 MB'ın altında (JPEG kalitesi 92'den gerektiği kadar düşer). İkisi de paketlenmez (`.pkgmeta` `docs`'u dışarıda bırakır).
+- **Üretim:** `node tools/gallery/frame.js` (hepsi), `--only <ad>`, `--lang en|tr` (Playwright + Chromium). Görüntüsü olmayan kare atlanır ve listelenir.
+- **Kareler** `tools/gallery/frames.json`'da: başlık ve tek satır (EN/TR), düzen (`side`: solda yazı, sağda kesilen pencere büyütülmüş; `scene`: görüntü bütün ve net, yazı sol altta) ve kesilecek kutular (`cuts`, ham görüntünün pikselleriyle). Kutular görüntü gelince girilir; açıklama `frame.js`'in başında.
+- **Yazı büyük:** başlık 76–84 px, satır 31 px. CurseForge'un küçük önizlemesinde de okunur; başlık 5–6 kelimeyi, satır bir cümleyi geçmez.
+- **Yükleme elle:** CurseForge yazar paneli → proje → **Images**: önce eski resimleri sil, sonra İngilizce seti sırayla yükle (ilk resim vitrindir: `01-today.jpg`). Her resme aşağıdaki başlık; açıklamaya `frames.json`'daki satır. Türkçe setten 1–2 resim (Bugün, Karşılama) eklenebilir.
 
-| # | Dosya | Başlık (EN) | Başlık (TR) |
-|---|---|---|---|
-| 1 | `01-overview.png` | Everything at a glance | Her şey bir bakışta |
-| 2 | `02-search.png` | Find anything | Her şeyi bul |
-| 3 | `03-routes.png` | Step-by-step routes | Adım adım yol tarifi |
-| 4 | `04-quests.png` | Quests | Görevler |
-| 5 | `05-screen.png` | Your screen in one place | Ekranın tek yerde |
-| 6 | `06-combat-gear.png` | Threat, reminders and gear | Tehdit, hatırlatmalar ve ekipman |
-| 7 | `07-conveniences.png` | QoL | Kolaylıklar |
-| 8 | `08-reminders.png` | Every reminder in one place | Bütün hatırlatıcılar tek yerde |
-| 9 | `09-layout.png` | Layout mode | Yerleşim modu |
-| 10 | `10-language.png` | English and Turkish, ready in two steps | Türkçe ve İngilizce, iki adımda hazır |
+### Çekim listesi
 
-Açıklama alanına resimdeki alt metin yazılır (`tools/gallery/shoot.js` → `SHOTS`).
+**Hepsinde:** tam ekran, en yüksek çözünürlük (2560 × 1440 ya da 1920 × 1080), grafikler yüksek, gündüz. Görünüm **Klasik** (ilk kurulumun varsayılanı, oyunun kendi çerçeveleri), dil **İngilizce** (`-tr` ile bitenler Türkçe: `/craftbuddy lang tr`). Diğer addonların pencereleri kapalı, sohbet boş ya da sade. Fiyatlar görünsün diye önce Auctionator'la müzayede taraması. Kayıt: Print Screen (`World of Warcraft/_forever_/Screenshots`); kalite için bir kez `/console screenshotQuality 10`.
+
+| # | Dosya | Ne çekilir | Başlık (EN) | Başlık (TR) |
+|---|---|---|---|---|
+| 1 | `today.png`, `today-tr.png` | `/craftbuddy` ile pencere **Bugün** sayfasında; 2–3 mesleği olan karakter (adımlar dolu görünsün). Arkada güzel bir yer (Stormwind, Elwynn, Orgrimmar). | Your next step, one click away | Sıradaki adımın tek tık uzakta |
+| 2 | `path.png` | Bir üretim mesleği (ör. Tailoring 120–180) → **Yol** sekmesi: büyük "şimdi" kartı, sonraki adımlar, eğitmen adımı. | Every profession to 300 | Her meslek 300'e |
+| 3 | `craft.png` | Oyunun meslek penceresi açık, yanında CraftBuddy'nin rehber paneli; kuyrukta birkaç satır. | Right beside the profession window | Meslek penceresinin hemen yanında |
+| 4 | `list.png` | Aynı meslek → **Liste** sekmesi, "300'e kadar her şey" görünümü: çanta / banka / diğer karakter sayıları, mümkünse "make n yourself" satırı. | Know what to buy | Ne alacağını bil |
+| 5 | `profit.png` | Aynı meslek → **Kâr** sekmesi, tarama sonrası (fiyatlar dolu). | What sells for the most | En çok ne kazandırır |
+| 6 | `glows.png` | Dünyada, pencereler kapalı: önünde parlayan bir maden ya da bitki (yakında parlak, uzakta soluk bir ikincisi varsa daha iyi). Üçüncü şahıs, kamera biraz yukarıda. | See every node you can gather | Toplayabileceğin her şeyi gör |
+| 7 | `fishing.png` | Su kenarında, şamandıra suda; CraftBuddy **Balıkçılık → Yol** açık (en yakın temiz su kartı). | Fishing, made easy | Balıkçılık artık kolay |
+| 8 | `directions.png` | Dünya haritası açık, uzak bir yere Shift + sağ tık: rota çizgisi ve adımlar (uçuş + yürüme ya da gemi) görünsün. | Step-by-step directions | Adım adım yol tarifi |
+| 9 | `enchanting.png` | Enchanting → **Kâr** → Disenchant görünümü ya da meslek penceresinin yanındaki disenchant listesi; listede bir "upgrade +%" satırı varsa çok iyi. | Disenchant or sell? | Boz mu, sat mı? |
+| 10 | `welcome-tr.png` | Karşılama penceresi Türkçe (`/craftbuddy debug welcome`), görünüm adımında ya da açılan özellikler listesinde. İngilizce kare de bu görüntüyü kullanır ("English and Turkish" vurgusu). | Ready in two steps | İki adımda hazır |
