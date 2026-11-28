@@ -1,6 +1,9 @@
 // Frames in-game screenshots into the CurseForge gallery images, in English and Turkish:
 //
-//   node tools/gallery/frame.js [--only <name>] [--lang en|tr] [--screens <dir>] [--out <dir>] [--frames <json>]
+//   node tools/gallery/frame.js [--only <name>] [--lang en|tr] [--plain] [--screens <dir>] [--out <dir>] [--frames <json>]
+//
+// --plain writes docs/curseforge/gallery/plain/: the same frames without the title and the line (for places that
+// do not take written text on images, like r/wowforever's AI rule: the titles were written with AI).
 //
 // Reads the full-screen screenshots in docs/curseforge/screens/ (PNG or JPG, any resolution) and writes
 // docs/curseforge/gallery/<en|tr>/<nn>-<name>.jpg (1920 x 1080, under CurseForge's 2 MB). Each image is the
@@ -105,6 +108,7 @@ function imageSize(file) {
 
 // The free area the cuts go into, in output pixels.
 const AREA = { side: [620, 60, W - 620 - 60, H - 120], scene: [W - 900, 70, 830, 620] };
+const PLAIN_AREA = [70, 60, W - 140, H - 120]; // --plain: no text, the cut takes the frame
 const GAP = 36;
 const MAX_ZOOM = 2;
 
@@ -140,8 +144,9 @@ function html(shot, lang, file, bgFile) {
   const layout = shot.layout || "side";
   const view = shot.view || [0, 0, bw, bh];
   const cuts = (shot.cuts || []).map((c) => ({ box: c.box, at: c.at && c.at.slice() }));
-  place(cuts, shot.area || AREA[layout], shot.maxZoom);
-  const [title, line] = shot[lang];
+  const plain = lang === "plain";
+  place(cuts, plain ? PLAIN_AREA : shot.area || AREA[layout], shot.maxZoom);
+  const [title, line] = plain ? ["", ""] : shot[lang];
   const badge = shot.badge && shot.badge[lang];
   const faces = [[400, "Inter-Regular"], [500, "Inter-Medium"], [600, "Inter-SemiBold"]]
     .map(([w, f]) => `@font-face { font-family: Inter; font-weight: ${w}; src: url("${dataUri(path.join(fontDir, f + ".ttf")).replace("image/ttf", "font/ttf")}"); }`)
@@ -164,14 +169,14 @@ function html(shot, lang, file, bgFile) {
 
   return `<!doctype html><html><head><meta charset="utf-8"><style>${faces}${CSS}</style></head>
   <body class="${layout}">
-    <div class="bg" style="${bgBox}"></div><div class="shade"></div>
+    <div class="bg" style="${bgBox}"></div>${plain && layout === "scene" ? "" : '<div class="shade"></div>'}
     ${cutHtml}${rings}
-    <div class="copy">
+    ${plain ? "" : `<div class="copy">
       <div class="brand"><img src="${dataUri(logo)}"><span>CraftBuddy</span><small>· WoW Forever</small></div>
       ${badge ? `<div class="badge">${badge}</div>` : ""}
       <div class="title">${title}</div>
       <div class="line">${line}</div>
-    </div>
+    </div>`}
   </body></html>`;
 }
 
@@ -180,7 +185,7 @@ async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   let missing = 0;
-  for (const lang of ["en", "tr"]) {
+  for (const lang of process.argv.includes("--plain") ? ["plain"] : ["en", "tr"]) {
     if (onlyLang && lang !== onlyLang) continue;
     const dir = path.join(outRoot, lang);
     fs.mkdirSync(dir, { recursive: true });
