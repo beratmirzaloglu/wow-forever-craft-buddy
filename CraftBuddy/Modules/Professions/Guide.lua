@@ -282,13 +282,15 @@ local function newStep(i)
   return listRow(frame.steps, i, "range", function(row) return row.step and Guide.StepLines(row.step) or nil end)
 end
 
--- An upgrade's tooltip: the recipe, whose word it is, known or where it is learned, the cost, the reagents.
-function Guide.UpgradeLines(c)
+-- An upgrade's tooltip: the recipe, whose word it is, known or where it is learned, the cost, the reagents. source: the
+-- upgrade source's name (the guide's own when not given; the profession page's Upgrades tab gives its own).
+function Guide.UpgradeLines(c, source)
   local r = c.recipe
+  source = source or sourceName() or ""
   local lines = { { r.name or recipeName(r), "skill." .. (c.color or "trivial") } }
   local percent = ns.Services.Upgrades.PercentLabel(c.pct)
-  lines[#lines + 1] = percent and { L:F("GUIDE_UPGRADE_TIP_PERCENT", { percent = percent, source = sourceName() or "" }), "gear.up" }
-    or { L:F("GUIDE_UPGRADE_TIP", { source = sourceName() or "" }), "gear.up" }
+  lines[#lines + 1] = percent and { L:F("GUIDE_UPGRADE_TIP_PERCENT", { percent = percent, source = source }), "gear.up" }
+    or { L:F("GUIDE_UPGRADE_TIP", { source = source }), "gear.up" }
   if c.needs then
     lines[#lines + 1] = { L:F("GUIDE_UPGRADE_NEEDS_LEVEL", { level = c.needs, now = Compat.UnitLevel("player") or "?" }), "danger" }
   end

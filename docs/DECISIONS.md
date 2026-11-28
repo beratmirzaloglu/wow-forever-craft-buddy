@@ -1205,6 +1205,7 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - **Karşılama fontu (alpha.2):** Klasik temada İngilizce seçiliyken oyunun fontu (FRIZQT) ğ ş İ çizemez (V27); karşılamanın Türkçe satırları `Theme.turkishFontFor` kopyasıyla yazılır.
   - **Ayarlar:** 6 sekme → 3: Genel (Profiller dahil) · Özellikler · Gelişmiş (Modüller, Uyumluluk, Veri ve hakkında). Eski sekme kimlikleri yeni sekmelerine gider (`SettingsPage.OLD_TABS`).
   - **İmza:** bilgi çubuğu ve oturum penceresinin tooltip'i "CraftBuddy · <özellik>" der (`Tooltip.Signature`).
+  - **Yükseltmeler sekmesi (2026-11-28, kullanıcı isteği):** eşya yapan mesleklerde (Blacksmithing, Leatherworking, Tailoring, Engineering) Kâr'ın yanında; rehber panelinin Yükseltmeler sekmesiyle aynı hesap (`Logic.UpgradeCandidates` + `Logic.UpgradePlan`), bilinen tarifler `Characters:KnownSet`'ten, meslek penceresi açık olmadan (`CraftViews.Upgrades`).
 - **Ertelenenler:** haritada bir kerelik ipucu (Bugün'deki kısayollar listesi şimdilik onun yerine), Bugün'de "bu oturumda CraftBuddy şunları yaptı" sayaçları, bilgi çubuğunun çubuğun kendisinden düzenlenmesi, Kolaylıklar'da tek satırlık özellik satırları, kanvastaki diğer ekranların Klasik tema çizimleri.
 - **Sonuçlar:** ADR-072 aynen: Bugün ve ⚙ paneli pencere içi; görünmezken dinlemezler. Oyun içi kontrol: her meslek sayfasında sekmeler ve ⚙, Bugün'deki düğmeler, karşılama 3. adım, Klasik temada ⚙ paneli ve Bugün.
 

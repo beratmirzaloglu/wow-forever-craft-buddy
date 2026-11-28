@@ -2,11 +2,23 @@
 
 ## 1.3.2-alpha.1
 
+- **Upgrades tab.** Blacksmithing, Leatherworking, Tailoring and Engineering have an **Upgrades** tab beside Profit in
+  CraftBuddy's window: what the profession makes (known recipes, and what a trainer teaches you now) that Pawn or
+  ForeverGear calls an upgrade for you, the biggest first, with the same level switch and Pawn scale as the guide
+  panel. The profession window need not be open. Click a known recipe to queue one.
+- **"Make 6" queues with a click.** On the List tab, a reagent you make yourself for less now goes into the queue,
+  at the top, when you click its row. **Queue what you make yourself** still queues all of them.
 - **Fixed: the Enchant hint ran past the panel.** Beside the profession window, the text under Do → Enchant went past
   the panel's bottom and over the disenchant list. The panel now makes room for all of it.
 
 **Türkçe**
 
+- **Yükseltmeler sekmesi.** Blacksmithing, Leatherworking, Tailoring ve Engineering'de CraftBuddy penceresinde Kâr'ın
+  yanında **Yükseltmeler** sekmesi var: mesleğin yaptıklarından (bildiğin tarifler ve eğitmenin şu an öğretebilecekleri)
+  Pawn'ın ya da ForeverGear'ın senin için yükseltme saydıkları, en büyüğü önce; rehber panelindeki seviye anahtarı ve
+  Pawn ölçeğiyle. Meslek penceresinin açık olması gerekmez. Bildiğin bir tarife tıkla, kuyruğa bir tane eklensin.
+- **"6 yap" tıkla kuyruğa.** Liste sekmesinde kendin daha ucuza yaptığın bir malzemenin satırına tıklayınca artık
+  kuyruğa, en başa ekleniyor. **Kendin yapacaklarını kuyruğa ekle** yine hepsini ekler.
 - **Düzeltme: Enchant açıklaması panelden taşıyordu.** Meslek penceresinin yanındaki panelde Yap → Enchant altındaki
   yazı panelin altından taşıp disenchant listesinin üstüne biniyordu. Panel artık yazının tamamına yer açıyor.
 

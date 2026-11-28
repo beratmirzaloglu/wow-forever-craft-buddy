@@ -1216,6 +1216,215 @@ local function createProfit(parent, key)
 end
 
 ---------------------------------------------------------------------------
+-- Upgrades (user request 2026-11-28: the guide panel's Upgrades tab, in the window too, beside Profit)
+---------------------------------------------------------------------------
+
+-- What the profession makes (known recipes, and the ones a trainer teaches at the skill now) that the upgrade source
+-- (Pawn or ForeverGear, Services/Upgrades) calls an upgrade: the biggest first (Logic.UpgradePlan). Known recipes come
+-- from what the character's profession window said last (Characters:KnownSet), so the window need not be open.
+CraftViews.UPGRADE_ROWS = 40
+CraftViews.UPGRADE_RETRIES = 5 -- the source could not tell yet: asked again a second later, this many times
+
+local gearOf = {}
+local function isGear(itemID)
+  local g = gearOf[itemID]
+  if g == nil then
+    local info = Compat.GetItemEquipInfo(itemID)
+    g = info ~= nil and not Logic.NOT_GEAR[info.equipLoc]
+    gearOf[itemID] = g
+  end
+  return g
+end
+
+-- The source's answer for an item: true, false or nil (not known yet; the client is asked for the item once).
+local function upgradeAnswer(view, source, itemID)
+  local link = Compat.GetItemLink(itemID)
+  if not link then
+    view.requested = view.requested or {}
+    if not view.requested[itemID] then
+      view.requested[itemID] = true
+      Compat.RequestItem(itemID)
+    end
+    return nil
+  end
+  return ns.Services.Upgrades:Ask(source, link)
+end
+
+-- The list for a profession page: rows, total, pending, tooHigh, source (nil: no upgrade addon).
+function CraftViews.Upgrades(view, key)
+  local Upgrades = ns.Services.Upgrades
+  local source = Upgrades:Resolve(M().db.guide.upgrades)
+  if not source then return {}, 0, 0, 0, nil end
+  local line = lineOf(key)
+  local data = M():RecipesFor(line)
+  local set = ns.Services.Characters:KnownSet(line) or {}
+  local entry = ns.Services.Player:GetProfession(key)
+  local rank = entry and entry.rank or 1
+  local Prices = ns.Services.Prices
+  local priceOf = function(id) return (Prices:Cost(id, "cheapest")) end
+  local known = {}
+  for _, r in ipairs(data) do
+    if set[r.spell] and r.item then
+      known[#known + 1] = { spell = r.spell, item = r.item, reagents = r.reagents, source = r.source, price = r.price,
+        learn = r.learn, difficulty = Logic.RecipeColor(rank, r.yellow, r.gray) }
+    end
+  end
+  local candidates = Logic.UpgradeCandidates({ recipes = known, data = data, rank = rank,
+    known = function(r) return set[r.spell] == true end, priceOf = priceOf, gear = isGear })
+  local rows, total, pending, tooHigh = Logic.UpgradePlan(candidates,
+    function(itemID) return upgradeAnswer(view, source, itemID) end, CraftViews.UPGRADE_ROWS, {
+      pct = function(itemID) return Upgrades:ItemPercent(itemID) end,
+      level = Compat.UnitLevel("player"), needs = function(itemID) return select(2, Compat.GetItemLevels(itemID)) end,
+      onlyLevel = M().db.guide.onlyLevel == true,
+    })
+  return rows, total, pending, tooHigh, source
+end
+
+local function upgradesRelayout(view)
+  local width = view:GetWidth() or 0
+  if width <= 0 then width = CraftViews.WIDTH end
+  view.area.child:SetWidth(width - Theme.space[2])
+  local Upgrades = ns.Services.Upgrades
+  local line = lineOf(view.key)
+  view.line = line
+  local rows, total, pending, tooHigh, source = CraftViews.Upgrades(view, view.key)
+  view.source = source
+  rowPool(view)
+  local y = 0
+  local inner = view.area.child:GetWidth()
+  view.onlyLevel:SetShown(source ~= nil)
+  local scales = source == "pawn" and Upgrades:PawnScales() or {}
+  view.scale:SetShown(#scales > 0)
+  if source then
+    -- row 1: only what my level can wear (left), Pawn's scale (right)
+    view.onlyLevel:Refresh()
+    view.onlyLevel:ClearAllPoints()
+    view.onlyLevel:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + (Theme.size.control - view.onlyLevel:GetHeight()) / 2))
+    if #scales > 0 then
+      local options, names = { { value = Upgrades.PAWN_BEST, textKey = "UPGRADE_PAWN_BEST" } }, {}
+      for _, sc in ipairs(scales) do
+        options[#options + 1] = { value = sc.name, text = sc.label }
+        names[#names + 1] = sc.name
+      end
+      local signature = table.concat(names, "\1")
+      if signature ~= view.scaleSignature then
+        view.scaleSignature = signature
+        view.scale:SetOptions(options)
+      end
+      view.scale:Refresh()
+      view.scale:ClearAllPoints()
+      view.scale:SetPoint("TOPRIGHT", view.area.child, "TOPRIGHT", 0, -y)
+      view.scale:SetWidth(math_min(260, math_max(160, inner / 3)))
+    end
+    y = y + Theme.size.control + Theme.space[3]
+    -- row 2: what the list is, by whose word
+    view.summary:SetWidth(inner)
+    view.summary:SetText(L:P("UPGRADES_SUMMARY", total, { source = Upgrades:Name(source) or "" }))
+    view.summary:ClearAllPoints()
+    view.summary:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
+    view.summary:Show()
+    y = y + Widgets.TextHeight(view.summary) + Theme.space[3]
+  else
+    view.summary:Hide()
+  end
+  local noteKey, args
+  if not source then noteKey = "GUIDE_UPGRADES_NO_SOURCE"
+  elseif #rows == 0 and pending > 0 then noteKey = "GUIDE_UPGRADES_WAIT"
+  elseif #rows == 0 and tooHigh > 0 then noteKey, args = "UPGRADES_LEVEL_HIDDEN", { count = tooHigh }
+  elseif #rows == 0 then noteKey = "GUIDE_UPGRADES_EMPTY" end
+  y = showNote(view, view.note, y, noteKey, args)
+  local name = source and Upgrades:Name(source) or nil
+  for _, c in ipairs(rows) do
+    local row = nextRow(view)
+    local r = c.recipe
+    local title, quality, icon = recipeTitle(r)
+    row.icon.glyph:Hide()
+    row.icon:SetIcon(icon)
+    row.icon:SetUnusable(c.needs ~= nil) -- red, as the game draws what the character cannot wear yet
+    row.title:SetText(title)
+    Widgets.TextColor(row.title, "skill." .. (c.color or "trivial"))
+    local caption
+    if c.known then
+      caption = c.cost and L:F("UPGRADES_CRAFT_COST", { cost = coin(c.cost) }) or L.GUIDE_NO_PRICE
+    elseif (c.learnCost or 0) > 0 then
+      caption = L:F("GUIDE_UPGRADE_LEARN", { value = coin(c.learnCost) })
+    else
+      caption = L.GUIDE_UPGRADE_LEARN_FREE
+    end
+    if c.needs then
+      caption = caption .. L.LIST_SEPARATOR .. Theme.wrap("danger", L:F("UPGRADES_NEEDS_LEVEL", { level = c.needs }))
+    end
+    row.caption:SetText(caption)
+    local percent, token = Upgrades.PercentLabel(c.pct)
+    local mark = percent or Theme.iconMarkup("upgrade", "gear.up") -- no percentage: the upgrade arrow
+    row.value:SetText(mark)
+    Widgets.TextColor(row.value, token or "gear.up")
+    local spell = r.spell
+    if c.known then
+      row.onClick = function() Queue:Add(spell, 1, line, title); Widgets.Flash(row, 0.3) end
+    end
+    local up = c
+    row.tip = function()
+      local lines = Professions.Guide.UpgradeLines(up, name)
+      if up.known then lines[#lines + 1] = { L.UPGRADES_CLICK_QUEUE, "text.secondary", true } end
+      return lines
+    end
+    row.tipItem = c.item
+    y = placeRow(view, row, y)
+  end
+  if source and #rows > 0 and total > #rows then
+    view.more:SetText(L:P("GUIDE_UPGRADES_MORE", total - #rows))
+    view.more:ClearAllPoints()
+    view.more:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + Theme.space[2]))
+    view.more:Show()
+    y = y + Theme.space[2] + Widgets.TextHeight(view.more)
+  else
+    view.more:Hide()
+  end
+  hideRest(view)
+  view.area:SetContentHeight(y + Theme.space[4])
+  -- the source could not tell for some items yet: ask again a moment later, a few times
+  if pending > 0 and (view.retries or 0) < CraftViews.UPGRADE_RETRIES then
+    view.retries = (view.retries or 0) + 1
+    C_Timer.After(1, function() if view:IsVisible() and view.key then view:Schedule() end end)
+  elseif pending == 0 then
+    view.retries = 0
+  end
+end
+
+local function createUpgrades(parent, key)
+  local view = newView(parent)
+  view.key = key
+  view.summary = fontString(view.area.child, "body", "text.secondary", true)
+  view.more = fontString(view.area.child, "caption", "text.muted")
+  view.onlyLevel = UI.Toggle:Create(view.area.child, { labelKey = "GUIDE_UPGRADES_ONLY_LEVEL",
+    get = function() return M().db.guide.onlyLevel == true end,
+    set = function(on) ns.DB:Set(M().PATH .. "guide.onlyLevel", on) end })
+  -- Pawn's scale, the same setting as Missing recipes' and the guide's (Services/Upgrades:PawnScale)
+  view.scale = UI.Dropdown:Create(view.area.child, {
+    options = { { value = ns.Services.Upgrades.PAWN_BEST, textKey = "UPGRADE_PAWN_BEST" } },
+    get = function() return ns.Services.Upgrades:PawnScale() end,
+    set = function(v) ns.Services.Upgrades:SetPawnScale(v) end })
+  view.scale:Hide()
+  view.note = newNote(view)
+  -- what the character wears, its level or what it can wear changed, or the source's answers may have: ask again
+  view.OnListen = function(self, owner)
+    local function again()
+      ns.Services.Upgrades:Forget()
+      self.retries = 0
+      if self:IsVisible() and self.key then self:Schedule() end
+    end
+    for _, e in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "LEARNED_SPELL_IN_SKILL_LINE" }) do
+      ns.Events:On(e, again, owner)
+    end
+    ns.Bus:Listen(ns.Services.Upgrades.MESSAGE, again, owner)
+  end
+  view.Relayout = upgradesRelayout
+  view.Schedule = schedule
+  return view
+end
+
+---------------------------------------------------------------------------
 -- Queue
 ---------------------------------------------------------------------------
 
@@ -1571,7 +1780,11 @@ end
 local function register(id, create, events)
   ProfPage:RegisterView(id, {
     create = function(parent, key) return create(parent, key) end,
-    onShow = function(view) listenWhileShown(view, events); view:Relayout() end,
+    onShow = function(view)
+      listenWhileShown(view, events)
+      if view.OnListen then view:OnListen(view.listenOwner) end
+      view:Relayout()
+    end,
     onHide = function(view)
       stopListening(view)
       if view.CancelDrag then view:CancelDrag() end
@@ -1582,9 +1795,17 @@ end
 register("guide", createGuide, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
 register("shopping", createShopping, { "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
 register("profit", createProfit, { "ITEM_DATA_LOAD_RESULT" })
+register("upgrades", createUpgrades, { "ITEM_DATA_LOAD_RESULT" })
 register("queue", createQueue, { "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "BAG_UPDATE_DELAYED", "ITEM_DATA_LOAD_RESULT" })
 
 ProfPage.CRAFT_TABS[1] = { id = "guide", labelKey = "PROFPAGE_TAB_GUIDE", view = "guide" }
 ProfPage:AddTab("craft", { id = "shopping", labelKey = "PROFPAGE_TAB_SHOPPING", view = "shopping" }, "guide")
 ProfPage:AddTab("craft", { id = "profit", labelKey = "PROFPAGE_TAB_PROFIT", view = "profit" }, "shopping")
 ProfPage:AddTab("craft", { id = "queue", labelKey = "PROFPAGE_TAB_QUEUE", view = "queue" }, "profit")
+
+-- Upgrades: only the professions that make gear (Missing.GEAR_PROFESSIONS), beside Profit (ProfPage.LAYOUT).
+CraftViews.GEAR_PROFESSIONS = { "BLACKSMITHING", "LEATHERWORKING", "TAILORING", "ENGINEERING" }
+for _, key in ipairs(CraftViews.GEAR_PROFESSIONS) do
+  ProfPage.EXTRA[key] = ProfPage.EXTRA[key] or {}
+  table.insert(ProfPage.EXTRA[key], { id = "upgrades", labelKey = "PROFPAGE_TAB_UPGRADES", view = "upgrades" })
+end

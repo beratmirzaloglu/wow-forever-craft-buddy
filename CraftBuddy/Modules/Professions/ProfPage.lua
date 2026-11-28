@@ -90,6 +90,7 @@ ProfPage.LAYOUT = {
     { id = "list", labelKey = "PROFPAGE_TAB_LIST", parts = { "queue", "shopping" },
       labels = { queue = "PROFPAGE_PART_MINE", shopping = "PROFPAGE_PART_ALL" } },
     { id = "profit", labelKey = "PROFPAGE_TAB_PROFIT", parts = { "profit" } },
+    { id = "upgrades", labelKey = "PROFPAGE_TAB_UPGRADES", parts = { "upgrades" } },
     { id = "disenchant", labelKey = "PROFPAGE_TAB_DISENCHANT", parts = { "disenchant" } },
   },
   FISHING = {

@@ -206,7 +206,10 @@ describe("Missing recipes tab", function()
     local MF = ns.UI.MainFrame
     local tabs = {}
     for _, t in ipairs(P.ProfPage.TabsFor("TAILORING")) do tabs[#tabs + 1] = t.id end
-    expect(tabs).toEqual({ "path", "list", "profit" }) -- 4.0: three tabs, the recipes a part of Path
+    expect(tabs).toEqual({ "path", "list", "profit", "upgrades" }) -- 4.0: the recipes a part of Path; gear: Upgrades
+    tabs = {}
+    for _, t in ipairs(P.ProfPage.TabsFor("ALCHEMY")) do tabs[#tabs + 1] = t.id end
+    expect(tabs).toEqual({ "path", "list", "profit" }) -- no gear, no Upgrades tab
     expect(P.ProfPage.Find("TAILORING", "missing").id).toBe("path")
     expect(P.ProfPage.TabsFor("ENCHANTING")[#P.ProfPage.TabsFor("ENCHANTING")].id).toBe("disenchant")
     MF:Open("Prof:TAILORING")
@@ -306,6 +309,47 @@ describe("Missing recipes tab", function()
     expect({ view.sortPct:IsShown(), view.hidePct:IsShown() }).toEqual({ false, false })
     Upgrades.Resolve = resolve
     redraw()
+  end)
+
+  it("has an Upgrades tab beside Profit on a gear profession, without the profession window (user request 2026-11-28)", function()
+    local Upgrades, Compat, Chars = ns.Services.Upgrades, ns.Compat, ns.Services.Characters
+    local saved = { Upgrades.Resolve, Upgrades.Ask, Upgrades.ItemPercent, Compat.GetItemLink, Compat.GetItemEquipInfo,
+      Chars.KnownSet }
+    local page = P.ProfPage:GetPage("TAILORING")
+    -- no upgrade addon: the tab says what it needs
+    Upgrades.Resolve = function() return nil end
+    page:SelectTab("upgrades")
+    ctl.Advance(1)
+    local view = page:GetTabFrame("upgrades")
+    expect({ view:IsShown(), view.note:IsShown(), view.note.text:GetText(), view.onlyLevel:IsShown() })
+      .toEqual({ true, true, "No upgrade source: install Pawn or ForeverGear.", false })
+    -- Pawn there; two known recipes make gear, one an upgrade of 12%
+    local data = P.Module:RecipesFor(197)
+    local known, items = {}, {}
+    for _, r in ipairs(data) do
+      if r.item and #items < 2 then known[r.spell] = true; items[#items + 1] = r end
+    end
+    Upgrades.Resolve = function() return "pawn" end
+    Upgrades.Ask = function(_, _, link) return link == "item:" .. items[1].item end
+    Upgrades.ItemPercent = function(_, id) return id == items[1].item and 12 or nil end
+    Compat.GetItemLink = function(id) return "item:" .. id end
+    Compat.GetItemEquipInfo = function() return { equipLoc = "INVTYPE_CHEST" } end
+    Chars.KnownSet = function(_, line) return line == 197 and known or nil end
+    view:Relayout()
+    expect(ctl.errors).toEqual({})
+    local row = view.rows[1]
+    expect({ row:IsShown(), row.tipItem, view.summary:IsShown(), view.onlyLevel:IsShown() })
+      .toEqual({ true, items[1].item, true, true })
+    expect(row.value:GetText()).toContain("12")
+    expect(view.summary:GetText()).toContain("Pawn")
+    -- a known recipe's row queues one
+    row:GetScript("OnClick")(row, "LeftButton")
+    expect(P.Queue:Count(197)).toBe(1)
+    P.Queue:Clear(197)
+    Upgrades.Resolve, Upgrades.Ask, Upgrades.ItemPercent, Compat.GetItemLink, Compat.GetItemEquipInfo, Chars.KnownSet =
+      saved[1], saved[2], saved[3], saved[4], saved[5], saved[6]
+    page:SelectTab("path")
+    ctl.Advance(1)
   end)
 
   it("asks the upgrade percentages again once a proficiency is learned (user question 2026-11-24: Plate Mail at 40)", function()
