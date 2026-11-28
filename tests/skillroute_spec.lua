@@ -138,7 +138,8 @@ describe("Skill-up guide: the route", function()
           GetRecipeSchematic = function() return { outputItemID = 1251, quantityMin = 1,
             reagentSlotSchematics = { { reagents = { { itemID = 2589 } }, quantityRequired = 1, reagentType = 1 } } } end,
           GetBaseProfessionInfo = function()
-            return { skillLevel = s.skill, maxSkillLevel = s.max, professionID = 129, professionName = "First Aid" }
+            return { skillLevel = s.skill, maxSkillLevel = s.max, professionID = opts.line or 129,
+              professionName = opts.lineName or "First Aid" }
           end,
           -- the client's request to show a recipe in the profession window (V137)
           OpenRecipe = (not opts.noOpen) and function(id) s.opened[#s.opened + 1] = id end or nil,
@@ -249,6 +250,18 @@ describe("Skill-up guide: the route", function()
     expect({ #t.s.opened, frame.rows[1].hover:IsShown(), lines[#lines][1] == "Click: show it in the profession window" })
       .toEqual({ 0, false, false })
     frame.rows[1]:GetScript("OnLeave")(frame.rows[1])
+  end)
+
+  it("makes room for the whole Enchant hint under Do (user report 2026-11-28: it ran past the panel)", function()
+    local t = boot({ line = 333, lineName = "Enchanting" })
+    local frame = t.Guide:GetFrame()
+    local hint = frame.enchantHint
+    expect(hint:IsShown()).toBe(true)
+    local _, _, _, _, y = hint:GetPoint(1)
+    local height = t.ns.UI.Widgets.TextHeight(hint)
+    expect(height > 12).toBe(true) -- wrapped to the panel's width, not measured as one line
+    expect(-y + height <= frame:GetHeight()).toBe(true)
+    expect(frame.enchant ~= nil).toBe(true) -- the press button sits above it
   end)
 
   it("speaks Turkish", function()

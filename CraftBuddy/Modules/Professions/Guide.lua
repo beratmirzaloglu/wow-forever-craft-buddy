@@ -477,10 +477,12 @@ function Guide:ResetPlace()
 end
 
 -- Puts a row or a text across the window at y (from the top).
+-- The width is set, not taken from a second anchor (user report 2026-11-28, the Enchant hint ran past the panel and
+-- over the disenchant list): a wrapped string sized by its anchors measures one line until the client lays it out.
 local function put(region, y)
   region:ClearAllPoints()
   region:SetPoint("TOPLEFT", frame, "TOPLEFT", Theme.space[3], -y)
-  region:SetPoint("RIGHT", frame, "RIGHT", -Theme.space[3], 0)
+  region:SetWidth(Theme.size.guideWidth - 2 * Theme.space[3])
   region:Show()
 end
 

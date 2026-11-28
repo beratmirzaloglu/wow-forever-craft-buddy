@@ -172,7 +172,14 @@ local function newFrameFactory(ctl, env)
   function frameMethods:SetText(text) self.__text = text end
   function frameMethods:GetText() return self.__text end
   function frameMethods:GetStringWidth() return self.__text and #self.__text * 6 or 0 end
-  function frameMethods:GetStringHeight() return self.__text and self.__text ~= "" and 12 or 0 end
+  -- A word-wrapped string with a width set wraps at 6 px a character, 12 px a line; the client's own string height
+  -- (user report 2026-11-28: a string sized by its two anchors measured one line right after they were set).
+  function frameMethods:SetWordWrap(wrap) self.__wrap = wrap end
+  function frameMethods:GetStringHeight()
+    if not self.__text or self.__text == "" then return 0 end
+    if self.__wrap and (self.__width or 0) > 0 then return math.ceil(#self.__text * 6 / self.__width) * 12 end
+    return 12
+  end
   function frameMethods:SetShown(shown) if shown then self:Show() else self:Hide() end end
   -- Anchors are recorded like the client keeps them: one per point, replaced when set again.
   -- Forms: (point), (point, x, y), (point, relativeTo[, relativePoint][, x, y]).

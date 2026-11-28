@@ -1,5 +1,15 @@
 # CraftBuddy
 
+## 1.3.2-alpha.1
+
+- **Fixed: the Enchant hint ran past the panel.** Beside the profession window, the text under Do → Enchant went past
+  the panel's bottom and over the disenchant list. The panel now makes room for all of it.
+
+**Türkçe**
+
+- **Düzeltme: Enchant açıklaması panelden taşıyordu.** Meslek penceresinin yanındaki panelde Yap → Enchant altındaki
+  yazı panelin altından taşıp disenchant listesinin üstüne biniyordu. Panel artık yazının tamamına yer açıyor.
+
 ## 1.3.1
 
 - **The Fly button sits on the flight map.** When the map shows no pin for the route's next flight, the small
