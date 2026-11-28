@@ -1,6 +1,6 @@
 [
   {
-    "name": "today", "layout": "side", "srcTr": "today-tr",
+    "name": "today", "layout": "side",
     "cuts": [{ "box": [0, 0, 1, 1] }],
     "en": ["Your next step, one click away", "Each session opens on Today: one step for every profession and a button that does it."],
     "tr": ["Sıradaki adımın tek tık uzakta", "Her oturum Bugün ile açılır: her mesleğe tek adım ve onu yapan bir düğme."]
@@ -52,7 +52,7 @@
     "tr": ["Boz mu, sat mı?", "CraftBuddy söyler, yükseltmelerini korur ve tek tıkla disenchant eder."]
   },
   {
-    "name": "welcome", "layout": "side", "src": "welcome-tr",
+    "name": "welcome", "layout": "side",
     "cuts": [{ "box": [0, 0, 1, 1] }],
     "en": ["Ready in two steps", "Pick English or Turkish and the game's own look. Every feature has its switch."],
     "tr": ["İki adımda hazır", "Türkçe ya da İngilizce ve oyunun kendi görünümünü seç. Her özelliğin kendi anahtarı var."]

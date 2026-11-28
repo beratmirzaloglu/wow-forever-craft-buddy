@@ -234,11 +234,11 @@ bash /tmp/release.sh -d -z -t . -r .release
 
 ### Çekim listesi
 
-**Hepsinde:** tam ekran, en yüksek çözünürlük (2560 × 1440 ya da 1920 × 1080), grafikler yüksek, gündüz. Görünüm **Klasik** (ilk kurulumun varsayılanı, oyunun kendi çerçeveleri), dil **İngilizce** (`-tr` ile bitenler Türkçe: `/craftbuddy lang tr`). Diğer addonların pencereleri kapalı, sohbet boş ya da sade. Fiyatlar görünsün diye önce Auctionator'la müzayede taraması. Kayıt: Print Screen (`World of Warcraft/_forever_/Screenshots`); kalite için bir kez `/console screenshotQuality 10`.
+**Hepsinde:** tam ekran, en yüksek çözünürlük (2560 × 1440 ya da 1920 × 1080), grafikler yüksek, gündüz. Görünüm **Klasik** (ilk kurulumun varsayılanı, oyunun kendi çerçeveleri), dil **İngilizce** (Türkçe görüntü gerekmez: Türkçe set de İngilizce arayüzü gösterir, sadece yazılar Türkçe). Diğer addonların pencereleri kapalı, sohbet boş ya da sade. Fiyatlar görünsün diye önce Auctionator'la müzayede taraması. Kayıt: Print Screen (`World of Warcraft/_forever_/Screenshots`); kalite için bir kez `/console screenshotQuality 10`.
 
 | # | Dosya | Ne çekilir | Başlık (EN) | Başlık (TR) |
 |---|---|---|---|---|
-| 1 | `today.png`, `today-tr.png` | `/craftbuddy` ile pencere **Bugün** sayfasında; 2–3 mesleği olan karakter (adımlar dolu görünsün). Arkada güzel bir yer (Stormwind, Elwynn, Orgrimmar). | Your next step, one click away | Sıradaki adımın tek tık uzakta |
+| 1 | `today.png` | `/craftbuddy` ile pencere **Bugün** sayfasında; 2–3 mesleği olan karakter (adımlar dolu görünsün). Arkada güzel bir yer (Stormwind, Elwynn, Orgrimmar). | Your next step, one click away | Sıradaki adımın tek tık uzakta |
 | 2 | `path.png` | Bir üretim mesleği (ör. Tailoring 120–180) → **Yol** sekmesi: büyük "şimdi" kartı, sonraki adımlar, eğitmen adımı. | Every profession to 300 | Her meslek 300'e |
 | 3 | `craft.png` | Oyunun meslek penceresi açık, yanında CraftBuddy'nin rehber paneli; kuyrukta birkaç satır. | Right beside the profession window | Meslek penceresinin hemen yanında |
 | 4 | `list.png` | Aynı meslek → **Liste** sekmesi, "300'e kadar her şey" görünümü: çanta / banka / diğer karakter sayıları, mümkünse "make n yourself" satırı. | Know what to buy | Ne alacağını bil |
@@ -247,4 +247,4 @@ bash /tmp/release.sh -d -z -t . -r .release
 | 7 | `fishing.png` | Su kenarında, şamandıra suda; CraftBuddy **Balıkçılık → Yol** açık (en yakın temiz su kartı). | Fishing, made easy | Balıkçılık artık kolay |
 | 8 | `directions.png` | Dünya haritası açık, uzak bir yere Shift + sağ tık: rota çizgisi ve adımlar (uçuş + yürüme ya da gemi) görünsün. | Step-by-step directions | Adım adım yol tarifi |
 | 9 | `enchanting.png` | Enchanting → **Kâr** → Disenchant görünümü ya da meslek penceresinin yanındaki disenchant listesi; listede bir "upgrade +%" satırı varsa çok iyi. | Disenchant or sell? | Boz mu, sat mı? |
-| 10 | `welcome-tr.png` | Karşılama penceresi Türkçe (`/craftbuddy debug welcome`), görünüm adımında ya da açılan özellikler listesinde. İngilizce kare de bu görüntüyü kullanır ("English and Turkish" vurgusu). | Ready in two steps | İki adımda hazır |
+| 10 | `welcome.png` | Karşılama penceresi (`/craftbuddy debug welcome`), görünüm adımında ya da açılan özellikler listesinde. | Ready in two steps | İki adımda hazır |
