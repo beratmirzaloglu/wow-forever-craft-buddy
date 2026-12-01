@@ -221,6 +221,22 @@ describe("Tailoring page tabs", function()
     ctl.Advance(1)
   end)
 
+  it("on Enchanting picks the queued recipe in the profession window, and the Enchant press counts it down", function()
+    local cast, opened = 0, {}
+    env.C_TradeSkillUI = { CraftRecipe = function() cast = cast + 1 end,
+      OpenRecipe = function(id) opened[#opened + 1] = id end }
+    P.Queue:Clear()
+    P.Queue:Add(7418, 3, 333, "Enchant Bracer - Minor Health")
+    expect(P.Queue:CraftNext(333)).toBe(true)
+    expect({ cast, opened[1] }).toEqual({ 0, 7418 }) -- picked, not cast (an enchant needs a target)
+    expect(P.Queue:IsCrafting(7418)).toBe(false) -- no Stop: the Enchant press makes it
+    ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 7418)
+    expect(P.Queue:Queued(7418)).toBe(2)
+    expect({ P.Queue.Picks(333), P.Queue.Picks(197) }).toEqual({ true, false })
+    P.Queue:Clear()
+    env.C_TradeSkillUI = nil
+  end)
+
   it("turns a Craft button into Stop while its recipe is made, until the count is done or it stops", function()
     local repeating, stopped = false, 0
     env.C_TradeSkillUI = { CraftRecipe = function() repeating = true end,
