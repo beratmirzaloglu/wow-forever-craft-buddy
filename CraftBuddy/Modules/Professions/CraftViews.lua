@@ -396,7 +396,7 @@ local function craftOrStop(button, what)
     if not ok then Util.Print(L:F("CRAFT_STOP_FAILED", { reason = tostring(why) })) end
     return
   end
-  local ok, why = Queue:Craft(spell, count)
+  local ok, why = Queue:Craft(spell, count, button.line)
   if not ok then Util.Print(L:F("QUEUE_FAILED", { reason = tostring(why) })) end
 end
 
@@ -415,12 +415,13 @@ end
 
 -- Its text and state for a recipe: Stop while a Craft click makes it, else Craft n.
 local function bindCraft(button, spell, count, line)
+  button.line = line
   button.stop = Queue:IsCrafting(spell)
   if button.stop then
     button:SetTextKey("CRAFT_STOP")
     button:SetEnabled(true)
   else
-    button:SetTextKey("GUIDE_CRAFT", { n = count })
+    button:SetTextKey(Queue.Picks(line) and "GUIDE_PICK" or "GUIDE_CRAFT", { n = count })
     button:SetEnabled(windowOn(line) and not Queue:IsCrafting())
   end
 end
@@ -1585,7 +1586,8 @@ local function queueRelayout(view)
   if view.craft.stop then
     view.craft:SetTextKey("CRAFT_STOP")
   elseif nextEntry then
-    view.craft:SetTextKey("QUEUE_CRAFT_NEXT", { name = nextEntry.name or "?", n = nextEntry.count })
+    view.craft:SetTextKey(Queue.Picks(line) and "QUEUE_PICK_NEXT" or "QUEUE_CRAFT_NEXT",
+      { name = nextEntry.name or "?", n = nextEntry.count })
   else
     view.craft:SetTextKey("QUEUE_CRAFT")
   end

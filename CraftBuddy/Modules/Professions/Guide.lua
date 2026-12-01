@@ -729,6 +729,7 @@ local function beforePress(button)
   local macro, why = Guide.EnchantPress(Compat.FindPopup("REPLACE_ENCHANT"), Compat.GetCreateButtonState(),
     Compat.FreePopup(), Compat.EnchantTargetEmpty())
   Compat.SetMacroText(button, macro)
+  if macro ~= "" then Professions.Queue:Listen() end -- a queued enchant counts down as the press casts it
   if macro ~= "" and M().db.guide.enchantQuiet ~= false then hush() end
   if why then
     local now = Compat.GetTime()
@@ -792,7 +793,8 @@ function Guide.PaintActions(y)
   y = y + Widgets.TextHeight(frame.actionsTitle) + space[2]
   if e then
     frame.craftNext:SetMaxWidth(Theme.size.guideWidth - 2 * space[3]) -- a long recipe name is cut, not past the window
-    frame.craftNext:SetTextKey("QUEUE_CRAFT_NEXT", { name = e.name or "?", n = e.count })
+    frame.craftNext:SetTextKey(Queue.Picks(shownLine) and "QUEUE_PICK_NEXT" or "QUEUE_CRAFT_NEXT",
+      { name = e.name or "?", n = e.count })
     frame.craftNext:ClearAllPoints()
     frame.craftNext:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
     y = y + Theme.size.control + space[1]

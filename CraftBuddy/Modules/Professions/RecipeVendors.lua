@@ -1,6 +1,7 @@
--- Recipe vendors seen in game (the Missing Recipes page, docs/24 §Eksik tarifler; user request 2026-11-13): Forever's
--- own recipe vendors, the ones that take Merchant's Favor among them, are in no data CraftBuddy ships (QuestieDB has
--- no such vendor, and the client does not say who sells what). So when a merchant window opens, the recipes it sells
+-- Recipe vendors seen in game (the Missing Recipes page, docs/24 §Eksik tarifler; user request 2026-11-13): when this
+-- was written, Forever's own recipe vendors (the Merchant's Favor camps among them) were in no data CraftBuddy ships.
+-- Since QuestieDB's Forever delta base (03 §5) the camps' recipes and vendors are in Data/Recipes/Sources.lua; what
+-- only a visit tells is the price (gold, Merchant's Favor) and a recipe the data still lacks. So when a merchant window opens, the recipes it sells
 -- are remembered for the account: the vendor's name, where the player stood, the price in gold and what else it
 -- asks (a currency such as Merchant's Favor). The Missing Recipes page lists them with directions there.
 -- Always on while the Professions module is (user decision 2026-11-13: not an option; it only reads the merchant window

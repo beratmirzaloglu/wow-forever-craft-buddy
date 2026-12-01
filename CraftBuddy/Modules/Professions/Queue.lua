@@ -6,7 +6,8 @@
 --   Queue:Add(spell, count, line, name) · Remove(index) · Clear(line) · List(line) · Next(line) · Queued(spell)
 --   Queue:Move(line, from, to)   -- a row to another place among its line's rows (the Queue tab's drag and drop)
 --   Queue:SetCount(index, n)     -- a row's count, typed in the Queue tab
---   Queue:CraftNext(line) · Craft(spell, count)   -- from a click only (the client wants a hardware event)
+--   Queue:CraftNext(line) · Craft(spell, count, line)   -- from a click only (the client wants a hardware event);
+--     on Enchanting it picks the recipe in the window instead (Queue.Picks), the Enchant press casts it
 --   Queue:IsCrafting(spell) · Stop()               -- a Craft button turns Stop while its recipe is being made
 --
 -- CRAFTBUDDY_QUEUE_CHANGED after any change. Casts are heard only from a click until a while after the last one.
@@ -202,11 +203,27 @@ local function listen()
   C_Timer.After(Queue.LISTEN / 3, check)
 end
 
+-- Casts are heard for a while from now (a queued row counts down as they succeed): the Enchant press calls it too.
+function Queue:Listen() listen() end
+
+Queue.ENCHANTING = 333
+-- Whether a Craft click picks the recipe in the profession window instead of casting it (line nil: the open window's):
+-- Enchanting. An enchant cast without a target does nothing (user report 2026-12-01: the queue's Craft button did
+-- nothing on Enchanting while Enchant · E worked); the Enchant press casts the picked recipe on the window's target slot.
+function Queue.Picks(line)
+  return (line or Compat.GetTradeSkillLine()) == Queue.ENCHANTING
+end
+
 -- Crafts a recipe `count` times from a click (the guide's Craft button): a queued row of it counts down as the casts
--- succeed. true, or false and the client's error.
-function Queue:Craft(spell, count)
+-- succeed. On Enchanting (Queue.Picks) the recipe is picked in the profession window instead (Guide.Open), and each
+-- Enchant press that casts it counts its row down. true, or false and the client's error.
+function Queue:Craft(spell, count, line)
   count = math_max(1, math_floor(tonumber(count) or 1))
   listen()
+  if Queue.Picks(line) then
+    Professions.Guide.Open({ spell = spell })
+    return true
+  end
   local ok, why = Compat.CraftRecipe(spell, count)
   if ok then
     crafting = { spell = spell, left = count, started = false }
@@ -234,5 +251,5 @@ end
 function Queue:CraftNext(line)
   local e = self:Next(line)
   if not e then return false, "empty" end
-  return self:Craft(e.spell, e.count)
+  return self:Craft(e.spell, e.count, e.line)
 end
