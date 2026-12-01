@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.2-alpha.1
+## 1.3.2-alpha.2
 
 - **Upgrades tab.** Blacksmithing, Leatherworking, Tailoring and Engineering have an **Upgrades** tab beside Profit in
   CraftBuddy's window: what the profession makes (known recipes, and what a trainer teaches you now) that Pawn or
@@ -13,6 +13,10 @@
   button presses, and come back right after. **Quiet presses** on the Enchanting page's Settings turns it off.
 - **Fixed: the Enchant hint ran past the panel.** Beside the profession window, the text under Do → Enchant went past
   the panel's bottom and over the disenchant list. The panel now makes room for all of it.
+- **Fixed: the queue's Craft button did nothing on Enchanting.** An enchant needs a target, so crafting it straight
+  away did nothing while Enchant · E worked. On Enchanting the button now reads **Pick <enchant> ×n** and picks the
+  enchant in the profession window; then Enchant · E puts it on the item in the target slot, and each press counts the
+  queue down. The same goes for the Queue tab and the guide's step button.
 
 **Türkçe**
 
@@ -27,6 +31,10 @@
   hemen ardından geri geliyor. Enchanting sayfasının Ayarlar'ındaki **Sessiz basış** kapatır.
 - **Düzeltme: Enchant açıklaması panelden taşıyordu.** Meslek penceresinin yanındaki panelde Yap → Enchant altındaki
   yazı panelin altından taşıp disenchant listesinin üstüne biniyordu. Panel artık yazının tamamına yer açıyor.
+- **Düzeltme: Enchanting'de kuyruğun Yap düğmesi bir şey yapmıyordu.** Enchant bir hedef ister; doğrudan yapmaya
+  çalışmak hiçbir şey yapmıyordu, Enchant · E ise çalışıyordu. Enchanting'de düğme artık **Seç: <enchant> ×n** diyor
+  ve enchant'ı meslek penceresinde seçiyor; sonra Enchant · E onu hedef yuvasındaki eşyaya basıyor ve her basış
+  kuyruğu bir azaltıyor. Kuyruk sekmesindeki ve rehber adımındaki düğme de aynı.
 
 ## 1.3.1
 
