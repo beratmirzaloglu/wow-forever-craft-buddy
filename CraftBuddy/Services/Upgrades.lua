@@ -1,6 +1,7 @@
 -- Upgrade sources (docs/24-FEATURE-PROFESSIONS.md §Yükseltmeler, docs/12-COMPATIBILITY.md §3, ADR-068): who says
--- an item is better than what the character wears: Pawn and ForeverGear (soft integrations: only their public API, after checking it is there; each can be switched off in
--- Settings → Compatibility). The player picks one, or "auto" takes the first one there in AUTO_ORDER.
+-- an item is better than what the character wears: Pawn, ForeverGear and OneForAll (soft integrations: only what they
+-- give other addons, after checking it is there; each can be switched off in Settings → Compatibility). The player
+-- picks one, or "auto" takes the first one there in AUTO_ORDER.
 --
 --   Upgrades:Register({ id, labelKey | label, available() -> bool, check(link) -> true | false | nil })
 --   Upgrades:List()                       -> { { id, labelKey, label, available } } in AUTO_ORDER
@@ -12,8 +13,8 @@
 -- A source answers nil while it cannot tell yet (the item not in the client's cache, Pawn over its time budget):
 -- the caller asks again later. CRAFTBUDDY_UPGRADES_CHANGED goes out when an answer may have changed (another scale or
 -- profile in the source, a source came or went). Equipment and level changes the caller hears itself.
--- Nothing of Pawn's or ForeverGear's is hooked or written; CraftBuddy never registers with Pawn as a bag addon (that
--- would switch Pawn's own bag arrows off).
+-- Nothing of Pawn's, ForeverGear's or OneForAll's is hooked or written; CraftBuddy never registers with Pawn as a bag
+-- addon (that would switch Pawn's own bag arrows off).
 local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
@@ -24,7 +25,8 @@ local Upgrades = {}
 ns.Services.Upgrades = Upgrades
 
 Upgrades.MESSAGE = "CRAFTBUDDY_UPGRADES_CHANGED"
-Upgrades.AUTO_ORDER = { "forevergear", "pawn" } -- the player's own upgrade addon first
+-- the upgrade addons first (the player installed them for that), the all-in-one OneForAll last
+Upgrades.AUTO_ORDER = { "forevergear", "pawn", "oneforall" }
 
 local sources = {} -- id -> def
 
@@ -84,8 +86,8 @@ function Upgrades:Ask(id, link)
   return answer == true
 end
 
--- How big an upgrade an item is by a source (a percentage), or nil when the source cannot tell sizes (ForeverGear's
--- public API answers yes or no only) or does not know yet.
+-- How big an upgrade an item is by a source (a percentage; Pawn and OneForAll), or nil when the source cannot tell
+-- sizes (ForeverGear's public API answers yes or no only) or does not know yet.
 function Upgrades:Amount(id, link)
   local def = id and sources[id]
   if not (def and def.amount) or type(link) ~= "string" or Compat.IsSecret(link) then return nil end
@@ -146,17 +148,25 @@ function Upgrades:Forget() percents = {} end
 -- The upgrade percentage of an item for the lists (Missing recipes, the guide's Upgrades): what an addon writes on
 -- every tooltip (ForeverGear: Upgrades:TooltipPercent), else Pawn's own answer for the chosen scale (user report
 -- 2026-11-22: with Pawn instead of ForeverGear no percentage showed; Pawn writes only on the game's own GameTooltip,
--- not on CraftBuddy's scanning tooltip). A number (positive: better by that much), or nil (none, no data yet).
+-- not on CraftBuddy's scanning tooltip), else OneForAll's. A number (positive: better by that much), or nil (none, no
+-- data yet).
 function Upgrades:ItemPercent(itemID)
   local value = self:TooltipPercent(itemID)
   if value ~= nil then return value end
-  if not (itemID and self:IsAvailable("pawn")) or ns.Integrations:IsSafeMode() then return nil end
-  local link = Compat.GetItemLink(itemID)
-  if not link then return nil end
-  local pct = self:Amount("pawn", link)
-  if pct and pct > 0 then return pct end
+  if not itemID or ns.Integrations:IsSafeMode() then return nil end
+  for _, id in ipairs(Upgrades.SIZED) do
+    if self:IsAvailable(id) then
+      local link = Compat.GetItemLink(itemID)
+      if not link then return nil end
+      local pct = self:Amount(id, link)
+      if pct and pct > 0 then return pct end
+    end
+  end
   return nil
 end
+
+-- The sources that tell how big an upgrade is (Upgrades:Amount), asked in this order when no tooltip says.
+Upgrades.SIZED = { "pawn", "oneforall" }
 
 -- Pawn's scale for the percentages: "best" (the largest over every scale Pawn shows) or a scale's name.
 Upgrades.PAWN_BEST = "best"
@@ -343,6 +353,76 @@ ns.Integrations:Register({
     foreverOn = false
     local api = foreverApi()
     if api and type(api.UnregisterCallback) == "function" then pcall(api.UnregisterCallback, api, Upgrades.FOREVERGEAR_OWNER) end
+    Upgrades:Changed()
+  end,
+})
+
+---------------------------------------------------------------------------
+-- OneForAll (an all-in-one WoW Forever companion; its Armory's "Gear Value"): no documented API for other addons, but
+-- it hands its namespace out as _G.OneForAll (Data.lua: _G[ADDON] = FLT) and its own upgrade arrows (bags, loot rolls,
+-- quest rewards, dungeon loot; UI/GearMarks.lua) ask OneForAll.GearValue.Change(itemID, link) -> kind, pct:
+--   "up" / "down" (pct: the change in % of the whole gear's Value), "new" (nothing of Value worn there; pct or nil),
+--   "same", "worn"; nil while an item's data is not there yet. Gear the class cannot use answers nil.
+-- An upgrade is "up" or "new", as its arrows say. Only read, inside pcall; nothing of OneForAll's is hooked or written.
+-- While its Gear Planner plans for another character (OneForAll.Who.Active()) the values are his: no answer then.
+-- OneForAll has no change callback; equipment and level changes the callers hear themselves.
+---------------------------------------------------------------------------
+
+local ofaOn = false
+
+local function ofaApi()
+  local ofa = _G.OneForAll
+  local gv = type(ofa) == "table" and ofa.GearValue
+  if type(gv) == "table" and type(gv.Change) == "function" then return ofa, gv end
+  return nil
+end
+
+-- What OneForAll says about an item (pure but for change: (itemID, link) -> kind, pct; tests/upgrades_spec.lua):
+-- true / false / nil (not known yet) and the percentage (positive: better, negative: worse, 0: the same; nil: none).
+function Upgrades.OneForAllVerdict(change, itemID, link)
+  if not itemID then return nil end
+  local ok, kind, pct = pcall(change, itemID, link)
+  if not ok then return false end
+  if kind == nil then return nil end
+  pct = type(pct) == "number" and pct or nil
+  if kind == "up" or kind == "new" then return true, pct end
+  if kind == "down" then return false, pct and -pct end
+  return false, 0
+end
+
+local function ofaAsk(link)
+  local ofa, gv = ofaApi()
+  if not ofa then return nil end
+  local who = type(ofa.Who) == "table" and ofa.Who.Active
+  if type(who) == "function" then
+    local ok, other = pcall(who)
+    if ok and other then return nil end
+  end
+  return Upgrades.OneForAllVerdict(gv.Change, tonumber(link:match("item:(%d+)")), link)
+end
+
+Upgrades:Register({
+  id = "oneforall", label = "OneForAll",
+  available = function() return ofaOn and ofaApi() ~= nil end,
+  check = function(link) return (ofaAsk(link)) end,
+  amount = function(link)
+    local up, pct = ofaAsk(link)
+    if up == nil then return nil end
+    return pct
+  end,
+})
+
+ns.Integrations:Register({
+  id = "oneforall",
+  labelKey = "COMPAT_ONEFORALL",
+  addon = "OneForAll",
+  detect = function() return Compat.IsAddOnLoaded("OneForAll") and ofaApi() ~= nil end,
+  enable = function()
+    ofaOn = true
+    Upgrades:Changed()
+  end,
+  disable = function()
+    ofaOn = false
     Upgrades:Changed()
   end,
 })

@@ -83,9 +83,10 @@ function Disenchant.Arm(button, item, leftOnly)
     item and item.slot, leftOnly, leftOnly and guarded)
 end
 
--- Whether the upgrade source (Pawn or ForeverGear, Services/Upgrades; the guide's choice) calls a bag item better than
+-- Whether the upgrade source (Pawn, ForeverGear or OneForAll, Services/Upgrades; the guide's choice) calls a bag item better than
 -- what is worn (user request 2026-11-26: Pawn's word did not show on the Disenchant list): the bag item's own link
--- (its random suffix counts). -> true | false | nil (the source has not answered yet), the percentage when Pawn says.
+-- (its random suffix counts). -> true | false | nil (the source has not answered yet), the percentage when the source
+-- tells one (Pawn, OneForAll).
 -- false when there is no source.
 function Disenchant.UpgradeOf(item)
   local U = ns.Services.Upgrades
@@ -93,7 +94,7 @@ function Disenchant.UpgradeOf(item)
   local source = U:Resolve(Professions.Module.db.guide.upgrades or "auto")
   local link = item.link or Compat.GetItemLink(item.itemID)
   if not (source and link) then return false end
-  local pct = source == "pawn" and U:Amount("pawn", link) or nil
+  local pct = U:Amount(source, link) -- Pawn and OneForAll tell sizes; ForeverGear none
   if pct and pct > 0 then return true, pct end
   return U:Ask(source, link), nil
 end

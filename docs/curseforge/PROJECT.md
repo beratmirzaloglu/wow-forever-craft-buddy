@@ -85,7 +85,7 @@ Fully localized in **English** and **Turkish**. Pick a language at first login a
 
 ## Compatibility
 
-CraftBuddy works with the plain Blizzard UI and plays nicely with popular addons (Questie, TomTom, OpenMap, Auctionator, Pawn, ForeverGear, Forever Fishing, Lueur, ElvUI). Where another addon already does the same job, CraftBuddy says so and steps aside. It never changes another addon's settings, uses its own tooltip, and every integration can be turned off. It needs no libraries; LibDBIcon and LibDataBroker are used when another addon provides them.
+CraftBuddy works with the plain Blizzard UI and plays nicely with popular addons (Questie, TomTom, OpenMap, Auctionator, Pawn, ForeverGear, OneForAll, Forever Fishing, Lueur, ElvUI). Where another addon already does the same job, CraftBuddy says so and steps aside. It never changes another addon's settings, uses its own tooltip, and every integration can be turned off. It needs no libraries; LibDBIcon and LibDataBroker are used when another addon provides them.
 
 ## Credits
 
@@ -168,7 +168,7 @@ Baştan sona **Türkçe** ve **İngilizce**. Dili ilk girişte seç, istediğin 
 
 ## Uyumluluk
 
-CraftBuddy düz Blizzard arayüzüyle çalışır ve popüler addonlarla (Questie, TomTom, OpenMap, Auctionator, Pawn, ForeverGear, Forever Fishing, Lueur, ElvUI) çakışmaz. Başka bir addon aynı işi zaten yapıyorsa bunu söyler ve kenara çekilir. Başka addonların ayarlarına dokunmaz, kendi tooltip'ini kullanır ve her entegrasyon kapatılabilir. Kütüphane gerektirmez; başka bir addon LibDBIcon ve LibDataBroker getirirse onları kullanır.
+CraftBuddy düz Blizzard arayüzüyle çalışır ve popüler addonlarla (Questie, TomTom, OpenMap, Auctionator, Pawn, ForeverGear, OneForAll, Forever Fishing, Lueur, ElvUI) çakışmaz. Başka bir addon aynı işi zaten yapıyorsa bunu söyler ve kenara çekilir. Başka addonların ayarlarına dokunmaz, kendi tooltip'ini kullanır ve her entegrasyon kapatılabilir. Kütüphane gerektirmez; başka bir addon LibDBIcon ve LibDataBroker getirirse onları kullanır.
 
 ## Atıflar
 

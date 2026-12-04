@@ -322,7 +322,7 @@ describe("Missing recipes tab", function()
     ctl.Advance(1)
     local view = page:GetTabFrame("upgrades")
     expect({ view:IsShown(), view.note:IsShown(), view.note.text:GetText(), view.onlyLevel:IsShown() })
-      .toEqual({ true, true, "No upgrade source: install Pawn or ForeverGear.", false })
+      .toEqual({ true, true, "No upgrade source: install Pawn, ForeverGear or OneForAll.", false })
     -- Pawn there; two known recipes make gear, one an upgrade of 12%
     local data = P.Module:RecipesFor(197)
     local known, items = {}, {}
