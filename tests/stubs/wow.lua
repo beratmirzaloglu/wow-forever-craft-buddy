@@ -509,6 +509,7 @@ WoW.QUIET = {
       ["sound.enabled"] = false, ["lure.enabled"] = false, ["guide.enabled"] = false, ["skinning.enabled"] = false,
       ["tracking.enabled"] = false, ["sessions.autoStart"] = false, ["tooltips.enabled"] = false,
       ["disenchantTip.enabled"] = false, ["altDisenchant.enabled"] = false, ["deWindow.enabled"] = false,
+      ["guide.auctionatorQueue"] = false,
     },
     Conveniences = {
       ["repair.enabled"] = false, ["junk.enabled"] = false, ["food.enabled"] = false, ["rewards.enabled"] = false,

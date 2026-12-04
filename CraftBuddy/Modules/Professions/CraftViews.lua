@@ -930,9 +930,10 @@ local function auctionatorList()
   end
 end
 
-function CraftViews.SendToAuctionator(name, list)
+-- Auctionator's search terms for what a list misses at the auction house, or nil without Auctionator (on).
+function CraftViews.AuctionTerms(list)
   local api = auctionatorList()
-  if not api or ns.Integrations:GetState("auctionator") ~= "active" then return false end
+  if not api or ns.Integrations:GetState("auctionator") ~= "active" then return nil end
   local terms = {}
   for _, e in ipairs(CraftViews.AuctionNeeds(list)) do
     if e.missing > 0 then
@@ -944,8 +945,29 @@ function CraftViews.SendToAuctionator(name, list)
       end
     end
   end
-  if #terms == 0 then return false end
+  return terms, api
+end
+
+-- Makes (or replaces: Auctionator overwrites a list of the same name) a shopping list of what a list misses.
+function CraftViews.SendToAuctionator(name, list)
+  local terms, api = CraftViews.AuctionTerms(list)
+  if not terms or #terms == 0 then return false end
   return (Util.SafeCallAs("integration:auctionator:list", api.CreateShoppingList, ns.Services.Prices.CALLER, name, terms))
+end
+
+-- Deletes a shopping list CraftBuddy made, when Auctionator has one of that name (its DeleteShoppingList and
+-- GetAllShoppingListNames, where there). -> true when it was there and went.
+function CraftViews.DeleteAuctionatorList(name)
+  local api = auctionatorList()
+  if not api or type(api.DeleteShoppingList) ~= "function" or type(api.GetAllShoppingListNames) ~= "function" then return false end
+  local ok, names = pcall(api.GetAllShoppingListNames, ns.Services.Prices.CALLER)
+  if not ok or type(names) ~= "table" then return false end
+  for _, n in ipairs(names) do
+    if n == name then
+      return (Util.SafeCallKeep("integration:auctionator:list", api.DeleteShoppingList, ns.Services.Prices.CALLER, name))
+    end
+  end
+  return false
 end
 
 -- The smelting recipes this character can use: item -> { made, reagents }, the lowest skill's when several make it;
@@ -1563,6 +1585,31 @@ local function bindQueueRow(view, row, it, group, pos, line, name, quality, item
   groups[group][pos] = row
 end
 
+-- Every reagent a line's queue needs (Logic.ShoppingList, covered): what the bags and the bank hold, what is missing.
+-- What the queued crafts make counts as had (a queued Bolt of Linen Cloth covers the gloves' bolt).
+-- entries: the line's queue entries; bySpell: spell -> recipe.
+local function queueShopping(entries, bySpell)
+  local produced = {}
+  for _, e in ipairs(entries) do
+    local recipe = bySpell[e.spell]
+    if recipe and recipe.item then
+      produced[recipe.item] = (produced[recipe.item] or 0) + (tonumber(e.count) or 0) * (recipe.made or 1)
+    end
+  end
+  local function have(id) return Compat.GetItemCountAll(id) + (produced[id] or 0) end
+  return cover(Logic.ShoppingList(Logic.QueueReagents(entries, function(spell) return bySpell[spell] end), have), have)
+end
+
+-- The same for a line's queue as it is now (AuctionatorQueue.lua): the list, or nil with nothing queued.
+function CraftViews.QueueShopping(line)
+  local entries = {}
+  for _, it in ipairs(Queue:List(line)) do entries[#entries + 1] = it.entry end
+  if #entries == 0 then return nil end
+  local bySpell = {}
+  for _, r in ipairs(M():RecipesFor(line)) do bySpell[r.spell] = r end
+  return queueShopping(entries, bySpell)
+end
+
 local function queueRelayout(view)
   if view.dragging then -- the rows stay as they are under the dragged one; laid out once it is dropped
     view.dirty = true
@@ -1649,17 +1696,7 @@ local function queueRelayout(view)
     bindQueueRow(view, row, it, "plain", pos, line, name or e.name, quality, recipe and recipe.item)
     y = placeRow(view, row, y)
   end
-  -- every reagent the queue needs: what the bags and the bank hold, what is missing, what that costs
-  -- what the queued crafts make counts as had (a queued Bolt of Linen Cloth covers the gloves' bolt)
-  local produced = {}
-  for _, e in ipairs(plain) do
-    local recipe = bySpell[e.spell]
-    if recipe and recipe.item then
-      produced[recipe.item] = (produced[recipe.item] or 0) + (tonumber(e.count) or 0) * (recipe.made or 1)
-    end
-  end
-  local function have(id) return Compat.GetItemCountAll(id) + (produced[id] or 0) end
-  local list = cover(Logic.ShoppingList(Logic.QueueReagents(plain, function(spell) return bySpell[spell] end), have), have)
+  local list = queueShopping(plain, bySpell)
   view.list = list
   view.reagents:SetShown(#list > 0)
   view.send:SetShown(#list > 0 and auctionatorList() ~= nil and #CraftViews.AuctionNeeds(list) > 0)
@@ -1759,7 +1796,11 @@ local function createQueue(parent, key)
     Widgets.Flash(view.make, 0.4)
   end })
   view.send = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "SHOP_SEND", onClick = function()
-    local name = L:F("QUEUE_LIST_NAME", { profession = L:Term("PROF_" .. view.key) })
+    -- its own list, apart from the one CraftBuddy keeps for the queue (AuctionatorQueue.lua; user request 2026-12-04:
+    -- "a separate list, so the queue list shows too")
+    local h, m = Compat.GetLocalTime()
+    local name = L:F("QUEUE_SENT_NAME", { profession = L:Term("PROF_" .. view.key),
+      time = h and ("%02d:%02d"):format(h, m or 0) or "" })
     if CraftViews.SendToAuctionator(name, view.list or {}) then
       Util.Print(L:F("SHOP_SENT", { name = name }))
     end

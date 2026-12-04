@@ -144,6 +144,7 @@ Modules\Professions\ProfPage.lua
 Modules\Professions\AutoOpen.lua
 Modules\Professions\QueueButton.lua
 Modules\Professions\CraftViews.lua
+Modules\Professions\AuctionatorQueue.lua
 Modules\Professions\Disenchant.lua
 Modules\Professions\AltDisenchant.lua
 Modules\Professions\DisenchantPanel.lua
