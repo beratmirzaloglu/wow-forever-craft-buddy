@@ -1,7 +1,11 @@
 # CraftBuddy
 
-## 1.3.2-alpha.2
+## 1.3.2-alpha.3
 
+- **OneForAll as an upgrade source.** Besides Pawn and ForeverGear, CraftBuddy now reads OneForAll's Gear Value: the
+  guide's Upgrades, the Upgrades tab, Missing recipes, the Disenchant list and the quest reward glow can follow
+  OneForAll's word, with its upgrade percentage. Pick it under **Upgrades from**; on Automatic it comes after
+  ForeverGear and Pawn. Switch it off in Settings → Compatibility.
 - **Upgrades tab.** Blacksmithing, Leatherworking, Tailoring and Engineering have an **Upgrades** tab beside Profit in
   CraftBuddy's window: what the profession makes (known recipes, and what a trainer teaches you now) that Pawn or
   ForeverGear calls an upgrade for you, the biggest first, with the same level switch and Pawn scale as the guide
@@ -20,6 +24,10 @@
 
 **Türkçe**
 
+- **Yükseltme kaynağı olarak OneForAll.** Pawn ve ForeverGear'ın yanında CraftBuddy artık OneForAll'ın Gear Value'sunu
+  da okuyor: rehberin Yükseltmeleri, Yükseltmeler sekmesi, Eksik tarifler, Disenchant listesi ve görev ödülü parlaması
+  OneForAll'ın sözüne, yükseltme yüzdesiyle uyabilir. **Yükseltmelerin kaynağı**'ndan seç; Otomatik'te ForeverGear ve
+  Pawn'dan sonra gelir. Ayarlar → Uyumluluk'tan kapatılabilir.
 - **Yükseltmeler sekmesi.** Blacksmithing, Leatherworking, Tailoring ve Engineering'de CraftBuddy penceresinde Kâr'ın
   yanında **Yükseltmeler** sekmesi var: mesleğin yaptıklarından (bildiğin tarifler ve eğitmenin şu an öğretebilecekleri)
   Pawn'ın ya da ForeverGear'ın senin için yükseltme saydıkları, en büyüğü önce; rehber panelindeki seviye anahtarı ve
