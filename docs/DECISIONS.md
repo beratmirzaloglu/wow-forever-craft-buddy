@@ -1231,3 +1231,20 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   1. Öndeki nesnenin oyun tooltip'i `C_TooltipInfo.GetUnit("softinteract")` ile okunur; görev satırı bitmemiş bir hedefi anıyorsa (`Glows.TooltipSaysQuest`) nesne hemen, hiç yağmalamadan parlar ve türü öğrenilir (V158: GameObject soft target'ı bu yolla tooltip veriyor mu doğrulanmadı).
   2. Fare bir dünya nesnesinin üstüne gelince oyunun tooltip'i görev satırı taşıyorsa (`TooltipDataProcessor.AddTooltipPostCall(Object)`, `Compat.AddObjectTooltipCall`) o tür adıyla öğrenilir (`name:<ad>`; nesne tooltip'i kimlik vermez). Kanca geri alınamaz: ışıltılar ilk çalıştığında bir kez kurulur, kapalıyken bir şey yapmaz.
   - `/craftbuddy debug glows` `game tooltip …` satırında oyun tooltip'inin görev satırlarını yazar.
+
+## ADR-097 · OneForAll yükseltme kaynağı (belgelenmemiş ama açık ad alanından)
+
+- **Durum:** Kabul (2026-12-04, kullanıcı isteği: "Pawn, ForeverGear gibi yükseltme addonlarını destekliyorduk, One For All'un desteğini ekleyebilir miyiz? O da Pawn gibi yükseltme önerisi sunuyor").
+- **Bağlam:**
+  - OneForAll (Smoergi, GPLv3, Forever için hepsi bir arada; 6.8.1) Armory → Gear Value ile her eşyaya uzmanlığa göre yükseltme/düşüş yüzdesi veriyor, kendi okları çantada, görev ödülünde ve zindan ganimetinde.
+  - Başka addonlar için belgelenmiş bir API'si yok (CurseForge sayfası, README). Ama `Data.lua` ad alanını `_G[ADDON] = FLT` ile `_G.OneForAll` olarak açıyor; `UI/GearMarks.lua`'daki kendi okları `FLT.GearValue.Change(id, link)`'i soruyor: `"up"`/`"down"` (tüm ekipmanın Value'suna göre yüzde), `"new"` (orada Value'su olan bir şey giyilmiyor), `"same"`, `"worn"`; veri yokken `nil`; sınıfın kullanamadığı eşyada `nil`.
+- **Karar:**
+  - `Services/Upgrades`'e üçüncü kaynak `oneforall` (yumuşak entegrasyon, Uyumluluk'ta kapatılabilir): `check` = `"up"` ya da `"new"` (OneForAll'ın kendi okuyla aynı), `amount` = yüzde (düşüşte eksi). Sadece okunur, `pcall` içinde; OneForAll'ın hiçbir şeyi kancalanmaz, yazılmaz.
+  - Algılama: `OneForAll` yüklü ve `OneForAll.GearValue.Change` bir fonksiyon. Değilse (başka sürüm, yeniden adlandırma) entegrasyon `not_detected` kalır, hata olmaz.
+  - Gear Planner başka bir karakter için planlarken (`OneForAll.Who.Active()`) değerler o karakterin: cevap `nil` (henüz değil).
+  - `Otomatik` sıra ForeverGear → Pawn → OneForAll: yükseltme için kurulan addonlar önce, hepsi bir arada olan sonra. Oyuncu açıkça OneForAll'ı seçebilir.
+  - Yüzde veren kaynaklar genelleşti (`Upgrades.SIZED` = Pawn, OneForAll): listelerin yüzdesi (`ItemPercent`) ve Disenchant listesinin yüzdesi artık sadece Pawn'a bakmıyor.
+- **Sonuçlar:**
+  - Belgelenmemiş bir yüzeye bağlıyız: OneForAll iç yapısını değiştirirse kaynak sessizce kaybolur (algılama düşer), hata vermez. Testler (`tests/upgrades_spec.lua`) bugünkü sözleşmeyi sabitler.
+  - OneForAll'ın değişim geri çağrısı yok: uzmanlık ya da ağırlık değişince CraftBuddy'nin önbelleği ekipman/seviye değişimine ya da sekmenin yeniden açılmasına kadar eski kalabilir.
+  - Doğrulama: V160.

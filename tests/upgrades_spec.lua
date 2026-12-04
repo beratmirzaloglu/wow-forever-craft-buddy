@@ -2,7 +2,8 @@
 -- word an upgrade is. A fake Pawn and a fake ForeverGear, each with the public contract its own source documents:
 -- Pawn's PawnShouldItemLinkHaveUpgradeArrow(link, checkLevel) -> true | false | nil (it complains when asked before
 -- PawnIsReady(); registering as a bag addon would switch its bag arrows off), ForeverGear's ForeverGearAPI
--- (IsReady, IsUpgrade, RegisterCallback, UnregisterCallback).
+-- (IsReady, IsUpgrade, RegisterCallback, UnregisterCallback), and OneForAll's namespace _G.OneForAll, whose own
+-- upgrade arrows ask GearValue.Change(itemID, link) -> kind ("up", "down", "new", "same", "worn"), pct.
 
 local function link(id) return "|cff1eff00|Hitem:" .. id .. "::::|h[Item " .. id .. "]|h|r" end
 local function idOf(l) return tonumber(tostring(l):match("item:(%d+)")) end
@@ -28,9 +29,22 @@ local function start(opts)
       UnregisterCallback = function(self, owner) s.fgCallbacks[owner] = nil s.fgUnregistered = s.fgUnregistered + 1 return true end,
     }
   end
+  if opts.oneforall then
+    s.ofaAsked = {}
+    globals.OneForAll = {
+      GearValue = { Change = function(id, l)
+        s.ofaAsked[#s.ofaAsked + 1] = { id, l }
+        local v = opts.oneforall[id]
+        if v == "boom" then error("OneForAll broke") end
+        if v then return v[1], v[2] end
+      end },
+      Who = { Active = function() return s.ofaOther == true end },
+    }
+  end
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   if opts.pawn then ctl.loadedAddons.Pawn = true end
   if opts.forevergear then ctl.loadedAddons.ForeverGear = true end
+  if opts.oneforall then ctl.loadedAddons.OneForAll = true end
   env.CraftBuddyDB = {}
   local ns = T.WoW.Load(env, T.WoW.ReadToc())
   ctl.Fire("ADDON_LOADED", "CraftBuddy")
@@ -141,7 +155,55 @@ describe("Upgrades from ForeverGear", function()
     expect({ t.U:Resolve("auto"), t.U:Check(link(10), "forevergear") }).toEqual({ nil, nil })
     local none = start()
     expect({ none.U:Resolve("auto"), #none.U:List(), none.ns.Integrations:GetState("pawn") })
-      .toEqual({ nil, 2, "not_detected" })
+      .toEqual({ nil, 3, "not_detected" })
+  end)
+end)
+
+describe("Upgrades from OneForAll", function()
+  it("says what OneForAll's own arrows say: up and new are upgrades, with the size", function()
+    local t = start({ oneforall = { [10] = { "up", 4.2 }, [11] = { "down", 3 }, [12] = { "new", 7 }, [13] = { "same" },
+      [14] = { "worn" }, [15] = "boom" } })
+    local U = t.U
+    expect({ t.ns.Integrations:GetState("oneforall"), U:Resolve("auto"), U:Name("oneforall") })
+      .toEqual({ "active", "oneforall", "OneForAll" })
+    expect({ U:Check(link(10), "auto") }).toEqual({ true, "oneforall" })
+    expect({ U:Ask("oneforall", link(11)), U:Ask("oneforall", link(12)), U:Ask("oneforall", link(13)),
+      U:Ask("oneforall", link(14)), U:Ask("oneforall", link(15)), U:Ask("oneforall", link(16)) })
+      .toEqual({ false, true, false, false, false, nil }) -- 16: no item data yet
+    expect({ U:Amount("oneforall", link(10)), U:Amount("oneforall", link(11)), U:Amount("oneforall", link(13)),
+      U:Amount("oneforall", link(16)) }).toEqual({ 4.2, -3, 0, nil })
+    expect(t.s.ofaAsked[1]).toEqual({ 10, link(10) }) -- the link too: a random suffix counts
+  end)
+
+  it("gives its percentage to the lists when no tooltip says one", function()
+    local t = start({ oneforall = { [20] = { "up", 12 }, [21] = { "down", 2 } } })
+    local env, U = t.env, t.U
+    env.C_Item = env.C_Item or {}
+    env.C_Item.GetItemInfoInstant = function(id) return id, "Armor", "Cloth", "INVTYPE_LEGS", 1, 4, 1 end
+    env.C_Item.GetItemInfo = function(id) return "Item " .. id, link(id), 2, 10, 5, "Armor", "Cloth", 1, "INVTYPE_LEGS", 1, 100, 4 end
+    expect({ U:ItemPercent(20), U:ItemPercent(21) }).toEqual({ 12, nil })
+  end)
+
+  it("comes after the upgrade addons on auto, is silent while it plans for another character, and can be switched off", function()
+    local t = start({ pawn = { [10] = false }, oneforall = { [10] = { "up", 5 } } })
+    expect({ t.U:Resolve("auto"), t.U:Resolve("oneforall") }).toEqual({ "pawn", "oneforall" })
+    t.s.ofaOther = true
+    expect(t.U:Ask("oneforall", link(10))).toBeNil()
+    t.s.ofaOther = false
+    expect(t.U:Ask("oneforall", link(10))).toBe(true)
+    local before = t.changes
+    t.ns.Integrations:SetEnabled("oneforall", false)
+    expect({ t.U:IsAvailable("oneforall"), t.U:Resolve("oneforall"), t.changes > before }).toEqual({ false, "pawn", true })
+  end)
+
+  it("stays away from a OneForAll without its Gear Value", function()
+    local env, ctl = T.WoW.NewEnv({ globals = { UISpecialFrames = {}, OneForAll = { Msg = function() end } } })
+    ctl.loadedAddons.OneForAll = true
+    env.CraftBuddyDB = {}
+    local ns = T.WoW.Load(env, T.WoW.ReadToc())
+    ctl.Fire("ADDON_LOADED", "CraftBuddy")
+    ctl.Fire("PLAYER_LOGIN")
+    expect({ ns.Integrations:GetState("oneforall"), ns.Services.Upgrades:Resolve("auto") }).toEqual({ "not_detected", nil })
   end)
 end)
 

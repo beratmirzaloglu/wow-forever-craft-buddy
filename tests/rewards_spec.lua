@@ -38,12 +38,12 @@ describe("Conveniences.Logic.BestReward", function()
 end)
 
 describe("Best quest reward", function()
-  it("is off in these specs (on at a first install, tests/firstinstall_spec.lua), a feature switch, and offers Automatic, Pawn and ForeverGear", function()
+  it("is off in these specs (on at a first install, tests/firstinstall_spec.lua), a feature switch, and offers Automatic, ForeverGear, Pawn and OneForAll", function()
     expect(ns.Modules.Conveniences.Module:Settings().rewards.enabled).toBe(false)
     expect(ns.Services.Features:Get("conveniences.rewards") ~= nil).toBe(true)
     local values = {}
     for i, o in ipairs(ns.Modules.Conveniences.Page.UpgradeOptions()) do values[i] = o.value end
-    expect(values).toEqual({ "auto", "forevergear", "pawn" })
+    expect(values).toEqual({ "auto", "forevergear", "pawn", "oneforall" })
     expect(ctl.errors).toEqual({})
   end)
 end)

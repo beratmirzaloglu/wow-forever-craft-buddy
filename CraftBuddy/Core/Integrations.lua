@@ -28,6 +28,7 @@ Integrations.KNOWN_ADDONS = {
   "MinimapButtonButton", "MBB", "HandyNotes", "GatherMate2", "Leatrix_Plus", "Leatrix_Maps", "OpenMap",
   "Bartender4", "Dominos", "Titan", "ChocolateBar", "DBM-Core", "BigWigs", "RXPGuides",
   "Guidelime", "TipTac", "idTip", "!BugGrabber", "BugSack", "Baganator", "Bagnon", "Pawn", "ForeverGear",
+  "OneForAll",
 }
 
 -- States: "pending" (before login), "active", "not_detected", "user_disabled", "safe_mode", "error"
