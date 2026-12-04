@@ -1,7 +1,12 @@
 # CraftBuddy
 
-## 1.3.2-alpha.3
+## 1.3.2
 
+- **The queue's list in Auctionator.** With Auctionator installed, what the queue still needs from the auction house
+  is a shopping list there by itself: "CraftBuddy · Leatherworking queue" (one per profession). It changes as the
+  queue does, is written again when the auction house opens, and goes when the queue is empty. **Send to Auctionator**
+  on the List tab now makes a list of its own, with the time in its name, so the queue's list stays too. Switch it off
+  with **Queue list in Auctionator** on the skill-up guide's card.
 - **OneForAll as an upgrade source.** Besides Pawn and ForeverGear, CraftBuddy now reads OneForAll's Gear Value: the
   guide's Upgrades, the Upgrades tab, Missing recipes, the Disenchant list and the quest reward glow can follow
   OneForAll's word, with its upgrade percentage. Pick it under **Upgrades from**; on Automatic it comes after
@@ -24,6 +29,11 @@
 
 **Türkçe**
 
+- **Auctionator'da kuyruk listesi.** Auctionator kuruluysa kuyruğun müzayededen hâlâ alınacakları orada kendiliğinden
+  bir alışveriş listesi olur: "CraftBuddy · Leatherworking kuyruğu" (her meslek için bir tane). Kuyrukla birlikte
+  değişir, müzayede açılınca yeniden yazılır, kuyruk boşalınca gider. Liste sekmesindeki **Auctionator'a gönder** artık
+  adında saat olan kendi listesini yapar; kuyruk listesi de yerinde kalır. Beceri rehberi kartındaki
+  **Auctionator'da kuyruk listesi** ile kapatılabilir.
 - **Yükseltme kaynağı olarak OneForAll.** Pawn ve ForeverGear'ın yanında CraftBuddy artık OneForAll'ın Gear Value'sunu
   da okuyor: rehberin Yükseltmeleri, Yükseltmeler sekmesi, Eksik tarifler, Disenchant listesi ve görev ödülü parlaması
   OneForAll'ın sözüne, yükseltme yüzdesiyle uyabilir. **Yükseltmelerin kaynağı**'ndan seç; Otomatik'te ForeverGear ve
