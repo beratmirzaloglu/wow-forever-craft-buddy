@@ -1248,3 +1248,18 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Belgelenmemiş bir yüzeye bağlıyız: OneForAll iç yapısını değiştirirse kaynak sessizce kaybolur (algılama düşer), hata vermez. Testler (`tests/upgrades_spec.lua`) bugünkü sözleşmeyi sabitler.
   - OneForAll'ın değişim geri çağrısı yok: uzmanlık ya da ağırlık değişince CraftBuddy'nin önbelleği ekipman/seviye değişimine ya da sekmenin yeniden açılmasına kadar eski kalabilir.
   - Doğrulama: V160.
+
+## ADR-098 · Kuyruğun Auctionator listesi kendiliğinden
+
+- **Durum:** Kabul (2026-12-04, kullanıcı isteği: "queue'ya atılan itemler otomatik Auctionator'a CraftBuddy Leatherworking queue diye gitsin"; "tekrar Send to Auctionator'a basınca ayrı bir liste oluştursun da queue listesi de gözüksün").
+- **Bağlam:** Liste sekmesinin `Auctionator'a gönder` düğmesi kuyruğun eksiklerini `CraftBuddy · <meslek> queue` adlı listeye yazıyordu; her basış aynı listenin üstüne yazıyordu ve kuyruk değişince liste eskiyordu.
+- **Karar:**
+  - Yeni `Modules/Professions/AuctionatorQueue.lua`: `guide.auctionatorQueue` açıkken (varsayılan açık) ve Auctionator yüklüyken kuyruğu olan her meslek için `CraftBuddy · <meslek> queue` listesi tutulur; içerik Gönder düğmesininkiyle aynı (`CraftViews.QueueShopping`, `AuctionNeeds`: müzayededen alınacak eksikler).
+  - Ne zaman yazılır: kuyruk değişince (`CRAFTBUDDY_QUEUE_CHANGED`, 1 sn bekleyip bir kez) ve müzayede açılınca (`AUCTION_HOUSE_SHOW`). Çanta değişimleri dinlenmez: Auctionator'da liste aranırken altından değişmesin.
+  - Kuyruk boşalınca ya da eksik kalmayınca liste silinir (Auctionator'ın `DeleteShoppingList` ve `GetAllShoppingListNames`'i varsa; yoksa liste kalır).
+  - Gönder düğmesi artık ayrı, saatli bir liste yapar (`QUEUE_SENT_NAME`: `CraftBuddy · <meslek> 14:32`); kuyruk listesine dokunmaz.
+  - Kapalıyken (ayar, modül, güvenli mod ya da Auctionator yok) hiçbir şey dinlenmez (ADR-072). Testler "hepsi kapalı" varsayılanında kapalı açar (`WoW.QUIET`).
+- **Sonuçlar:**
+  - Liste adı dile bağlı: dil değişince eski adlı liste Auctionator'da kalır (kullanıcı siler).
+  - Gönder'e her basış yeni bir liste bırakır; eskileri kullanıcı Auctionator'dan siler.
+  - Doğrulama: 09 §0 9z49.
