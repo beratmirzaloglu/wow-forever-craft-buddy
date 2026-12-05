@@ -1610,6 +1610,27 @@ function CraftViews.QueueShopping(line)
   return queueShopping(entries, bySpell)
 end
 
+-- What the queue's products bring back sold, at the auction house or a vendor, whichever pays more (Prices:Sale with
+-- the auction price on, whatever the Profit tab's setting; Logic.QueueSale). Under the reagents; -> the new y.
+local function saleLine(view, entries, bySpell, y)
+  local Prices = ns.Services.Prices
+  local total, unpriced, products = Logic.QueueSale(entries, function(spell) return bySpell[spell] end,
+    function(id) return (Prices:Sale(id, true)) end)
+  if products == 0 or total == 0 then
+    view.sale:Hide()
+    return y
+  end
+  local key = Prices:HasAuction() and "QUEUE_SALE" or "QUEUE_SALE_VENDOR"
+  local text = L:F(key, { money = coin(total) })
+  if unpriced > 0 then text = text .. " " .. L:P("QUEUE_SALE_UNPRICED", unpriced) end
+  view.sale:SetText(text)
+  view.sale:ClearAllPoints()
+  view.sale:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + Theme.space[2]))
+  view.sale:SetPoint("RIGHT", view.area.child, "RIGHT", 0, 0)
+  view.sale:Show()
+  return y + Theme.space[2] + Widgets.TextHeight(view.sale) + Theme.space[2]
+end
+
 local function queueRelayout(view)
   if view.dragging then -- the rows stay as they are under the dragged one; laid out once it is dropped
     view.dirty = true
@@ -1740,6 +1761,7 @@ local function queueRelayout(view)
     view.smelt:Hide()
     view.make:Hide()
   end
+  y = saleLine(view, plain, bySpell, y)
   hideRest(view)
   view.area:SetContentHeight(y + Theme.space[4])
 end
@@ -1779,6 +1801,7 @@ local function createQueue(parent, key)
   view.empty = UI.EmptyState:Create(view.area.child, { variant = "neutral", icon = "hammer",
     titleKey = "QUEUE_EMPTY_TITLE", bodyKey = "QUEUE_EMPTY_BODY" })
   view.reagents = fontString(view.area.child, "body", "text.secondary")
+  view.sale = fontString(view.area.child, "body", "text.secondary", true)
   view.smeltTitle = fontString(view.area.child, "overline", "text.muted")
   view.smelt = UI.Button:Create(view.area.child, { variant = "secondary", textKey = "QUEUE_SMELTING", onClick = function()
     local can = CraftViews.Smeltable()

@@ -1318,6 +1318,31 @@ function Logic.QueueReagents(entries, recipeOf)
   return reagents
 end
 
+-- What the queue's products bring back when sold (user request 2026-12-05): every product the queue makes, less what
+-- the queue itself uses up (a queued Thick Leather the Thick Armor Kit needs is not sold), at saleOf(itemID) each.
+-- recipeOf(spell) -> recipe; saleOf(itemID) -> copper or nil. -> copper, unpriced (products with no price), products
+function Logic.QueueSale(entries, recipeOf, saleOf)
+  local made, order = {}, {}
+  for _, e in ipairs(entries or {}) do
+    local recipe = recipeOf(e.spell)
+    if recipe and recipe.item then
+      if not made[recipe.item] then order[#order + 1] = recipe.item end
+      made[recipe.item] = (made[recipe.item] or 0) + (tonumber(e.count) or 0) * (recipe.made or 1)
+    end
+  end
+  local used = Logic.QueueReagents(entries, recipeOf)
+  local total, unpriced, products = 0, 0, 0
+  for _, id in ipairs(order) do
+    local left = made[id] - (used[id] or 0)
+    if left > 0 then
+      products = products + 1
+      local each = saleOf(id)
+      if type(each) == "number" and each > 0 then total = total + each * left else unpriced = unpriced + 1 end
+    end
+  end
+  return total, unpriced, products
+end
+
 -- Known recipes by profit (C3-3): { { recipe, cost, sale, profit, unknown } }, the best first; a recipe whose
 -- reagents or product have no price comes last.
 function Logic.ProfitList(recipes, priceOf, saleOf)

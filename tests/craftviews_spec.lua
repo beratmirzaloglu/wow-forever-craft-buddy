@@ -131,12 +131,14 @@ describe("Tailoring page tabs", function()
     local q = page:GetTabFrame("queue")
     expect({ q.reagents:IsShown(), #q.list > 0, q.send:IsShown() }).toEqual({ true, true, false }) -- no Auctionator
     expect(q.reagents:GetText()).toContain("reagents for the queue")
+    -- what the products bring back sold: a vendor's price here (no Auctionator)
+    expect({ q.sale:IsShown(), q.sale:GetText():match("^Sold to a vendor") ~= nil }).toEqual({ true, true })
     local shown = 0
     for _, r in ipairs(q.rows) do if r:IsShown() then shown = shown + 1 end end
     expect(shown).toBe(1 + #q.list) -- the queued craft, then each reagent
     P.Queue:Clear(197)
     ctl.Advance(1)
-    expect({ q.reagents:IsShown(), q.empty:IsShown() }).toEqual({ false, true })
+    expect({ q.reagents:IsShown(), q.sale:IsShown(), q.empty:IsShown() }).toEqual({ false, false, true })
     page:SelectTab("guide")
     ctl.Advance(1)
     expect({ row.action.label:GetText():match("^Queue") ~= nil, row.action:IsEnabled() }).toEqual({ true, true })
@@ -460,6 +462,37 @@ describe("Skill-up route: the cost", function()
     local need = Logic.QueueReagents({ { spell = 1, count = 4 }, { spell = 2, count = 2 }, { spell = 9, count = 1 } },
       function(spell) return recipes[spell] end)
     expect(need).toEqual({ [100] = 6, [101] = 6 })
+  end)
+
+  it("prices what the queue makes, less what the queue uses up itself", function()
+    local recipes = {
+      [1] = { spell = 1, item = 500, made = 1, reagents = { { itemID = 100, count = 6 } } },          -- Thick Leather
+      [2] = { spell = 2, item = 600, made = 1, reagents = { { itemID = 500, count = 1 } } },          -- armor kit
+      [3] = { spell = 3, item = 700, made = 2, reagents = { { itemID = 100, count = 1 } } },          -- makes two
+      [4] = { spell = 4, item = 800, made = 1, reagents = { { itemID = 100, count = 1 } } },          -- no price
+      [5] = { spell = 5, reagents = { { itemID = 100, count = 1 } } },                                -- no product
+    }
+    local prices = { [500] = 10, [600] = 50, [700] = 3 }
+    local total, unpriced, products = Logic.QueueSale(
+      { { spell = 1, count = 10 }, { spell = 2, count = 7 }, { spell = 3, count = 4 }, { spell = 4, count = 1 },
+        { spell = 5, count = 2 }, { spell = 9, count = 1 } },
+      function(spell) return recipes[spell] end, function(id) return prices[id] end)
+    -- 3 leather left × 10, 7 kits × 50, 8 of 700 × 3
+    expect(total).toBe(3 * 10 + 7 * 50 + 8 * 3)
+    expect(unpriced).toBe(1)
+    expect(products).toBe(4)
+  end)
+
+  it("sells nothing the queue uses up whole", function()
+    local recipes = {
+      [1] = { spell = 1, item = 500, made = 1, reagents = { { itemID = 100, count = 1 } } },
+      [2] = { spell = 2, item = 600, made = 1, reagents = { { itemID = 500, count = 2 } } },
+    }
+    local total, unpriced, products = Logic.QueueSale({ { spell = 1, count = 4 }, { spell = 2, count = 2 } },
+      function(spell) return recipes[spell] end, function() return 5 end)
+    expect(total).toBe(10)
+    expect(unpriced).toBe(0)
+    expect(products).toBe(1)
   end)
 end)
 
