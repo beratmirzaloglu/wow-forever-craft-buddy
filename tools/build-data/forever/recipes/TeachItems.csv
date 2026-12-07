@@ -229,7 +229,7 @@ SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name
 9945,7983,164,195,Plans: Ornate Mithril Pants
 9950,7984,164,195,Plans: Ornate Mithril Gloves
 9952,7985,164,200,Plans: Ornate Mithril Shoulders
-9957,7994,0,0,
+9957,7994,164,205,Plans: Orcish War Leggings
 9964,7989,164,210,Plans: Mithril Spurs
 9966,7991,164,210,Plans: Mithril Plate Shoulders
 9970,7990,164,220,Plans: Heavy Mithril Helm
@@ -788,7 +788,7 @@ SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name
 26085,21358,197,215,Pattern: Soul Pouch
 26086,21369,0,0,
 26087,21371,197,300,Pattern: Core Felcloth Bag
-26277,21547,171,250,Recipe: Elixir of Greater Firepower
+26277,21547,171,250,Recipe: Elixir of Holy Power
 26279,21548,165,290,Pattern: Stormshroud Gloves
 26403,21722,197,205,Pattern: Festival Dress
 26407,21723,197,205,Pattern: Festival Suit
@@ -1748,7 +1748,7 @@ SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name
 1262998,273119,356,300,Blueprint: Fishing Hut
 1263001,273118,129,300,Blueprint: Plague Doctor's Laboratory
 1263005,273085,171,140,Blueprint: Fermenter
-1263031,273096,165,140,Blueprint: Tanning Rack
+1263031,273096,165,125,Blueprint: Tanning Rack
 1263032,273099,197,140,Blueprint: Spinning Wheel
 1263034,273092,202,140,Blueprint: Repair Bot
 1263041,273086,164,140,Blueprint: Anvil
@@ -1886,6 +1886,7 @@ SpellID,ItemID,RequiredSkill,RequiredSkillRank,Name
 1293850,274390,202,300,Schematic: Swiftstrike Shot
 1294014,274415,185,275,Recipe: Sweetpaw Jam
 1294054,274424,333,295,Formula: Enchant Gloves - Lotus Claw
+1294289,274491,165,165,Pattern: Centaur Hoofwarmers
 1295805,274972,185,200,Recipe: Briny Seafood Stew
 1295834,274977,185,185,Recipe: Plain Ol' Paletusk
 1297120,275580,197,285,Pattern: Venomspew Gloves
