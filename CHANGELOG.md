@@ -1,5 +1,23 @@
 # CraftBuddy
 
+## 1.3.3-alpha.1
+
+- **Forever Leveling BiS as an upgrade source.** Besides Pawn, ForeverGear and OneForAll, CraftBuddy now reads
+  Forever Leveling BiS through its public API: the guide's Upgrades, the Upgrades tab, Missing recipes, the Disenchant
+  list and the quest reward glow can follow its word. An upgrade is what gets its green arrow (its main spec's gain
+  of at least its upgrade threshold), gear for a later level included, and the percentage is the gain against the
+  score of everything you wear, so the biggest upgrade is the one it scores highest. Pick it under **Upgrades from**;
+  on Automatic it comes after ForeverGear and Pawn. Switch it off in Settings → Compatibility.
+
+**Türkçe**
+
+- **Yükseltme kaynağı olarak Forever Leveling BiS.** Pawn, ForeverGear ve OneForAll'ın yanında CraftBuddy artık
+  Forever Leveling BiS'i de herkese açık API'siyle okuyor: rehberin Yükseltmeleri, Yükseltmeler sekmesi, Eksik
+  tarifler, Disenchant listesi ve görev ödülü parlaması onun sözüne uyabilir. Yükseltme, onun yeşil ok koyduğu eşya
+  (ana uzmanlığa kazancı yükseltme eşiğine ulaşan), ileride giyilecek ekipman da dahil; yüzde, kazancın giydiğin her
+  şeyin puanına oranı, yani en büyük yükseltme onun en yüksek puan verdiği. **Yükseltmelerin kaynağı**'ndan seç;
+  Otomatik'te ForeverGear ve Pawn'dan sonra gelir. Ayarlar → Uyumluluk'tan kapatılabilir.
+
 ## 1.3.2
 
 - **The queue's list in Auctionator.** With Auctionator installed, what the queue still needs from the auction house
