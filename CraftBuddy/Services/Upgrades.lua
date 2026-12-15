@@ -1,7 +1,7 @@
 -- Upgrade sources (docs/24-FEATURE-PROFESSIONS.md §Yükseltmeler, docs/12-COMPATIBILITY.md §3, ADR-068): who says
--- an item is better than what the character wears: Pawn, ForeverGear and OneForAll (soft integrations: only what they
--- give other addons, after checking it is there; each can be switched off in Settings → Compatibility). The player
--- picks one, or "auto" takes the first one there in AUTO_ORDER.
+-- an item is better than what the character wears: Pawn, ForeverGear, Forever Leveling BiS and OneForAll (soft
+-- integrations: only what they give other addons, after checking it is there; each can be switched off in Settings →
+-- Compatibility). The player picks one, or "auto" takes the first one there in AUTO_ORDER.
 --
 --   Upgrades:Register({ id, labelKey | label, available() -> bool, check(link) -> true | false | nil })
 --   Upgrades:List()                       -> { { id, labelKey, label, available } } in AUTO_ORDER
@@ -13,8 +13,8 @@
 -- A source answers nil while it cannot tell yet (the item not in the client's cache, Pawn over its time budget):
 -- the caller asks again later. CRAFTBUDDY_UPGRADES_CHANGED goes out when an answer may have changed (another scale or
 -- profile in the source, a source came or went). Equipment and level changes the caller hears itself.
--- Nothing of Pawn's, ForeverGear's or OneForAll's is hooked or written; CraftBuddy never registers with Pawn as a bag
--- addon (that would switch Pawn's own bag arrows off).
+-- Nothing of Pawn's, ForeverGear's, Forever Leveling BiS's or OneForAll's is hooked or written; CraftBuddy never
+-- registers with Pawn as a bag addon (that would switch Pawn's own bag arrows off).
 local ADDON_NAME, ns = ...
 
 local Compat, Util = ns.Compat, ns.Util
@@ -25,8 +25,9 @@ local Upgrades = {}
 ns.Services.Upgrades = Upgrades
 
 Upgrades.MESSAGE = "CRAFTBUDDY_UPGRADES_CHANGED"
--- the upgrade addons first (the player installed them for that), the all-in-one OneForAll last
-Upgrades.AUTO_ORDER = { "forevergear", "pawn", "oneforall" }
+-- the upgrade addons first (the player installed them for that; Forever Leveling BiS after the two that were there
+-- before it, so an Automatic that picked one of them keeps it), the all-in-one OneForAll last
+Upgrades.AUTO_ORDER = { "forevergear", "pawn", "levelingbis", "oneforall" }
 
 local sources = {} -- id -> def
 
@@ -86,8 +87,8 @@ function Upgrades:Ask(id, link)
   return answer == true
 end
 
--- How big an upgrade an item is by a source (a percentage; Pawn and OneForAll), or nil when the source cannot tell
--- sizes (ForeverGear's public API answers yes or no only) or does not know yet.
+-- How big an upgrade an item is by a source (a percentage; Pawn, Forever Leveling BiS and OneForAll), or nil when the
+-- source cannot tell sizes (ForeverGear's public API answers yes or no only) or does not know yet.
 function Upgrades:Amount(id, link)
   local def = id and sources[id]
   if not (def and def.amount) or type(link) ~= "string" or Compat.IsSecret(link) then return nil end
@@ -143,13 +144,16 @@ function Upgrades:TooltipPercent(itemID)
   return value
 end
 
-function Upgrades:Forget() percents = {} end
+function Upgrades:Forget()
+  percents = {}
+  Upgrades.ForgetTotals()
+end
 
 -- The upgrade percentage of an item for the lists (Missing recipes, the guide's Upgrades): what an addon writes on
 -- every tooltip (ForeverGear: Upgrades:TooltipPercent), else Pawn's own answer for the chosen scale (user report
 -- 2026-11-22: with Pawn instead of ForeverGear no percentage showed; Pawn writes only on the game's own GameTooltip,
--- not on CraftBuddy's scanning tooltip), else OneForAll's. A number (positive: better by that much), or nil (none, no
--- data yet).
+-- not on CraftBuddy's scanning tooltip), else Forever Leveling BiS's, else OneForAll's. A number (positive: better by
+-- that much), or nil (none, no data yet).
 function Upgrades:ItemPercent(itemID)
   local value = self:TooltipPercent(itemID)
   if value ~= nil then return value end
@@ -166,7 +170,7 @@ function Upgrades:ItemPercent(itemID)
 end
 
 -- The sources that tell how big an upgrade is (Upgrades:Amount), asked in this order when no tooltip says.
-Upgrades.SIZED = { "pawn", "oneforall" }
+Upgrades.SIZED = { "pawn", "levelingbis", "oneforall" }
 
 -- Pawn's scale for the percentages: "best" (the largest over every scale Pawn shows) or a scale's name.
 Upgrades.PAWN_BEST = "best"
@@ -217,6 +221,7 @@ end
 
 function Upgrades:Changed()
   percents = {}
+  Upgrades.ForgetTotals()
   ns.Bus:Send(Upgrades.MESSAGE)
 end
 
@@ -353,6 +358,123 @@ ns.Integrations:Register({
     foreverOn = false
     local api = foreverApi()
     if api and type(api.UnregisterCallback) == "function" then pcall(api.UnregisterCallback, api, Upgrades.FOREVERGEAR_OWNER) end
+    Upgrades:Changed()
+  end,
+})
+
+---------------------------------------------------------------------------
+-- Forever Leveling BiS (thunder426; best-in-slot gear while levelling): its documented API for other addons,
+-- _G.ForeverLevelingBiS_API (the ForeverLevelingBiS-API README, version 7; functions called with a dot):
+--   GetGain(link, line, opts) -> gain, loading: what the item gains the main spec over the gear it is compared with,
+--     in score points (its tooltip's green or red number). 0: in that gear; nil: the character cannot wear it now,
+--     it is not gear, or its armor filter leaves it out; loading true: not known yet (the item or the worn gear is
+--     still loading). opts.later (v4): the gain of gear the character can wear only at a higher level.
+--   UPGRADE_GAIN (v4, 0.05 today): the least gain it calls an upgrade (its green arrow and box).
+--   GetTotals(line) (v6) -> { worn, best }: the score of everything worn ("My gear"'s Total). It ranks the whole BiS
+--     list, so it is read once until the answers may change.
+--   OnChanged(fn) (v1): gear, level, spec, weapon setup, stat weights, item data, spec lines. It has no way to take
+--     a listener off: CraftBuddy's is given the first time a source is asked and does nothing while switched off.
+-- The main spec only (line nil), as its own arrows. An upgrade has a gain of at least UPGRADE_GAIN; gear for a
+-- higher level counts too (as ForeverGear and OneForAll; the guide shows the level it needs). The size is the gain
+-- as a share of the worn gear's total, so the biggest upgrade is the one it scores highest. Only read, inside
+-- pcall; nothing of Forever Leveling BiS's is hooked or written.
+---------------------------------------------------------------------------
+
+local flbOn, flbHeard, flbPending = false, false, false
+local flbWorn = nil -- the worn gear's total score (GetTotals), false when it could not tell; nil: not read yet
+Upgrades.LEVELINGBIS_GAIN = 0.05 -- UPGRADE_GAIN, for an API before version 4
+Upgrades.LEVELINGBIS_SETTLE = 0.5 -- seconds: its change calls come in bursts (items loading); one Changed for them
+
+local function flbApi()
+  local api = _G.ForeverLevelingBiS_API
+  if type(api) == "table" and type(api.GetGain) == "function" then return api end
+  return nil
+end
+
+function Upgrades.ForgetTotals() flbWorn = nil end
+
+-- What Forever Leveling BiS says about an item (pure but for getGain: (link, line, opts) -> gain, loading;
+-- tests/upgrades_spec.lua): true / false / nil (not known yet), and the gain in score points (nil: none). Gear the
+-- character can wear only later is asked for when it cannot be worn now.
+function Upgrades.LevelingBiSVerdict(getGain, link, threshold)
+  local ok, gain, loading = pcall(getGain, link)
+  if not ok then return false end
+  if gain == nil and not loading then
+    ok, gain, loading = pcall(getGain, link, nil, { later = true })
+    if not ok then return false end
+  end
+  if gain == nil and loading then return nil end
+  if type(gain) ~= "number" or Compat.IsSecret(gain) then return false end
+  return gain >= (threshold or Upgrades.LEVELINGBIS_GAIN), gain
+end
+
+-- An item's gain as a percentage of the worn gear's total score (pure; tests/upgrades_spec.lua), or nil without a
+-- total.
+function Upgrades.LevelingBiSPercent(gain, worn)
+  if type(gain) ~= "number" or type(worn) ~= "number" or worn <= 0 then return nil end
+  return gain / worn * 100
+end
+
+local function flbChanged()
+  if not flbOn or flbPending then return end
+  flbPending = true
+  C_Timer.After(Upgrades.LEVELINGBIS_SETTLE, function()
+    flbPending = false
+    if flbOn then Util.SafeCallAs("upgrades:levelingbis:changed", Upgrades.Changed, Upgrades) end
+  end)
+end
+
+local function flbListen(api)
+  if flbHeard or type(api.OnChanged) ~= "function" then return end
+  flbHeard = true
+  pcall(api.OnChanged, function() Util.SafeCallAs("upgrades:levelingbis:heard", flbChanged) end)
+end
+
+local function flbAsk(link)
+  local api = flbApi()
+  if not api then return nil end
+  flbListen(api)
+  local threshold = api.UPGRADE_GAIN
+  if type(threshold) ~= "number" or Compat.IsSecret(threshold) then threshold = Upgrades.LEVELINGBIS_GAIN end
+  return Upgrades.LevelingBiSVerdict(api.GetGain, link, threshold)
+end
+
+local function flbWornTotal()
+  if flbWorn == nil then
+    flbWorn = false
+    local api = flbApi()
+    if api and type(api.GetTotals) == "function" then
+      local ok, totals = pcall(api.GetTotals)
+      local worn = ok and type(totals) == "table" and totals.worn
+      if type(worn) == "number" and not Compat.IsSecret(worn) and worn > 0 then flbWorn = worn end
+    end
+  end
+  return flbWorn or nil
+end
+
+Upgrades:Register({
+  id = "levelingbis", label = "Forever Leveling BiS",
+  available = function() return flbOn and flbApi() ~= nil end,
+  check = function(link) return (flbAsk(link)) end,
+  amount = function(link)
+    local up, gain = flbAsk(link)
+    if up == nil or gain == nil then return nil end
+    if gain == 0 then return 0 end
+    return Upgrades.LevelingBiSPercent(gain, flbWornTotal())
+  end,
+})
+
+ns.Integrations:Register({
+  id = "levelingbis",
+  labelKey = "COMPAT_LEVELINGBIS",
+  addon = "ForeverLevelingBiS",
+  detect = function() return Compat.IsAddOnLoaded("ForeverLevelingBiS") and flbApi() ~= nil end,
+  enable = function()
+    flbOn = true
+    Upgrades:Changed()
+  end,
+  disable = function()
+    flbOn = false
     Upgrades:Changed()
   end,
 })

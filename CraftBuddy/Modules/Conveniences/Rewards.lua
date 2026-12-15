@@ -1,7 +1,8 @@
 -- Quest reward marks (user request, 0.2.0-alpha.1; Nestie's reward coin, ADR-027, brought back with upgrades), switch
 -- conveniences.rewards, off by default. Among a quest's reward choices:
---   the biggest upgrade glows (who says what is an upgrade: rewards.source, "auto", Pawn or ForeverGear through
---   Services/Upgrades; Pawn tells sizes, ForeverGear only yes or no, so several of its upgrades all glow);
+--   the biggest upgrade glows (who says what is an upgrade: rewards.source, "auto", Pawn, ForeverGear, Forever
+--   Leveling BiS or OneForAll through Services/Upgrades; all but ForeverGear tell sizes, ForeverGear only yes or no,
+--   so several of its upgrades all glow);
 --   with no upgrade, a gold coin sits on the one that sells for most.
 -- One hooksecurefunc on QuestInfo_Display, put in the first time the switch is on: after the game has laid out the
 -- quest window's (or the quest log's) rewards, their buttons are read and CraftBuddy's own small frames go on them.

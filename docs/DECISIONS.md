@@ -1263,3 +1263,21 @@ Kullanıcının kurulumunda nameplate'leri EllesmereUI çiziyor. EllesmereUI'nin
   - Liste adı dile bağlı: dil değişince eski adlı liste Auctionator'da kalır (kullanıcı siler).
   - Gönder'e her basış yeni bir liste bırakır; eskileri kullanıcı Auctionator'dan siler.
   - Doğrulama: 09 §0 9z49.
+
+## ADR-099 · Forever Leveling BiS yükseltme kaynağı (belgelenmiş API'siyle)
+
+- **Durum:** Kabul (2026-12-15, kullanıcı isteği: "upgrade addonu olarak forever leveling bis addonunu da destekleyelim").
+- **Bağlam:**
+  - Forever Leveling BiS (thunder426, Forever için seviye atlarken BiS ekipman) her eşyaya ana uzmanlık için bir kazanç puanı veriyor, yükseltmelere yeşil ok koyuyor. Kaynağı kapalı; ama başka addonlar için **belgelenmiş** bir API'si var: `_G.ForeverLevelingBiS_API` (GitHub `thunder426/ForeverLevelingBiS-API` README, sürüm 7). "Bu API'yi her addon ücretsiz çağırabilir"; verisini ya da kodunu kopyalamak izne bağlı (CraftBuddy sadece çağırır).
+  - `GetGain(link, line, opts)` → `gain, loading`: eşyanın ana uzmanlığa kazancı, puan olarak (tooltip'indeki yeşil/kırmızı sayı); `0` o ekipmandaysa; `nil` şu an giyilemiyorsa, ekipman değilse ya da zırh süzgeci dışarıda bırakıyorsa; ikinci dönüş `true` henüz yükleniyorsa. `opts.later` (v4): ancak daha yüksek seviyede giyilebilecek eşyanın kazancı. `UPGRADE_GAIN` (v4, bugün `0.05`): yükseltme dediği en küçük kazanç. `GetTotals()` (v6) `{ worn, best }`: giyilenlerin toplam puanı (bütün BiS listesini sıraladığı için pahalı). `OnChanged(fn)` (v1): ekipman, seviye, uzmanlık, silah düzeni, ağırlıklar, eşya verisi; dinleyiciyi geri almanın yolu yok. Fonksiyonlar noktayla çağrılır (`FLB.GetGain`).
+- **Karar:**
+  - `Services/Upgrades`'e kaynak `levelingbis` (yumuşak entegrasyon, Uyumluluk'ta kapatılabilir; addon klasörü `ForeverLevelingBiS`). Algılama: addon yüklü ve `ForeverLevelingBiS_API.GetGain` bir fonksiyon; değilse `not_detected`, hata yok.
+  - `check`: `GetGain(link) ≥ UPGRADE_GAIN` (API'de yoksa 0.05), kendi yeşil okuyla aynı eşik. Şu an giyilemiyorsa `GetGain(link, nil, { later = true })` da sorulur: ileride giyilecek yükseltme de yükseltme (ForeverGear ve OneForAll gibi; rehber gereken seviyeyi kırmızı ikonla gösterir). `loading` → `nil` (sonra yeniden sorulur). Sadece ana uzmanlık (`line` yok), kendi okları gibi.
+  - `amount`: kazancın giyilen ekipmanın toplam puanına oranı, yüzde (`GetTotals().worn`; OneForAll'ın "tüm ekipmanın Value'suna göre" yüzdesi gibi). Böylece en büyük yükseltme Forever Leveling BiS'in en yüksek puan verdiğidir; boş yuvada sıfıra bölme olmaz. Toplam bir kez okunur, cevaplar değişebilene kadar (`Upgrades:Changed`, `Upgrades:Forget`) saklanır. `GetTotals` yoksa (v6 öncesi) yüzde yok, sadece evet/hayır.
+  - `OnChanged`'e dinleyici kaynak **ilk sorulduğunda** bir kez verilir (ADR-072: hiçbir özellik sormuyorsa ona hiçbir şey verilmez). Geri alınamadığı için entegrasyon kapalıyken bir şey yapmaz. Değişimler patlamalar halinde gelir (eşyalar yüklenirken): 0,5 sn bekleyip tek bir `CRAFTBUDDY_UPGRADES_CHANGED`.
+  - `Otomatik` sıra ForeverGear → Pawn → Forever Leveling BiS → OneForAll: daha önce Otomatik'te ForeverGear ya da Pawn'ı kullanan biri aynısında kalır; sadece Forever Leveling BiS kuruluysa o seçilir. Oyuncu açıkça da seçebilir. Yüzde veren kaynaklar (`Upgrades.SIZED`): Pawn, Forever Leveling BiS, OneForAll.
+  - Sadece okunur, `pcall` içinde; Forever Leveling BiS'in hiçbir şeyi kancalanmaz, yazılmaz.
+- **Sonuçlar:**
+  - CraftBuddy'nin yüzdesi Forever Leveling BiS'in tooltip'indeki puanla aynı sayı değil (puan yerine toplamın yüzdesi); MeioTooltips gibi addonlar yerine geçtiği eşyaya göre yüzde gösterebilir. Sıralama aynı kalır.
+  - Çantadaki eşya da `carried` verilmeden, yeni bir kopya gibi sorulur (`Upgrades:Ask` eşyanın nereden geldiğini bilmiyor). Ana uzmanlık giyilenle karşılaştırılırken (varsayılan) fark yok; oyuncu bir ekipman setini seçtiyse Disenchant listesinin cevabı kendi çanta okundan ayrılabilir.
+  - Doğrulama: V161, 09 §0 9z50.

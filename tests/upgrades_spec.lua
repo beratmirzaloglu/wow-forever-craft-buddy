@@ -2,8 +2,10 @@
 -- word an upgrade is. A fake Pawn and a fake ForeverGear, each with the public contract its own source documents:
 -- Pawn's PawnShouldItemLinkHaveUpgradeArrow(link, checkLevel) -> true | false | nil (it complains when asked before
 -- PawnIsReady(); registering as a bag addon would switch its bag arrows off), ForeverGear's ForeverGearAPI
--- (IsReady, IsUpgrade, RegisterCallback, UnregisterCallback), and OneForAll's namespace _G.OneForAll, whose own
--- upgrade arrows ask GearValue.Change(itemID, link) -> kind ("up", "down", "new", "same", "worn"), pct.
+-- (IsReady, IsUpgrade, RegisterCallback, UnregisterCallback), Forever Leveling BiS's documented
+-- ForeverLevelingBiS_API (GetGain(link, line, opts) -> gain, loading; UPGRADE_GAIN; GetTotals; OnChanged, with no way to
+-- take a listener off), and OneForAll's namespace _G.OneForAll, whose own upgrade arrows ask
+-- GearValue.Change(itemID, link) -> kind ("up", "down", "new", "same", "worn"), pct.
 
 local function link(id) return "|cff1eff00|Hitem:" .. id .. "::::|h[Item " .. id .. "]|h|r" end
 local function idOf(l) return tonumber(tostring(l):match("item:(%d+)")) end
@@ -41,8 +43,30 @@ local function start(opts)
       Who = { Active = function() return s.ofaOther == true end },
     }
   end
+  if opts.levelingbis then
+    local o = opts.levelingbis
+    s.flbAsked, s.flbListeners, s.flbTotals = {}, {}, 0
+    globals.ForeverLevelingBiS_API = {
+      version = o.version or 7,
+      UPGRADE_GAIN = o.threshold, -- nil: an API before version 4
+      GetGain = function(l, line, op)
+        local later = type(op) == "table" and op.later == true
+        s.flbAsked[#s.flbAsked + 1] = { idOf(l), line, later }
+        local v = (later and o.later or o.gains)[idOf(l)]
+        if v == "boom" then error("Leveling BiS broke") end
+        if v == "loading" then return nil, true end
+        return v
+      end,
+      GetTotals = o.worn and function()
+        s.flbTotals = s.flbTotals + 1
+        return { worn = o.worn, best = o.worn * 1.25 }
+      end or nil,
+      OnChanged = function(fn) s.flbListeners[#s.flbListeners + 1] = fn end,
+    }
+  end
   local env, ctl = T.WoW.NewEnv({ globals = globals })
   if opts.pawn then ctl.loadedAddons.Pawn = true end
+  if opts.levelingbis then ctl.loadedAddons.ForeverLevelingBiS = true end
   if opts.forevergear then ctl.loadedAddons.ForeverGear = true end
   if opts.oneforall then ctl.loadedAddons.OneForAll = true end
   env.CraftBuddyDB = {}
@@ -155,7 +179,79 @@ describe("Upgrades from ForeverGear", function()
     expect({ t.U:Resolve("auto"), t.U:Check(link(10), "forevergear") }).toEqual({ nil, nil })
     local none = start()
     expect({ none.U:Resolve("auto"), #none.U:List(), none.ns.Integrations:GetState("pawn") })
-      .toEqual({ nil, 3, "not_detected" })
+      .toEqual({ nil, 4, "not_detected" })
+  end)
+end)
+
+describe("Upgrades from Forever Leveling BiS", function()
+  local gains = { [10] = 12, [11] = 0.04, [12] = -5, [13] = 0, [14] = nil, [15] = nil, [16] = "loading", [17] = "boom" }
+
+  it("says what its green arrow says: a gain of at least UPGRADE_GAIN, the size a share of the worn gear", function()
+    local t = start({ levelingbis = { threshold = 0.05, worn = 400, gains = gains, later = { [14] = 8 } } })
+    local U = t.U
+    expect({ t.ns.Integrations:GetState("levelingbis"), U:Resolve("auto"), U:Name("levelingbis") })
+      .toEqual({ "active", "levelingbis", "Forever Leveling BiS" })
+    expect(#t.s.flbListeners).toBe(0) -- nothing given to it before something asks (ADR-072)
+    expect({ U:Check(link(10), "auto") }).toEqual({ true, "levelingbis" })
+    expect(t.s.flbAsked[1]).toEqual({ 10, nil, false }) -- the link itself (a random suffix counts), the main spec
+    expect({ U:Ask("levelingbis", link(11)), U:Ask("levelingbis", link(12)), U:Ask("levelingbis", link(13)),
+      U:Ask("levelingbis", link(14)), U:Ask("levelingbis", link(15)), U:Ask("levelingbis", link(16)),
+      U:Ask("levelingbis", link(17)) })
+      .toEqual({ false, false, false, true, false, nil, false }) -- 14: wearable later; 16: still loading
+    expect({ U:Amount("levelingbis", link(10)), U:Amount("levelingbis", link(12)), U:Amount("levelingbis", link(13)),
+      U:Amount("levelingbis", link(14)), U:Amount("levelingbis", link(16)) }).toEqual({ 3, -1.25, 0, 2, nil })
+    expect({ t.s.flbTotals, #t.s.flbListeners }).toEqual({ 1, 1 }) -- its total read once, one listener
+    expect(t.ctl.errors).toEqual({})
+  end)
+
+  it("gives its percentage to the lists when no tooltip says one", function()
+    local t = start({ levelingbis = { threshold = 0.05, worn = 200, gains = { [20] = 6, [21] = -2 } } })
+    local env, U = t.env, t.U
+    env.C_Item = env.C_Item or {}
+    env.C_Item.GetItemInfoInstant = function(id) return id, "Armor", "Cloth", "INVTYPE_LEGS", 1, 4, 1 end
+    env.C_Item.GetItemInfo = function(id) return "Item " .. id, link(id), 2, 10, 5, "Armor", "Cloth", 1, "INVTYPE_LEGS", 1, 100, 4 end
+    expect({ U:ItemPercent(20), U:ItemPercent(21) }).toEqual({ 3, nil })
+  end)
+
+  it("takes its own threshold; an older API without one uses 0.05, and one without totals tells no size", function()
+    local t = start({ levelingbis = { threshold = 2, worn = 100, gains = { [10] = 1.5, [11] = 2 } } })
+    expect({ t.U:Ask("levelingbis", link(10)), t.U:Ask("levelingbis", link(11)) }).toEqual({ false, true })
+    local old = start({ levelingbis = { version = 2, gains = { [10] = 0.06, [11] = 0.04 } } })
+    expect({ old.U:Ask("levelingbis", link(10)), old.U:Ask("levelingbis", link(11)), old.U:Amount("levelingbis", link(10)) })
+      .toEqual({ true, false, nil })
+  end)
+
+  it("comes after ForeverGear and Pawn on auto, hears its changes once they settle, and only while on", function()
+    local t = start({ pawn = { [10] = false }, levelingbis = { threshold = 0.05, worn = 100, gains = { [10] = 3 } } })
+    expect({ t.U:Resolve("auto"), t.U:Resolve("levelingbis") }).toEqual({ "pawn", "levelingbis" })
+    expect(t.U:Amount("levelingbis", link(10))).toBe(3)
+    local before = t.changes
+    for _ = 1, 3 do t.s.flbListeners[1]() end -- a burst: gear, then items loading
+    expect(t.changes).toBe(before)
+    t.ctl.Advance(0.5)
+    expect(t.changes).toBe(before + 1)
+    expect(t.U:Amount("levelingbis", link(10))).toBe(3)
+    expect(t.s.flbTotals).toBe(2) -- the worn total read again after a change
+    t.ns.Integrations:SetEnabled("levelingbis", false)
+    expect({ t.U:IsAvailable("levelingbis"), t.U:Resolve("levelingbis") }).toEqual({ false, "pawn" })
+    before = t.changes
+    t.s.flbListeners[1]()
+    t.ctl.Advance(1)
+    expect({ t.changes, #t.s.flbListeners }).toEqual({ before, 1 })
+    t.ns.Integrations:SetEnabled("levelingbis", true)
+    expect(t.U:Ask("levelingbis", link(10))).toBe(true)
+    expect(#t.s.flbListeners).toBe(1) -- never a second listener
+  end)
+
+  it("stays away from a Leveling BiS without GetGain", function()
+    local env, ctl = T.WoW.NewEnv({ globals = { UISpecialFrames = {},
+      ForeverLevelingBiS_API = { version = 1, IsUpgrade = function() return true end } } })
+    ctl.loadedAddons.ForeverLevelingBiS = true
+    env.CraftBuddyDB = {}
+    local ns = T.WoW.Load(env, T.WoW.ReadToc())
+    ctl.Fire("ADDON_LOADED", "CraftBuddy")
+    ctl.Fire("PLAYER_LOGIN")
+    expect({ ns.Integrations:GetState("levelingbis"), ns.Services.Upgrades:Resolve("auto") }).toEqual({ "not_detected", nil })
   end)
 end)
 

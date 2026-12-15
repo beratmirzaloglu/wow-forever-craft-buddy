@@ -113,7 +113,7 @@ local function listRow(list, titleKey, emptyKey)
 end
 
 -- The upgrade sources for the reward marks: Automatic, then every source CraftBuddy knows (ForeverGear, Pawn,
--- OneForAll).
+-- Forever Leveling BiS, OneForAll).
 function Page.UpgradeOptions()
   local options = { { value = "auto", textKey = "CONV_REWARDS_AUTO" } }
   for _, src in ipairs(ns.Services.Upgrades:List()) do

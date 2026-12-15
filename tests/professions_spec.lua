@@ -1719,7 +1719,7 @@ describe("Skill-up guide", function()
     t.ns.Integrations:SetEnabled("pawn", false)
     t.ctl.Advance(0.3)
     expect({ names(frame.ups), frame.upNote:GetText(), tabs(frame)[5], frame.upTitle:IsShown() })
-      .toEqual({ {}, "No upgrade source: install Pawn, ForeverGear or OneForAll.", "", false })
+      .toEqual({ {}, "No upgrade source: install Pawn, ForeverGear, Forever Leveling BiS or OneForAll.", "", false })
   end)
 end)
 
@@ -1856,9 +1856,9 @@ describe("Professions page", function()
     local r = row(page:GetCard("guide"), "GUIDE_UPGRADES_SOURCE")
     local values = {}
     for i, o in ipairs(r.control.options) do values[i] = o.value .. ":" .. tostring(not o.disabled) end
-    expect(values).toEqual({ "auto:true", "forevergear:false", "pawn:false", "oneforall:false" })
+    expect(values).toEqual({ "auto:true", "forevergear:false", "pawn:false", "levelingbis:false", "oneforall:false" })
     expect({ r:IsShown(), r.label:GetText(), r.control.label:GetText() }).toEqual({ true, "Upgrades from", "Automatic" })
-    expect(r.desc:GetText()).toBe("The guide's Upgrades tab needs Pawn, ForeverGear or OneForAll. None of them is there now.")
+    expect(r.desc:GetText()).toBe("The guide's Upgrades tab needs Pawn, ForeverGear, Forever Leveling BiS or OneForAll. None of them is there now.")
     t.set("guide.enabled", false)
   end)
 

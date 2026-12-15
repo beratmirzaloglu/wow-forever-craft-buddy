@@ -18,7 +18,7 @@ Fully localized in **English and Turkish**, switchable without a reload.
 - **Gathering:** sessions with a timer, what you gathered and its value (Auctionator's prices when installed), history,
   a glow on skinnable corpses, a reminder when Find Herbs or Find Minerals is off.
 - **Crafting:** the cheapest skill-ups and the route to your rank's cap beside the profession window, with upgrades
-  from Pawn, ForeverGear or OneForAll.
+  from Pawn, ForeverGear, Forever Leveling BiS or OneForAll.
 - **Routes:** Shift + right-click on the world map for directions anywhere; the fastest way on foot, by flight, boat or
   zeppelin; flight times at the flight master. TomTom if installed.
 - **Conveniences:** auto repair, junk selling with never-sell and always-sell lists, fast loot, the best food for your
