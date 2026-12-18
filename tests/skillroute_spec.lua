@@ -114,8 +114,10 @@ describe("Data/Recipes", function()
 end)
 
 describe("Skill-up guide: the route", function()
-  local NAMES = { [3275] = "Linen Bandage", [3276] = "Heavy Linen Bandage", [3277] = "Wool Bandage" }
-  local ITEMS = { [2589] = { "Linen Cloth", 13 }, [2592] = { "Wool Cloth", 33 }, [1251] = { "Linen Bandage", 10 } }
+  local NAMES = { [3275] = "Linen Bandage", [3276] = "Heavy Linen Bandage", [3277] = "Wool Bandage",
+    [7147] = "Guardian Pants", [439114] = "Guardian Pants" }
+  local ITEMS = { [2589] = { "Linen Cloth", 13 }, [2592] = { "Wool Cloth", 33 }, [1251] = { "Linen Bandage", 10 },
+    [4234] = { "Heavy Leather", 60 }, [4305] = { "Bolt of Silk Cloth", 150 }, [2321] = { "Fine Thread", 25 } }
 
   local function boot(opts)
     opts = opts or {}
@@ -133,7 +135,7 @@ describe("Skill-up guide: the route", function()
         },
         C_TradeSkillUI = {
           IsTradeSkillReady = function() return true end,
-          GetAllRecipeIDs = function() return { 3275 } end,
+          GetAllRecipeIDs = function() return opts.ids or { 3275 } end,
           GetRecipeInfo = function(id) return { learned = true, name = NAMES[id], recipeID = id, relativeDifficulty = 0 } end,
           GetRecipeSchematic = function() return { outputItemID = 1251, quantityMin = 1,
             reagentSlotSchematics = { { reagents = { { itemID = 2589 } }, quantityRequired = 1, reagentType = 1 } } } end,
@@ -178,6 +180,36 @@ describe("Skill-up guide: the route", function()
     text = table.concat(text, "\n")
     expect(text).toContain("Learn it at a trainer")
     expect(text).toContain("× Linen Cloth")
+  end)
+
+  it("knows a recipe by the client's ID, and by its name only when the data has no row of that ID", function()
+    local known = boot().Guide.KnownSet
+    -- two recipes of one name (user report 2026-12-18): Guardian Pants and Season of Discovery's
+    local pants, sod = { spell = 7147, item = 5962 }, { spell = 439114, item = 217267 }
+    local data = { pants, sod }
+    local function both(window)
+      local k = known(window, data)
+      return { k(pants), k(sod) }
+    end
+    expect(both({ { spell = 7147, name = "Guardian Pants", item = 5962 } })).toEqual({ true, false })
+    expect(both({ { name = "Guardian Pants", item = 5962 } })).toEqual({ true, false }) -- the old API: name and product
+    expect(both({ { spell = 70001, name = "Guardian Pants", item = 5962 } })).toEqual({ true, false }) -- not the data's ID
+    expect(both({ { name = "Guardian Pants" } })).toEqual({ true, true }) -- no product to tell them apart
+    expect(both({ { spell = 3275, name = "Linen Bandage" } })).toEqual({ false, false })
+  end)
+
+  it("does not route over a same-named recipe the character does not know (user report 2026-12-18)", function()
+    -- Leatherworking 176: the known Guardian Pants (7147) is gray from 175; Season of Discovery's (439114) is orange
+    -- to 180 and was taken as known by its name, so the route said "Guardian Pants 176–185" for no points
+    local t = boot({ line = 165, lineName = "Leatherworking", skill = 176, max = 225, ids = { 7147 } })
+    local data = t.ns.Modules.Professions.Module:RecipesFor(165)
+    local pants = {}
+    for _, r in ipairs(data) do
+      if r.spell == 7147 or r.spell == 439114 then pants[#pants + 1] = r end
+    end
+    local plan = Logic.RoutePlan({ recipes = pants, from = 176, to = 225, priceOf = function() return 10 end,
+      known = t.Guide.KnownSet(t.ns.Compat.GetTradeSkillRecipes(), data) })
+    expect({ #pants, #plan.steps }).toEqual({ 2, 0 })
   end)
 
   it("says so at the rank's cap, and keeps the route away when switched off", function()

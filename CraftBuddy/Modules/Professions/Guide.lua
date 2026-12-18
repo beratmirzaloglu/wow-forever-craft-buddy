@@ -895,17 +895,32 @@ end
 -- Reading
 ---------------------------------------------------------------------------
 
--- The known recipes of the window as lookups: by spell (the client says it) and by name (the old API).
-local function knownSets(recipes)
-  local spells, names = {}, {}
+-- The known recipes of the window as a lookup: data recipe -> whether the character knows it. By the client's
+-- recipe ID first. By name only for a window recipe the data has no row of that ID for (the old API has no ID; the
+-- data's spell is not always the client's, see ClientRecipeID), and then by its product too when both have one:
+-- the data has same-named recipes of another version (user report 2026-12-18: Guardian Pants is 7147, gray at
+-- 175, and Season of Discovery's 439114, orange to 180; the known 7147 made the route craft "Guardian Pants" at 176
+-- for no points). data: the line's recipes (M:RecipesFor).
+local function knownSets(recipes, data)
+  local inData = {}
+  for _, d in ipairs(data or {}) do inData[d.spell] = true end
+  local spells, names = {}, {} -- names: name -> { [product] = true, any = true when one has no product }
   for _, r in ipairs(recipes) do
     if r.spell then spells[r.spell] = true end
-    if r.name then names[r.name] = true end
+    if r.name and not (r.spell and inData[r.spell]) then
+      local set = names[r.name] or {}
+      names[r.name] = set
+      set[r.item or "any"] = true
+    end
   end
   return function(recipe)
-    return spells[recipe.spell] == true or names[recipeName(recipe)] == true
+    if spells[recipe.spell] then return true end
+    local set = names[recipeName(recipe)]
+    if not set then return false end
+    return recipe.item == nil or set.any == true or set[recipe.item] == true
   end
 end
+Guide.KnownSet = knownSets
 
 -- Works out the route again when the profession, the skill, the known recipes or the price setting changed.
 function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source, sellOf)
@@ -924,8 +939,8 @@ function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source, sellOf)
     local CV = Professions.CraftViews
     route = { steps = {}, cost = 0, atCap = true, capText = CV and CV.AtCapText(line, max) }
   else
-    route = Logic.RoutePlan({ recipes = data, from = rank, to = routeTarget, priceOf = priceOf, known = knownSets(recipes),
-      sellOf = sellOf })
+    route = Logic.RoutePlan({ recipes = data, from = rank, to = routeTarget, priceOf = priceOf,
+      known = knownSets(recipes, data), sellOf = sellOf })
   end
 end
 
@@ -967,8 +982,9 @@ function Guide.UpdateUpgrades(recipes, rank, line, priceOf)
   upSource = ns.Services.Upgrades:Resolve(M().db.guide.upgrades)
   ups, upTotal, upPending, upTooHigh, upItems = {}, 0, 0, 0, {}
   if not upSource then return end
-  local candidates = Logic.UpgradeCandidates({ recipes = recipes, data = M():RecipesFor(line), rank = rank,
-    known = knownSets(recipes), priceOf = priceOf, gear = isGear })
+  local data = M():RecipesFor(line)
+  local candidates = Logic.UpgradeCandidates({ recipes = recipes, data = data, rank = rank,
+    known = knownSets(recipes, data), priceOf = priceOf, gear = isGear })
   local source = upSource
   ups, upTotal, upPending, upTooHigh = Logic.UpgradePlan(candidates, function(itemID) return answer(source, itemID) end,
     Logic.UPGRADE_ROWS, {
