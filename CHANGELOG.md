@@ -1,6 +1,6 @@
 # CraftBuddy
 
-## 1.3.3-alpha.1
+## 1.3.3-alpha.2
 
 - **Forever Leveling BiS as an upgrade source.** Besides Pawn, ForeverGear and OneForAll, CraftBuddy now reads
   Forever Leveling BiS through its public API: the guide's Upgrades, the Upgrades tab, Missing recipes, the Disenchant
@@ -8,6 +8,12 @@
   of at least its upgrade threshold), gear for a later level included, and the percentage is the gain against the
   score of everything you wear, so the biggest upgrade is the one it scores highest. Pick it under **Upgrades from**;
   on Automatic it comes after ForeverGear and Pawn. Switch it off in Settings → Compatibility.
+- **The route beside the profession window no longer counts a recipe you do not know.** Some recipes share their
+  name with another version in the game's data (Guardian Pants, Golden Scale, Turtle Scale, Big Voodoo …). Knowing
+  one made the route take the other as known too: at Leatherworking 176 it said "Guardian Pants 176–185" in orange,
+  while yours is gray there and gives no points. It now goes by the recipe the window lists.
+- **The Path's cost, cap by cap.** On a profession's Path, the line over the steps now has a line per rank cap, each
+  from your skill now: what the way takes to 150, to 225 and to 300 (or to where it stops).
 
 **Türkçe**
 
@@ -17,6 +23,12 @@
   (ana uzmanlığa kazancı yükseltme eşiğine ulaşan), ileride giyilecek ekipman da dahil; yüzde, kazancın giydiğin her
   şeyin puanına oranı, yani en büyük yükseltme onun en yüksek puan verdiği. **Yükseltmelerin kaynağı**'ndan seç;
   Otomatik'te ForeverGear ve Pawn'dan sonra gelir. Ayarlar → Uyumluluk'tan kapatılabilir.
+- **Meslek penceresinin yanındaki yol bilmediğin tarifi saymıyor.** Oyunun verisinde bazı tarifler başka bir
+  sürümle aynı adı taşıyor (Guardian Pants, Golden Scale, Turtle Scale, Big Voodoo …). Birini bilmek, yolun ötekini de
+  bilinen saymasına yol açıyordu: Deri İşçiliği 176'da "Guardian Pants 176–185" turuncu görünüyordu, oysa seninki
+  orada gri ve puan vermiyor. Artık pencerenin listelediği tarife bakılıyor.
+- **Yol'un maliyeti, sınır sınır.** Bir mesleğin Yol sayfasında adımların üstündeki satır artık her rütbe sınırı için
+  bir satır, hepsi bulunduğun beceriden: 150'ye, 225'e ve 300'e kadar (ya da yolun durduğu yere kadar) ne tuttuğu.
 
 ## 1.3.2
 
