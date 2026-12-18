@@ -1033,6 +1033,44 @@ function Logic.FullPath(opts)
   return path
 end
 
+-- The way in parts, one per rank cap (user request 2026-12-18: "to 150 this much, to 225 this much, to 300 this
+-- much", line by line): each cap past the path's start and before its end (its gap, else its `to`), then the end.
+-- Each part counts from the start, not from the part before: { { to, steps, cost, sell } }; cost is what the steps
+-- cost to buy (reagents and the trainer, as path.cost), sell what their products bring back (as path.sell). A learn or
+-- specialization step at a cap belongs to the way past it; the last part has every step.
+function Logic.PathMilestones(path)
+  local from, last = path.from or 1, path.gap or path.to or Logic.SKILL_TOP
+  local marks = {}
+  for _, cap in ipairs(Logic.RANK_CAPS) do
+    if cap > from and cap < last then marks[#marks + 1] = cap end
+  end
+  marks[#marks + 1] = last
+  local out, i, steps, cost, sell = {}, 1, 0, 0, 0
+  local all = path.steps or {}
+  for n, mark in ipairs(marks) do
+    while all[i] do
+      local s = all[i]
+      local inside
+      if n == #marks then
+        inside = true
+      elseif s.kind == "learn" or s.kind == "spec" then
+        inside = s.at < mark
+      else
+        inside = s.to <= mark
+      end
+      if not inside then break end
+      steps = steps + 1
+      if s.kind ~= "learn" and s.kind ~= "spec" then
+        cost = cost + (s.cost or 0) + (s.learnCost or 0)
+        sell = sell + (s.sell or 0)
+      end
+      i = i + 1
+    end
+    out[#out + 1] = { to = mark, steps = steps, cost = cost, sell = sell }
+  end
+  return out
+end
+
 ---------------------------------------------------------------------------
 -- Specializations (user request 2026-11-24: "Armorsmith opens with a quest in Blacksmithing: send me there")
 ---------------------------------------------------------------------------

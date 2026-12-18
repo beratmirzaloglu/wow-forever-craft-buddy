@@ -43,6 +43,28 @@ describe("Logic.FullPath", function()
     expect(short.gap).toBe(60)
   end)
 
+  it("splits the way at each rank cap, each part from the skill now (user request 2026-12-18)", function()
+    local path = Logic.FullPath({ recipes = recipes, from = 120, max = 150, to = 300, priceOf = priceOf, sellOf = function() return 2 end })
+    local parts = Logic.PathMilestones(path)
+    local marks = {}
+    for i, m in ipairs(parts) do marks[i] = m.to end
+    expect(marks).toEqual({ 150, 225, 300 })
+    -- each part has the one before it; the last is the whole way
+    expect(parts[1].cost < parts[2].cost and parts[2].cost < parts[3].cost).toBe(true)
+    expect({ parts[3].steps, parts[3].cost, parts[3].sell }).toEqual({ #path.steps, path.cost, path.sell })
+    -- the part to 150 ends at 150: its makes, not the trainer's Expert at 150
+    local makes, cost = 0, 0
+    for _, s in ipairs(path.steps) do
+      if s.kind == "make" and s.to <= 150 then makes, cost = makes + 1, cost + s.cost + s.learnCost end
+    end
+    expect({ parts[1].steps, parts[1].cost }).toEqual({ makes, cost })
+    -- a gap ends the way there; past the last cap there is one part
+    local short = Logic.PathMilestones(Logic.FullPath({ recipes = { recipes[1] }, from = 1, max = 75, to = 300, priceOf = priceOf }))
+    expect({ #short, short[1].to }).toEqual({ 1, 60 })
+    local late = Logic.PathMilestones(Logic.FullPath({ recipes = recipes, from = 260, max = 300, to = 300, priceOf = priceOf }))
+    expect({ #late, late[1].to }).toEqual({ 1, 300 })
+  end)
+
   it("says Cooking's Expert comes from a book and Artisan from a quest, not a trainer", function()
     local ranks = { [225] = { max = 225, item = 16072, name = "Expert Cookbook" }, [300] = { max = 300, q = { 6610 } } }
     local path = Logic.FullPath({ recipes = recipes, from = 150, max = 150, to = 300, priceOf = priceOf,
@@ -79,6 +101,13 @@ describe("Tailoring page tabs", function()
     local view = page:GetTabFrame("guide")
     expect({ page:GetTab(), page:GetPart(), view:IsShown() }).toEqual({ "path", "guide", true })
     expect(view.summary:GetText()).toContain("1-" .. (view.data.path.gap or 300)) -- a gap ends the way there
+    -- a line per rank cap, each from the skill now (user request 2026-12-18)
+    local lines = {}
+    for l in view.summary:GetText():gmatch("[^\n]+") do lines[#lines + 1] = l:match("^(%d+%-%d+)") end
+    local marks = {}
+    for i, m in ipairs(Logic.PathMilestones(view.data.path)) do marks[i] = "1-" .. m.to end
+    expect(lines).toEqual(marks)
+    expect(#lines > 1).toBe(true)
     expect(view.note.text:GetText()).toContain("Open your Tailoring window once")
     expect({ view.hero:IsShown(), view.hero.overline:GetText():match("^NOW") ~= nil }).toEqual({ true, true })
     expect(view.hero.queue:IsShown()).toBe(true)

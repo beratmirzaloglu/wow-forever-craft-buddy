@@ -791,10 +791,16 @@ local function guideRelayout(view)
   if c.rank >= Logic.SKILL_TOP then
     view.summary:SetText(L.GUIDE_DONE_ALL)
   else
-    -- a gap ends the way there (user report 2026-11-16: "132-300" over a way that stopped at 285)
-    local summary = L:F("GUIDE_SUMMARY", { from = c.rank, to = path.gap or Logic.SKILL_TOP, steps = steps, cost = coin(path.cost) })
-    if path.sell > 0 then summary = summary .. L.LIST_SEPARATOR .. L:F("GUIDE_SUMMARY_BACK", { sell = coin(path.sell) }) end
-    view.summary:SetText(summary)
+    -- a line per rank cap, each from the skill now (user request 2026-12-18: "to 150 this much, to 225 this much, to
+    -- 300 this much"); a gap ends the way there (user report 2026-11-16: "132-300" over a way that stopped at 285)
+    local lines = {}
+    for i, m in ipairs(Logic.PathMilestones(path)) do
+      local line = L:F("GUIDE_SUMMARY", { from = c.rank, to = m.to, steps = m.steps, cost = coin(m.cost) })
+      if m.sell > 0 then line = line .. L.LIST_SEPARATOR .. L:F("GUIDE_SUMMARY_BACK", { sell = coin(m.sell) }) end
+      lines[i] = line
+    end
+    local text = table.concat(lines, "\n")
+    view.summary:SetText(text)
   end
   -- row 1: how the way is chosen; row 2: where it goes and what it costs (as the Profit tab)
   view.mode:ClearAllPoints()
