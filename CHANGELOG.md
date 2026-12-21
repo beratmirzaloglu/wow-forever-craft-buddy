@@ -1,7 +1,11 @@
 # CraftBuddy
 
-## 1.3.3-alpha.2
+## 1.3.3-alpha.3
 
+- **Only bandages, on First Aid.** First Aid also makes potions and antidotes, so the cheapest way could leave the
+  bandages (Anti-Venom from 80 to 130). A switch, **Only bandages**, keeps the guide to bandages: on the profession's
+  Path beside the mode, and in the panel beside the profession window, both on one setting. The steps, the list, the
+  shopping list and Today follow it. Off by default.
 - **Forever Leveling BiS as an upgrade source.** Besides Pawn, ForeverGear and OneForAll, CraftBuddy now reads
   Forever Leveling BiS through its public API: the guide's Upgrades, the Upgrades tab, Missing recipes, the Disenchant
   list and the quest reward glow can follow its word. An upgrade is what gets its green arrow (its main spec's gain
@@ -17,6 +21,10 @@
 
 **Türkçe**
 
+- **İlk Yardım'da sadece bandajlar.** İlk Yardım iksir ve panzehir de yapıyor, bu yüzden en ucuz yol bandajdan
+  çıkabiliyordu (80'den 130'a Anti-Venom). **Sadece bandajlar** anahtarı rehberi bandajda tutuyor: mesleğin Yol
+  sayfasında modun yanında ve meslek penceresinin yanındaki panelde, ikisi tek ayar. Adımlar, liste, alışveriş listesi
+  ve Bugün buna uyuyor. Varsayılan kapalı.
 - **Yükseltme kaynağı olarak Forever Leveling BiS.** Pawn, ForeverGear ve OneForAll'ın yanında CraftBuddy artık
   Forever Leveling BiS'i de herkese açık API'siyle okuyor: rehberin Yükseltmeleri, Yükseltmeler sekmesi, Eksik
   tarifler, Disenchant listesi ve görev ödülü parlaması onun sözüne uyabilir. Yükseltme, onun yeşil ok koyduğu eşya
