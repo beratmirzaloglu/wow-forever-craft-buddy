@@ -221,6 +221,7 @@ CraftBuddy kendi kendine test
 - [ ] "Sıradakini yap" (sekmede ve meslek penceresinin yanındaki panelde): her yapımda sayı bir azalır; düğmeye iki kez basınca iki azalmaz.
 - [ ] Malzeme satırındaki işaretler kutu değil, yeşil tik / turuncu çarpı (Klasik ve Modern tema).
 - [ ] Rehber modları: En ucuz / Önerilen / Kendim toplarım. "En ucuz"da hiçbir adımda "önerilen" yazmaz; "Önerilen"de ilk seviyelerde yazar.
+- [ ] İlk Yardım: `Sadece bandajlar` sayfanın Yol'unda ve meslek penceresinin yanındaki panelde; birinde açınca öbüründe de açık. Açıkken hiçbir adımda, listede ve Alışveriş'te iksir ya da panzehir malzemesi yok; kapatınca eski yol gelir. Başka meslekte anahtar yok. Modern ve Klasik tema, TR ve EN.
 - [ ] Panel ve sayfa aynı fiyatı kullanır: Auctionator taramasından sonra ikisinde de aynı malzeme aynı fiyat; fiyatsız malzemeli satır panelde "≈" ile.
 - [ ] Yol bir boşlukta bitince özet orada biter (Demircilik: "…-285").
 - [ ] Demircilik "Önerilen": 245'e kadar her aralıkta "önerilen" adımlar; hiçbir adım birkaç puan için onlarca yapım istemez. Thorium planlarını bilen karakterde 300'e kadar gider.

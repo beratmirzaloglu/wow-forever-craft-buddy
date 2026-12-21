@@ -492,6 +492,81 @@ describe("Skill-up route: the cost", function()
   end)
 end)
 
+describe("First Aid: only bandages (user request 2026-12-21)", function()
+  local env2, ctl2, ns2 = T.WoW.Boot({ globals = {
+    UISpecialFrames = {},
+    UnitName = function() return "Ayla" end,
+    GetRealmName = function() return "Forever" end,
+    GetProfessions = function() return nil, nil, nil, nil, nil, 1 end,
+    GetProfessionInfo = function() return "First Aid", nil, 60, 75, 0, 0, 129 end,
+    -- cloth costs more than a Small Venom Sac (Anti-Venom's reagent)
+    GetItemInfo = function(id) return "Item" .. id, nil, 1, 5, 1, nil, nil, 20, nil, 134400, id == 1475 and 1 or 50 end,
+  } })
+  local P2 = ns2.Modules.Professions
+  local bandage = {}
+  for _, id in ipairs(ns2.Data.Guides.Bandages) do bandage[id] = true end
+  local function others()
+    local n, makes = 0, 0
+    for _, s in ipairs(P2.CraftViews.Compute("FIRST_AID").path.steps) do
+      if s.kind == "make" then
+        makes = makes + 1
+        if not bandage[s.recipe.item] then n = n + 1 end
+      end
+    end
+    return n, makes
+  end
+
+  it("names only bandages the recipe data makes", function()
+    local made = {}
+    for _, r in ipairs(P2.Module:RecipesFor(129)) do if r.item then made[r.item] = true end end
+    for _, id in ipairs(ns2.Data.Guides.Bandages) do expect(made[id]).toBe(true) end
+    expect(#P2.Module:GuideRecipes(129)).toBe(#P2.Module:RecipesFor(129)) -- off: every recipe
+  end)
+
+  it("has a switch beside the mode that takes everything else out of the way, and brings it back", function()
+    ns2.UI.MainFrame:Open("Prof:FIRST_AID")
+    ctl2.Advance(1)
+    local view = P2.ProfPage:GetPage("FIRST_AID"):GetTabFrame("guide")
+    expect({ view.bandages:IsShown(), view.bandages:GetChecked(), view.bandages.label:GetText() })
+      .toEqual({ true, false, "Only bandages" })
+    local before = others()
+    expect(before > 0).toBe(true) -- the cheapest way goes through an antidote
+    view.bandages:SetChecked(true)
+    ctl2.Advance(1)
+    expect(P2.Module.db.craft.bandagesOnly).toBe(true)
+    local left, makes = others()
+    expect({ left, makes > 1 }).toEqual({ 0, true })
+    -- the manuals of Heavy Silk and Mageweave are a vendor's: until one is known the way stops there and says so
+    expect(view.data.path.gap).toBe(210)
+    local Chars = ns2.Services.Characters
+    local knownSet = Chars.KnownSet
+    Chars.KnownSet = function(_, line) if line == 129 then return { [3275] = true } end end
+    P2.CraftViews.Invalidate()
+    view:Relayout()
+    expect(view.note.text:GetText()).toContain("No bandage you know or a trainer teaches gives points at 210")
+    Chars.KnownSet = function(_, line) if line == 129 then return { [3275] = true, [10840] = true } end end -- Mageweave
+    P2.CraftViews.Invalidate()
+    view:Relayout()
+    expect({ view.data.path.gap, (others()) }).toEqual({ nil, 0 }) -- bandages all the way to 300
+    Chars.KnownSet = knownSet
+    P2.CraftViews.Invalidate()
+    view.bandages:SetChecked(false)
+    ctl2.Advance(1)
+    expect((others())).toBe(before)
+  end)
+
+  it("leaves the other professions alone", function()
+    ns2.DB:Set("modules.Professions.craft.bandagesOnly", true)
+    expect(#P2.Module:GuideRecipes(197)).toBe(#P2.Module:RecipesFor(197))
+    expect(P2.Module:BandagesOnly(197)).toBe(false)
+    ns2.UI.MainFrame:Open("Prof:TAILORING")
+    ctl2.Advance(1)
+    local page = P2.ProfPage:GetPage("TAILORING")
+    expect(page == nil or page:GetTabFrame("guide").bandages == nil).toBe(true)
+    ns2.DB:Set("modules.Professions.craft.bandagesOnly", false)
+  end)
+end)
+
 describe("Recommended recipes", function()
   it("prefers the guide's pick in its range and points out a much cheaper one", function()
     local cheap = { spell = 10, learn = 1, yellow = 50, gray = 80, source = "trainer", ups = 1, item = 900, made = 1,

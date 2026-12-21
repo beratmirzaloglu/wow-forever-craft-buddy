@@ -56,8 +56,9 @@ local M = ns.ModuleManager:Register("Professions", {
     outfit = { enabled = false }, -- set = { [slot] = itemID }, before = what was worn (Outfit.lua)
     missing = { kind = "all", onlyNow = false, hidePercent = false, sortUpgrade = false }, -- the Missing recipes tab (Missing.lua): its kind tab and switch
     fishAlerts = { enabled = false, catch = true, escape = true, recast = 8, voice = false }, -- FishAlerts.lua (C4-4)
-    craft = { mode = "cheapest", auctionSale = false, profitScope = "known" }, -- the guide's costs (C3-1): "cheapest" | "recommended" (Data/Guides first, ADR-086) | "gather";
+    craft = { mode = "cheapest", auctionSale = false, profitScope = "known", bandagesOnly = false }, -- the guide's costs (C3-1): "cheapest" | "recommended" (Data/Guides first, ADR-086) | "gather";
       -- auctionSale: count auction sales of the products (docs/26 §12.3: off, only the vendor's price is sure)
+      -- bandagesOnly: First Aid's guides make nothing but bandages (M:GuideRecipes)
     hudPlace = { point = "CENTER", relPoint = "CENTER", x = -320, y = 160, locked = false }, -- UI.Movable
   },
   charDefaults = { history = {} }, -- and `session` while one runs (Sessions.lua)
@@ -113,6 +114,20 @@ function M:RecipesFor(line)
   for i, row in ipairs(ns.Services.Recipes:Rows(line)) do list[i] = Logic.ForFaction(Logic.DecodeRecipe(row, lists), friendly) end
   recipesByLine[key] = list
   return list
+end
+
+-- First Aid's "Only bandages" (user request 2026-12-21): the way without the potions and antidotes the profession also
+-- makes. One switch for the page's Path and the panel beside the profession window.
+M.FIRST_AID = 129
+function M:BandagesOnly(line)
+  return line == M.FIRST_AID and self.db.craft ~= nil and self.db.craft.bandagesOnly == true
+end
+
+-- The recipes the skill-up guides may use on a line: all of them, or First Aid's bandages while the switch is on.
+function M:GuideRecipes(line)
+  local list = self:RecipesFor(line)
+  if not self:BandagesOnly(line) then return list end
+  return Professions.Logic.RecipesMaking(list, ns.Data.Guides.Bandages)
 end
 
 -- Addons with a one-key fishing of their own (docs/24 §Sayfa). Only their being loaded is read.

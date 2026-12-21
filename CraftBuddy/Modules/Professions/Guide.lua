@@ -22,6 +22,9 @@
 -- request (C_TradeSkillUI.OpenRecipe); the window selects it and scrolls to it. A drag from the row still moves
 -- the guide and opens nothing. Rows light up under the mouse only when they can open something.
 --
+-- On First Aid a switch under the tabs, "Only bandages" (craft.bandagesOnly, the page's Path has it too), leaves the
+-- potions and antidotes out of the list, the counts and the route.
+--
 -- Only the profession window's opening is heard while the guide is on; while it is open its list and the bags
 -- are, gathered into one read per Guide.DELAY. It follows the window itself too (HookScript on its OnShow and OnHide,
 -- nothing replaced): Forever's ProfessionsFrame has a book page a profession stays open behind, so TRADE_SKILL_SHOW /
@@ -399,6 +402,8 @@ local function build()
   frame.upNote = fontString(frame, "caption", "text.muted")
   frame.upNote:SetWordWrap(true)
   frame.ups = {}
+  frame.bandages = Professions.CraftViews.BandagesToggle(frame) -- First Aid only
+  frame.bandages:Hide()
 end
 
 local function shows(f)
@@ -520,7 +525,9 @@ function Guide.PaintPlan(y, filter)
   end
   frame.note:SetShown(shown and #list == 0)
   if shown and #list == 0 then
-    frame.note:SetText(L[Guide.EMPTY[filter] or "GUIDE_EMPTY"])
+    local key = Guide.EMPTY[filter] or "GUIDE_EMPTY"
+    if key == "GUIDE_EMPTY" and M():BandagesOnly(shownLine) then key = "GUIDE_BANDAGES_EMPTY" end
+    frame.note:SetText(L[key])
     put(frame.note, y)
     y = y + Widgets.TextHeight(frame.note)
   end
@@ -624,6 +631,14 @@ local function paint(rank, max)
   frame.filters:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
   y = y + Theme.size.control + space[2]
   local filter = filterNow()
+  local firstAid = shownLine == M().FIRST_AID and filter ~= "upgrades"
+  frame.bandages:SetShown(firstAid)
+  if firstAid then
+    frame.bandages:Refresh()
+    frame.bandages:ClearAllPoints()
+    frame.bandages:SetPoint("TOPLEFT", frame, "TOPLEFT", space[3], -y)
+    y = y + frame.bandages:GetHeight() + space[2]
+  end
   y = Guide.PaintPlan(y, filter)
   y = Guide.PaintUpgrades(y, filter)
   y = Guide.PaintRoute(y, rank, max, filter == "upgrades")
@@ -882,7 +897,7 @@ function Guide.RouteNote(r, more)
   local parts = {}
   if more > 0 then parts[#parts + 1] = L:P("GUIDE_ROUTE_MORE", more) end
   if r.atCap then parts[#parts + 1] = r.capText or L.GUIDE_ROUTE_AT_CAP end
-  if r.gap then parts[#parts + 1] = L:F("GUIDE_ROUTE_GAP", { skill = r.gap }) end
+  if r.gap then parts[#parts + 1] = L:F(r.bandages and "GUIDE_BANDAGES_GAP" or "GUIDE_ROUTE_GAP", { skill = r.gap }) end
   if r.learnCost and r.learnCost > 0 then
     parts[#parts + 1] = L:F("GUIDE_ROUTE_LEARN", { value = Compat.CoinText(r.learnCost) })
   end
@@ -928,10 +943,11 @@ function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source, sellOf)
     route, routeKey = nil, nil
     return
   end
-  local key = table.concat({ tostring(line), rank, tostring(max), #recipes, tostring(source) }, ":")
+  local bandages = M():BandagesOnly(line)
+  local key = table.concat({ tostring(line), rank, tostring(max), #recipes, tostring(source), tostring(bandages) }, ":")
   if key == routeKey then return end
   routeKey = key
-  local data = M():RecipesFor(line)
+  local data = M():GuideRecipes(line)
   routeTarget = Logic.RouteTarget(rank, max)
   if #data == 0 then
     route = { steps = {}, cost = 0, noData = true }
@@ -940,8 +956,9 @@ function Guide.UpdateRoute(recipes, rank, max, line, priceOf, source, sellOf)
     route = { steps = {}, cost = 0, atCap = true, capText = CV and CV.AtCapText(line, max) }
   else
     route = Logic.RoutePlan({ recipes = data, from = rank, to = routeTarget, priceOf = priceOf,
-      known = knownSets(recipes, data), sellOf = sellOf })
+      known = knownSets(recipes, M():RecipesFor(line)), sellOf = sellOf })
   end
+  route.bandages = bandages
 end
 
 -- Whether an item is worn gear (bags, quivers and ammo are not), kept per item.
@@ -1037,14 +1054,18 @@ function Guide:Update()
     if d and rank then return Logic.SkillChance(rank, d.yellow, d.gray) * (d.ups or 1) end
   end
   local filter = filterNow()
-  plan = Logic.SkillUpPlan(recipes, priceOf, Compat.GetItemCount, Logic.GUIDE_ROWS, Logic.SKILLUP_CHANCE[filter] and filter or nil,
+  local usable = recipes
+  if M():BandagesOnly(line) then
+    usable = Logic.RecipesMaking(recipes, ns.Data.Guides.Bandages, function(r) return (bySpell[r.spell or 0] or {}).item end)
+  end
+  plan = Logic.SkillUpPlan(usable, priceOf, Compat.GetItemCount, Logic.GUIDE_ROWS, Logic.SKILLUP_CHANCE[filter] and filter or nil,
     { chanceOf = chanceOf, sellOf = sellOf })
   for _, e in ipairs(plan) do
     for _, r in ipairs(e.recipe.reagents) do
       if guessed[r.itemID] then e.estimated = true end
     end
   end
-  counts = Logic.ColorCounts(recipes)
+  counts = Logic.ColorCounts(usable)
   Guide.UpdateRoute(recipes, rank, max, line, priceOf, mode, sellOf)
   Guide.UpdateUpgrades(recipes, rank, line, priceOf)
   if not frame then build() end

@@ -230,7 +230,7 @@ function CraftViews.Compute(key)
   local specs = {}
   for i, g in ipairs(CraftViews.OpenSpecs(lineOf(key))) do specs[i] = g.need end
   local stamp = table.concat({ generation, tostring(entry and entry.rank), tostring(entry and entry.max), db().mode or "",
-    tostring(db().auctionSale), knownCount(ns.Services.Characters:KnownSet(lineOf(key))), table.concat(specs, ",") }, ":")
+    tostring(db().auctionSale), tostring(M():BandagesOnly(lineOf(key))), knownCount(ns.Services.Characters:KnownSet(lineOf(key))), table.concat(specs, ",") }, ":")
   local hit = cache[key]
   if hit and hit.stamp == stamp and GetTime() - hit.at < CraftViews.CACHE_SECONDS then return hit.data end
   local data = CraftViews.ComputeNow(key)
@@ -279,7 +279,7 @@ function CraftViews.ComputeNow(key)
   local line = lineOf(key)
   local entry = ns.Services.Player:GetProfession(key)
   local rank, max = entry and entry.rank or 1, entry and entry.max or 75
-  local recipes = M():RecipesFor(line)
+  local recipes = M():GuideRecipes(line)
   local set = ns.Services.Characters:KnownSet(line)
   local estimates = {}
   -- a reagent the character makes itself for less counts at that price (user report 2026-11-26: Bolts of Linen Cloth)
@@ -295,7 +295,8 @@ function CraftViews.ComputeNow(key)
   local estimated = 0
   for _ in pairs(estimates) do estimated = estimated + 1 end
   return { key = key, line = line, rank = rank, max = max, learned = entry ~= nil, path = path, noData = #recipes == 0,
-    knowsRecipes = set ~= nil, estimates = estimates, estimated = estimated, priceOf = priceOf }
+    knowsRecipes = set ~= nil, estimates = estimates, estimated = estimated, priceOf = priceOf,
+    bandages = M():BandagesOnly(line) }
 end
 
 ---------------------------------------------------------------------------
@@ -806,6 +807,16 @@ local function guideRelayout(view)
   view.mode:ClearAllPoints()
   view.mode:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -y)
   view.mode:Refresh()
+  if view.bandages then -- First Aid: beside the mode, under it when the window is too narrow for both
+    view.bandages:Refresh()
+    view.bandages:ClearAllPoints()
+    if view.mode:GetWidth() + Theme.space[4] + view.bandages:GetWidth() <= view.area.child:GetWidth() then
+      view.bandages:SetPoint("LEFT", view.mode, "RIGHT", Theme.space[4], 0)
+    else
+      y = y + Theme.size.control + Theme.space[2]
+      view.bandages:SetPoint("TOPLEFT", view.area.child, "TOPLEFT", 0, -(y + (Theme.size.control - view.bandages:GetHeight()) / 2))
+    end
+  end
   y = y + Theme.size.control + Theme.space[3]
   view.summary:SetWidth(view.area.child:GetWidth())
   view.summary:ClearAllPoints()
@@ -820,7 +831,7 @@ local function guideRelayout(view)
   elseif not c.knowsRecipes then
     noteKey, noteArgs = "GUIDE_OPEN_WINDOW", { profession = L:Term("PROF_" .. view.key) }
   elseif path.gap then
-    noteKey, noteArgs, warn = "GUIDE_GAP", { skill = path.gap }, true
+    noteKey, noteArgs, warn = c.bandages and "GUIDE_BANDAGES_GAP" or "GUIDE_GAP", { skill = path.gap }, true
   end
   y = showNote(view, view.note, y, noteKey, noteArgs, warn)
   y = showNote(view, view.note2, y, c.estimated > 0 and "GUIDE_ESTIMATES" or nil, { n = c.estimated })
@@ -905,6 +916,16 @@ local function guideRelayout(view)
   view.area:SetContentHeight(y + Theme.space[4])
 end
 
+-- First Aid's "Only bandages" (M:GuideRecipes): the page's Path and the panel beside the profession window have one
+-- each, on the same setting.
+function CraftViews.BandagesToggle(parent)
+  local toggle = UI.Toggle:Create(parent, { labelKey = "GUIDE_BANDAGES_ONLY",
+    get = function() return db().bandagesOnly == true end,
+    set = function(on) ns.DB:Set(M().PATH .. "craft.bandagesOnly", on) end })
+  UI.Tooltip:Attach(toggle, "GUIDE_BANDAGES_ONLY_TIP", "ANCHOR_TOP")
+  return toggle
+end
+
 local function createGuide(parent, key)
   local view = newView(parent)
   view.key = key
@@ -917,6 +938,7 @@ local function createGuide(parent, key)
     },
     get = function() return db().mode end,
     set = function(v) ns.DB:Set(M().PATH .. "craft.mode", v) end })
+  if lineOf(key) == M().FIRST_AID then view.bandages = CraftViews.BandagesToggle(view.area.child) end
   view.note, view.note2 = newNote(view), newNote(view)
   view.hero = buildHero(view)
   view.Relayout = guideRelayout

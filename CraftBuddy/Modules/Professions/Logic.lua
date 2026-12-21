@@ -1496,6 +1496,18 @@ function Logic.GuidePrefer(list)
   return function() return set end
 end
 
+-- The recipes that make one of these items, in their order (First Aid's "Only bandages"). items: a list of item IDs;
+-- itemOf(recipe) -> what a recipe without an item of its own makes | nil (a window recipe the client told no product of).
+function Logic.RecipesMaking(recipes, items, itemOf)
+  local set, out = {}, {}
+  for _, id in ipairs(items or {}) do set[id] = true end
+  for _, r in ipairs(recipes or {}) do
+    local item = r.item or (itemOf and itemOf(r))
+    if item and set[item] then out[#out + 1] = r end
+  end
+  return out
+end
+
 -- A loop through gathering nodes (docs/26 §12.2): nearest neighbour from the first, then 2-opt until no swap shortens
 -- it (at most `rounds` passes). points = { { x, y } } in one plane; returns the visiting order (indexes).
 function Logic.NodeRoute(points, rounds)

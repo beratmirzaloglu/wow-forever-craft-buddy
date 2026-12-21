@@ -137,7 +137,7 @@ describe("Skill-up guide: the route", function()
           IsTradeSkillReady = function() return true end,
           GetAllRecipeIDs = function() return opts.ids or { 3275 } end,
           GetRecipeInfo = function(id) return { learned = true, name = NAMES[id], recipeID = id, relativeDifficulty = 0 } end,
-          GetRecipeSchematic = function() return { outputItemID = 1251, quantityMin = 1,
+          GetRecipeSchematic = function(id) return { outputItemID = opts.items and opts.items[id] or 1251, quantityMin = 1,
             reagentSlotSchematics = { { reagents = { { itemID = 2589 } }, quantityRequired = 1, reagentType = 1 } } } end,
           GetBaseProfessionInfo = function()
             return { skillLevel = s.skill, maxSkillLevel = s.max, professionID = opts.line or 129,
@@ -180,6 +180,37 @@ describe("Skill-up guide: the route", function()
     text = table.concat(text, "\n")
     expect(text).toContain("Learn it at a trainer")
     expect(text).toContain("× Linen Cloth")
+  end)
+
+  it("on First Aid has Only bandages, for the list, the counts and the route (user request 2026-12-21)", function()
+    local t = boot({ skill = 85, max = 150, ids = { 3275, 3277, 7934 }, items = { [3275] = 1251, [3277] = 3530, [7934] = 6452 } })
+    local frame, Guide = t.Guide:GetFrame(), t.Guide
+    local function listed()
+      local out = {}
+      for _, e in ipairs(Guide:GetPlan()) do out[e.recipe.spell] = true end
+      return { wool = out[3277] == true, antidote = out[7934] == true }
+    end
+    local function antidotes()
+      local n = 0
+      for _, s in ipairs(Guide:GetRoute().steps) do if s.recipe.spell == 7934 then n = n + 1 end end
+      return n
+    end
+    expect({ frame.bandages:IsShown(), frame.bandages:GetChecked() }).toEqual({ true, false })
+    expect(listed()).toEqual({ wool = true, antidote = true })
+    expect(antidotes() > 0).toBe(true)
+    frame.bandages:SetChecked(true)
+    t.ctl.Advance(0.5)
+    expect(listed()).toEqual({ wool = true, antidote = false })
+    expect({ antidotes(), Guide:GetRoute().bandages }).toEqual({ 0, true })
+    expect(t.ns.Modules.Professions.Module.db.craft.bandagesOnly).toBe(true) -- the page's Path has the same switch
+    -- where no bandage goes on, the note says who sells the manual
+    expect(Guide.RouteNote({ gap = 210, bandages = true }, 0)).toContain("manual")
+    expect(Guide.RouteNote({ gap = 210 }, 0)).toContain("From 210")
+  end)
+
+  it("has no Only bandages switch on another profession", function()
+    local t = boot({ line = 197, lineName = "Tailoring" })
+    expect(t.Guide:GetFrame().bandages:IsShown()).toBe(false)
   end)
 
   it("knows a recipe by the client's ID, and by its name only when the data has no row of that ID", function()

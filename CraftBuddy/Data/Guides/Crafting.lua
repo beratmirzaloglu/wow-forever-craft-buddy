@@ -37,3 +37,7 @@ ns.Data.Guides.Crafting = {
   BLACKSMITHING = { 2862, 3470, 2851, 3478, 2857, 6338, 2865, 3486, 2868, 3842, 3835, 7966, 6040, 7919, 7922, 7931,
     12644, 7933, 12405, 12406, 12408, 12424, 12425, 12410, 12409, 12426, 12427, 12414, 12422 },
 }
+
+-- What First Aid's "Only bandages" keeps (user request 2026-12-21): every bandage the profession makes, linen to
+-- runecloth, then Crystal Infused and Dense Runecloth. Not its potions, antidotes and tourniquets.
+ns.Data.Guides.Bandages = { 1251, 2581, 3530, 3531, 6450, 6451, 8544, 8545, 14529, 14530, 23684, 232433 }
