@@ -59,6 +59,7 @@ ID,MapName_lang,InstanceType,LoadingScreenID,AreaTableID
 2921,Naxxramas,1,197,0
 2959,City of Dalaran,1,647,16544
 2980,Dalaran City,0,4,0
+2981,Hyjal Summit,2,649,0
 2991,Zephras Isle,0,687,0
 2995,Hyjal Crater,0,0,0
 2996,Warsong Gulch (Winter),0,122,0
@@ -67,8 +68,15 @@ ID,MapName_lang,InstanceType,LoadingScreenID,AreaTableID
 2999,Ruins of Lordaeron,1,650,0
 3005,Battle for Gilneas,3,656,0
 3021,Eastern Kingdoms Preserved,0,4,0
+3052,The Barrow Deeps,2,646,0
 3065,The Hall of Thanes,1,693,0
 3104,nothing to see here,0,4,0
 3109,Manor Mistmantle,1,4,0
 3217,Dalaran Skycuter,0,0,0
 3218,Mulgore Skycuter,0,0,0
+2970,The Drowned City,1,695,16550
+2974,Blackmaw Hold,1,692,16554
+2994,Alcaz Prison,1,690,0
+3001,The Shaper's Terrace,1,696,0
+3039,Krol'dok Stronghold,1,694,0
+3049,Archimonde's Fall,1,649,0

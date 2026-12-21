@@ -1,14 +1,14 @@
 {
   "questiedb": {
     "repo": "https://github.com/Questie/QuestieDB",
-    "commit": "31cc4af5a7f17c0cf4be7737903d717c921e1199"
+    "commit": "05524aea41ad5189ea65738efa94297ecd2dbf87"
   },
   "cmangos": {
     "repo": "https://github.com/cmangos/classic-db",
-    "commit": "37eeeeb1d4c12f00ded1b542e758f71d6135d391"
+    "commit": "9f8848e66d1abe778e21a3d2c190156613cdf63b"
   },
   "forever": {
     "product": "wowf",
-    "build": "1.60.1.70753"
+    "build": "1.60.1.71542"
   }
 }
